@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -20,7 +21,7 @@
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_marginStart="12dp"
         android:layout_weight="3"
         android:orientation="vertical">
@@ -28,8 +29,10 @@
         <TextView
             android:id="@+id/title"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="2"
             android:fontFamily="sans-serif-black"
+            android:gravity="bottom"
             android:maxLines="1"
             android:ellipsize="end"
             android:text="@string/widget_title"
@@ -39,12 +42,16 @@
         <TextView
             android:id="@+id/text"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="4"
+            android:autoSizeMaxTextSize="16sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeTextType="uniform"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:maxLines="4"
             android:text="@string/widget_text"
             android:textColor="@color/widget_text"
-            android:textSize="15sp" />
+            android:textSize="15sp"
+            tools:targetApi="o" />
     </LinearLayout>
 </LinearLayout>

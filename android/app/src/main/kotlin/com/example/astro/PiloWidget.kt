@@ -16,6 +16,12 @@ import java.util.Locale
 
 /** The finished card of the day on the home screen; see lib/src/core/home_widget.dart. */
 class PiloWidget : AppWidgetProvider() {
+    /** Another time zone or clock may mean another day. */
+    override fun onReceive(context: Context, intent: Intent) {
+        val clockMoved = intent.action == Intent.ACTION_TIMEZONE_CHANGED || intent.action == Intent.ACTION_TIME_CHANGED
+        super.onReceive(context, if (clockMoved) updateIntent(context) else intent)
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { manager.updateAppWidget(it, views(context, manager.getAppWidgetOptions(it))) }
         // At midnight a new card waits. No exact alarm: a few minutes do not matter.
@@ -77,7 +83,7 @@ class PiloWidget : AppWidgetProvider() {
                 R.id.widget,
                 PendingIntent.getActivity(
                     context, 0, Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
-                        .addCategory(Intent.CATEGORY_LAUNCHER),
+                        .addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     PendingIntent.FLAG_IMMUTABLE,
                 ),
             )

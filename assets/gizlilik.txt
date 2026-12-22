@@ -19,7 +19,7 @@ Hatırlatma
 Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
 
 Ana ekran aracı
-Eklersen o günün başlığı ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Doğum bilgin orada yer almaz.
+Eklersen o günün başlığı ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Doğum bilgin orada yer almaz.
 
 Nasıl silinir?
 "Haritam" ekranında "Bütün bilgilerimi sil"e dokun. Uygulamayı kaldırmak da telefonundaki kayıtları siler.

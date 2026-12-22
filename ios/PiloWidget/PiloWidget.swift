@@ -49,6 +49,7 @@ struct Moments: TimelineProvider {
 struct PiloView: View {
   @Environment(\.widgetFamily) private var family
   @Environment(\.colorScheme) private var scheme
+  @Environment(\.dynamicTypeSize) private var size
   let moment: Moment
 
   private var isNight: Bool { scheme == .dark }
@@ -66,7 +67,8 @@ struct PiloView: View {
   }
 
   private var pilo: some View {
-    Image(moment.card?.energy ?? "hello").resizable().scaledToFit().accessibilityHidden(true)
+    Image(moment.card?.energy ?? "hello").resizable().keepsFace().scaledToFit()
+      .accessibilityHidden(true)
   }
 
   private var heading: some View {
@@ -83,17 +85,19 @@ struct PiloView: View {
         }
       } else {
         HStack(spacing: 12) {
-          pilo.frame(maxWidth: 130)
+          pilo.frame(maxWidth: size > .large ? 90 : 130)
           VStack(alignment: .leading, spacing: 2) {
             heading.lineLimit(1).minimumScaleFactor(0.7)
             Text(text)
               .font(.custom("Nunito-ExtraLight", size: 16, relativeTo: .subheadline))
-              .minimumScaleFactor(0.75)
+              .minimumScaleFactor(0.6)
           }
           Spacer(minLength: 0)
         }
       }
     }
+    // Bigger text would cut the advice short; the app itself shows it larger.
+    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     .foregroundColor(Color(hex: isNight ? 0xEFECFA : 0x2B2140))
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(over: sky)
@@ -106,6 +110,17 @@ extension View {
       containerBackground(color, for: .widget)
     } else {
       padding(14).background(color)
+    }
+  }
+}
+
+extension Image {
+  /// A tinted home screen would paint Pilo as one white shape.
+  @ViewBuilder func keepsFace() -> some View {
+    if #available(iOS 18.0, *) {
+      widgetAccentedRenderingMode(.desaturated)
+    } else {
+      self
     }
   }
 }
