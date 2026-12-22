@@ -1,6 +1,6 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
+Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
 2026'daki eski hâlinde. Birleştirmek için kullanıcının onayı gerekir.
 
 ## Kullanıcının istedikleri
@@ -80,6 +80,10 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    kartını örtüyordu; iki platformda da düzeltildi. Android hatırlatmayı bir saate kadar
    geciktirebilir; kesin saat izni alarm uygulamalarına özgü olduğu için istenmedi.
 16. **Özel günler (23 Aralık 2026):** `party` pozu, konfeti, dolunay (`occasion.dart`).
+   Bağımsız inceleme, gece yarısından sonra dönünce yarım kalan doğum bilgisi
+   düzeltmesinin silindiğini ve doğum gününün kilit ekranında göründüğünü buldu;
+   ikisi de düzeltildi, testi var. Dolunay on altı yıl boyunca başka bir hesapla
+   karşılaştırıldı, fark yok.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -97,7 +101,7 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 105 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 110 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

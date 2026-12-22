@@ -138,7 +138,7 @@ class _ReminderPanelState extends ConsumerState<ReminderPanel> {
             ),
             // Ringing on the minute takes a permission meant for alarm clocks.
             if (Theme.of(context).platform == TargetPlatform.android)
-              const Text('Android bunu biraz geciktirebilir.'),
+              const Text('Android bunu bir saate kadar geciktirebilir.'),
           ],
         ],
       ),

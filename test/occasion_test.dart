@@ -36,6 +36,19 @@ void main() {
     }
   });
 
+  test('after midnight it is still the same night', () {
+    Occasion? at(int day, int hour) =>
+        occasionOf(DateTime(2026, 12, day, hour, 30), born);
+    expect(at(23, 0), isNull);
+    expect(at(24, 0), Occasion.fullMoon);
+    expect(at(24, 3), Occasion.fullMoon);
+    expect(at(24, 6), isNull);
+  });
+
+  test('the lock screen does not tell whose birthday it is', () {
+    expect(Occasion.birthday.reminder, isNot(contains('doğ')));
+  });
+
   test('the reminder knows the day it rings on', () {
     final mornings = morningsFrom(
       DateTime(2027, 6, 5, 7),

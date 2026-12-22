@@ -16,6 +16,8 @@ enum _Step { hello, date, time, city, chart }
 class BirthScreen extends ConsumerStatefulWidget {
   const BirthScreen({super.key});
 
+  static const route = 'birth';
+
   @override
   ConsumerState<BirthScreen> createState() => _BirthScreenState();
 }
