@@ -99,6 +99,9 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    uygulama grubu `project.pbxproj` içindeki `APP_GROUP` ayarından gelir. Yazı tipi
    dosyalarının içindeki ad farklıdır: Swift'te "Baloo2-Regular" ve "Nunito-ExtraLight"
    yazılır. Android araçlarında kendi yazı tipimiz kullanılamaz, telefonunki kullanılır.
+   Emülatörde gerçek gece yarısı ve saat dilimi değişimi denendi: Android kartı en geç on
+   dakikada çevirir. Bağımsız inceleme altı kusur buldu, hepsi düzeltildi; en önemlisi
+   "renkli" iPhone ana ekranında Pilo'nun yüzünün kaybolmasıydı.
 
 19. **Kenardan geri (23 Aralık 2026):** iPhone'da sol kenardan kaydırmak bir adım geri
    götürür (`BackSwipe`). Sayfa parmağı izlemez; adımlar ayrı sayfa değildir.
