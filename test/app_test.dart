@@ -15,6 +15,7 @@ import 'package:astro/src/features/daily/stamp.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
+import 'package:astro/src/features/sky/sky_light.dart';
 import 'package:astro/src/features/profile/birth_screen.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
@@ -24,6 +25,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 class FakeBell implements PhoneBell {
   bool allowed = true;
@@ -237,7 +240,7 @@ void main() {
 
     await open(tester);
     expect(find.text('Yavaş başla'), findsOneWidget);
-    expect(find.textContaining('yeni bir kart'), findsOneWidget);
+    expect(stateOf(tester).days.values.single.matched, isFalse);
     expect(find.text('Bu hafta 1 gün buluştuk'), findsOneWidget);
 
     // Same running app, next morning.
@@ -276,7 +279,7 @@ void main() {
     await tap(tester, find.text('Uygun'));
     await tap(tester, find.text('Seçimimi değiştir'));
     await tap(tester, find.byTooltip('Geri'));
-    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+    expect(find.text('Seçimimi değiştir'), findsOneWidget);
   });
 
   testWidgets('changing the pick after midnight asks about the new day', (
@@ -529,7 +532,7 @@ void main() {
     expect((saved().energy, saved().matched), (Energy.high, true));
     await tap(tester, find.byTooltip('Geri')); // back to the hoop
     await tap(tester, find.byTooltip('Geri')); // back to the old answer
-    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+    expect(find.text('Seçimimi değiştir'), findsOneWidget);
     expect(find.text('Harekete geç'), findsOneWidget);
 
     await tap(tester, find.text('Seçimimi değiştir'));
@@ -593,7 +596,7 @@ void main() {
     );
     expect(tester.widget<Opacity>(mark).opacity, 1);
     await open(tester);
-    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+    expect(find.text('Seçimimi değiştir'), findsOneWidget);
     expect(find.byType(Stamp), findsNothing);
   });
 
@@ -872,6 +875,160 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
   }
+
+  group('the hour of opening', () {
+    // The phone of someone in İstanbul, wherever these tests run.
+    DateTime istanbul(int day, int hour, [int minute = 0]) {
+      tzdata.initializeTimeZones();
+      final zone = tz.getLocation('Europe/Istanbul');
+      return tz.TZDateTime(zone, 2026, 12, day, hour, minute);
+    }
+
+    SkyLight light(WidgetTester tester) => tester.widget(find.byType(SkyLight));
+
+    testWidgets('the first card explains itself, the next one looks outside', (
+      tester,
+    ) async {
+      now = istanbul(21, 10);
+      await openWithBirth(tester);
+      expect(find.text('Çemberi sen çevir'), findsOneWidget);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      now = istanbul(22, 10, 25);
+      await open(tester);
+      expect(find.text('Günaydın!'), findsOneWidget);
+      expect(find.text(light(tester).sky.words), findsOneWidget);
+      expect(light(tester).sky.isDay, isTrue);
+    });
+
+    testWidgets('opened again in the evening, Pilo speaks of the evening', (
+      tester,
+    ) async {
+      now = istanbul(22, 8, 45);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+      now = istanbul(22, 18, 10);
+      comeBack(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('İyi akşamlar!'), findsOneWidget);
+      expect(find.textContaining('önce battı'), findsOneWidget);
+    });
+
+    testWidgets('a special day keeps its own words', (tester) async {
+      now = istanbul(22, 10);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      now = istanbul(32, 10);
+      await open(tester);
+      expect(find.text('Mutlu yıllar!'), findsOneWidget);
+      expect(find.text('Günaydın!'), findsNothing);
+    });
+
+    const screens = [
+      Size(320, 568),
+      Size(375, 667),
+      Size(375, 812),
+      Size(430, 932),
+    ];
+
+    for (final size in screens) {
+      for (final scale in [1.0, 1.29, 2.0]) {
+        testWidgets('the sun keeps off the words, $size, $scale', (
+          tester,
+        ) async {
+          await loadFonts(tester);
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          now = istanbul(21, 10);
+          await openWithBirth(tester);
+          for (final hour in [9, 11, 13, 15, 17]) {
+            now = istanbul(21, hour);
+            await open(tester);
+            final sun = tester.getRect(
+              find.descendant(
+                of: find.byType(SkyLight),
+                matching: find.byType(Art),
+              ),
+            );
+            final title = tester.getRect(find.text('Bugün enerjin nasıl?'));
+            expect(sun.top, greaterThanOrEqualTo(title.bottom));
+            expect(sun.left, greaterThanOrEqualTo(0));
+            expect(sun.right, lessThanOrEqualTo(size.width));
+          }
+        });
+      }
+
+      testWidgets('the hoop stays under the finger, $size', (tester) async {
+        await loadFonts(tester);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.29;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        now = istanbul(21, 10);
+        await openWithBirth(tester); // the first card too
+        final before = tester.getTopLeft(find.byType(HoopPicker));
+        for (final energy in Energy.values) {
+          tester.widget<HoopPicker>(find.byType(HoopPicker)).onChanged(energy);
+          await tester.pumpAndSettle();
+          final moved = tester.getTopLeft(find.byType(HoopPicker)) - before;
+          expect(moved.distance, lessThan(1));
+        }
+      });
+    }
+
+    testWidgets('the goodbye ends an hour after the answer', (tester) async {
+      now = istanbul(22, 8, 30);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      for (final minute in [50, 100]) {
+        now = istanbul(22, 8, 30 + minute);
+        comeBack(tester);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Yarın görüşürüz!'), findsNothing);
+    });
+
+    testWidgets('picking again reads the clock again', (tester) async {
+      now = istanbul(22, 9);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      now = istanbul(22, 18, 10); // the app stayed open
+      await tap(tester, find.text('Seçimimi değiştir'));
+      await tap(tester, find.byTooltip('Geri'));
+      expect(find.text('İyi akşamlar!'), findsOneWidget);
+    });
+
+    testWidgets('the hoop does not move while the words change', (
+      tester,
+    ) async {
+      await loadFonts(tester);
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      now = istanbul(22, 10);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      now = istanbul(27, 10);
+      await open(tester);
+      final before = tester.getTopLeft(find.byType(HoopPicker));
+      for (final energy in Energy.values) {
+        tester.widget<HoopPicker>(find.byType(HoopPicker)).onChanged(energy);
+        await tester.pumpAndSettle();
+        final moved = tester.getTopLeft(find.byType(HoopPicker)) - before;
+        expect(moved.distance, lessThan(1));
+      }
+    });
+  });
 
   testWidgets('midnight does not throw away what the user is typing', (
     tester,
