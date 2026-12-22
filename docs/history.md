@@ -100,6 +100,9 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    dosyalarının içindeki ad farklıdır: Swift'te "Baloo2-Regular" ve "Nunito-ExtraLight"
    yazılır. Android araçlarında kendi yazı tipimiz kullanılamaz, telefonunki kullanılır.
 
+19. **Kenardan geri (23 Aralık 2026):** iPhone'da sol kenardan kaydırmak bir adım geri
+   götürür (`BackSwipe`). Sayfa parmağı izlemez; adımlar ayrı sayfa değildir.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -116,12 +119,10 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 149 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 151 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
-- iPhone'da kenardan kaydırarak geri dönme adım ekranlarında çalışmıyor; geri oku
-  çalışıyor.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
 - Görseller yaklaşık 9,1 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.

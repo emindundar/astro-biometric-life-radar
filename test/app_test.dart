@@ -200,6 +200,29 @@ void main() {
     expect(find.text('Saatimi bilmiyorum'), findsOneWidget);
   });
 
+  testWidgets(
+    'a swipe from the left edge goes one step back on iPhone',
+    (tester) async {
+      await open(tester);
+      await tap(tester, find.text('Başlayalım'));
+      await tester.dragFrom(const Offset(5, 400), const Offset(30, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Ne zaman doğdun?'), findsOneWidget); // too short
+      await tester.dragFrom(const Offset(5, 400), const Offset(150, 0));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Başlayalım'),
+        defaultTargetPlatform == TargetPlatform.iOS
+            ? findsOneWidget
+            : findsNothing,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
   testWidgets('back returns to the previous step with its answer', (
     tester,
   ) async {
