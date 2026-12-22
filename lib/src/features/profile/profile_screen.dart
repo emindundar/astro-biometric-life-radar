@@ -77,7 +77,10 @@ class ProfileScreen extends ConsumerWidget {
                 second: true,
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute<void>(builder: (_) => const BirthScreen()),
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: BirthScreen.route),
+                    builder: (_) => const BirthScreen(),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),

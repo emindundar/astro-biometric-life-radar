@@ -73,6 +73,7 @@ ThemeData _theme(Brightness brightness, Mood mood) {
   return ThemeData(
     fontFamily: 'Nunito',
     extensions: [mood],
+    appBarTheme: const AppBarTheme(centerTitle: true),
     colorScheme: ColorScheme.fromSeed(
       brightness: brightness,
       seedColor: Mood.day.sky,

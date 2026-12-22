@@ -20,7 +20,7 @@ gülümser mi, yarın yine açar mı?"
 | Hesap | Telefonda, `astro_ephemeris` (MIT) | Sunucu yok, veri çıkmaz, internetsiz çalışır | Sunucuda Swiss Ephemeris (AGPL ya da ücretli lisans) |
 | Kayıt | Yalnızca telefonda | KVKK yükü en az | Hesap açtırmak |
 | Yaş | 16+; Apple Health bağlantısı 18+ | İçerik gençlere uygun, veri telefondan çıkmıyor. Sağlık verisinde yetişkin onayı aranır | 18+ (gereksiz daraltır), 13+ (veli onayı yükü) |
-| Platform | Önce iPhone, sonra Android | Apple Watch; tek platformda hızlı öğrenme | İkisi birden |
+| Platform | iPhone ve Android birlikte | Türkiye'de Android çok yaygın; kullanıcı ikisini de istedi | Önce yalnızca iPhone |
 | Gelir | Abonelik | Sağlık verisi reklamda kullanılamaz | Reklam, jeton |
 
 `astro_ephemeris` yeni ve az kullanılan bir paket. Bu yüzden sürümü sabittir ve
@@ -52,6 +52,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
+- **Özel günler:** doğum gününde ve yılın ilk günü Pilo parti şapkası takar, konfeti
+  yağar; dolunay gecesi göğe bakar. Hepsi takvimden ve gerçek gökyüzünden,
+  telefonda hesaplanır.
 - **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
   seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
   canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
@@ -80,12 +83,19 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
 
 ## Aşamalar
 1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.
-2. **Apple Health (paylaşım kartı ve hatırlatma bitti):** uyku otomatik gelir, kullanıcı istemezse kart seçer.
-   Sonunda 50-100 kişilik deneme. Soru: 7 gün sonra hâlâ açıyorlar mı?
-3. **Ana ekran aracı ve abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
+2. **İki platform ve deneme (paylaşım, hatırlatma, ay özeti bitti):** uygulama iPhone ve
+   Android'de aynı çalışır. Sonunda 50-100 kişilik deneme. Soru: 7 gün sonra hâlâ
+   açıyorlar mı?
+3. **Mağaza ve lansman.** İki mağaza birlikte.
+4. **Ana ekran aracı ve abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
    günlük kart, gökyüzü ve paylaşım. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
-4. **Mağaza ve lansman.** Android ile birlikte.
+5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
+   - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten
+     okunur. Çoğu saat markası bu ikisine yazar, bu yüzden marka marka bağlantı gerekmez.
+     Boncuk önerilen yerde başlar, son sözü kullanıcı söyler.
+   - *Saatte Pilo:* bilekten enerji seçmek ve günün öğüdünü görmek. Flutter Apple Watch'ta
+     çalışmaz; saat uygulaması ayrıca (Swift ve Kotlin) yazılır. Önce ilk adım sınanır.
 
 ## Yapmayacaklarımız
 Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı.
