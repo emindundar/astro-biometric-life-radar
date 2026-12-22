@@ -29,6 +29,12 @@ büyük olasılıkla alınmıştır; App Store Connect'te denenmeden kesinleşme
 > AYININ ÖZETİ
 > Ayının renklerini ve sana uyan öğütleri tek sayfada gör.
 >
+> GÖKYÜZÜYLE KONUŞAN BİR AY
+> Sabah gün doğumunu, akşam gökteki Ay'ı söyler. Hepsi gerçek, telefonunda hesaplanır.
+>
+> ANA EKRANINDA PİLO
+> Günün öğüdü, uygulamayı açmadan gözünün önünde.
+>
 > KAÇAN GÜN YOK
 > Gelmediğin gün sayılmaz, bozulan seri olmaz. Kartın seni bekler.
 >

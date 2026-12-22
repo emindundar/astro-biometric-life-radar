@@ -71,6 +71,25 @@ class ProfileScreen extends ConsumerWidget {
               const ReminderPanel(),
               const SizedBox(height: 12),
               const LookPicker(),
+              const SizedBox(height: 12),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      'Pilo ana ekranda',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    Text(
+                      'Günün kartı uygulamayı açmadan da görünsün. Ana ekranda '
+                      'boş bir yere basılı tut, '
+                      '${Theme.of(context).platform == TargetPlatform.iOS ? 'araç takımı ekle' : 'widget\'lara gir'}, '
+                      'Astro\'yu seç.',
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 24),
               PushButton.text(
                 'Doğum bilgimi düzelt',

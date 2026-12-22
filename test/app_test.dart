@@ -4,6 +4,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/home_widget.dart';
 import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/features/daily/today_screen.dart';
 import 'package:astro/src/features/chart/cities.dart';
@@ -51,6 +52,7 @@ void main() {
   final shared = <int>[]; // sizes of the pictures handed to the phone
   var shareFails = false;
   final bell = FakeBell();
+  Map<String, String>? onHomeScreen;
 
   Future<void> open(WidgetTester tester) async {
     final prefs = await SharedPreferences.getInstance();
@@ -61,6 +63,7 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
           bellProvider.overrideWithValue(bell),
+          widgetProvider.overrideWithValue((card) async => onHomeScreen = card),
           shareProvider.overrideWithValue((png, _) async {
             if (shareFails) throw PlatformException(code: 'no');
             shared.add(png.length);
@@ -1028,6 +1031,56 @@ void main() {
         expect(moved.distance, lessThan(1));
       }
     });
+  });
+
+  testWidgets('the home screen shows the card once it is answered', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    expect(onHomeScreen, isNull);
+    await readCard(tester, Energy.high);
+    expect(onHomeScreen, isNull); // no spoiler while the card is open
+    await tap(tester, find.text('Uygun'));
+    expect(onHomeScreen, {
+      'day': '2026-12-22',
+      'energy': 'high',
+      'title': 'Harekete geç',
+      'text': stateOf(tester).days.values.single.advice,
+    });
+    now = DateTime(2026, 12, 23, 8);
+    await open(tester);
+    expect(onHomeScreen, isNull);
+  });
+
+  testWidgets(
+    'the map tells how to put Pilo on the home screen',
+    (tester) async {
+      await openWithBirth(tester);
+      await tap(tester, find.byTooltip('Haritam'));
+      expect(find.text('Pilo ana ekranda'), findsOneWidget);
+      expect(
+        find.textContaining(
+          debugDefaultTargetPlatformOverride == TargetPlatform.iOS
+              ? 'araç takımı ekle'
+              : 'widget',
+        ),
+        findsOneWidget,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
+  testWidgets('deleting everything clears the home screen too', (tester) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Bana göre değil'));
+    expect(onHomeScreen, isNotNull);
+    await tester.runAsync(stateNotifier(tester).deleteEverything);
+    await tester.pumpAndSettle();
+    expect(onHomeScreen, isNull);
   });
 
   testWidgets('midnight does not throw away what the user is typing', (

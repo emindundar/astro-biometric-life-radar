@@ -55,6 +55,10 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   çevresinde durduğu yerde ve gerçek evresiyle görünür. Aynı gün akşam açılınca da
   yeni bir söz vardır. Konum izni istenmez: doğum şehri adıyla anılır, telefon başka
   saat dilimindeyse şehir adı ve konum gösterilmez. Hava durumu bilinmez, söylenmez.
+- **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
+  başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
+  gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
+  uygulamayı her gün hatırlatan odur.
 - **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
@@ -89,12 +93,12 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
 
 ## Aşamalar
 1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.
-2. **İki platform ve deneme (paylaşım, hatırlatma, ay özeti bitti):** uygulama iPhone ve
+2. **İki platform ve deneme (paylaşım, hatırlatma, ay özeti, ana ekran aracı bitti):** uygulama iPhone ve
    Android'de aynı çalışır. Sonunda 50-100 kişilik deneme. Soru: 7 gün sonra hâlâ
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
-4. **Ana ekran aracı ve abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, gökyüzü ve paylaşım. Abonelik adayı ay özetidir; yapay zekâ
+4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
+   günlük kart, gökyüzü, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten
@@ -107,5 +111,5 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
 Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı.
 
 ## Yayından önce kullanıcıya düşenler
-Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliği (`com.example.astro` değişecek),
+Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliği (`com.example.astro` ve iPhone'daki uygulama grubu değişecek),
 avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı), fiyat onayı.

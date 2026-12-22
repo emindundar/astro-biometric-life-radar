@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="widget_corner">24dp</dimen>
+    <string name="widget_title">Bugünün kartı hazır</string>
+    <string name="widget_text">Bugün enerjin nasıl? 20 saniyede seç.</string>
+    <string name="widget_about">Günün kartı ana ekranında.</string>
+</resources>
