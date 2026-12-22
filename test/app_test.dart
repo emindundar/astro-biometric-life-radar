@@ -97,6 +97,11 @@ void main() {
     }
   }
 
+  AppStateNotifier stateNotifier(WidgetTester tester) =>
+      ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      ).read(appStateProvider.notifier);
+
   AppState stateOf(WidgetTester tester) => ProviderScope.containerOf(
     tester.element(find.byType(MaterialApp)),
   ).read(appStateProvider);
@@ -811,6 +816,70 @@ void main() {
     expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
   });
 
+  testWidgets('the month keeps the advice that felt right', (tester) async {
+    await openWithBirth(tester);
+    await meet(tester, 3);
+    await tester.pumpAndSettle();
+    await readCard(tester, Energy.high);
+    final advice = tester
+        .widgetList<Text>(
+          find.descendant(of: find.byType(Panel), matching: find.byType(Text)),
+        )
+        .first
+        .data!;
+    await tap(tester, find.text('Uygun'));
+    await open(tester); // it survives a restart
+    await tap(tester, find.text('Bu ayın özeti'));
+    expect(find.text('En sık dengedeydin.'), findsOneWidget);
+    expect(find.text('Yüksek 1'), findsOneWidget);
+    final next = find.widgetWithIcon(IconButton, Icons.chevron_right_rounded);
+    expect(tester.widget<IconButton>(next).onPressed, isNull); // no future
+    await tester.scrollUntilVisible(find.text(advice), 200);
+    expect(find.text(advice), findsOneWidget);
+  });
+
+  testWidgets('the month skips empty months and names every day', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await stateNotifier(
+      tester,
+    ).saveDay(DateTime(2026, 9, 3), const DayEntry(Energy.high, true));
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bu ayın özeti'));
+    expect(find.bySemanticsLabel('22 Ara, düşük enerji'), findsOneWidget);
+    await tap(tester, find.byTooltip('Önceki ay'));
+    expect(find.text('Eylül 2026'), findsOneWidget);
+    expect(find.text('O aydan kalan renkler.'), findsOneWidget);
+    expect(find.bySemanticsLabel('3 Eyl, yüksek enerji'), findsOneWidget);
+  });
+
+  for (final light in Brightness.values) {
+    testWidgets('the month holds up with large text, ${light.name}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      tester.platformDispatcher.platformBrightnessTestValue = light;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await loadFonts(tester);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.low);
+      await tap(tester, find.text('Uygun'));
+      await tap(tester, find.text('Bu ayın özeti'));
+      final semantics = tester.ensureSemantics();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantics.dispose();
+    });
+  }
+
   testWidgets('the privacy text can be read in the app', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
@@ -1105,6 +1174,22 @@ void main() {
       await open(tester);
       check();
     }
+
+    // The narrowest phone, with the longest word a month can bring.
+    tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await open(tester);
+      await tester.ensureVisible(find.text('Bu ayın özeti'));
+      await tester.tap(find.text('Bu ayın özeti'));
+      await tester.pumpAndSettle();
+      check();
+      await tap(tester, find.byTooltip('Önceki ay'));
+      check();
+    }
+    tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    await open(tester);
 
     double left(String day) => tester.getRect(find.text(day)).left;
     double right(String day) => tester.getRect(find.text(day)).right;

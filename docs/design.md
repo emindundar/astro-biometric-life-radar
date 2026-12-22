@@ -47,8 +47,11 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
 - **Paylaşım:** biten şekil hikâye boyunda bir resim olur ve telefonun kendi paylaşım
   menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
-- **Sabah hatırlatması:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
+- **Hatırlatma:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
   denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar.
+- **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
+  Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
+  yoktur. Kaçan gün sayılmaz.
 - **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
   seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
   canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
@@ -79,8 +82,8 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
 1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.
 2. **Apple Health (paylaşım kartı ve hatırlatma bitti):** uyku otomatik gelir, kullanıcı istemezse kart seçer.
    Sonunda 50-100 kişilik deneme. Soru: 7 gün sonra hâlâ açıyorlar mı?
-3. **Ay özeti, ana ekran aracı ve abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, gökyüzü ve paylaşım. Abonelikte geçmiş günlerin özeti olur; yapay zekâ
+3. **Ana ekran aracı ve abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
+   günlük kart, gökyüzü ve paylaşım. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 4. **Mağaza ve lansman.** Android ile birlikte.
 

@@ -67,6 +67,11 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Uygulamaya gizlilik metni (`assets/gizlilik.txt`), Apple gizlilik bildirimi ve Türkçe
    sistem menüleri eklendi. iPad'de hiç denenmediği için uygulama yalnızca iPhone için.
 
+   Bağımsız inceleme 10 bulgu verdi, hepsi düzeltildi: elle kurulan saatin teklifle
+   sıfırlanması, izni kapatılınca açık görünen anahtar, tek hatada susan plan gibi.
+14. **Ay özeti (23 Aralık 2026):** haftaya dokununca açılır. Öğüt, "Uygun" denince
+   kelimesi kelimesine saklanır; önceki günlerin öğüdü bu yüzden listede yoktur.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -83,7 +88,7 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 83 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 97 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda ve
   Android'de denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -93,8 +98,12 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Görseller yaklaşık 8,3 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
-- Android hiç derlenmedi: bu bilgisayarda Java yok. Bildirim paketi `compileSdk 37`
-  istiyor; ayar yazıldı ama Android Gradle eklentisiyle uyumu denenmedi.
+- Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Hiç açılıp
+  gezilmedi.
+- Hatırlatma sabit anlara kurulur: başka saat dilimine giden, uygulamayı açana kadar
+  eski saatle uyarılır.
+- `cfprefsd` yeniden başlatılınca simülatör açık/koyu ayarını uygulamalara iletmiyor;
+  bu uygulamanın hatası değil.
 - Dart'ta `\b` Türkçe harfleri tanımaz; yasak kelime testi bu yüzden harfleri
   açıkça yazar.
 - `timezone` paketinde `latest.dart` bir saat dilimini içermiyor; `latest_all.dart`
@@ -117,13 +126,11 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. Ay özeti: ay bitince o ayın enerjileri, konuları ve "uygun" bulunan öğütler tek
-   sayfada. Aboneliğin çekirdeği bu; önce ücretsiz yazılır, denemede ilgisi ölçülür.
-2. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
+1. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
    isteğe bağlı, izin metni açık. İstemeyen kart seçmeye devam eder. Gerçek saat
    verisi için ücretli Apple geliştirici hesabı gerekebilir.
-3. Ana ekran aracı: Pilo ve günün kartı, uygulama açılmadan. Uygulama grubu gerekir.
-4. Android'i derleyip gezmek.
-5. 50-100 kişilik deneme, sonra abonelik.
-6. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
+2. Ana ekran aracı: Pilo ve günün kartı, uygulama açılmadan. Uygulama grubu gerekir.
+3. Android'i bir telefonda ya da emülatörde gezmek.
+4. 50-100 kişilik deneme, sonra abonelik.
+5. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
    anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.
