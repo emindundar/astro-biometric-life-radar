@@ -1,0 +1,122 @@
+import 'package:astro/src/features/chart/cities.dart';
+import 'package:astro/src/features/sky/sky_now.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
+const turkey = Duration(hours: 3);
+
+SkyNow at(int year, int month, int day, int hour, [int minute = 0]) => SkyNow(
+  DateTime.utc(year, month, day, hour - 3, minute),
+  istanbul,
+  offset: turkey,
+);
+
+void main() {
+  // Published times for İstanbul, to within a few minutes.
+  test('the sun rises and sets when the almanac says', () {
+    void check(SkyNow sky, (int, int) rise, (int, int) set) {
+      for (final (at, (hour, minute)) in [
+        (sky.sunrise!, rise),
+        (sky.sunset!, set),
+      ]) {
+        final local = at.add(turkey);
+        final off = local.hour * 60 + local.minute - hour * 60 - minute;
+        expect(off.abs(), lessThan(5), reason: '$local');
+      }
+    }
+
+    check(at(2026, 12, 21, 12), (8, 25), (17, 38));
+    check(at(2026, 6, 21, 12), (5, 32), (20, 40));
+  });
+
+  test('the sun is where it should be', () {
+    final noon = at(2026, 6, 21, 13, 10).place('sun')!;
+    expect(noon.altitude, closeTo(72.4, 1)); // 90 - 41 + 23.4
+    expect(noon.azimuth, closeTo(180, 8));
+    expect(at(2026, 6, 21, 1).place('sun')!.altitude, isNegative);
+  });
+
+  test('the moon shows its real face', () {
+    expect(at(2026, 12, 24, 4).moonLit, greaterThan(0.99)); // full
+    expect(at(2026, 12, 9, 4).moonLit, lessThan(0.01)); // new
+    expect(at(2026, 12, 17, 9).moonLit, closeTo(0.5, 0.07)); // first quarter
+    expect(at(2026, 12, 17, 9).moonGrows, isTrue);
+    expect(at(2026, 12, 30, 9).moonGrows, isFalse);
+  });
+
+  test('each part of the day has its own greeting and its own fact', () {
+    final before = at(2026, 12, 22, 7, 45);
+    expect(before.greeting, 'Günaydın!');
+    expect(before.words, 'İstanbul ufkunda güneşin doğmasına 40 dakika var.');
+    expect(
+      at(2026, 12, 22, 10, 25).words,
+      'İstanbul ufkunda güneş 2 saat önce doğdu.',
+    );
+    expect(at(2026, 12, 22, 13).words, contains('en yüksek yerinde'));
+    expect(
+      at(2026, 12, 22, 16, 38).words,
+      'İstanbul ufkunda güneşin batmasına 1 saat var.',
+    );
+    final evening = at(2026, 12, 22, 18, 10);
+    expect(evening.greeting, 'İyi akşamlar!');
+    expect(evening.words, 'İstanbul ufkunda güneş 30 dakika önce battı.');
+  });
+
+  test('at night it names only what is above the horizon', () {
+    for (var day = 0; day < 365; day++) {
+      for (final hour in [22, 24]) {
+        final sky = at(2026, 1, 1 + day, hour);
+        for (final (name, body) in [
+          ('Jüpiter', 'jupiter'),
+          ('Venüs', 'venus'),
+        ]) {
+          if (sky.words.contains(name)) {
+            expect(sky.place(body)!.altitude, greaterThan(9));
+          }
+        }
+        if (sky.words.contains('Ay gökyüzünde')) {
+          expect(sky.place('moon')!.altitude, greaterThan(7));
+        }
+        if (sky.words.contains('ufkun altında')) {
+          expect(sky.place('moon')!.altitude, isNegative);
+        }
+      }
+    }
+  });
+
+  test('days are said to grow only while they do', () {
+    var said = 0;
+    for (var day = 0; day < 365; day++) {
+      final words = at(2027, 1, 1 + day, 14, 30).words;
+      if (words.contains('uzun')) expect(day, inInclusiveRange(1, 172));
+      if (words.contains('kısa')) expect(day, inInclusiveRange(170, 356));
+      if (words.contains('düne göre')) said++;
+    }
+    expect(said, greaterThan(50));
+  });
+
+  test('away from the time zone of the city, no city is named', () {
+    final sky = SkyNow(
+      DateTime.utc(2026, 12, 22, 18),
+      istanbul,
+      offset: const Duration(hours: -5),
+    );
+    expect(sky.sunrise, isNull);
+    expect(sky.place('moon'), isNull);
+    expect(sky.words, isNot(contains('İstanbul')));
+    expect(sky.words, contains('Ay'));
+  });
+
+  test('every city has something true and short to say, at any hour', () {
+    for (final city in cities) {
+      for (var hour = 0; hour < 24; hour++) {
+        for (final month in [1, 6]) {
+          final utc = DateTime.utc(2027, month, 15, hour);
+          final sky = SkyNow(utc, city, offset: SkyNow.offsetOf(city, utc));
+          expect(sky.words, isNotEmpty);
+          expect(sky.words.length, lessThan(100));
+        }
+      }
+    }
+  });
+}
