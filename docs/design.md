@@ -49,7 +49,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
 - **Hatırlatma:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
   denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar.
-- **Ay özeti:** "Ayına bak" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
+- **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
 - **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece

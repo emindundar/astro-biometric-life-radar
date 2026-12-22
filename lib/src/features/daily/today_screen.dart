@@ -470,7 +470,7 @@ class _Week extends StatelessWidget {
                 ),
               ),
               const Text(
-                'Ayına bak',
+                'Bu ayın özeti',
                 style: TextStyle(decoration: TextDecoration.underline),
               ),
             ],

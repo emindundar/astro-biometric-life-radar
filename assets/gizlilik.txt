@@ -4,7 +4,7 @@ Telefonunda ne saklanır?
 Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, görünüm ve hatırlatma seçimin.
 
 Ne için kullanılır?
-Yalnızca haritanı hesaplamak, günün kartını ve gökyüzünü göstermek için. Hesap telefonunda yapılır.
+Yalnızca haritanı hesaplamak, günün kartını, gökyüzünü ve ay özetini göstermek için. Hesap telefonunda yapılır.
 
 Kime gönderilir?
 Kimseye. Astro internete bağlanmaz; reklam, analiz ya da takip aracı içermez.

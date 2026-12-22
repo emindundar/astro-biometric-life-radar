@@ -16,6 +16,13 @@ const _weekdays = [
   'pazar',
 ];
 
+/// Colour alone would not tell them apart for everyone.
+const _marks = {
+  Energy.low: (Icons.bedtime_rounded, 'Düşük'),
+  Energy.mid: (Icons.remove_rounded, 'Orta'),
+  Energy.high: (Icons.bolt_rounded, 'Yüksek'),
+};
+
 /// The month in colours, and the advice that felt right.
 class MonthScreen extends ConsumerStatefulWidget {
   const MonthScreen({super.key});
@@ -27,13 +34,19 @@ class MonthScreen extends ConsumerStatefulWidget {
 class _MonthScreenState extends ConsumerState<MonthScreen> {
   late final _days = ref.read(appStateProvider).days;
   late final DateTime _now = ref.read(clockProvider)();
-  late final DateTime _oldest = DateTime.parse(
-    (_days.keys.toList()..sort()).firstOrNull ?? dayKey(_now),
-  );
-  late DateTime _first = DateTime(_now.year, _now.month);
 
-  void _go(int by) =>
-      setState(() => _first = DateTime(_first.year, _first.month + by));
+  /// This month and those with a card. An empty one would only show what was
+  /// missed.
+  late final List<DateTime> _months = {
+    DateTime(_now.year, _now.month),
+    for (final day in _days.keys.map(DateTime.parse))
+      DateTime(day.year, day.month),
+  }.toList()..sort();
+  late int _index = _months.indexOf(DateTime(_now.year, _now.month));
+
+  DateTime get _first => _months[_index];
+
+  void _go(int by) => setState(() => _index += by);
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +62,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         appBar: AppBar(
           backgroundColor: color,
           scrolledUnderElevation: 0,
-          title: const Text('Ayın'),
+          title: const Text('Ay özeti'),
           leading: IconButton(
             tooltip: 'Geri',
             icon: const Icon(Icons.arrow_back_rounded, size: 28),
@@ -66,13 +79,10 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
               24 + MediaQuery.paddingOf(context).bottom,
             ),
             children: [
-              Semantics(
-                liveRegion: true,
-                child: PiloSays(
-                  _title(month),
-                  detail: _detail(month),
-                  pose: month.mostly?.name ?? 'hello',
-                ),
+              PiloSays(
+                _title(month),
+                detail: _detail(month),
+                pose: month.mostly?.name ?? 'hello',
               ),
               const SizedBox(height: 12),
               Panel(
@@ -80,7 +90,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                   spacing: 16,
                   children: [
                     _turner(words.formatMonthYear(_first)),
-                    ExcludeSemantics(child: _Grid(month, _now)),
+                    _Grid(month, _now),
                     _Counts(month),
                   ],
                 ),
@@ -124,11 +134,12 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   }
 
   String _title(Month month) => switch (month.mostly) {
-    Energy.low => 'En sık ağırdan aldın.',
+    Energy.low => 'En sık sakindin.',
     Energy.mid => 'En sık dengedeydin.',
     Energy.high => 'En sık enerjiktin.',
-    null when month.hasEnough => 'Her telden çaldın.',
-    null => 'Ayın renklerini topluyoruz.',
+    null when month.hasEnough => 'Renkler başa baş.',
+    null when _index == _months.length - 1 => 'Bu ayın renkleri birikiyor.',
+    null => 'O aydan kalan renkler.',
   };
 
   String _detail(Month month) {
@@ -136,34 +147,34 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     if (month.hasEnough && lively != null) {
       return 'Enerjin en sık ${_weekdays[lively - 1]} günleri yüksekti.';
     }
-    return month.hasEnough
-        ? '${month.days.length} gün buluştuk.'
-        : 'Her cevap bir renk bırakır.';
+    return month.days.isEmpty
+        ? 'Her kart bir renk bırakır.'
+        : '${month.days.length} gün buluştuk.';
   }
 
   Widget _turner(String name) {
-    final oldest = DateTime(_oldest.year, _oldest.month);
     return Row(
       children: [
         IconButton(
           tooltip: 'Önceki ay',
           icon: const Icon(Icons.chevron_left_rounded, size: 32),
-          onPressed: _first.isAfter(oldest) ? () => _go(-1) : null,
+          onPressed: _index > 0 ? () => _go(-1) : null,
         ),
         Expanded(
-          child: Text(
-            name,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge,
-            textScaler: headingScaler(context),
+          child: Semantics(
+            liveRegion: true, // says which month the arrows brought
+            child: Text(
+              name,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+              textScaler: headingScaler(context),
+            ),
           ),
         ),
         IconButton(
           tooltip: 'Sonraki ay',
           icon: const Icon(Icons.chevron_right_rounded, size: 32),
-          onPressed: _first.isBefore(DateTime(_now.year, _now.month))
-              ? () => _go(1)
-              : null,
+          onPressed: _index < _months.length - 1 ? () => _go(1) : null,
         ),
       ],
     );
@@ -190,13 +201,15 @@ class _Grid extends StatelessWidget {
         spacing: 6,
         children: [
           // Seven letters in a row have no room to grow more.
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.4,
-            child: Row(
-              children: [
-                for (final letters in weekdayLetters)
-                  Expanded(child: Text(letters, textAlign: TextAlign.center)),
-              ],
+          ExcludeSemantics(
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.4,
+              child: Row(
+                children: [
+                  for (final letters in weekdayLetters)
+                    Expanded(child: Text(letters, textAlign: TextAlign.center)),
+                ],
+              ),
             ),
           ),
           for (var week = 0; week < weeks; week++)
@@ -227,7 +240,7 @@ class _Grid extends StatelessWidget {
     final grown = energy == null
         ? 1.0
         : Curves.easeOutBack.transform(((time - start) / 0.4).clamp(0, 1));
-    return Container(
+    final circle = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -247,9 +260,18 @@ class _Grid extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: energyAccents[energy],
                 ),
-                child: const SizedBox.expand(),
+                child: SizedBox.expand(
+                  child: Icon(_marks[energy]!.$1, size: 18, color: ink),
+                ),
               ),
             ),
+    );
+    if (energy == null) return circle;
+    final date = MaterialLocalizations.of(context).formatShortMonthDay(day);
+    return Semantics(
+      container: true,
+      label: '$date, ${_marks[energy]!.$2.toLowerCase()} enerji',
+      child: circle,
     );
   }
 }
@@ -266,11 +288,7 @@ class _Counts extends StatelessWidget {
     spacing: 18,
     runSpacing: 8,
     children: [
-      for (final (energy, name) in const [
-        (Energy.low, 'Düşük'),
-        (Energy.mid, 'Orta'),
-        (Energy.high, 'Yüksek'),
-      ])
+      for (final MapEntry(key: energy, value: (icon, name)) in _marks.entries)
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
@@ -280,7 +298,10 @@ class _Counts extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: energyAccents[energy],
               ),
-              child: const SizedBox.square(dimension: 16),
+              child: SizedBox.square(
+                dimension: 22,
+                child: Icon(icon, size: 15, color: ink),
+              ),
             ),
             Text('$name ${month.count(energy)}'),
           ],

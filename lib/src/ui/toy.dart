@@ -259,7 +259,8 @@ class PiloSays extends StatelessWidget {
       direction: large ? Axis.vertical : Axis.horizontal,
       mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
       children: [
-        Pilo(pose, size: 116),
+        // On a 320 wide phone the words need the room more.
+        Pilo(pose, size: MediaQuery.sizeOf(context).width < 350 ? 84 : 116),
         Flexible(
           flex: large ? 0 : 1,
           fit: large ? FlexFit.loose : FlexFit.tight,
@@ -287,7 +288,11 @@ class PiloSays extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(title, style: text.titleLarge),
+                      child: Text(
+                        title,
+                        style: text.titleLarge,
+                        textScaler: headingScaler(context),
+                      ),
                     ),
                     if (detail != null) ...[
                       const SizedBox(height: 4),

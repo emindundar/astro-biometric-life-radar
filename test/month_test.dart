@@ -34,7 +34,13 @@ void main() {
     );
   });
 
-  test('other months do not count, and unanswered picks do not either', () {
+  test('opening the app every Friday does not make Fridays lively', () {
+    // Fridays high, high, low, low; the one Saturday is too little to compare.
+    final days = {4: high, 11: high, 18: low, 25: low, 5: high};
+    expect(december(days).livelyWeekday, isNull);
+  });
+
+  test('other months do not count, a picked card does', () {
     final month = Month(DateTime(2026, 12), {
       '2026-11-30': const DayEntry(high, true),
       '2027-01-01': const DayEntry(high, true),
@@ -42,7 +48,7 @@ void main() {
       '2026-12-06': const DayEntry(mid, true, 'Dinlen.'),
     });
     expect(month.count(high), 0);
-    expect(month.count(low), 0);
+    expect(month.count(low), 1);
     expect(month.count(mid), 1);
     expect(month.liked.single.advice, 'Dinlen.');
   });

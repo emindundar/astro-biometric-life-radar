@@ -9,8 +9,7 @@ class Month {
   Month(this.first, Map<String, DayEntry> days)
     : days = {
         for (final MapEntry(:key, :value) in days.entries)
-          if (value.matched != null &&
-              key.startsWith(dayKey(first).substring(0, 8)))
+          if (key.startsWith(dayKey(first).substring(0, 8)))
             DateTime.parse(key): value,
       };
 
@@ -29,16 +28,20 @@ class Month {
   Energy? get mostly =>
       hasEnough ? _top({for (final e in Energy.values) e: count(e)}) : null;
 
-  /// The weekday with the most high energy, 1 to 7.
+  /// The weekday, 1 to 7, that was high most of the time. Counted against its
+  /// own days, or the weekday the app is opened most would always win.
   int? get livelyWeekday {
-    final high = <int, int>{};
-    for (final MapEntry(key: day, value: entry) in days.entries) {
-      if (entry.energy == Energy.high) {
-        high.update(day.weekday, (n) => n + 1, ifAbsent: () => 1);
-      }
+    final share = <int, double>{};
+    for (var weekday = 1; weekday <= 7; weekday++) {
+      final met = [
+        for (final MapEntry(key: day, value: entry) in days.entries)
+          if (day.weekday == weekday) entry.energy,
+      ];
+      if (met.length < 2) continue;
+      share[weekday] = met.where((e) => e == Energy.high).length / met.length;
     }
-    final top = _top(high);
-    return top != null && high[top]! >= 2 ? top : null;
+    final top = _top(share);
+    return top != null && share[top]! > 0.5 ? top : null;
   }
 
   /// The advice the user called right, newest first.
@@ -49,7 +52,7 @@ class Month {
 }
 
 /// The key with the highest count, or null when two share it.
-K? _top<K>(Map<K, int> counts) {
+K? _top<K, N extends num>(Map<K, N> counts) {
   if (counts.isEmpty) return null;
   final most = counts.values.reduce((a, b) => a > b ? a : b);
   final winners = counts.keys.where((key) => counts[key] == most);

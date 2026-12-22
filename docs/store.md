@@ -26,7 +26,7 @@ büyük olasılıkla alınmıştır; App Store Connect'te denenmeden kesinleşme
 > Verdiğin her cevap gökyüzüne bir yıldız ekler. Yedi yıldız sürpriz bir şekil çizer.
 > Beğenirsen paylaş.
 >
-> AYINA BAK
+> AYININ ÖZETİ
 > Ayının renklerini ve sana uyan öğütleri tek sayfada gör.
 >
 > KAÇAN GÜN YOK
