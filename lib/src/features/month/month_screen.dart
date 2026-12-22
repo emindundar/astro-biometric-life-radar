@@ -124,9 +124,9 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   }
 
   String _title(Month month) => switch (month.mostly) {
-    Energy.low => 'Çoğunlukla ağırdan aldın.',
-    Energy.mid => 'Çoğunlukla dengedeydin.',
-    Energy.high => 'Çoğunlukla enerjin yerindeydi.',
+    Energy.low => 'En sık ağırdan aldın.',
+    Energy.mid => 'En sık dengedeydin.',
+    Energy.high => 'En sık enerjiktin.',
     null when month.hasEnough => 'Her telden çaldın.',
     null => 'Ayın renklerini topluyoruz.',
   };
@@ -189,6 +189,16 @@ class _Grid extends StatelessWidget {
       builder: (context, time, _) => Column(
         spacing: 6,
         children: [
+          // Seven letters in a row have no room to grow more.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.4,
+            child: Row(
+              children: [
+                for (final letters in weekdayLetters)
+                  Expanded(child: Text(letters, textAlign: TextAlign.center)),
+              ],
+            ),
+          ),
           for (var week = 0; week < weeks; week++)
             Row(
               children: [

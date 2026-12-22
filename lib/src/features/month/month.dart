@@ -1,6 +1,8 @@
 import '../../core/app_state.dart';
 import '../daily/daily_card.dart';
 
+const weekdayLetters = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+
 /// What the answers of one month add up to. Says only what the answers show;
 /// where they do not, it is null.
 class Month {

@@ -158,36 +158,39 @@ class _ReminderOfferState extends ConsumerState<ReminderOffer> {
     if (!_open || ref.watch(reminderProvider) != null) {
       return const SizedBox.shrink();
     }
-    return Panel(
-      child: Column(
-        spacing: 12,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Yarın sabah haber vereyim mi?',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          Text(
-            'Her gün ${_clock(context, ReminderNotifier.usual)}. '
-            'Saati "Haritam"da değişir.',
-            textAlign: TextAlign.center,
-          ),
-          PushButton.text(
-            'Haber ver',
-            onPressed: () {
-              setState(() => _open = false);
-              turnReminderOn(context, ref);
-            },
-          ),
-          TextButton(
-            onPressed: () {
-              setState(() => _open = false);
-              ref.read(reminderProvider.notifier).markOffered();
-            },
-            child: const Text('Gerek yok'),
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Panel(
+        child: Column(
+          spacing: 12,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Yarın sabah haber vereyim mi?',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text(
+              'Her gün ${_clock(context, ReminderNotifier.usual)}. '
+              'Saati "Haritam"da değişir.',
+              textAlign: TextAlign.center,
+            ),
+            PushButton.text(
+              'Haber ver',
+              onPressed: () {
+                setState(() => _open = false);
+                turnReminderOn(context, ref);
+              },
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _open = false);
+                ref.read(reminderProvider.notifier).markOffered();
+              },
+              child: const Text('Gerek yok'),
+            ),
+          ],
+        ),
       ),
     );
   }

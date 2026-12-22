@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/reminder.dart';
 import '../../ui/toy.dart';
+import '../month/month.dart';
 import '../month/month_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
@@ -376,8 +377,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             order: 1,
             child: _Week(today: _today, days: days, stamp: _justAnswered),
           ),
-          Pop(order: 2, child: SkyPanel(days: days)),
-          if (days.length > 1) const ReminderOffer(),
+          // The offer brings its own space, so none is left when it goes.
+          Column(
+            children: [
+              Pop(order: 2, child: SkyPanel(days: days)),
+              if (days.length > 1) const ReminderOffer(),
+            ],
+          ),
           Pop(
             order: 3,
             child: Panel(
@@ -450,17 +456,7 @@ class _Week extends StatelessWidget {
                             // Seven letters in a row have no room to grow more.
                             MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.4,
-                              child: Text(
-                                const [
-                                  'Pt',
-                                  'Sa',
-                                  'Ça',
-                                  'Pe',
-                                  'Cu',
-                                  'Ct',
-                                  'Pz',
-                                ][i],
-                              ),
+                              child: Text(weekdayLetters[i]),
                             ),
                             _dot(
                               context,

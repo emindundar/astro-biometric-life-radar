@@ -825,7 +825,7 @@ void main() {
     await tap(tester, find.text('Uygun'));
     await open(tester); // it survives a restart
     await tap(tester, find.text('Ayına bak'));
-    expect(find.text('Çoğunlukla dengedeydin.'), findsOneWidget);
+    expect(find.text('En sık dengedeydin.'), findsOneWidget);
     expect(find.text('Yüksek 1'), findsOneWidget);
     final next = find.widgetWithIcon(IconButton, Icons.chevron_right_rounded);
     expect(tester.widget<IconButton>(next).onPressed, isNull); // no future
