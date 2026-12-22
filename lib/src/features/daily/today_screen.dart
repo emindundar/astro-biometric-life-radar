@@ -24,17 +24,28 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   // Left open overnight, the app must greet the new day.
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
-      final now = ref.read(clockProvider)();
-      if (dayKey(now) == dayKey(_today)) return;
-      setState(() {
-        _today = now;
-        _changing = false;
-        _picked = null;
-        _justAnswered = false;
-        _step = 0;
-      });
+      if (_dayChanged) _startDay();
     },
   );
+
+  bool get _dayChanged => dayKey(ref.read(clockProvider)()) != dayKey(_today);
+
+  void _startDay() => setState(() {
+    _today = ref.read(clockProvider)();
+    _changing = false;
+    _picked = null;
+    _justAnswered = false;
+    _step = 0;
+  });
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Pilo must not blink out while a new pose loads.
+    for (final pose in ['hello', 'low', 'mid', 'high', 'give', 'cheer']) {
+      precacheImage(AssetImage('assets/art/$pose.webp'), context);
+    }
+  }
 
   @override
   void initState() {
@@ -62,11 +73,24 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   final _sling = GlobalKey<SlingCardState>();
 
-  void _pickAgain(Energy energy) => setState(() {
-    _picked = energy;
-    _justAnswered = false;
-    _changing = true;
-  });
+  void _pickAgain(Energy energy) {
+    if (_dayChanged) return _startDay();
+    setState(() {
+      _picked = energy;
+      _justAnswered = false;
+      _changing = true;
+    });
+  }
+
+  void _confirm(Energy picked) {
+    // Midnight may have passed. A fresh pick counts for the new day; one left
+    // over from yesterday's card does not.
+    final old = ref.read(appStateProvider).days[dayKey(_today)]?.energy;
+    if (_dayChanged && picked == old) return _startDay();
+    _today = ref.read(clockProvider)();
+    _step = 0;
+    _save(DayEntry(picked));
+  }
 
   void _save(DayEntry entry) {
     _changing = false;
@@ -145,7 +169,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Center(
             child: Bounce(
               key: ValueKey(picked),
-              child: Art(picked?.name ?? 'hello', size: _sceneSize),
+              child: Pilo(picked?.name ?? 'hello', size: _sceneSize),
             ),
           ),
           if (!bigText) ...[words, const SizedBox(height: 8)],
@@ -161,15 +185,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       actions: [
         PushButton.text(
           picked == null ? 'Enerjini seç' : 'Kartımı hazırla',
-          onPressed: picked == null
-              ? null
-              : () {
-                  _today = ref.read(
-                    clockProvider,
-                  )(); // midnight may have passed
-                  _step = 0;
-                  _save(DayEntry(picked));
-                },
+          onPressed: picked == null ? null : () => _confirm(picked),
         ),
       ],
     );
@@ -210,7 +226,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       0 => (
         Column(
           children: [
-            Art(energy.name, size: _sceneSize),
+            Pilo(energy.name, size: _sceneSize),
             Semantics(
               header: true,
               child: Text(
@@ -249,7 +265,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Column(
           spacing: 16,
           children: [
-            Pop(child: Art(energy.name, size: 225)),
+            const Pop(child: Pilo('give', size: 225)),
             Pop(
               order: 1,
               child: Panel(
@@ -315,7 +331,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         children: [
           PiloSays(
             'Yarın görüşürüz!',
-            pose: entry.energy.name,
+            pose: _justAnswered ? 'cheer' : entry.energy.name,
             detail: entry.matched!
                 ? 'Cevabını not aldım.'
                 : 'Not aldım. Yarın yeni bir kart var.',

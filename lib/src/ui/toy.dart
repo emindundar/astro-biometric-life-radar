@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +37,50 @@ class Art extends StatelessWidget {
     height: size,
     gaplessPlayback: true,
     excludeFromSemantics: true,
+  );
+}
+
+/// The mascot. Touch it and it cheers for a moment.
+class Pilo extends StatefulWidget {
+  const Pilo(this.pose, {super.key, required this.size});
+
+  final String pose;
+  final double size;
+
+  @override
+  State<Pilo> createState() => _PiloState();
+}
+
+class _PiloState extends State<Pilo> {
+  Timer? _calm;
+  int _touches = 0;
+
+  void _cheer() {
+    HapticFeedback.lightImpact();
+    _calm?.cancel();
+    setState(() {
+      _touches++;
+      _calm = Timer(
+        const Duration(seconds: 2),
+        () => setState(() => _calm = null),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _calm?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    excludeFromSemantics: true, // play, nothing to miss
+    onTap: _cheer,
+    child: Bounce(
+      key: ValueKey(_touches),
+      child: Art(_calm == null ? widget.pose : 'cheer', size: widget.size),
+    ),
   );
 }
 
@@ -202,7 +248,7 @@ class PiloSays extends StatelessWidget {
       direction: large ? Axis.vertical : Axis.horizontal,
       mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
       children: [
-        Art(pose, size: 116),
+        Pilo(pose, size: 116),
         Flexible(
           flex: large ? 0 : 1,
           fit: large ? FlexFit.loose : FlexFit.tight,

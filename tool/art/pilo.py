@@ -1,6 +1,6 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high> [frame ...]
+python pilo.py <out-dir> <hello|low|mid|high|give|cheer> [frame ...]
 """
 import math
 import sys
@@ -8,7 +8,7 @@ import sys
 import bpy
 from mathutils import Vector
 
-from scene import arc, ball, clay, clear, empty, render, ring, rod, stage, tube
+from scene import arc, ball, box, clay, clear, empty, plate, render, ring, stage, tube
 
 FRAMES = 40
 SKIN, SKIN_DARK, INK = 'FFD27A', 'F2B94B', '2B2140'
@@ -70,6 +70,14 @@ class Pilo:
         self.feet = [ball(clay(CORAL), (s * 0.42, -0.18, 0.17), (0.27, 0.36, 0.18), self.root)
                      for s in (-1, 1)]
 
+        # The day's card, as it looks on the sling, in the right hand.
+        self.card = empty((1.36, -0.62, 0.40), self.body)
+        box(clay('FFFFFF'), (0, 0, 0), (0.80, 0.09, 1.02), self.card, bevel=0.045)
+        box(clay('8E6BE0'), (0, -0.03, 0), (0.67, 0.09, 0.89), self.card, bevel=0.04)
+        points = [(r * math.sin(math.radians(36 * i)), r * math.cos(math.radians(36 * i)))
+                  for i in range(10) for r in [0.24 if i % 2 == 0 else 0.13]]
+        plate(clay('FFC93C', rough=0.3, coat=0.6), points, 0.05, self.card, (0, -0.12, 0), bevel=0.03)
+
         self.hoop = empty((0, 0, 0.95), self.root)
         ring(clay(CORAL, rough=0.3, coat=0.6), (0, 0, 0), 1.42, 0.095, self.hoop)
         self.spin = empty(parent=self.hoop)
@@ -81,7 +89,7 @@ class Pilo:
 
     def pose(self, *, squash=1.0, lift=0.0, sway=0.0, turn=0.0, blink=0.0, lids=0.0,
              happy=False, mouth='smile', arms=(20, 20), spin=0.0, hoop=0.95,
-             tilt=16.0, roll=0.0):
+             tilt=16.0, roll=0.0, card=None):
         """Angles in degrees. [squash] > 1 stretches; volume is kept."""
         self.root.location.z = lift
         wide = 1 / math.sqrt(squash)
@@ -101,6 +109,9 @@ class Pilo:
             part.hide_render = mouth != 'open'
         for side, arm, angle in zip((-1, 1), self.arms, arms):
             arm.rotation_euler = (0, math.radians(-side * angle), 0)
+        for part in self.card.children:
+            part.hide_render = card is None
+        self.card.rotation_euler = (math.radians(-8), math.radians(card or 0), math.radians(-10))
         self.hoop.location.z = hoop
         self.hoop.rotation_euler = (math.radians(tilt), math.radians(roll), 0)
         self.spin.rotation_euler.z = math.radians(spin)
@@ -127,6 +138,17 @@ def frame_pose(name, t):
                     turn=9 * math.sin(2 * math.pi * t + 0.6),
                     blink=blink_at(t, 0.3, 0.78),
                     arms=(-14 + 8 * wave, -14 + 8 * wave), spin=360 * t, roll=4 * wave)
+    if name == 'give':  # leans in, holding the card out
+        nod = math.sin(4 * math.pi * t)
+        return dict(squash=1 + 0.025 * nod, sway=5 + 3 * wave, turn=-4 + 4 * wave,
+                    blink=blink_at(t, 0.45), mouth='open', card=10 + 5 * wave,
+                    arms=(-12 + 10 * wave, 14 + 5 * wave), spin=360 * t, roll=3 * wave,
+                    lift=0.05 + 0.04 * nod, hoop=0.72)
+    if name == 'cheer':  # twirls the hoop above its head
+        hop = abs(math.sin(2 * math.pi * t))
+        return dict(squash=0.94 + 0.10 * hop, lift=0.15 * hop, sway=6 * wave, happy=True,
+                    mouth='open', arms=(62 + 8 * wave, 62 - 8 * wave), spin=720 * t,
+                    hoop=2.42 + 0.06 * hop, tilt=9, roll=6 * math.sin(2 * math.pi * t + 1))
     # high: two jumps per loop
     u = (2 * t) % 1
     if u < 0.24:  # crouch and land

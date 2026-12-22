@@ -68,6 +68,10 @@ void main() {
     }
   }
 
+  AppState stateOf(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  ).read(appStateProvider);
+
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
@@ -213,6 +217,8 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+    // Yesterday's pick is not today's answer.
+    expect(find.text('Enerjini seç'), findsOneWidget);
   });
 
   testWidgets('a wrong pick can be changed the same day', (tester) async {
@@ -234,6 +240,30 @@ void main() {
     await tap(tester, find.text('Seçimimi değiştir'));
     await tap(tester, find.byTooltip('Geri'));
     expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+  });
+
+  testWidgets('changing the pick after midnight asks about the new day', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    now = DateTime(2026, 12, 23, 0, 5); // still open, never resumed
+    await tap(tester, find.text('Seçimimi değiştir'));
+    expect(find.text('Enerjini seç'), findsOneWidget);
+  });
+
+  testWidgets('an untouched old pick does not carry over midnight', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Seçimimi değiştir'));
+    now = DateTime(2026, 12, 23, 0, 5);
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(find.text('Enerjini seç'), findsOneWidget);
+    expect(stateOf(tester).days.keys, ['2026-12-22']);
   });
 
   testWidgets('a pick after midnight belongs to the new day', (tester) async {
@@ -333,10 +363,6 @@ void main() {
     semantics.dispose();
   });
 
-  AppState stateOf(WidgetTester tester) => ProviderScope.containerOf(
-    tester.element(find.byType(MaterialApp)),
-  ).read(appStateProvider);
-
   testWidgets('no energy is chosen until the bead moves', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.text('Enerjini seç'));
@@ -395,6 +421,38 @@ void main() {
     expect(stateOf(tester).days.values.single.energy, Energy.low);
   });
 
+  testWidgets('crossing a border and back within a frame keeps the pick', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await tap(tester, find.text('Düşük'));
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(
+      hoop.centerLeft + const Offset(20, 0),
+    );
+    await finger.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await finger.moveTo(hoop.center);
+    await finger.moveTo(hoop.centerLeft + const Offset(20, 0));
+    await finger.up();
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.low);
+  });
+
+  testWidgets('Pilo cheers when touched, then calms down', (tester) async {
+    await openWithBirth(tester);
+    Finder art(String name) =>
+        find.byWidgetPredicate((w) => w is Art && w.name == name);
+    await tester.tap(art('hello'));
+    await tester.pump();
+    expect(art('cheer'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(art('hello'), findsOneWidget);
+    expect(stateOf(tester).days, isEmpty);
+  });
+
   testWidgets('VoiceOver can pick an energy without sliding', (tester) async {
     final semantics = tester.ensureSemantics();
     await openWithBirth(tester);
@@ -444,6 +502,11 @@ void main() {
     await readCard(tester, Energy.mid);
     await tap(tester, find.text('Uygun'));
     expect(find.byType(Stamp), findsOneWidget);
+    final mark = find.descendant(
+      of: find.byType(Stamp),
+      matching: find.byType(Opacity),
+    );
+    expect(tester.widget<Opacity>(mark).opacity, 1);
     await open(tester);
     expect(find.text('Yarın görüşürüz!'), findsOneWidget);
     expect(find.byType(Stamp), findsNothing);

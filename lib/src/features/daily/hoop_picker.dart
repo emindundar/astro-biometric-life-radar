@@ -41,9 +41,13 @@ class _HoopPickerState extends State<HoopPicker>
   );
   double _width = 0;
 
+  /// Ahead of [HoopPicker.value] until the next frame.
+  late Energy? _chosen = widget.value;
+
   @override
   void didUpdateWidget(HoopPicker old) {
     super.didUpdateWidget(old);
+    _chosen = widget.value;
     if (widget.value == null && old.value != null) _bead.value = 1;
   }
 
@@ -59,12 +63,15 @@ class _HoopPickerState extends State<HoopPicker>
   }
 
   void _choose(Energy energy) {
-    if (energy == widget.value) return;
+    if (energy == _chosen) return;
+    _chosen = energy;
     HapticFeedback.selectionClick();
     widget.onChanged(energy);
   }
 
-  void _settle(double stop) {
+  /// Rests on what was chosen, wherever the finger left the bead.
+  void _settle() {
+    final stop = (_chosen?.index ?? 1).toDouble();
     if (MediaQuery.disableAnimationsOf(context)) {
       _bead.value = stop;
     } else {
@@ -77,9 +84,8 @@ class _HoopPickerState extends State<HoopPicker>
   }
 
   void _tap(double x) {
-    final stop = _Hoop(_width).stopAt(x).roundToDouble();
-    _choose(Energy.values[stop.toInt()]);
-    _settle(stop);
+    _choose(Energy.values[_Hoop(_width).stopAt(x).round()]);
+    _settle();
   }
 
   @override
@@ -92,8 +98,8 @@ class _HoopPickerState extends State<HoopPicker>
         excludeFromSemantics: true,
         onTapUp: (d) => _tap(d.localPosition.dx),
         onHorizontalDragUpdate: (d) => _follow(d.localPosition.dx),
-        onHorizontalDragEnd: (_) => _settle(_bead.value.roundToDouble()),
-        onHorizontalDragCancel: () => _settle(_bead.value.roundToDouble()),
+        onHorizontalDragEnd: (_) => _settle(),
+        onHorizontalDragCancel: _settle,
         child: SizedBox(
           height: 172,
           child: Stack(
@@ -129,7 +135,7 @@ class _HoopPickerState extends State<HoopPicker>
                         '${widget.describe(energy)}',
                     onTap: () {
                       _choose(energy);
-                      _settle(energy.index.toDouble());
+                      _settle();
                     },
                     child: ExcludeSemantics(
                       child: Align(

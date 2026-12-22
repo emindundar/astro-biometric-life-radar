@@ -31,7 +31,7 @@ gelirse geri döneriz.
 
 ## Görünüm ve akış
 **Pilo**, küçük bir ay, uygulamanın yüzüdür. Belindeki çember enerjisini gösterir:
-yorgunken yere düşer, enerjikken hızla döner.
+yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü kartla uzatır.
 
 - **Tek ekran, tek iş.** Üstte ilerleme, ortada sahne, altta tek kırmızı buton.
   Beyaz buton ikinci seçenektir; öğüt sorusunda iki cevap da
