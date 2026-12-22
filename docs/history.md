@@ -61,6 +61,12 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    eski cevap, yenisi verilene kadar saklanır. Açılış ekranı telefonun ayarına uyar,
    uygulamadaki seçime değil; bunu işletim sistemi çizdiği için kabul edildi.
 
+13. **Paylaşım, hatırlatma ve yayın hazırlığı (22 Aralık 2026):** biten şekil resim
+   olarak paylaşılıyor (`share_plus`), sabah hatırlatması telefonda kuruluyor
+   (`flutter_local_notifications`); ikisi de simülatörde denendi, bildirim gerçekten geldi.
+   Uygulamaya gizlilik metni (`assets/gizlilik.txt`), Apple gizlilik bildirimi ve Türkçe
+   sistem menüleri eklendi. iPad'de hiç denenmediği için uygulama yalnızca iPhone için.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -77,7 +83,8 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 71 test geçiyor. Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda ve
+- 83 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda ve
   Android'de denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - iPhone'da kenardan kaydırarak geri dönme adım ekranlarında çalışmıyor; geri oku
@@ -86,6 +93,8 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Görseller yaklaşık 8,3 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
+- Android hiç derlenmedi: bu bilgisayarda Java yok. Bildirim paketi `compileSdk 37`
+  istiyor; ayar yazıldı ama Android Gradle eklentisiyle uyumu denenmedi.
 - Dart'ta `\b` Türkçe harfleri tanımaz; yasak kelime testi bu yüzden harfleri
   açıkça yazar.
 - `timezone` paketinde `latest.dart` bir saat dilimini içermiyor; `latest_all.dart`
@@ -108,11 +117,13 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. Paylaşım kartı: tamamlanan şekli resim olarak paylaşmak. Kullanıcı getiren o;
-   doğum bilgisi ve enerji karta varsayılan olarak girmez.
+1. Ay özeti: ay bitince o ayın enerjileri, konuları ve "uygun" bulunan öğütler tek
+   sayfada. Aboneliğin çekirdeği bu; önce ücretsiz yazılır, denemede ilgisi ölçülür.
 2. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
    isteğe bağlı, izin metni açık. İstemeyen kart seçmeye devam eder. Gerçek saat
    verisi için ücretli Apple geliştirici hesabı gerekebilir.
-3. 50-100 kişilik deneme, sonra hatırlatma ve abonelik.
-4. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
+3. Ana ekran aracı: Pilo ve günün kartı, uygulama açılmadan. Uygulama grubu gerekir.
+4. Android'i derleyip gezmek.
+5. 50-100 kişilik deneme, sonra abonelik.
+6. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
    anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.

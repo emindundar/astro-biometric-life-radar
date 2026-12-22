@@ -1,3 +1,4 @@
+import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/content.dart';
@@ -117,6 +118,12 @@ void main() {
   test('no text touches health, money, relationships ending, or certainty', () {
     for (final s in sentences) {
       expect(isBanned(s), isFalse, reason: s);
+    }
+  });
+
+  test('reminders follow the same rules', () {
+    for (final text in reminderTexts) {
+      expect(isBanned(text), isFalse, reason: text);
     }
   });
 

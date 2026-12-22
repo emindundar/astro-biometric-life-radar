@@ -6,6 +6,8 @@ import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
+import 'privacy_screen.dart';
+import 'reminder_panel.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -66,6 +68,8 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               ChartTiles(chart),
               const SizedBox(height: 24),
+              const ReminderPanel(),
+              const SizedBox(height: 12),
               const LookPicker(),
               const SizedBox(height: 24),
               PushButton.text(
@@ -94,7 +98,19 @@ class ProfileScreen extends ConsumerWidget {
                 'Zor bir dönemden geçiyorsan güvendiğin biriyle ya da bir '
                 'uzmanla konuş. Acil durumda 112\'yi ara.\n\n'
                 'Kartları yapay zekâ anlık yazmaz; hepsi önceden hazırlanmıştır. '
-                'Bilgilerin telefonundan çıkmaz.',
+                'Bilgilerin bize ya da başkasına gönderilmez.',
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyScreen(),
+                    ),
+                  ),
+                  child: const Text('Gizlilik'),
+                ),
               ),
               Align(
                 alignment: Alignment.centerLeft,

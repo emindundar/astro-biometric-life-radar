@@ -45,6 +45,10 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
+- **Paylaşım:** biten şekil hikâye boyunda bir resim olur ve telefonun kendi paylaşım
+  menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
+- **Sabah hatırlatması:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
+  denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar.
 - **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
   seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
   canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
@@ -73,15 +77,16 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
 
 ## Aşamalar
 1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.
-2. **Paylaşım kartı ve Apple Health:** tamamlanan şekil paylaşılır; uyku otomatik gelir, kullanıcı istemezse kart seçer.
+2. **Apple Health (paylaşım kartı ve hatırlatma bitti):** uyku otomatik gelir, kullanıcı istemezse kart seçer.
    Sonunda 50-100 kişilik deneme. Soru: 7 gün sonra hâlâ açıyorlar mı?
-3. **Hatırlatma ve abonelik.** Deneme iyi giderse. Abonelikte
-   geçmiş günlerin özeti olur; yapay zekâ kullanılmaz.
+3. **Ay özeti, ana ekran aracı ve abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
+   günlük kart, gökyüzü ve paylaşım. Abonelikte geçmiş günlerin özeti olur; yapay zekâ
+   kullanılmaz.
 4. **Mağaza ve lansman.** Android ile birlikte.
 
 ## Yapmayacaklarımız
 Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı.
 
 ## Yayından önce kullanıcıya düşenler
-Apple geliştirici hesabı, uygulama kimliği (`com.example.astro` değişecek),
+Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliği (`com.example.astro` değişecek),
 avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı), fiyat onayı.

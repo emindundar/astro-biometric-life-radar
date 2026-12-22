@@ -4,6 +4,8 @@ import 'dart:ui' show Tristate;
 
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/reminder.dart';
+import 'package:astro/src/features/daily/today_screen.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
@@ -12,6 +14,7 @@ import 'package:astro/src/features/daily/sling_card.dart';
 import 'package:astro/src/features/daily/stamp.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -19,8 +22,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class FakeBell implements PhoneBell {
+  bool allowed = true;
+  Object? breaks;
+  List<Morning> planned = const [];
+
+  @override
+  Future<bool> ask() async => allowed;
+
+  @override
+  Future<bool> mayRing() async => allowed;
+
+  @override
+  Future<void> plan(List<Morning> mornings) async {
+    if (breaks case final error?) throw error;
+    planned = mornings;
+  }
+}
+
 void main() {
   var now = DateTime(2026, 12, 22, 8);
+  final shared = <int>[]; // sizes of the pictures handed to the phone
+  var shareFails = false;
+  final bell = FakeBell();
 
   Future<void> open(WidgetTester tester) async {
     final prefs = await SharedPreferences.getInstance();
@@ -30,6 +54,11 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
+          bellProvider.overrideWithValue(bell),
+          shareProvider.overrideWithValue((png, _) async {
+            if (shareFails) throw PlatformException(code: 'no');
+            shared.add(png.length);
+          }),
         ],
         child: const AstroApp(),
       ),
@@ -629,6 +658,189 @@ void main() {
     expect(find.text('Çay bardağı!'), findsOneWidget);
     await tap(tester, find.byTooltip('Geri'));
     expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+  });
+
+  testWidgets('only a finished picture can be shared, and a failure is told', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await meet(tester, 8);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bakmak için dokun'));
+    expect(find.text('Şekli paylaş'), findsNothing);
+    await tap(tester, find.byTooltip('Önceki şekil'));
+
+    Future<void> share() async {
+      await tester.ensureVisible(find.text('Şekli paylaş'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Şekli paylaş'));
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      });
+      await tester.pump();
+    }
+
+    await share();
+    expect(shared.single, greaterThan(10000));
+    expect(find.textContaining('Paylaşılamadı'), findsNothing);
+    shareFails = true;
+    await share();
+    expect(find.textContaining('Paylaşılamadı'), findsOneWidget);
+  });
+
+  testWidgets('the reminder is offered once and rings from tomorrow', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    expect(find.text('Haber ver'), findsNothing); // not on the first day
+    await meet(tester, 1);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Haber ver'));
+    expect(find.text('Haber ver'), findsNothing);
+    expect(bell.planned, hasLength(14));
+    expect(bell.planned.first.at, DateTime(2026, 12, 23, 8, 30));
+    await open(tester);
+    expect(find.text('Haber ver'), findsNothing);
+
+    await tap(tester, find.byTooltip('Haritam'));
+    expect(find.text('Her gün 08:30'), findsOneWidget);
+    await tap(tester, find.byType(Switch));
+    expect(bell.planned, isEmpty);
+    expect(find.text('Her gün 08:30'), findsNothing);
+  });
+
+  testWidgets('once answered, today does not ring any more', (tester) async {
+    now = DateTime(2026, 12, 22, 7);
+    addTearDown(() => now = DateTime(2026, 12, 22, 8));
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.byType(Switch));
+    expect(bell.planned.first.at.day, 22);
+    await tap(tester, find.byTooltip('Geri'));
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(bell.planned.first.at.day, 23);
+  });
+
+  testWidgets('a reminder set by hand is not offered or reset', (tester) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await meet(tester, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Haber ver'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    await container.read(reminderProvider.notifier).turnOn(7 * 60);
+    await tester.pumpAndSettle();
+    expect(find.text('Haber ver'), findsNothing);
+    expect(container.read(reminderProvider), 7 * 60);
+  });
+
+  testWidgets('a reminder the phone has silenced does not look on', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    await container.read(reminderProvider.notifier).turnOn();
+    bell.allowed = false;
+    addTearDown(() => bell.allowed = true);
+    await tap(tester, find.byTooltip('Haritam'));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(find.textContaining('izin vermiyor'), findsOneWidget);
+  });
+
+  testWidgets('a broken bell is tried again, also after turning it off', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    ReminderNotifier reminder() => ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    ).read(reminderProvider.notifier);
+    await reminder().turnOn();
+    expect(bell.planned, isNotEmpty);
+    bell.breaks = ArgumentError('past');
+    addTearDown(() => bell.breaks = null);
+    await reminder().turnOff();
+    expect(bell.planned, isNotEmpty);
+    bell.breaks = null;
+    await reminder().plan();
+    expect(bell.planned, isEmpty);
+  });
+
+  testWidgets('a picked card nobody read still rings', (tester) async {
+    now = DateTime(2026, 12, 22, 7);
+    addTearDown(() => now = DateTime(2026, 12, 22, 8));
+    await openWithBirth(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    await container.read(reminderProvider.notifier).turnOn();
+    await container
+        .read(appStateProvider.notifier)
+        .saveDay(now, const DayEntry(Energy.low));
+    await tester.pumpAndSettle();
+    expect(bell.planned.first.at.day, 22);
+  });
+
+  testWidgets('without permission the reminder stays off and says why', (
+    tester,
+  ) async {
+    bell.allowed = false;
+    addTearDown(() => bell.allowed = true);
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.byType(Switch));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(find.textContaining('izin vermiyor'), findsOneWidget);
+  });
+
+  testWidgets('deleting everything also silences the reminder', (tester) async {
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.byType(Switch));
+    expect(bell.planned, isNotEmpty);
+    await tap(tester, find.text('Bütün bilgilerimi sil'));
+    await tap(tester, find.text('Sil'));
+    expect(bell.planned, isEmpty);
+    expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
+  });
+
+  testWidgets('the privacy text can be read in the app', (tester) async {
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tester.ensureVisible(find.text('Gizlilik'));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Gizlilik'));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hesap açmazsın'), findsOneWidget);
+    expect(find.text('Kime gönderilir?'), findsOneWidget);
+  });
+
+  // The privacy text promises it.
+  test('the released app may not reach the internet', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml');
+    expect(manifest.readAsStringSync(), isNot(contains('.INTERNET')));
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File) continue;
+      final code = file.readAsStringSync();
+      for (final word in [
+        'HttpClient',
+        'package:http',
+        'Socket',
+        '.network(',
+      ]) {
+        expect(code, isNot(contains(word)), reason: file.path);
+      }
+    }
   });
 
   testWidgets('with less motion the sky stands still at once', (tester) async {
