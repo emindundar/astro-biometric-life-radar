@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +40,50 @@ class Art extends StatelessWidget {
   );
 }
 
+/// The mascot. Touch it and it cheers for a moment.
+class Pilo extends StatefulWidget {
+  const Pilo(this.pose, {super.key, required this.size});
+
+  final String pose;
+  final double size;
+
+  @override
+  State<Pilo> createState() => _PiloState();
+}
+
+class _PiloState extends State<Pilo> {
+  Timer? _calm;
+  int _touches = 0;
+
+  void _cheer() {
+    HapticFeedback.lightImpact();
+    _calm?.cancel();
+    setState(() {
+      _touches++;
+      _calm = Timer(
+        const Duration(seconds: 2),
+        () => setState(() => _calm = null),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _calm?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    excludeFromSemantics: true, // play, nothing to miss
+    onTap: _cheer,
+    child: Bounce(
+      key: ValueKey(_touches),
+      child: Art(_calm == null ? widget.pose : 'cheer', size: widget.size),
+    ),
+  );
+}
+
 /// Grows into place. [order] staggers neighbours.
 class Pop extends StatelessWidget {
   const Pop({super.key, this.order = 0, required this.child});
@@ -60,6 +106,28 @@ class Pop extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// A short wobble when it first appears. Give it a new key to wobble again.
+class Bounce extends StatelessWidget {
+  const Bounce({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0.86, end: 1),
+    duration: Duration(
+      milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 600,
+    ),
+    curve: Curves.elasticOut,
+    builder: (_, t, child) => Transform.scale(
+      scale: t,
+      alignment: Alignment.bottomCenter,
+      child: child,
+    ),
+    child: child,
+  );
 }
 
 /// A thick button that sinks when pressed.
@@ -180,7 +248,7 @@ class PiloSays extends StatelessWidget {
       direction: large ? Axis.vertical : Axis.horizontal,
       mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
       children: [
-        Art(pose, size: 116),
+        Pilo(pose, size: 116),
         Flexible(
           flex: large ? 0 : 1,
           fit: large ? FlexFit.loose : FlexFit.tight,
