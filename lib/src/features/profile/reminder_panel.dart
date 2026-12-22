@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,28 +13,87 @@ Future<void> turnReminderOn(
   int minutes = ReminderNotifier.usual,
 ]) async {
   final messenger = ScaffoldMessenger.of(context);
-  if (await ref.read(reminderProvider.notifier).turnOn(minutes)) return;
-  messenger.showSnackBar(
-    const SnackBar(
-      content: Text(
-        'Telefonun bildirime izin vermiyor. '
-        'Ayarlar\'da Astro için bildirimleri açabilirsin.',
-      ),
-    ),
-  );
+  final allowed = await ref.read(reminderProvider.notifier).turnOn(minutes);
+  if (context.mounted) ref.invalidate(mayRingProvider);
+  if (allowed) return;
+  messenger.showSnackBar(const SnackBar(content: Text(_blocked)));
 }
 
+const _blocked =
+    'Telefonun bildirime izin vermiyor. '
+    'Ayarlar\'da Astro için bildirimleri açabilirsin.';
+
+String _clock(BuildContext context, int minutes) =>
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+      alwaysUse24HourFormat: true,
+    );
+
 /// The setting: on or off, and when.
-class ReminderPanel extends ConsumerWidget {
+class ReminderPanel extends ConsumerStatefulWidget {
   const ReminderPanel({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReminderPanel> createState() => _ReminderPanelState();
+}
+
+class _ReminderPanelState extends ConsumerState<ReminderPanel> {
+  // The user may come back from the phone's settings.
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () => ref.invalidate(mayRingProvider),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickTime(int minutes) async {
+    var picked = minutes;
+    final done = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Mood.of(context).panel,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 200,
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.time,
+                  use24hFormat: true,
+                  initialDateTime: DateTime(2000, 1, 1, 0, minutes),
+                  onDateTimeChanged: (at) => picked = at.hour * 60 + at.minute,
+                ),
+              ),
+              PushButton.text(
+                'Tamam',
+                onPressed: () => Navigator.pop(context, true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (done != true || !mounted) return;
+    await turnReminderOn(context, ref, picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final minutes = ref.watch(reminderProvider);
+    final silenced =
+        minutes != null && ref.watch(mayRingProvider).value == false;
     final mood = Mood.of(context);
-    final time = minutes == null
-        ? null
-        : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,44 +104,37 @@ class ReminderPanel extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Sabah hatırlatması',
+                    'Hatırlatma',
                     style: Theme.of(context).textTheme.titleLarge,
                     textScaler: headingScaler(context),
                   ),
                 ),
                 Switch(
-                  value: minutes != null,
+                  value: minutes != null && !silenced,
                   activeThumbColor: ink,
                   activeTrackColor: energyAccents.values.elementAt(1),
                   inactiveThumbColor: mood.text,
                   inactiveTrackColor: mood.quiet,
                   onChanged: (on) => on
-                      ? turnReminderOn(context, ref)
+                      ? turnReminderOn(
+                          context,
+                          ref,
+                          minutes ?? ReminderNotifier.usual,
+                        )
                       : ref.read(reminderProvider.notifier).turnOff(),
                 ),
               ],
             ),
           ),
-          if (time == null)
+          if (silenced)
+            const Text(_blocked)
+          else if (minutes == null)
             const Text('Kartın hazır olunca Pilo haber verir.')
           else
             TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: () async {
-                final picked = await showTimePicker(
-                  context: context,
-                  initialTime: time,
-                );
-                if (picked == null || !context.mounted) return;
-                await turnReminderOn(
-                  context,
-                  ref,
-                  picked.hour * 60 + picked.minute,
-                );
-              },
-              child: Text(
-                'Her gün ${MaterialLocalizations.of(context).formatTimeOfDay(time, alwaysUse24HourFormat: true)}',
-              ),
+              onPressed: () => _pickTime(minutes),
+              child: Text('Her gün ${_clock(context, minutes)}'),
             ),
         ],
       ),
@@ -101,7 +155,9 @@ class _ReminderOfferState extends ConsumerState<ReminderOffer> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_open) return const SizedBox.shrink();
+    if (!_open || ref.watch(reminderProvider) != null) {
+      return const SizedBox.shrink();
+    }
     return Panel(
       child: Column(
         spacing: 12,
@@ -112,8 +168,9 @@ class _ReminderOfferState extends ConsumerState<ReminderOffer> {
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const Text(
-            'Her gün 08.30. Saati "Haritam"dan değiştirebilirsin.',
+          Text(
+            'Her gün ${_clock(context, ReminderNotifier.usual)}. '
+            'Saati "Haritam"da değişir.',
             textAlign: TextAlign.center,
           ),
           PushButton.text(

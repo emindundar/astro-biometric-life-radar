@@ -98,7 +98,7 @@ class ProfileScreen extends ConsumerWidget {
                 'Zor bir dönemden geçiyorsan güvendiğin biriyle ya da bir '
                 'uzmanla konuş. Acil durumda 112\'yi ara.\n\n'
                 'Kartları yapay zekâ anlık yazmaz; hepsi önceden hazırlanmıştır. '
-                'Bilgilerin telefonundan çıkmaz.',
+                'Bilgilerin bize ya da başkasına gönderilmez.',
               ),
               Align(
                 alignment: Alignment.centerLeft,

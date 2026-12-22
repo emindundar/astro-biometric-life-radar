@@ -5,6 +5,7 @@ import 'dart:ui' show Tristate;
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/reminder.dart';
+import 'package:astro/src/features/daily/today_screen.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
@@ -23,13 +24,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeBell implements PhoneBell {
   bool allowed = true;
+  Object? breaks;
   List<Morning> planned = const [];
 
   @override
   Future<bool> ask() async => allowed;
 
   @override
-  Future<void> plan(List<Morning> mornings) async => planned = mornings;
+  Future<bool> mayRing() async => allowed;
+
+  @override
+  Future<void> plan(List<Morning> mornings) async {
+    if (breaks case final error?) throw error;
+    planned = mornings;
+  }
 }
 
 void main() {
@@ -714,6 +722,70 @@ void main() {
     await readCard(tester, Energy.mid);
     await tap(tester, find.text('Uygun'));
     expect(bell.planned.first.at.day, 23);
+  });
+
+  testWidgets('a reminder set by hand is not offered or reset', (tester) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await meet(tester, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Haber ver'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    await container.read(reminderProvider.notifier).turnOn(7 * 60);
+    await tester.pumpAndSettle();
+    expect(find.text('Haber ver'), findsNothing);
+    expect(container.read(reminderProvider), 7 * 60);
+  });
+
+  testWidgets('a reminder the phone has silenced does not look on', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    await container.read(reminderProvider.notifier).turnOn();
+    bell.allowed = false;
+    addTearDown(() => bell.allowed = true);
+    await tap(tester, find.byTooltip('Haritam'));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(find.textContaining('izin vermiyor'), findsOneWidget);
+  });
+
+  testWidgets('a broken bell is tried again, also after turning it off', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    ReminderNotifier reminder() => ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    ).read(reminderProvider.notifier);
+    await reminder().turnOn();
+    expect(bell.planned, isNotEmpty);
+    bell.breaks = ArgumentError('past');
+    addTearDown(() => bell.breaks = null);
+    await reminder().turnOff();
+    expect(bell.planned, isNotEmpty);
+    bell.breaks = null;
+    await reminder().plan();
+    expect(bell.planned, isEmpty);
+  });
+
+  testWidgets('a picked card nobody read still rings', (tester) async {
+    now = DateTime(2026, 12, 22, 7);
+    addTearDown(() => now = DateTime(2026, 12, 22, 8));
+    await openWithBirth(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    await container.read(reminderProvider.notifier).turnOn();
+    await container
+        .read(appStateProvider.notifier)
+        .saveDay(now, const DayEntry(Energy.low));
+    await tester.pumpAndSettle();
+    expect(bell.planned.first.at.day, 22);
   });
 
   testWidgets('without permission the reminder stays off and says why', (
