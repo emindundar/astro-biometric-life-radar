@@ -5,6 +5,9 @@ import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../profile/profile_screen.dart';
 import 'daily_card.dart';
+import 'hoop_picker.dart';
+import 'sling_card.dart';
+import 'stamp.dart';
 
 /// Asks how the body feels, opens the card in three steps, then rests on a
 /// summary until tomorrow.
@@ -26,6 +29,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       setState(() {
         _today = now;
         _changing = false;
+        _picked = null;
+        _justAnswered = false;
         _step = 0;
       });
     },
@@ -46,8 +51,22 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   /// The user wants to pick again; the old answer stays until they do.
   bool _changing = false;
 
+  /// Where the bead stands; null until the user moves it.
+  Energy? _picked;
+
   /// Which part of the card is open: energy, sky, advice.
   int _step = 0;
+
+  /// The stamp falls once, right after the answer; not when the app reopens.
+  bool _justAnswered = false;
+
+  final _sling = GlobalKey<SlingCardState>();
+
+  void _pickAgain(Energy energy) => setState(() {
+    _picked = energy;
+    _justAnswered = false;
+    _changing = true;
+  });
 
   void _save(DayEntry entry) {
     _changing = false;
@@ -83,62 +102,79 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Widget _question(BuildContext context, bool answered) {
     final text = Theme.of(context).textTheme;
+    final picked = _picked;
+    final today = {for (final a in archetypesFor(_today)) a.energy: a};
+    final archetype = today[picked];
     return StepScreen(
       step: 'question',
-      color: skyBlue,
+      color: picked == null ? skyBlue : energyColors[picked]!,
       title: _date,
       onBack: answered ? () => setState(() => _changing = false) : null,
       trailing: _profileButton,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
         children: [
           Semantics(
             header: true,
             child: Text(
-              'Bugün hangisi sana yakın?',
+              'Bugün enerjin nasıl?',
               textAlign: TextAlign.center,
               style: text.headlineMedium,
             ),
           ),
-          const Text(
-            'Seçimin enerjini anlatır, kartın ona göre hazırlanır.',
-            textAlign: TextAlign.center,
+          Center(
+            child: Bounce(
+              key: ValueKey(picked),
+              child: Art(picked?.name ?? 'hello', size: _sceneSize),
+            ),
           ),
-          for (final (i, archetype) in archetypesFor(_today).indexed)
-            Pop(
-              order: i + 1,
-              child: PushButton(
-                color: energyColors[archetype.energy]!,
-                onPressed: () {
+          Semantics(
+            liveRegion: true,
+            child: Column(
+              children: [
+                Text(
+                  archetype?.name ?? 'Çemberi sen çevir',
+                  textAlign: TextAlign.center,
+                  style: text.headlineSmall,
+                ),
+                Text(
+                  archetype?.meaning ??
+                      'Boncuğu kaydır, kartın ona göre gelsin.',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          HoopPicker(
+            value: picked,
+            describe: (energy) =>
+                '${today[energy]!.name}: ${today[energy]!.meaning}',
+            onChanged: (energy) => setState(() => _picked = energy),
+          ),
+        ],
+      ),
+      actions: [
+        PushButton.text(
+          picked == null ? 'Enerjini seç' : 'Kartımı hazırla',
+          onPressed: picked == null
+              ? null
+              : () {
                   _today = ref.read(
                     clockProvider,
                   )(); // midnight may have passed
                   _step = 0;
-                  _save(DayEntry(archetype.energy));
+                  _save(DayEntry(picked));
                 },
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    Art(archetype.energy.name, size: 112),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(archetype.name, style: text.titleLarge),
-                          Text(archetype.meaning, style: text.bodyLarge),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(height: 4),
-        ],
-      ),
+        ),
+      ],
     );
   }
+
+  /// Pilo shares the screen with something to touch, so it gives way on
+  /// small phones.
+  double get _sceneSize =>
+      (MediaQuery.sizeOf(context).height * 0.27).clamp(150, 240);
 
   Widget _cardStep(BuildContext context, DailyCard card, Energy energy) {
     final text = Theme.of(context).textTheme;
@@ -159,19 +195,38 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Text(detail, textAlign: TextAlign.center, style: text.titleMedium),
       ],
     );
-    void answer(bool matched) => _save(DayEntry(energy, matched));
+    void answer(bool matched) {
+      _justAnswered = true;
+      _save(DayEntry(energy, matched));
+    }
 
     final (body, actions) = switch (_step) {
       0 => (
-        scene(
-          energy.name,
-          card.headline,
-          'Bugünün temposu belli. Sırada günün konusu var.',
+        Column(
+          children: [
+            Art(energy.name, size: _sceneSize),
+            Semantics(
+              header: true,
+              child: Text(
+                card.headline,
+                textAlign: TextAlign.center,
+                style: text.displaySmall,
+                textScaler: headingScaler(context),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Günün kartı sapanda. Çek ve bırak!',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            SlingCard(key: _sling, onOpen: () => setState(() => _step = 1)),
+          ],
         ),
         [
           PushButton.text(
             'Günün konusunu aç',
-            onPressed: () => setState(() => _step = 1),
+            onPressed: () => _sling.currentState!.launch(),
           ),
         ],
       ),
@@ -231,7 +286,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       color: energyColors[energy]!,
       progress: (_step + 1) / 4,
       decor: _step < 2,
-      onBack: () => setState(() => _step == 0 ? _changing = true : _step--),
+      onBack: () => _step == 0 ? _pickAgain(energy) : setState(() => _step--),
       body: body,
       actions: actions,
     );
@@ -261,7 +316,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           Pop(
             order: 1,
-            child: _Week(today: _today, days: days),
+            child: _Week(today: _today, days: days, stamp: _justAnswered),
           ),
           Pop(
             order: 2,
@@ -282,7 +337,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             ),
           ),
           TextButton(
-            onPressed: () => setState(() => _changing = true),
+            onPressed: () => _pickAgain(entry.energy),
             child: const Text('Seçimimi değiştir'),
           ),
         ],
@@ -293,10 +348,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
 /// The days of this week that have a card. Missed days are never pointed out.
 class _Week extends StatelessWidget {
-  const _Week({required this.today, required this.days});
+  const _Week({required this.today, required this.days, required this.stamp});
 
   final DateTime today;
   final Map<String, DayEntry> days;
+
+  /// Whether today's mark falls into place now.
+  final bool stamp;
 
   @override
   Widget build(BuildContext context) {
@@ -341,16 +399,32 @@ class _Week extends StatelessWidget {
     );
   }
 
-  Widget _dot(Energy? energy, bool isToday) => Container(
+  Widget _dot(Energy? energy, bool isToday) {
+    final mark = _circle(
+      energyColors[energy] ?? const Color(0xFFEFEBF4),
+      ring: isToday,
+      child: energy == null
+          ? null
+          : const Icon(Icons.check_rounded, size: 22, color: ink),
+    );
+    if (!isToday || !stamp) return mark;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        _circle(const Color(0xFFEFEBF4), ring: true),
+        Stamp(child: mark),
+      ],
+    );
+  }
+
+  Widget _circle(Color color, {required bool ring, Widget? child}) => Container(
     width: 34,
     height: 34,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: energyColors[energy] ?? const Color(0xFFEFEBF4),
-      border: isToday ? Border.all(color: ink, width: 3) : null,
+      color: color,
+      border: ring ? Border.all(color: ink, width: 3) : null,
     ),
-    child: energy == null
-        ? null
-        : const Icon(Icons.check_rounded, size: 22, color: ink),
+    child: child,
   );
 }

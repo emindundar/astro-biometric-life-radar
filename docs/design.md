@@ -33,6 +33,9 @@ yorgunken yere düşer, enerjikken hızla döner.
 - **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özetten sonra yapılacak
   iş yoktur; uygulama "yarın görüşürüz" der.
 - **Varsayılan değer cevap sayılmaz:** tarih ve saat seçilmeden devam edilemez.
+- **Dokunulan şey tepki verir.** Enerji, Pilo'nun çemberindeki boncuk kaydırılarak
+  seçilir; günün kartı sapan gibi çekilip bırakılır; cevap verilince haftaya damga
+  iner. Hepsi düz dokunuşla, VoiceOver ile ve "Hareketi azalt" açıkken de çalışır.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`,
   `pack.py`, `icon.py`) ve hazır animasyon olarak pakete girer. Telefonda 3B motor
@@ -44,6 +47,15 @@ yorgunken yere düşer, enerjikken hızla döner.
   kat, büyük başlıklar 1,5 kat büyür; hiçbir kelime ortadan bölünmez.
 
 Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri alındı.
+
+## Kullanıcı ne yaşar?
+- **İlk gün:** Pilo karşılar, doğum bilgisi alınır, hemen ilk kart açılır.
+- **Her sabah (20 saniye):** boncuğu kaydır, kartı fırlat, öğüdü oku, cevap ver,
+  damga insin. Seçimler her gün aynı yerde, isimler ve konu değişir.
+- **Aynı gün yeniden açınca:** özet durur; damga yeniden inmez, iş çıkmaz.
+- **Birkaç gün gelmeyince:** hiçbir şey sorulmaz, suçlanmaz; o günün kartı bekler.
+- **Bir ay sonra:** Ay başa döner. Metinler tekrar etmeye başlar, bu yüzden
+  denemeden önce içerik büyütülmelidir.
 
 ## Aşamalar
 1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.

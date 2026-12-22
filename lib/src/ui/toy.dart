@@ -62,6 +62,28 @@ class Pop extends StatelessWidget {
   }
 }
 
+/// A short wobble when it first appears. Give it a new key to wobble again.
+class Bounce extends StatelessWidget {
+  const Bounce({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0.86, end: 1),
+    duration: Duration(
+      milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 600,
+    ),
+    curve: Curves.elasticOut,
+    builder: (_, t, child) => Transform.scale(
+      scale: t,
+      alignment: Alignment.bottomCenter,
+      child: child,
+    ),
+    child: child,
+  );
+}
+
 /// A thick button that sinks when pressed.
 class PushButton extends StatefulWidget {
   const PushButton({

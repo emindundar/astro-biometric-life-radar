@@ -85,7 +85,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Her sabah bir kart seç, gününe küçük bir öğüt al. 20 saniye sürer.',
+          'Her sabah enerjini seç, gününe küçük bir öğüt al. 20 saniye sürer.',
           textAlign: TextAlign.center,
         ),
       ],

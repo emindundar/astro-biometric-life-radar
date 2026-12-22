@@ -1,11 +1,15 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'dart:ui' show Tristate;
 
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
+import 'package:astro/src/features/daily/hoop_picker.dart';
+import 'package:astro/src/features/daily/sling_card.dart';
+import 'package:astro/src/features/daily/stamp.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/ui/toy.dart';
@@ -66,8 +70,8 @@ void main() {
 
   /// From the question to the end of the day's card.
   Future<void> readCard(WidgetTester tester, Energy energy) async {
-    final pick = archetypesFor(now).firstWhere((a) => a.energy == energy);
-    await tap(tester, find.text(pick.name));
+    await tap(tester, find.text(energyLabels[energy]!));
+    await tap(tester, find.text('Kartımı hazırla'));
     await tap(tester, find.text('Günün konusunu aç'));
     await tap(tester, find.text('Öğüdümü göster'));
   }
@@ -91,7 +95,7 @@ void main() {
     await tap(tester, find.text('İstanbul'));
     expect(find.text('Oğlak'), findsOneWidget); // sun sign
     await tap(tester, find.text('İlk kartıma geç'));
-    expect(find.text('Bugün hangisi sana yakın?'), findsOneWidget);
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
   });
 
   testWidgets('an unknown birth time is never replaced by a made-up one', (
@@ -194,7 +198,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(s);
     }
     await tester.pumpAndSettle();
-    expect(find.text('Bugün hangisi sana yakın?'), findsOneWidget);
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
   });
 
   testWidgets('a wrong pick can be changed the same day', (tester) async {
@@ -220,9 +224,9 @@ void main() {
 
   testWidgets('a pick after midnight belongs to the new day', (tester) async {
     await openWithBirth(tester);
-    final pick = archetypesFor(now).first.name;
+    await tap(tester, find.text('Düşük'));
     now = DateTime(2026, 12, 23, 0, 5);
-    await tap(tester, find.text(pick));
+    await tap(tester, find.text('Kartımı hazırla'));
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),
     );
@@ -298,8 +302,9 @@ void main() {
     await tap(tester, find.text('İlk kartıma geç'));
     await check();
     for (final energy in Energy.values) {
-      final pick = archetypesFor(now).firstWhere((a) => a.energy == energy);
-      await tap(tester, find.text(pick.name));
+      await tap(tester, find.text(energyLabels[energy]!));
+      await check();
+      await tap(tester, find.text('Kartımı hazırla'));
       await check();
       await tap(tester, find.text('Günün konusunu aç'));
       await check();
@@ -312,6 +317,111 @@ void main() {
     await tap(tester, find.byTooltip('Haritam'));
     await check();
     semantics.dispose();
+  });
+
+  AppState stateOf(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  ).read(appStateProvider);
+
+  testWidgets('no energy is chosen until the bead moves', (tester) async {
+    await openWithBirth(tester);
+    await tap(tester, find.text('Enerjini seç'));
+    expect(stateOf(tester).days, isEmpty);
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+  });
+
+  testWidgets('sliding the bead picks what it passes, and only the button '
+      'saves it', (tester) async {
+    await openWithBirth(tester);
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveTo(hoop.centerRight - const Offset(10, 0));
+    await tester.pump();
+    final offered = {for (final a in archetypesFor(now)) a.energy: a.name};
+    expect(find.text(offered[Energy.high]!), findsOneWidget);
+    await finger.moveTo(hoop.centerLeft + const Offset(10, 0));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(find.text(offered[Energy.low]!), findsOneWidget);
+    expect(stateOf(tester).days, isEmpty);
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.low);
+  });
+
+  testWidgets('VoiceOver can pick an energy without sliding', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openWithBirth(tester);
+    final high = find.semantics.byLabel(RegExp('^Yüksek enerji'));
+    tester.semantics.tap(high);
+    await tester.pumpAndSettle();
+    expect(high.evaluate().single.flagsCollection.isSelected, Tristate.isTrue);
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.high);
+    semantics.dispose();
+  });
+
+  testWidgets('changing the pick starts from the old one', (tester) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.high);
+  });
+
+  testWidgets('the card flies only when pulled far enough', (tester) async {
+    await openWithBirth(tester);
+    await tap(tester, find.text('Orta'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    final card = find.descendant(
+      of: find.byType(SlingCard),
+      matching: find.byType(GestureDetector),
+    );
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.drag(card, const Offset(0, 40));
+    await tester.pumpAndSettle();
+    expect(find.byType(SlingCard), findsOneWidget);
+    await tester.drag(card, const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Günün konusu:'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+    await tap(tester, card); // a plain tap is enough too
+    expect(find.textContaining('Günün konusu:'), findsOneWidget);
+  });
+
+  testWidgets('the stamp falls after the answer, not when the app reopens', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(find.byType(Stamp), findsOneWidget);
+    await open(tester);
+    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+    expect(find.byType(Stamp), findsNothing);
+  });
+
+  testWidgets('with less motion nothing moves and everything works', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await openWithBirth(tester);
+    await tap(tester, find.text('Yüksek'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    await tester.tap(find.text('Günün konusunu aç'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('Günün konusu:'), findsOneWidget);
+    await tap(tester, find.text('Öğüdümü göster'));
+    await tester.tap(find.text('Uygun'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(Stamp), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
   });
 
   // Found on the iPhone 17 simulator, 22 December 2026.
@@ -481,8 +591,9 @@ void main() {
       final energy = Energy.values[day % 3];
       await open(tester);
       check();
-      final pick = archetypesFor(now).firstWhere((a) => a.energy == energy);
-      await tap(tester, find.text(pick.name));
+      await tap(tester, find.text(energyLabels[energy]!));
+      check();
+      await tap(tester, find.text('Kartımı hazırla'));
       check();
       await tap(tester, find.text('Günün konusunu aç'));
       check();
