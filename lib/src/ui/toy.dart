@@ -309,6 +309,31 @@ class PiloSays extends StatelessWidget {
   }
 }
 
+/// The iPhone's swipe from the left edge, for going back one step.
+class BackSwipe extends StatefulWidget {
+  const BackSwipe(this.onBack, {super.key});
+
+  final VoidCallback onBack;
+
+  @override
+  State<BackSwipe> createState() => _BackSwipeState();
+}
+
+class _BackSwipeState extends State<BackSwipe> {
+  double _way = 0;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    excludeFromSemantics: true, // the back arrow is there for VoiceOver
+    onHorizontalDragStart: (_) => _way = 0,
+    onHorizontalDragUpdate: (d) => _way += d.primaryDelta!,
+    onHorizontalDragEnd: (d) {
+      if (_way > 80 || d.primaryVelocity! > 700) widget.onBack();
+    },
+  );
+}
+
 /// One screen, one job: progress on top, the answer at the thumb.
 class StepScreen extends StatelessWidget {
   const StepScreen({
@@ -449,6 +474,15 @@ class StepScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // A step is not a page, so the iPhone's own swipe is off.
+                  if (onBack != null && theme.platform == TargetPlatform.iOS)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 20,
+                      child: BackSwipe(onBack!),
+                    ),
                 ],
               ),
             ),
