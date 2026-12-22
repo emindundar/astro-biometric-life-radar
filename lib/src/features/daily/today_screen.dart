@@ -8,6 +8,7 @@ import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
 import '../month/month.dart';
 import '../month/month_screen.dart';
+import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
 import '../sky/sky_screen.dart';
@@ -33,9 +34,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
       if (_dayChanged) {
-        // A page left open last night must not hide the new card.
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        // A page left open last night must not hide the new card, but what the
+        // user is typing or choosing stays.
+        Navigator.of(context).popUntil(
+          (route) =>
+              route.isFirst ||
+              route is PopupRoute ||
+              route.settings.name == BirthScreen.route,
+        );
         _startDay();
+      } else {
+        // The full moon goes by the hour as well.
+        setState(() => _today = ref.read(clockProvider)());
       }
       ref.read(reminderProvider.notifier).plan();
     },
@@ -142,12 +152,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
     // Paper falls when a special day opens and once more when it is done.
+    final day = _today.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
     final burst = !(_occasion?.isParty ?? false)
         ? 0
         : _justAnswered
-        ? 2
+        ? day * 2 + 1
         : state.days[dayKey(_today)]?.matched == null
-        ? 1
+        ? day * 2
         : 0;
     return Confetti(burst: burst, child: _screen(state, chart));
   }
@@ -198,7 +209,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       child: Column(
         children: [
           Text(
-            archetype?.name ?? special?.title ?? 'Çemberi sen çevir',
+            archetype?.name ??
+                (bigText ? null : special?.title) ??
+                'Çemberi sen çevir',
             textAlign: TextAlign.center,
             style: text.headlineSmall,
             textScaler: headingScaler(context),
@@ -229,7 +242,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Semantics(
             header: true,
             child: Text(
-              'Bugün enerjin nasıl?',
+              // Down by the hoop, big text would push it off the screen.
+              bigText && picked == null && special != null
+                  ? special.title
+                  : 'Bugün enerjin nasıl?',
               textAlign: TextAlign.center,
               style: text.headlineMedium,
               textScaler: headingScaler(context),

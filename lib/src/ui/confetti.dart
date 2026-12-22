@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'toy.dart';
 
-/// A shower of paper over [child] whenever [burst] changes to something other
-/// than 0. Nothing falls when the phone asks for less motion.
+/// A shower of paper over [child] whenever [burst] grows past the last one, so
+/// the same reason never drops it twice. Nothing falls when the phone asks for less motion.
 class Confetti extends StatefulWidget {
   const Confetti({super.key, required this.burst, required this.child});
 
@@ -26,17 +26,22 @@ class _ConfettiState extends State<Confetti>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_time.isDismissed) _fall();
+    _fall();
   }
 
   @override
   void didUpdateWidget(Confetti old) {
     super.didUpdateWidget(old);
-    if (widget.burst != old.burst) _fall();
+    _fall();
   }
 
+  int _last = 0;
+
   void _fall() {
-    if (widget.burst == 0 || MediaQuery.disableAnimationsOf(context)) return;
+    if (widget.burst <= _last || MediaQuery.disableAnimationsOf(context)) {
+      return;
+    }
+    _last = widget.burst;
     _time.forward(from: 0);
   }
 

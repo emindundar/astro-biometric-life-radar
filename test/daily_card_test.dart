@@ -3,6 +3,7 @@ import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/content.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
+import 'package:astro/src/features/daily/occasion.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final chart = NatalChart(
@@ -121,8 +122,15 @@ void main() {
     }
   });
 
-  test('reminders follow the same rules', () {
-    for (final text in reminderTexts) {
+  test('reminders and special days follow the same rules', () {
+    for (final text in [
+      ...reminderTexts,
+      for (final day in Occasion.values) ...[
+        day.title,
+        day.words,
+        day.reminder,
+      ],
+    ]) {
       expect(isBanned(text), isFalse, reason: text);
     }
   });

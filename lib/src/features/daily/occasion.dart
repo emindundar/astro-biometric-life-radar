@@ -7,7 +7,8 @@ enum Occasion {
     pose: 'party',
     title: 'İyi ki doğdun!',
     words: 'Boncuğu kaydır, doğum günü kartın gelsin.',
-    reminder: 'İyi ki doğdun! Pilo şapkasını taktı bile.',
+    // The lock screen is seen by others, so it does not tell why.
+    reminder: 'Pilo bugün şapkasını taktı. Kartın hazır.',
   ),
   newYear(
     pose: 'party',
@@ -18,7 +19,7 @@ enum Occasion {
   fullMoon(
     pose: 'gaze',
     title: 'Bu gece dolunay',
-    words: 'Boncuğu kaydır, akşam da göğe bak.',
+    words: 'Boncuğu kaydır, gece göğe de bak.',
     reminder: 'Bu gece dolunay. Günün kartı da hazır.',
   );
 
@@ -45,9 +46,11 @@ Occasion? occasionOf(DateTime day, DateTime bornOn) {
     return Occasion.birthday;
   }
   if (day.month == 1 && day.day == 1) return Occasion.newYear;
-  // From noon to noon, so that it names the night and not the date.
-  final noon = DateTime(day.year, day.month, day.day, 12);
-  final next = DateTime(day.year, day.month, day.day + 1, 12);
+  // From noon to noon, so that it names the night and not the date; before
+  // dawn it is still the night of yesterday.
+  final evening = day.hour < 5 ? day.day - 1 : day.day;
+  final noon = DateTime(day.year, day.month, evening, 12);
+  final next = DateTime(day.year, day.month, evening + 1, 12);
   return _pastFull(noon) > 180 && _pastFull(next) < 180
       ? Occasion.fullMoon
       : null;

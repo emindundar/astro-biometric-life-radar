@@ -15,6 +15,8 @@ import 'package:astro/src/features/daily/stamp.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
+import 'package:astro/src/features/profile/birth_screen.dart';
+import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -858,6 +860,76 @@ void main() {
     expect(pose('party'), findsNothing);
   });
 
+  void comeBack(WidgetTester tester) {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+  }
+
+  testWidgets('midnight does not throw away what the user is typing', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.byType(Switch));
+    await tap(tester, find.textContaining('Her gün'));
+    now = DateTime(2026, 12, 23, 0, 2);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Doğum bilgimi düzelt'));
+    now = DateTime(2026, 12, 24, 0, 2);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(BirthScreen), findsOneWidget);
+  });
+
+  testWidgets('with big text a special day is named without scrolling', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    now = DateTime(2027, 1, 1, 8);
+    await open(tester);
+    expect(
+      tester.getBottomLeft(find.text('Mutlu yıllar!')).dy,
+      lessThan(tester.getTopLeft(find.byType(PushButton)).dy),
+    );
+  });
+
+  testWidgets('paper falls once for each reason', (tester) async {
+    Future<bool> falls(int burst) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Confetti(burst: burst, child: const SizedBox()),
+        ),
+      );
+      await tester.pump();
+      final falling = tester.hasRunningAnimations;
+      await tester.pumpAndSettle();
+      return falling;
+    }
+
+    expect(await falls(1), isTrue);
+    expect(await falls(2), isTrue);
+    expect(await falls(0), isFalse); // picking again
+    expect(await falls(2), isFalse); // and answering again
+    expect(await falls(3), isTrue); // the next day
+  });
+
   testWidgets('a new day opens on its card, not on a page left open', (
     tester,
   ) async {
@@ -865,24 +937,11 @@ void main() {
     await readCard(tester, Energy.low);
     await tap(tester, find.text('Uygun'));
     await tap(tester, find.text('Bu ayın özeti'));
-    void comeBack() {
-      for (final state in [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(state);
-      }
-    }
-
-    comeBack();
+    comeBack(tester);
     await tester.pumpAndSettle();
     expect(find.text('Ay özeti'), findsOneWidget); // the same day stays put
     now = DateTime(2026, 12, 23, 8);
-    comeBack();
+    comeBack(tester);
     await tester.pumpAndSettle();
     expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
   });
@@ -893,7 +952,7 @@ void main() {
       await openWithBirth(tester);
       await tap(tester, find.byTooltip('Haritam'));
       await tap(tester, find.byType(Switch));
-      final note = find.textContaining('geciktirebilir');
+      final note = find.textContaining('bir saate kadar geciktirebilir');
       expect(
         note,
         debugDefaultTargetPlatformOverride == TargetPlatform.android
