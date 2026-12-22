@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/core/app_state.dart';
+import 'src/core/home_widget.dart';
 import 'src/core/reminder.dart';
 import 'src/features/daily/today_screen.dart';
 import 'src/features/profile/birth_screen.dart';
@@ -37,6 +38,7 @@ class AstroApp extends ConsumerWidget {
       appStateProvider.select((state) => state.birth != null),
     );
     ref.watch(reminderProvider.notifier); // awake, so it hears every answer
+    ref.watch(widgetSyncProvider);
     return MaterialApp(
       title: 'Astro',
       debugShowCheckedModeBanner: false,
