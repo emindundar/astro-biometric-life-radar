@@ -126,11 +126,11 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
-   isteğe bağlı, izin metni açık. İstemeyen kart seçmeye devam eder. Gerçek saat
-   verisi için ücretli Apple geliştirici hesabı gerekebilir.
-2. Ana ekran aracı: Pilo ve günün kartı, uygulama açılmadan. Uygulama grubu gerekir.
-3. Android'i bir telefonda ya da emülatörde gezmek.
-4. 50-100 kişilik deneme, sonra abonelik.
-5. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
+1. Ana ekran aracı: Pilo ve günün kartı, uygulama açılmadan. İki platformda da yerel
+   kod ister; iPhone'da uygulama grubu gerekir.
+2. 50-100 kişilik deneme, sonra abonelik.
+3. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
+   `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
+   geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
+4. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
    anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.

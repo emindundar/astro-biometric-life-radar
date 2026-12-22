@@ -26,3 +26,6 @@ jobs:
       - run: echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --release
+      # To open it in an emulator on a computer without Java.
+      - uses: actions/upload-artifact@v4
+        with: {name: apk, path: build/app/outputs/flutter-apk/app-release.apk, retention-days: 3}
