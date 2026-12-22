@@ -27,13 +27,17 @@ class DailyCard {
     // Local noon, so the card is the same all day.
     final noon = DateTime(day.year, day.month, day.day, 12).toUtc();
     final house = chart.houseOf(moonLongitude(noon));
-    final variant = _dayNumber(day) % 2;
+    // The moon is back in a house after 27 or 28 days. Counting days through six
+    // advices then lands on the other half: most return after two months.
+    final number = _dayNumber(day);
+    final skies = skyTexts[house - 1];
+    final advices = adviceTexts[house - 1][energy.index];
     return DailyCard._(
       house,
       energy.headline,
       topics[house - 1],
-      'Ay bugün haritanın $house. evinde. ${skyTexts[house - 1][variant]}',
-      adviceTexts[house - 1][energy.index][variant],
+      'Ay bugün haritanın $house. evinde. ${skies[number % skies.length]}',
+      advices[number % advices.length],
     );
   }
 

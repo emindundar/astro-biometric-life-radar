@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../profile/profile_screen.dart';
+import '../sky/sky_screen.dart';
 import 'daily_card.dart';
 import 'hoop_picker.dart';
 import 'sling_card.dart';
@@ -42,7 +43,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Pilo must not blink out while a new pose loads.
-    for (final pose in ['hello', 'low', 'mid', 'high', 'give', 'cheer']) {
+    for (final pose in [
+      'hello',
+      'low',
+      'mid',
+      'high',
+      'give',
+      'cheer',
+      'gaze',
+    ]) {
       precacheImage(AssetImage('assets/art/$pose.webp'), context);
     }
   }
@@ -340,8 +349,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             order: 1,
             child: _Week(today: _today, days: days, stamp: _justAnswered),
           ),
+          Pop(order: 2, child: SkyPanel(days: days)),
           Pop(
-            order: 2,
+            order: 3,
             child: Panel(
               child: Column(
                 spacing: 8,

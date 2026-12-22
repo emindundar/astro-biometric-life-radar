@@ -533,6 +533,87 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
+  Future<void> meet(WidgetTester tester, int days) async {
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appStateProvider.notifier);
+    for (var i = 1; i <= days; i++) {
+      await notifier.saveDay(
+        DateTime(now.year, now.month, now.day - i),
+        const DayEntry(Energy.mid, true),
+      );
+    }
+  }
+
+  testWidgets(
+    'an answer puts a star in the sky and touching it tells its day',
+    (tester) async {
+      await openWithBirth(tester);
+      await readCard(tester, Energy.high);
+      await tap(tester, find.text('Uygun'));
+      await tap(tester, find.text('Bakmak için dokun'));
+      expect(find.textContaining('6 yıldız var'), findsOneWidget);
+      expect(find.textContaining('Çay bardağı'), findsNothing); // a surprise
+      await tap(tester, find.bySemanticsLabel(RegExp('22 Ara.*Harekete geç')));
+      expect(
+        find.textContaining('Harekete geç. Günün konusu:'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('the seventh star names the picture, older ones can be seen', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await meet(tester, 13);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Bana göre değil'));
+    expect(find.text('Bir şekil tamamlandı!'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bakmak için dokun'));
+    await tester.tap(find.text('Bakmak için dokun'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Kedi!'), findsNothing); // not before it is drawn
+    await tester.pumpAndSettle();
+    expect(find.text('Kedi!'), findsOneWidget);
+    await tap(tester, find.byTooltip('Önceki şekil'));
+    expect(find.text('Çay bardağı!'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+  });
+
+  testWidgets('with less motion the sky stands still at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await openWithBirth(tester);
+    await meet(tester, 6);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bakmak için dokun'));
+    expect(find.text('Çay bardağı!'), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('the sky fits a small phone with the largest text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.75;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await loadFonts(tester);
+    await openWithBirth(tester);
+    await meet(tester, 13);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bakmak için dokun'));
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Kedi!'));
+  });
+
   // Found on the iPhone 17 simulator, 22 December 2026.
 
   Future<void> openCities(WidgetTester tester) async {
