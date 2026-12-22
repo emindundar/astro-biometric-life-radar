@@ -105,6 +105,25 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final picked = _picked;
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final archetype = today[picked];
+    // With big text the hoop comes first: it must be seen without scrolling.
+    final bigText = _textScale >= 1.3;
+    final words = Semantics(
+      liveRegion: true,
+      child: Column(
+        children: [
+          Text(
+            archetype?.name ?? 'Çemberi sen çevir',
+            textAlign: TextAlign.center,
+            style: text.headlineSmall,
+            textScaler: headingScaler(context),
+          ),
+          Text(
+            archetype?.meaning ?? 'Boncuğu kaydır, kartın ona göre gelsin.',
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
     return StepScreen(
       step: 'question',
       color: picked == null ? skyBlue : energyColors[picked]!,
@@ -120,6 +139,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               'Bugün enerjin nasıl?',
               textAlign: TextAlign.center,
               style: text.headlineMedium,
+              textScaler: headingScaler(context),
             ),
           ),
           Center(
@@ -128,30 +148,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               child: Art(picked?.name ?? 'hello', size: _sceneSize),
             ),
           ),
-          Semantics(
-            liveRegion: true,
-            child: Column(
-              children: [
-                Text(
-                  archetype?.name ?? 'Çemberi sen çevir',
-                  textAlign: TextAlign.center,
-                  style: text.headlineSmall,
-                ),
-                Text(
-                  archetype?.meaning ??
-                      'Boncuğu kaydır, kartın ona göre gelsin.',
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
+          if (!bigText) ...[words, const SizedBox(height: 8)],
           HoopPicker(
             value: picked,
             describe: (energy) =>
                 '${today[energy]!.name}: ${today[energy]!.meaning}',
             onChanged: (energy) => setState(() => _picked = energy),
           ),
+          if (bigText) words,
         ],
       ),
       actions: [
@@ -172,9 +176,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   /// Pilo shares the screen with something to touch, so it gives way on
-  /// small phones.
+  /// small phones and to large text.
   double get _sceneSize =>
-      (MediaQuery.sizeOf(context).height * 0.27).clamp(150, 240);
+      (MediaQuery.sizeOf(context).height * 0.27 / _textScale).clamp(110, 240);
+
+  double get _textScale => MediaQuery.textScalerOf(context).scale(10) / 10;
 
   Widget _cardStep(BuildContext context, DailyCard card, Energy energy) {
     final text = Theme.of(context).textTheme;

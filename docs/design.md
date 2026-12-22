@@ -7,6 +7,12 @@ Telefonda her sabah açılan, 20 saniyelik günlük kart. İlk hedef: Türkiye'd
 **Ana kural: beden karar verir, gökyüzü anlatır.** Enerji başlığı ve öğüdü seçer;
 Ay'ın kullanıcının haritasında bulunduğu ev konuyu seçer.
 
+**Asıl hedef: keyif.** Bu bir ihtiyaç uygulaması değil; insan canı istediği için
+açar, sevdiği için öder. Kolaylık, işe yararlık ve güzellik özellik sayısından önce
+gelir. Her ekran bir oyun gibi düşünülür: Pilo canlıdır, dokunulan şey karşılık
+verir, animasyon ustaca ve kısadır. Yeni iş şu soruyu geçmeli: "Bunu görünce
+gülümser mi, yarın yine açar mı?"
+
 ## Kararlar
 | Konu | Karar | Neden | Elenen yollar |
 |---|---|---|---|

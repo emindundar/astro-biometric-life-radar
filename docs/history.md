@@ -1,7 +1,7 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 22 Aralık 2026. Çalışma dalı `claude/friendly-cori-i4c5k6`;
-`main` hâlâ Ocak 2026'daki eski hâlinde, PR açılmadı.
+Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
+2026'daki eski hâlinde. Birleştirmek için kullanıcının onayı gerekir.
 
 ## Kullanıcının istedikleri
 - Telefonda her gün açılan bir "uygulama arkadaşı". Akıllı saat varsa veri oradan
@@ -16,6 +16,9 @@ Son güncelleme: 22 Aralık 2026. Çalışma dalı `claude/friendly-cori-i4c5k6`
   görsel ve animasyon, Duolingo gibi basit ve yönlendiren bir akış istendi.
 - Beğendiği tarz (kopyalanmayacak): dokunulan şeyin fiziksel tepki vermesi. Örnek:
   yanlış kodda domino gibi devrilen kutular, sapan gibi gerilen şifre alanı.
+
+- Pilo ve bugünkü görünüm çok beğenildi (22 Aralık 2026). Asıl hedef keyif: görsel ve
+  animasyonda usta bir 3B sanatçısı ve oyun tasarımcısı gibi çalışılması istendi.
 
 ## Neler oldu
 1. **Başlangıç (Ocak 2026):** iki ayrı temel vardı. Bu depo boş ekranlı bir Flutter
@@ -37,6 +40,10 @@ Son güncelleme: 22 Aralık 2026. Çalışma dalı `claude/friendly-cori-i4c5k6`
    olmaması, alt kenarda kesilen listeler, kaydırınca grileşen "Haritam" başlığı,
    VoiceOver'ın üç harita kutusunu tek parça okuması. Flutter, iOS projesini
    kendisi güncelledi: en düşük sürüm artık iOS 15.
+9. **Dokunma (22 Aralık 2026):** enerji çemberdeki boncukla seçiliyor, günün kartı
+   sapanla açılıyor, cevaptan sonra haftaya damga iniyor. Var olan görsellerle
+   Flutter'da çizildi; yeni 3B görsel gerekmedi. Üç kart düğmesinin yerini aldı:
+   seçim artık butona basınca kaydediliyor, boncuk oynamadan buton açılmıyor.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -84,10 +91,10 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. Dokunuşa tepki veren etkileşimler (öneri): enerjiyi Pilo'nun çemberini çevirerek
-   seçmek, günün kartını sapan gibi çekip açmak, gün bitince haftaya damga basmak.
-   Her biri düz dokunuşla ve "Hareketi azalt" açıkken de çalışmalı.
-2. Öğüt adımına Pilo'nun kartı uzattığı yeni bir poz.
+1. İçeriği büyütmek: 72 öğüt var ve Ay bir evde yaklaşık 2,3 gün kalıyor, bu yüzden
+   metinler bir ay içinde tekrar ediyor. Denemeden önce yapılmalı.
+2. Pilo'yu canlandırmak: öğüt adımında kartı uzattığı yeni bir poz, dokununca tepki,
+   gün bitince sevinç.
 3. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
    isteğe bağlı, izin metni açık. İstemeyen kart seçmeye devam eder. Gerçek saat
    verisi için ücretli Apple geliştirici hesabı gerekebilir.

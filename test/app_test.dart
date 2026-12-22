@@ -54,6 +54,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The placeholder test font is much wider than the real ones.
+  Future<void> loadFonts(WidgetTester tester) async {
+    for (final (family, files) in [
+      ('Baloo2', ['Baloo2-ExtraBold']),
+      ('Nunito', ['Nunito-Bold', 'Nunito-Black']),
+    ]) {
+      final loader = FontLoader(family);
+      for (final f in files) {
+        loader.addFont(rootBundle.load('assets/fonts/$f.ttf'));
+      }
+      await tester.runAsync(loader.load);
+    }
+  }
+
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
@@ -330,6 +344,38 @@ void main() {
     expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
   });
 
+  // Found on the simulator: large text pushed the hoop off the screen and left
+  // only a disabled button.
+  for (final (name, size, scale) in [
+    ('iPhone 17, largest text', const Size(402, 874), 2.75),
+    ('iPhone SE', const Size(375, 667), 1.0),
+    ('iPhone SE, largest text', const Size(375, 667), 2.75),
+  ]) {
+    testWidgets('hoop and card show without scrolling: $name', (tester) async {
+      tester.view.physicalSize = size * 3;
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await loadFonts(tester);
+      await openWithBirth(tester);
+      expect(
+        tester.getRect(find.byType(HoopPicker)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(PushButton)).top),
+      );
+      await tap(tester, find.text('Düşük'));
+      await tap(tester, find.text('Kartımı hazırla'));
+      final card = find.descendant(
+        of: find.byType(SlingCard),
+        matching: find.byType(GestureDetector),
+      );
+      expect(
+        tester.getRect(card).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(PushButton)).top),
+      );
+    });
+  }
+
   testWidgets('sliding the bead picks what it passes, and only the button '
       'saves it', (tester) async {
     await openWithBirth(tester);
@@ -546,16 +592,7 @@ void main() {
   testWidgets('no word is cut in two at a large accessibility text size', (
     tester,
   ) async {
-    for (final (family, files) in [
-      ('Baloo2', ['Baloo2-ExtraBold']),
-      ('Nunito', ['Nunito-Bold', 'Nunito-Black']),
-    ]) {
-      final loader = FontLoader(family);
-      for (final f in files) {
-        loader.addFont(rootBundle.load('assets/fonts/$f.ttf'));
-      }
-      await tester.runAsync(loader.load);
-    }
+    await loadFonts(tester);
     await tester.pump();
     tester.view.physicalSize = const Size(375 * 3, 667 * 3); // iPhone SE
     tester.view.devicePixelRatio = 3;
