@@ -66,6 +66,40 @@ void main() {
     expect(evening.words, 'İstanbul ufkunda güneş 30 dakika önce battı.');
   });
 
+  test('times are close enough to act on', () {
+    // Sunset at 17:38.
+    expect(at(2026, 12, 21, 16, 22).words, contains('1 saat 15 dakika var'));
+    expect(at(2026, 12, 21, 17, 37).words, contains('birazdan batacak'));
+    expect(at(2026, 12, 21, 17, 41).words, contains('önce battı'));
+    expect(at(2026, 12, 21, 11, 20).words, contains('yaklaşık 3 saat önce'));
+  });
+
+  test('morning starts with the sun', () {
+    final igdir = cities.firstWhere((c) => c.name == 'Iğdır');
+    final sky = SkyNow(DateTime.utc(2027, 7, 2, 1, 57), igdir, offset: turkey);
+    expect(sky.isDay, isTrue);
+    expect(sky.greeting, 'Günaydın!');
+  });
+
+  test('Jupiter is not named with Venus beside it', () {
+    final izmir = cities.firstWhere((c) => c.name == 'İzmir');
+    for (var day = 5; day < 25; day++) {
+      final sky = SkyNow(
+        DateTime.utc(2028, 11, day, 3, 7),
+        izmir,
+        offset: turkey,
+      );
+      expect(sky.words, isNot(contains('Jüpiter')));
+    }
+  });
+
+  test('it is evening once the sun is down', () {
+    expect(at(2026, 12, 16, 17, 10).greeting, 'İyi günler!');
+    expect(at(2026, 12, 16, 17, 50).greeting, 'İyi akşamlar!');
+    expect(at(2026, 6, 16, 18, 10).greeting, 'İyi akşamlar!');
+    expect(at(2026, 6, 16, 0, 30).greeting, 'Merhaba gece kuşu!');
+  });
+
   test('at night it names only what is above the horizon', () {
     for (var day = 0; day < 365; day++) {
       for (final hour in [22, 24]) {
@@ -78,10 +112,10 @@ void main() {
             expect(sky.place(body)!.altitude, greaterThan(9));
           }
         }
-        if (sky.words.contains('Ay gökyüzünde')) {
+        if (sky.words.contains('Ay var')) {
           expect(sky.place('moon')!.altitude, greaterThan(7));
         }
-        if (sky.words.contains('ufkun altında')) {
+        if (sky.words.contains('ufkunun altında')) {
           expect(sky.place('moon')!.altitude, isNegative);
         }
       }

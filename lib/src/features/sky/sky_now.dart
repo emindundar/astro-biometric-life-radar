@@ -37,16 +37,19 @@ class SkyNow {
   DateTime? _noon;
   Duration? _yesterday;
 
-  int get _hour => _utc.add(_offset).hour;
   int get _day =>
       _utc.add(_offset).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
 
-  String get greeting => switch (_hour) {
-    >= 5 && < 11 => 'Günaydın!',
-    >= 11 && < 18 => 'İyi günler!',
-    >= 18 && < 23 => 'İyi akşamlar!',
-    _ => 'İyi geceler!',
-  };
+  String get greeting {
+    final hour = _utc.add(_offset).hour;
+    final set = sunset;
+    if (hour < 11 && (hour >= 5 || isDay)) return 'Günaydın!';
+    if (hour >= 11 && hour < 18 && (set == null || _utc.isBefore(set))) {
+      return 'İyi günler!';
+    }
+    // "İyi geceler" would be a goodbye.
+    return hour >= 11 && hour < 23 ? 'İyi akşamlar!' : 'Merhaba gece kuşu!';
+  }
 
   bool get isDay {
     final (rise, set) = (sunrise, sunset);
@@ -55,8 +58,6 @@ class SkyNow {
         _utc.isAfter(rise) &&
         _utc.isBefore(set);
   }
-
-  bool get isSouthern => (_city?.latitude ?? 0) < 0;
 
   /// How much of the moon's face is lit, 0 to 1.
   double get moonLit => (1 - cos(_elongation * _rad)) / 2;
@@ -96,6 +97,8 @@ class SkyNow {
     );
   }
 
+  /// One true thing about this moment. Always with the city: the user may be
+  /// far from it, and Türkiye alone is an hour of sky wide.
   String get words {
     final percent = (moonLit * 100).round();
     final city = _city?.name;
@@ -109,9 +112,7 @@ class SkyNow {
       if (noon.difference(_utc).abs() <= const Duration(minutes: 40)) {
         return 'Güneş şu sıralar $city göğünde en yüksek yerinde.';
       }
-      if (_utc.isBefore(noon)) {
-        return '$city ufkunda güneş ${_lasting(-toRise)} önce doğdu.';
-      }
+      if (_utc.isBefore(noon)) return _ago(city, -toRise, 'doğdu');
       final growth = (set.difference(rise) - _yesterday!).inSeconds / 60;
       if (toSet > const Duration(hours: 2) &&
           _day.isEven &&
@@ -119,26 +120,28 @@ class SkyNow {
         return '$city göğünde gündüz düne göre '
             '${growth.abs().round()} dakika ${growth > 0 ? 'uzadı' : 'kısaldı'}.';
       }
-      return '$city ufkunda güneşin batmasına ${_lasting(toSet)} var.';
+      return _until(city, toSet, 'batmasına', 'batacak');
     }
     const soon = Duration(minutes: 100);
-    if (!toRise.isNegative && toRise < soon) {
-      return '$city ufkunda güneşin doğmasına ${_lasting(toRise)} var.';
+    if (toRise > Duration.zero && toRise < soon) {
+      return _until(city, toRise, 'doğmasına', 'doğacak');
     }
-    if (toSet.isNegative && -toSet < soon) {
-      return '$city ufkunda güneş ${_lasting(-toSet)} önce battı.';
+    if (toSet <= Duration.zero && -toSet < soon) {
+      return _ago(city, -toSet, 'battı');
     }
     final moon = place('moon')!.altitude;
+    final venus = place('venus')!;
+    final jupiter = place('jupiter')!;
+    // Two bright points side by side: the reader could not tell which is which.
+    final close =
+        venus.altitude > 0 &&
+        (venus.altitude - jupiter.altitude).abs() < 25 &&
+        ((venus.azimuth - jupiter.azimuth + 180) % 360 - 180).abs() < 35;
     final sights = [
-      if (moon > 8) 'Ay gökyüzünde, yüzü %$percent aydınlık.',
-      for (final (body, name) in const [
-        ('jupiter', 'Jüpiter'),
-        ('venus', 'Venüs'),
-      ])
-        if (place(body) case final at? when at.altitude > 10)
-          'Hava açıksa ${_direction(at.azimuth)} yönüne bak: '
-              'parlak nokta $name.',
-      if (moon < -2) 'Ay şu an ufkun altında. Sahne yıldızların.',
+      if (moon > 8) '$city göğünde Ay var, %$percent aydınlık.',
+      if (venus.altitude > 10) _planet(city, 'Venüs', venus),
+      if (jupiter.altitude > 10 && !close) _planet(city, 'Jüpiter', jupiter),
+      if (moon < -2) 'Ay $city ufkunun altında. Sahne yıldızların.',
     ];
     return sights.isEmpty
         ? 'Ay\'ın yüzü şu an %$percent aydınlık.'
@@ -209,21 +212,39 @@ const _rad = pi / 180;
   return rise == null || set == null ? null : (rise, noon, set);
 }
 
-/// Rounded, because a horizon with hills is never exact to the minute.
+String _until(String city, Duration time, String noun, String verb) =>
+    time.inMinutes < 3
+    ? '$city ufkunda güneş birazdan $verb.'
+    : '$city ufkunda güneşin $noun ${_lasting(time)} var.';
+
+String _ago(String city, Duration time, String verb) =>
+    '$city ufkunda güneş '
+    '${time.inMinutes < 3 ? 'az' : _lasting(time)} önce $verb.';
+
+/// To five minutes, since a horizon with hills is never exact; far off, to
+/// half an hour, and then it says so.
 String _lasting(Duration time) {
-  final minutes = time.inSeconds / 60;
-  if (minutes < 57.5) return '${max(5, (minutes / 5).round() * 5)} dakika';
-  final half = (minutes / 30).round();
-  return '${half ~/ 2}${half.isOdd ? ',5' : ''} saat';
+  final minutes = (time.inSeconds / 300).round() * 5;
+  if (minutes < 60) return '$minutes dakika';
+  if (minutes < 150) {
+    final rest = minutes % 60;
+    return '${minutes ~/ 60} saat${rest == 0 ? '' : ' $rest dakika'}';
+  }
+  final half = (time.inMinutes / 30).round();
+  return 'yaklaşık ${half ~/ 2}${half.isOdd ? ',5' : ''} saat';
 }
 
+String _planet(String city, String name, Place at) => at.altitude > 60
+    ? '$name şu an $city göğünün tepesinde.'
+    : '$name şu an $city göğünün ${_direction(at.azimuth)}.';
+
 String _direction(double azimuth) => const [
-  'kuzey',
-  'kuzeydoğu',
-  'doğu',
-  'güneydoğu',
-  'güney',
-  'güneybatı',
-  'batı',
-  'kuzeybatı',
+  'kuzeyinde',
+  'kuzeydoğusunda',
+  'doğusunda',
+  'güneydoğusunda',
+  'güneyinde',
+  'güneybatısında',
+  'batısında',
+  'kuzeybatısında',
 ][(azimuth / 45).round() % 8];

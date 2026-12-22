@@ -5,54 +5,54 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/toy.dart';
 import 'sky_now.dart';
 
-/// The sun or the moon where it stands now: east on the left, highest in the
-/// middle, west on the right. At night without a moon there is nothing.
+/// The sun or the moon where it stands now, on an arc over Pilo: east on the
+/// left, highest in the middle, west on the right. At night without a moon
+/// there is nothing.
 class SkyLight extends StatelessWidget {
   const SkyLight(this.sky, {super.key});
 
   final SkyNow sky;
 
-  static const _size = 60.0;
-
   @override
   Widget build(BuildContext context) {
     final at = sky.place(sky.isDay ? 'sun' : 'moon');
     if (at == null || at.altitude < 0) return const SizedBox.shrink();
-    // Up one side, across the top and down the other: an arc with square
-    // shoulders goes around the words and Pilo.
+    // Square shoulders carry it around Pilo and not behind.
     final turn = (at.hourAngle + 90).clamp(4, 176) * pi / 180;
-    final along = -cos(turn).sign * pow(cos(turn).abs(), 0.2);
-    final up = pow(sin(turn), 0.2);
+    final along = -cos(turn).sign * pow(cos(turn).abs(), 0.4);
+    final up = pow(sin(turn), 0.4);
     final still = MediaQuery.disableAnimationsOf(context);
     return ExcludeSemantics(
       child: LayoutBuilder(
-        builder: (context, box) => TweenAnimationBuilder<double>(
-          // It comes up from behind the hill to its place.
-          tween: Tween(begin: 0, end: 1),
-          duration: Duration(milliseconds: still ? 0 : 900),
-          curve: Curves.easeOutBack,
-          builder: (_, risen, child) => Stack(
-            children: [
-              Positioned(
-                left:
-                    box.maxWidth *
-                        (0.5 + 0.415 * along * (sky.isSouthern ? -1 : 1)) -
-                    _size / 2,
-                top: box.maxHeight * (0.5 - 0.36 * up * risen) - _size / 2,
-                child: child!,
-              ),
-            ],
-          ),
-          child: sky.isDay
-              ? const Art('sun', size: _size)
-              : CustomPaint(
-                  size: const Size.square(_size),
-                  painter: MoonPainter(
-                    lit: sky.moonLit,
-                    litOnRight: sky.moonGrows != sky.isSouthern,
-                  ),
+        builder: (context, box) {
+          final size = box.maxHeight * 0.24;
+          final x = (1 + along) * (box.maxWidth - size) / 2;
+          final y = box.maxHeight * (0.7 - 0.7 * up);
+          return TweenAnimationBuilder<double>(
+            // It comes up from the ground to its place.
+            tween: Tween(begin: 0, end: 1),
+            duration: Duration(milliseconds: still ? 0 : 900),
+            curve: Curves.easeOutCubic,
+            builder: (_, risen, child) => Stack(
+              children: [
+                Positioned(
+                  left: x,
+                  top: box.maxHeight * 0.7 * (1 - risen) + y * risen,
+                  child: child!,
                 ),
-        ),
+              ],
+            ),
+            child: sky.isDay
+                ? Art('sun', size: size)
+                : CustomPaint(
+                    size: Size.square(size),
+                    painter: MoonPainter(
+                      lit: sky.moonLit,
+                      litOnRight: sky.moonGrows,
+                    ),
+                  ),
+          );
+        },
       ),
     );
   }

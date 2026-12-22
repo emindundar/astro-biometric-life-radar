@@ -47,12 +47,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         _startDay();
       } else {
         // The sky and the full moon go by the hour.
-        final now = ref.read(clockProvider)();
-        setState(() {
-          // Coming back later is a new visit, not the end of the last one.
-          if (now.difference(_today).inMinutes >= 60) _justAnswered = false;
-          _today = now;
-        });
+        setState(() => _today = ref.read(clockProvider)());
       }
       ref.read(reminderProvider.notifier).plan();
     },
@@ -65,7 +60,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _changing = false;
     _picked = null;
     _repicked = null;
-    _justAnswered = false;
+    _answeredAt = null;
     _step = 0;
   });
 
@@ -113,16 +108,23 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   /// Which part of the card is open: energy, sky, advice.
   int _step = 0;
 
+  DateTime? _answeredAt;
+
   /// The stamp falls once, right after the answer; not when the app reopens.
-  bool _justAnswered = false;
+  /// An hour later the goodbye is over too.
+  bool get _justAnswered => switch (_answeredAt) {
+    final at? => _today.difference(at).inMinutes < 60,
+    null => false,
+  };
 
   final _sling = GlobalKey<SlingCardState>();
 
   void _pickAgain(Energy energy) {
     if (_dayChanged) return _startDay();
     setState(() {
+      _today = ref.read(clockProvider)();
       _picked = energy;
-      _justAnswered = false;
+      _answeredAt = null;
       _changing = true;
     });
   }
@@ -212,51 +214,55 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final text = Theme.of(context).textTheme;
     final picked = _picked;
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
-    final archetype = today[picked];
     final special = _occasion;
     // The first card must explain the hoop; later Pilo looks outside.
-    final sky = ref.read(appStateProvider).days.isEmpty ? null : _sky;
+    final sky = _sky;
+    final greeted = ref.read(appStateProvider).days.isEmpty ? null : sky;
     // With big text the hoop comes first: it must be seen without scrolling.
     final bigText = _textScale >= 1.3;
+    Widget line(String title, String detail) => Column(
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: text.headlineSmall,
+          textScaler: headingScaler(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(detail, textAlign: TextAlign.center),
+        ),
+      ],
+    );
+    final lines = [
+      line(
+        (bigText ? null : special?.title) ??
+            greeted?.greeting ??
+            'Çemberi sen çevir',
+        special?.words ??
+            greeted?.words ??
+            'Boncuğu kaydır, kartın ona göre gelsin.',
+      ),
+      for (final energy in Energy.values)
+        line(today[energy]!.name, today[energy]!.meaning),
+    ];
+    final shown = picked == null ? 0 : picked.index + 1;
     final words = Semantics(
       liveRegion: true,
-      child: Column(
-        children: [
-          Text(
-            archetype?.name ??
-                (bigText ? null : special?.title) ??
-                sky?.greeting ??
-                'Çemberi sen çevir',
-            textAlign: TextAlign.center,
-            style: text.headlineSmall,
-            textScaler: headingScaler(context),
-          ),
-          // Room for two even lines, so that the hoop stays under the finger
-          // while the words change.
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: sky == null ? 0 : 20),
-            constraints: BoxConstraints(
-              minHeight: sky == null
-                  ? 0
-                  : MediaQuery.textScalerOf(context).scale(17) * 1.35 * 2,
+      child: bigText
+          ? lines[shown]
+          // All of them take their room, one is seen: the hoop below stays
+          // under the finger while the words change.
+          : IndexedStack(
+              alignment: Alignment.topCenter,
+              index: shown,
+              children: lines,
             ),
-            child: Text(
-              archetype?.meaning ??
-                  special?.words ??
-                  sky?.words ??
-                  'Boncuğu kaydır, kartın ona göre gelsin.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
-      ),
     );
     return StepScreen(
       step: 'question',
       energy: picked,
       title: _date,
-      // Big text needs the room.
-      backdrop: bigText || _sky == null ? null : SkyLight(_sky!),
       onBack: answered
           ? () => setState(() {
               _changing = false;
@@ -279,14 +285,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               textScaler: headingScaler(context),
             ),
           ),
-          Center(
-            child: Bounce(
-              key: ValueKey(picked),
-              child: Pilo(
-                picked?.name ?? special?.pose ?? 'hello',
-                size: _sceneSize,
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              if (sky != null) Positioned.fill(child: SkyLight(sky)),
+              Bounce(
+                key: ValueKey(picked),
+                child: Pilo(
+                  picked?.name ?? special?.pose ?? 'hello',
+                  size: _sceneSize,
+                ),
               ),
-            ),
+            ],
           ),
           if (!bigText) ...[words, const SizedBox(height: 8)],
           HoopPicker(
@@ -334,7 +344,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ],
     );
     void answer(bool matched) {
-      _justAnswered = true;
+      // A card answered after midnight still belongs to its own day.
+      if (!_dayChanged) _today = ref.read(clockProvider)();
+      _answeredAt = _today;
       _save(DayEntry(energy, matched, matched ? card.advice : null));
     }
 

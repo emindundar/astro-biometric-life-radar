@@ -927,6 +927,86 @@ void main() {
       expect(find.text('Günaydın!'), findsNothing);
     });
 
+    const screens = [
+      Size(320, 568),
+      Size(375, 667),
+      Size(375, 812),
+      Size(430, 932),
+    ];
+
+    for (final size in screens) {
+      for (final scale in [1.0, 1.29, 2.0]) {
+        testWidgets('the sun keeps off the words, $size, $scale', (
+          tester,
+        ) async {
+          await loadFonts(tester);
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          now = istanbul(21, 10);
+          await openWithBirth(tester);
+          for (final hour in [9, 11, 13, 15, 17]) {
+            now = istanbul(21, hour);
+            await open(tester);
+            final sun = tester.getRect(
+              find.descendant(
+                of: find.byType(SkyLight),
+                matching: find.byType(Art),
+              ),
+            );
+            final title = tester.getRect(find.text('Bugün enerjin nasıl?'));
+            expect(sun.top, greaterThanOrEqualTo(title.bottom));
+            expect(sun.left, greaterThanOrEqualTo(0));
+            expect(sun.right, lessThanOrEqualTo(size.width));
+          }
+        });
+      }
+
+      testWidgets('the hoop stays under the finger, $size', (tester) async {
+        await loadFonts(tester);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.29;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        now = istanbul(21, 10);
+        await openWithBirth(tester); // the first card too
+        final before = tester.getTopLeft(find.byType(HoopPicker));
+        for (final energy in Energy.values) {
+          tester.widget<HoopPicker>(find.byType(HoopPicker)).onChanged(energy);
+          await tester.pumpAndSettle();
+          final moved = tester.getTopLeft(find.byType(HoopPicker)) - before;
+          expect(moved.distance, lessThan(1));
+        }
+      });
+    }
+
+    testWidgets('the goodbye ends an hour after the answer', (tester) async {
+      now = istanbul(22, 8, 30);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      for (final minute in [50, 100]) {
+        now = istanbul(22, 8, 30 + minute);
+        comeBack(tester);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Yarın görüşürüz!'), findsNothing);
+    });
+
+    testWidgets('picking again reads the clock again', (tester) async {
+      now = istanbul(22, 9);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.mid);
+      await tap(tester, find.text('Uygun'));
+      now = istanbul(22, 18, 10); // the app stayed open
+      await tap(tester, find.text('Seçimimi değiştir'));
+      await tap(tester, find.byTooltip('Geri'));
+      expect(find.text('İyi akşamlar!'), findsOneWidget);
+    });
+
     testWidgets('the hoop does not move while the words change', (
       tester,
     ) async {
