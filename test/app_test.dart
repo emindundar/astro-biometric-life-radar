@@ -12,6 +12,7 @@ import 'package:astro/src/features/daily/sling_card.dart';
 import 'package:astro/src/features/daily/stamp.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   var now = DateTime(2026, 12, 22, 8);
+  final shared = <int>[]; // sizes of the pictures handed to the phone
+  var shareFails = false;
 
   Future<void> open(WidgetTester tester) async {
     final prefs = await SharedPreferences.getInstance();
@@ -30,6 +33,10 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
+          shareProvider.overrideWithValue((png, _) async {
+            if (shareFails) throw PlatformException(code: 'no');
+            shared.add(png.length);
+          }),
         ],
         child: const AstroApp(),
       ),
@@ -585,6 +592,34 @@ void main() {
     expect(find.text('Çay bardağı!'), findsOneWidget);
     await tap(tester, find.byTooltip('Geri'));
     expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+  });
+
+  testWidgets('only a finished picture can be shared, and a failure is told', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await meet(tester, 8);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bakmak için dokun'));
+    expect(find.text('Şekli paylaş'), findsNothing);
+    await tap(tester, find.byTooltip('Önceki şekil'));
+
+    Future<void> share() async {
+      await tester.ensureVisible(find.text('Şekli paylaş'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Şekli paylaş'));
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      });
+      await tester.pump();
+    }
+
+    await share();
+    expect(shared.single, greaterThan(10000));
+    expect(find.textContaining('Paylaşılamadı'), findsNothing);
+    shareFails = true;
+    await share();
+    expect(find.textContaining('Paylaşılamadı'), findsOneWidget);
   });
 
   testWidgets('with less motion the sky stands still at once', (tester) async {
