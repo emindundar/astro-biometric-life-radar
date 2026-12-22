@@ -49,6 +49,15 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    gece yarısı dünkü seçimin yeni güne yazılabildiğini ve boncuk hızlı gidip
    gelince yanlış enerjinin kaydedildiğini buldu; ikisi de düzeltildi, testi var.
 
+11. **Gökyüzü ve içerik (22 Aralık 2026):** her cevap bir yıldız, yedi yıldız bir
+   şekil (12 şekil). Amaç, suçlamadan "yarın ne çıkacak?" dedirtmek. Pilo'ya göğe
+   bakan `gaze` pozu eklendi. Öğüt 72'den 216'ya, gökyüzü metni 24'ten 48'e çıktı.
+12. **Gündüz ve gece (22 Aralık 2026):** kullanıcı renkleri "çarpık" buldu, koyu tema
+   istedi. Ekranı kaplayan doygun turuncu ve yeşil kalktı; zeminler aynı açıklıkta
+   seçildi, gece görünümü yıldızlı gökyüzünden türetildi. Pilo ve kart renkleri
+   beğenildiği için değişmedi. Simülatör, kapalı butonun rengi iki kez bindiği için
+   yazısının solduğunu gösterdi; düzeltildi, testi var.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -71,9 +80,9 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - iPhone'da kenardan kaydırarak geri dönme adım ekranlarında çalışmıyor; geri oku
   çalışıyor.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 7,6 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 8,3 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
-- `.github/workflows/test.yml` hazır ama henüz hiç çalışmadı (PR ve `main` için).
+- `.github/workflows/test.yml` her PR'da çalışıyor.
 - Dart'ta `\b` Türkçe harfleri tanımaz; yasak kelime testi bu yüzden harfleri
   açıkça yazar.
 - `timezone` paketinde `latest.dart` bir saat dilimini içermiyor; `latest_all.dart`
@@ -83,24 +92,24 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
   çözülmeli.
 
 ## 3B görselleri yeniden üretmek
-Python 3.13 gerekir. Pilo'nun 240 karesi dört çekirdekte yaklaşık
+Python 3.13 gerekir. Pilo'nun 280 karesi dört çekirdekte yaklaşık
 30 dakika sürer; 40 karelik bir poz M4 işlemcide birkaç dakikadır.
 
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
 /tmp/art/bin/python tool/art/icon.py .
 ```
 
 ## Sıradaki işler
-1. İçeriği büyütmek: 72 öğüt var ve Ay bir evde yaklaşık 2,3 gün kalıyor, bu yüzden
-   metinler bir ay içinde tekrar ediyor. Denemeden önce yapılmalı.
+1. Paylaşım kartı: tamamlanan şekli resim olarak paylaşmak. Kullanıcı getiren o;
+   doğum bilgisi ve enerji karta varsayılan olarak girmez.
 2. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
    isteğe bağlı, izin metni açık. İstemeyen kart seçmeye devam eder. Gerçek saat
    verisi için ücretli Apple geliştirici hesabı gerekebilir.
-3. 50-100 kişilik deneme, sonra paylaşım kartı, hatırlatma ve abonelik.
+3. 50-100 kişilik deneme, sonra hatırlatma ve abonelik.
 4. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
    anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.

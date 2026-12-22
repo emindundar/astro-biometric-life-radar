@@ -43,10 +43,18 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   seçilir; günün kartı sapan gibi çekilip bırakılır; cevap verilince haftaya damga
   iner. Hepsi düz dokunuşla, VoiceOver ile ve "Hareketi azalt" açıkken de çalışır.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
+- **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
+  çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
+- **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
+  seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
+  canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
+  bağırmaz. Canlı renk yalnızca Pilo'da, onun eşyalarında ve ana butondadır. Gece
+  kutular zeminin aydınlanmış hâlidir ve Pilo ışık verir.
 - **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`,
   `pack.py`, `icon.py`) ve hazır animasyon olarak pakete girer. Telefonda 3B motor
   yoktur: hızlı açılır, pil yemez. Hepsi bizim; dışarıdan görsel alınmaz.
-- **Kod:** renkler ve ortak parçalar `lib/src/ui/toy.dart` içinde. Yeni ekran
+- **Kod:** renkler ve ortak parçalar `lib/src/ui/mood.dart` ve `toy.dart` içinde;
+  ekranda sabit renk yerine `Mood.of(context)` kullanılır. Yeni ekran
   `StepScreen`, `PushButton`, `PiloSays` ve `Art` ile kurulur.
 - **Yazı:** başlık Baloo 2, metin Nunito (ikisi de OFL lisanslı, pakette).
 - "Hareketi azalt" açıksa animasyonlar durur. Yazı en çok iki
@@ -60,14 +68,14 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
   damga insin. Seçimler her gün aynı yerde, isimler ve konu değişir.
 - **Aynı gün yeniden açınca:** özet durur; damga yeniden inmez, iş çıkmaz.
 - **Birkaç gün gelmeyince:** hiçbir şey sorulmaz, suçlanmaz; o günün kartı bekler.
-- **Bir ay sonra:** Ay başa döner. Metinler tekrar etmeye başlar, bu yüzden
-  denemeden önce içerik büyütülmelidir.
+- **Bir ay sonra:** gökyüzünde birkaç şekil birikir. Aynı enerji hep seçilse bile
+  bir öğüt genellikle 54 gün sonra geri gelir; ölçülen en kısa ara 24 gün.
 
 ## Aşamalar
 1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.
-2. **Apple Health:** uyku otomatik gelir, kullanıcı istemezse kart seçer.
+2. **Paylaşım kartı ve Apple Health:** tamamlanan şekil paylaşılır; uyku otomatik gelir, kullanıcı istemezse kart seçer.
    Sonunda 50-100 kişilik deneme. Soru: 7 gün sonra hâlâ açıyorlar mı?
-3. **Paylaşım kartı, hatırlatma ve abonelik.** Deneme iyi giderse. Abonelikte
+3. **Hatırlatma ve abonelik.** Deneme iyi giderse. Abonelikte
    geçmiş günlerin özeti olur; yapay zekâ kullanılmaz.
 4. **Mağaza ve lansman.** Android ile birlikte.
 
