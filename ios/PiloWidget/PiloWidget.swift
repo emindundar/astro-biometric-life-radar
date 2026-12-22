@@ -70,7 +70,8 @@ struct PiloView: View {
   }
 
   private var heading: some View {
-    Text(title).font(.custom("Baloo2-ExtraBold", size: 18, relativeTo: .headline))
+    // The files are bold cuts that kept the names of the fonts they were cut from.
+    Text(title).font(.custom("Baloo2-Regular", size: 20, relativeTo: .headline))
   }
 
   var body: some View {
@@ -82,11 +83,11 @@ struct PiloView: View {
         }
       } else {
         HStack(spacing: 12) {
-          pilo.frame(maxWidth: 120)
+          pilo.frame(maxWidth: 130)
           VStack(alignment: .leading, spacing: 2) {
             heading.lineLimit(1).minimumScaleFactor(0.7)
             Text(text)
-              .font(.custom("Nunito-Bold", size: 15, relativeTo: .subheadline))
+              .font(.custom("Nunito-ExtraLight", size: 16, relativeTo: .subheadline))
               .minimumScaleFactor(0.75)
           }
           Spacer(minLength: 0)
