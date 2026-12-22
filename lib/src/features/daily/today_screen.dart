@@ -39,15 +39,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     super.dispose();
   }
 
-  void _save(DayEntry entry) =>
-      ref.read(appStateProvider.notifier).saveDay(_today, entry);
+  /// The user wants to pick again; the old answer stays until they do.
+  bool _changing = false;
+
+  void _save(DayEntry entry) {
+    _changing = false;
+    ref.read(appStateProvider.notifier).saveDay(_today, entry);
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
-    final entry = state.days[dayKey(_today)];
+    final entry = _changing ? null : state.days[dayKey(_today)];
     final background = _colors[entry?.energy];
     return Scaffold(
       backgroundColor: background,
@@ -158,6 +163,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               : 'Not aldım, bugün tutturamadım. Yarın görüşürüz.',
           style: text.titleMedium,
         ),
+      const SizedBox(height: 16),
+      Center(
+        child: TextButton(
+          onPressed: () => setState(() => _changing = true),
+          child: const Text('Seçimimi değiştir'),
+        ),
+      ),
     ];
   }
 }

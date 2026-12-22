@@ -125,6 +125,21 @@ void main() {
     expect(find.text('Bugün hangisi sana yakın?'), findsOneWidget);
   });
 
+  testWidgets('a wrong pick can be changed the same day', (tester) async {
+    await openWithBirth(tester);
+    await tester.tap(find.byType(ListTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aynen öyle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Seçimimi değiştir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ListTile).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Harekete geç'), findsOneWidget);
+    // The old answer was about another card.
+    expect(find.text('Aynen öyle'), findsOneWidget);
+  });
+
   testWidgets('deleting removes everything from the phone', (tester) async {
     await openWithBirth(tester);
     await tester.tap(find.byTooltip('Haritam'));
