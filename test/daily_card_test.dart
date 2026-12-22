@@ -19,6 +19,7 @@ final sentences = [
     for (final energy in house) ...energy,
   for (final a in archetypes) ...[a.name, a.meaning],
   for (final e in Energy.values) e.headline,
+  ...topics,
 ];
 
 // Dart's \b only knows ASCII letters, so word edges are spelled out.

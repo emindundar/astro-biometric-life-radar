@@ -1,11 +1,18 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../ui/toy.dart';
+import '../chart/chart_tiles.dart';
 import '../chart/cities.dart';
 import '../chart/natal_chart.dart';
 
-/// First screen of the app, and later the place to correct birth data.
+const _bigCities = ['İstanbul', 'Ankara', 'İzmir'];
+
+enum _Step { hello, date, time, city, chart }
+
+/// First run of the app, and later the way to correct birth data.
 class BirthScreen extends ConsumerStatefulWidget {
   const BirthScreen({super.key});
 
@@ -15,158 +22,251 @@ class BirthScreen extends ConsumerStatefulWidget {
 
 class _BirthScreenState extends ConsumerState<BirthScreen> {
   late final BirthData? _saved = ref.read(appStateProvider).birth;
+
+  /// Null until the user turns the wheel: a default must never pass as an
+  /// answer.
   late DateTime? _date = _saved?.date;
   late int? _minutes = _saved?.minutes;
-  late bool _timeUnknown = _saved != null && _saved.minutes == null;
   late City? _city = _saved?.city;
+  String _query = '';
+  late _Step _step = _saved == null ? _Step.hello : _Step.date;
 
-  bool get _complete =>
-      _date != null && _city != null && (_minutes != null || _timeUnknown);
+  BirthData get _birth =>
+      BirthData(date: _date!, minutes: _minutes, city: _city!);
 
-  Future<void> _pickDate() async {
-    final now = ref.read(clockProvider)();
-    // Minimum age: see docs/design.md.
-    final last = DateTime(now.year - 16, now.month, now.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date ?? DateTime(1995),
-      firstDate: DateTime(1920),
-      lastDate: last,
-      initialEntryMode: DatePickerEntryMode.input,
-      helpText: 'Doğum tarihin',
-      errorInvalidText: 'Astro 16 yaş ve üzeri içindir',
-    );
-    if (picked != null) setState(() => _date = picked);
+  void _go(_Step step) {
+    FocusScope.of(context).unfocus();
+    setState(() => _step = step);
   }
 
-  Future<void> _pickTime() async {
-    final minutes = _minutes ?? 12 * 60;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-      initialEntryMode: TimePickerEntryMode.input,
-      helpText: 'Doğum saatin',
-    );
-    if (picked != null) {
-      setState(() {
-        _minutes = picked.hour * 60 + picked.minute;
-        _timeUnknown = false;
-      });
+  void _back() {
+    if (_saved != null && _step == _Step.date) {
+      Navigator.pop(context);
+    } else {
+      _go(_Step.values[_step.index - 1]);
     }
   }
 
-  Future<void> _pickCity() async {
-    final picked = await showModalBottomSheet<City>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const _CityList(),
-    );
-    if (picked != null) setState(() => _city = picked);
-  }
-
   Future<void> _save() async {
-    await ref
-        .read(appStateProvider.notifier)
-        .saveBirth(
-          BirthData(
-            date: _date!,
-            minutes: _timeUnknown ? null : _minutes,
-            city: _city!,
-          ),
-        );
+    await ref.read(appStateProvider.notifier).saveBirth(_birth);
     if (mounted && Navigator.canPop(context)) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final localizations = MaterialLocalizations.of(context);
-    final minutes = _minutes;
-    return Scaffold(
-      appBar: _saved == null ? null : AppBar(title: const Text('Doğum bilgim')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            if (_saved == null) ...[
-              const SizedBox(height: 32),
-              Text(
-                'Merhaba.',
-                style: text.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Haritanı çıkarmam için üç şey lazım. '
-                'Hepsi telefonunda kalır, kimseye gönderilmez.',
-                style: text.bodyLarge,
-              ),
-              const SizedBox(height: 32),
-            ],
-            _Field(
-              label: 'Doğum tarihi',
-              value: _date == null
-                  ? null
-                  : localizations.formatCompactDate(_date!),
-              onTap: _pickDate,
-            ),
-            _Field(
-              label: 'Doğum saati',
-              value: _timeUnknown
-                  ? 'Bilmiyorum'
-                  : minutes == null
-                  ? null
-                  : localizations.formatTimeOfDay(
-                      TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-                      alwaysUse24HourFormat: true,
-                    ),
-              onTap: _pickTime,
-            ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('Saatimi bilmiyorum'),
-              subtitle: const Text(
-                'Yükselen burcun hesaplanmaz, gerisi çalışır',
-              ),
-              value: _timeUnknown,
-              onChanged: (value) => setState(() => _timeUnknown = value!),
-            ),
-            _Field(
-              label: 'Doğduğun şehir',
-              value: _city?.name,
-              onTap: _pickCity,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _complete ? _save : null,
-              child: Text(_saved == null ? 'Haritamı çıkar' : 'Kaydet'),
-            ),
-          ],
-        ),
-      ),
+    final (body, actions) = switch (_step) {
+      _Step.hello => _hello(context),
+      _Step.date => _dateStep(context),
+      _Step.time => _timeStep(context),
+      _Step.city => (_cityStep(context), const <Widget>[]),
+      _Step.chart => _chartStep(),
+    };
+    return StepScreen(
+      step: _step,
+      color: skyBlue,
+      progress: _step == _Step.hello ? null : _step.index / 4,
+      onBack: _step == _Step.hello ? null : _back,
+      scrolls: _step != _Step.city,
+      decor: _step == _Step.hello,
+      body: body,
+      actions: actions,
     );
   }
-}
 
-class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.value, required this.onTap});
-
-  final String label;
-  final String? value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(label),
-    subtitle: Text(
-      value ?? 'Seç',
-      style: Theme.of(context).textTheme.titleLarge,
+  (Widget, List<Widget>) _hello(BuildContext context) => (
+    Column(
+      children: [
+        const Pop(child: Art('hello', size: 340)),
+        Text(
+          'Merhaba, ben Pilo!',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.displaySmall,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Her sabah bir kart seç, gününe küçük bir öğüt al. 20 saniye sürer.',
+          textAlign: TextAlign.center,
+        ),
+      ],
     ),
-    trailing: const Icon(Icons.chevron_right),
-    shape: const Border(bottom: BorderSide(color: Color(0x331E2A32))),
-    onTap: onTap,
+    [
+      PushButton.text('Başlayalım', onPressed: () => _go(_Step.date)),
+      const Text(
+        'Bilgilerin telefonunda kalır, kimseye gönderilmez.',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 15),
+      ),
+    ],
+  );
+
+  (Widget, List<Widget>) _dateStep(BuildContext context) {
+    final now = ref.read(clockProvider)();
+    // Minimum age: see docs/design.md.
+    final date = _date;
+    final tooYoung =
+        date != null &&
+        date.isAfter(DateTime(now.year - 16, now.month, now.day));
+    return (
+      _wheel(
+        PiloSays(
+          'Ne zaman doğdun?',
+          detail: tooYoung
+              ? 'Astro 16 yaş ve üzeri içindir.'
+              : 'Kaydırarak seç.',
+        ),
+        CupertinoDatePicker(
+          mode: CupertinoDatePickerMode.date,
+          initialDateTime: date ?? DateTime(1995),
+          minimumDate: DateTime(1920),
+          minimumYear: 1920,
+          maximumDate: now,
+          maximumYear: now.year,
+          onDateTimeChanged: (value) =>
+              setState(() => _date = DateUtils.dateOnly(value)),
+        ),
+      ),
+      [
+        PushButton.text(
+          date == null
+              ? 'Tarihi seç'
+              : '${MaterialLocalizations.of(context).formatCompactDate(date)}, devam',
+          onPressed: date == null || tooYoung ? null : () => _go(_Step.time),
+        ),
+      ],
+    );
+  }
+
+  (Widget, List<Widget>) _timeStep(BuildContext context) {
+    final minutes = _minutes;
+    final wheel = minutes ?? 12 * 60;
+    final time = MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay(hour: wheel ~/ 60, minute: wheel % 60),
+      alwaysUse24HourFormat: true,
+    );
+    return (
+      _wheel(
+        const PiloSays(
+          'Saat kaçta?',
+          detail: 'Bilmiyorsan yükselen burcun hesaplanmaz, gerisi çalışır.',
+        ),
+        CupertinoDatePicker(
+          mode: CupertinoDatePickerMode.time,
+          use24hFormat: true,
+          initialDateTime: DateTime(2000, 1, 1, wheel ~/ 60, wheel % 60),
+          onDateTimeChanged: (value) =>
+              setState(() => _minutes = value.hour * 60 + value.minute),
+        ),
+      ),
+      [
+        PushButton.text(
+          minutes == null ? 'Saati seç' : '$time, devam',
+          onPressed: minutes == null ? null : () => _go(_Step.city),
+        ),
+        PushButton.text(
+          'Saatimi bilmiyorum',
+          color: Colors.white,
+          onPressed: () {
+            _minutes = null;
+            _go(_Step.city);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _wheel(Widget says, Widget picker) => Column(
+    spacing: 20,
+    children: [
+      says,
+      Panel(
+        child: SizedBox(
+          height: 200,
+          child: CupertinoTheme(
+            data: const CupertinoThemeData(
+              textTheme: CupertinoTextThemeData(
+                dateTimePickerTextStyle: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 21,
+                  color: ink,
+                ),
+              ),
+            ),
+            child: picker,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _cityStep(BuildContext context) {
+    // Without a search, the likeliest answers come first.
+    final first = _city == null
+        ? cities.where((c) => _bigCities.contains(c.name))
+        : [_city!];
+    final found = _query.isEmpty
+        ? {...first, ...cities}.toList()
+        : cities.where((c) => _fold(c.name).contains(_fold(_query))).toList();
+    return Column(
+      children: [
+        // Leaves with the keyboard, so the list keeps its room.
+        if (MediaQuery.viewInsetsOf(context).bottom == 0)
+          const PiloSays('Nerede doğdun?'),
+        const SizedBox(height: 12),
+        TextFormField(
+          initialValue: _query,
+          decoration: const InputDecoration(
+            hintText: 'Şehir ara',
+            prefixIcon: Icon(Icons.search_rounded),
+          ),
+          onChanged: (value) => setState(() => _query = value.trim()),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: found.isEmpty
+              ? const Align(
+                  alignment: Alignment.topCenter,
+                  child: Panel(
+                    child: Text(
+                      'Listede yok. En yakın büyük şehri seçebilirsin.',
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  itemCount: found.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, i) => PushButton(
+                    color: Colors.white,
+                    onPressed: () {
+                      _city = found[i];
+                      _go(_Step.chart);
+                    },
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(found[i].name),
+                    ),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+
+  (Widget, List<Widget>) _chartStep() => (
+    Column(
+      spacing: 12,
+      children: [
+        const PiloSays('Haritan hazır!', pose: 'high'),
+        ChartTiles(NatalChart(_birth)),
+      ],
+    ),
+    [
+      PushButton.text(
+        _saved == null ? 'İlk kartıma geç' : 'Kaydet',
+        onPressed: _save,
+      ),
+    ],
   );
 }
 
@@ -180,57 +280,4 @@ String _fold(String text) {
     buffer.write(i < 0 ? char.toLowerCase() : to[i]);
   }
   return buffer.toString();
-}
-
-class _CityList extends StatefulWidget {
-  const _CityList();
-
-  @override
-  State<_CityList> createState() => _CityListState();
-}
-
-class _CityListState extends State<_CityList> {
-  String _query = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final found = cities
-        .where((c) => _fold(c.name).contains(_fold(_query)))
-        .toList();
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        24,
-        24,
-        MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        children: [
-          TextField(
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Şehir ara',
-              prefixIcon: Icon(Icons.search),
-            ),
-            onChanged: (value) => setState(() => _query = value.trim()),
-          ),
-          Expanded(
-            child: found.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Listede yok. En yakın büyük şehri seçebilirsin.',
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: found.length,
-                    itemBuilder: (context, i) => ListTile(
-                      title: Text(found[i].name),
-                      onTap: () => Navigator.pop(context, found[i]),
-                    ),
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
 }

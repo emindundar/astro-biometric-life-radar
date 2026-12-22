@@ -1,0 +1,151 @@
+"""Pilo, the mascot: a small moon whose ring shows how much energy it has.
+
+python pilo.py <out-dir> <hello|low|mid|high> [frame ...]
+"""
+import math
+import sys
+
+import bpy
+from mathutils import Vector
+
+from scene import arc, ball, clay, clear, empty, render, ring, rod, stage, tube
+
+FRAMES = 40
+SKIN, SKIN_DARK, INK = 'FFD27A', 'F2B94B', '2B2140'
+CORAL, TEAL, BLUSH = 'FF5A4E', '19C2B0', 'FF9E8C'
+
+
+class Pilo:
+    def __init__(self):
+        skin = clay(SKIN)
+        ink = clay(INK, rough=0.12, coat=1)
+        self.root = empty()  # feet on the floor
+        self.body = empty((0, 0, 1.25), self.root)
+
+        moon = ball(skin, scale=(1.08, 1.0, 1.0), parent=self.body)
+        # Craters: smooth dents, kept clear of the face.
+        for x, y, z, r, depth in [(0.62, -0.42, 0.68, 0.24, 0.07),
+                                  (0.30, -0.35, 0.90, 0.13, 0.05),
+                                  (-0.80, -0.35, 0.52, 0.17, 0.06),
+                                  (0.86, -0.42, 0.22, 0.11, 0.04)]:
+            c = Vector((x, y, z)).normalized()
+            for v in moon.data.vertices:
+                d = (v.co.normalized() - c).length / r
+                if d < 1.35:
+                    dent = math.cos(min(d, 1) * math.pi / 2) ** 0.6 if d < 1 else 0
+                    rim = max(0, 1 - abs(d - 1.05) / 0.3) * 0.25
+                    v.co *= 1 - depth * (dent - rim)
+        sub = moon.modifiers.new('s', 'SUBSURF')
+        sub.render_levels = 2
+
+        self.eyes, self.lids, self.happy = [], [], []
+        for side in (-1, 1):
+            x = side * 0.36
+            eye = empty((x, -0.93, 0.16), self.body)
+            ball(ink, scale=(0.135, 0.07, 0.185), parent=eye)
+            ball(clay('FFFFFF', glow=1.5), (-0.045, -0.065, 0.075), 0.042, eye)
+            ball(clay('FFFFFF', glow=1.0), (0.04, -0.066, -0.06), 0.02, eye)
+            self.eyes.append(eye)
+            lid = ball(clay(SKIN_DARK), (x, -0.925, 0.16), (0.165, 0.1, 0.215), self.body)
+            cut = lid.modifiers.new('c', 'BOOLEAN')
+            bpy.ops.mesh.primitive_cube_add(size=2.6, location=(0, 0, -1.3))
+            knife = bpy.context.object
+            knife.parent, knife.hide_render = lid, True
+            cut.object, cut.operation = knife, 'DIFFERENCE'
+            self.lids.append(lid)
+            self.happy.append(tube(ink, arc(x, 0.10, 0.15, 20, 160, y=-1.0), 0.038, self.body))
+            ball(clay(BLUSH), (side * 0.63, -0.80, -0.10), (0.13, 0.045, 0.085), self.body)
+
+        self.smile = tube(ink, arc(0, 0.06, 0.13, 205, 335, y=-1.03), 0.028, self.body)
+        self.flat = tube(ink, arc(0, 0.10, 0.18, 245, 295, y=-1.03), 0.026, self.body)
+        self.open = empty((0, -0.985, -0.08), self.body)
+        ball(ink, scale=(0.17, 0.06, 0.15), parent=self.open)
+        ball(clay('FF7A73'), (0, -0.03, -0.075), (0.10, 0.045, 0.06), self.open)
+
+        self.arms = []
+        for side in (-1, 1):
+            shoulder = empty((side * 0.98, -0.12, 0.02), self.body)
+            ball(skin, (side * 0.20, 0, 0), (0.33, 0.17, 0.17), shoulder)
+            self.arms.append(shoulder)
+        self.feet = [ball(clay(CORAL), (s * 0.42, -0.18, 0.17), (0.27, 0.36, 0.18), self.root)
+                     for s in (-1, 1)]
+
+        self.hoop = empty((0, 0, 0.95), self.root)
+        ring(clay(CORAL, rough=0.3, coat=0.6), (0, 0, 0), 1.42, 0.095, self.hoop)
+        self.spin = empty(parent=self.hoop)
+        ball(clay(TEAL, rough=0.25, coat=0.8), (0, -1.42, 0), 0.2, self.spin)
+        for a in (140, 235):
+            ball(clay('FFFFFF', rough=0.3),
+                 (1.42 * math.sin(math.radians(a)), -1.42 * math.cos(math.radians(a)), 0),
+                 0.125, self.spin)
+
+    def pose(self, *, squash=1.0, lift=0.0, sway=0.0, turn=0.0, blink=0.0, lids=0.0,
+             happy=False, mouth='smile', arms=(20, 20), spin=0.0, hoop=0.95,
+             tilt=16.0, roll=0.0):
+        """Angles in degrees. [squash] > 1 stretches; volume is kept."""
+        self.root.location.z = lift
+        wide = 1 / math.sqrt(squash)
+        self.body.scale = (wide, wide, squash)
+        self.body.location.z = 0.22 + 1.03 * squash
+        self.body.rotation_euler = (0, math.radians(sway), math.radians(turn))
+        for eye, lid, curve in zip(self.eyes, self.lids, self.happy):
+            eye.scale.z = max(0.08, 1 - blink)
+            for part in [eye, *eye.children]:
+                part.hide_render = happy
+            lid.hide_render = happy or lids <= 0
+            lid.location.z = 0.16 + 0.17 * (1 - lids)
+            curve.hide_render = not happy
+        self.smile.hide_render = mouth != 'smile'
+        self.flat.hide_render = mouth != 'flat'
+        for part in self.open.children:
+            part.hide_render = mouth != 'open'
+        for side, arm, angle in zip((-1, 1), self.arms, arms):
+            arm.rotation_euler = (0, math.radians(-side * angle), 0)
+        self.hoop.location.z = hoop
+        self.hoop.rotation_euler = (math.radians(tilt), math.radians(roll), 0)
+        self.spin.rotation_euler.z = math.radians(spin)
+
+
+def blink_at(t, *moments):
+    return max([max(0, 1 - abs(t - m) / 0.035) for m in moments])
+
+
+def frame_pose(name, t):
+    """Pose at [t] in 0..1; every loop ends where it starts."""
+    wave = math.sin(2 * math.pi * t)
+    if name == 'hello':
+        return dict(squash=1 + 0.02 * math.sin(4 * math.pi * t), sway=4 * wave, turn=5 * wave,
+                    blink=blink_at(t, 0.62), mouth='open',
+                    arms=(-25, 48 + 24 * math.sin(6 * math.pi * t)),
+                    spin=360 * t, roll=5 * wave, lift=0.05 + 0.04 * wave)
+    if name == 'low':
+        return dict(squash=0.88 + 0.035 * wave, sway=3 * math.sin(2 * math.pi * t - 0.8),
+                    lids=0.56 + 0.34 * max(0, math.sin(2 * math.pi * t - 0.5)),
+                    mouth='flat', arms=(-52, -52), hoop=0.11, tilt=0, spin=28)
+    if name == 'mid':
+        return dict(squash=1 + 0.015 * wave, lift=0.12 + 0.10 * wave,
+                    turn=9 * math.sin(2 * math.pi * t + 0.6),
+                    blink=blink_at(t, 0.3, 0.78),
+                    arms=(-14 + 8 * wave, -14 + 8 * wave), spin=360 * t, roll=4 * wave)
+    # high: two jumps per loop
+    u = (2 * t) % 1
+    if u < 0.24:  # crouch and land
+        k = math.sin(math.pi * u / 0.24)
+        squash, lift = 1 - 0.17 * k, 0.0
+    else:
+        k = (u - 0.24) / 0.76
+        lift, squash = 3.0 * k * (1 - k), 1 + 0.10 * abs(1 - 2 * k)
+    raised = 30 + 34 * min(1, lift)
+    return dict(squash=squash, lift=lift, sway=5 * math.sin(2 * math.pi * t), happy=True,
+                mouth='open', arms=(raised, raised), spin=1080 * t,
+                hoop=0.98, roll=9 * math.sin(4 * math.pi * t))
+
+
+if __name__ == '__main__':
+    out, name, *only = sys.argv[1:]
+    clear()
+    stage(480, 4.15, look=(0, 0, 1.52))
+    pilo = Pilo()
+    for i in map(int, only) if only else range(FRAMES):
+        pilo.pose(**frame_pose(name, i / FRAMES))
+        render(f'{out}/{name}_{i:03}.png')

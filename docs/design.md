@@ -23,6 +23,27 @@ Swiss Ephemeris ile üretilmiş 120 haritaya karşı test edilir.
 `astro_backend` ilk sürümde kullanılmaz. Eşitleme gibi sunucu isteyen bir özellik
 gelirse geri döneriz.
 
+## Görünüm ve akış
+**Pilo**, küçük bir ay, uygulamanın yüzüdür. Belindeki çember enerjisini gösterir:
+yorgunken yere düşer, enerjikken hızla döner.
+
+- **Tek ekran, tek iş.** Üstte ilerleme, ortada sahne, altta tek kırmızı buton.
+  Beyaz buton ikinci seçenektir; öğüt sorusunda iki cevap da
+  beyazdır, çünkü yönlendirme cevabı bozar. Buton ne yapacağını yazar.
+- **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özetten sonra yapılacak
+  iş yoktur; uygulama "yarın görüşürüz" der.
+- **Varsayılan değer cevap sayılmaz:** tarih ve saat seçilmeden devam edilemez.
+- **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
+- **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`,
+  `pack.py`, `icon.py`) ve hazır animasyon olarak pakete girer. Telefonda 3B motor
+  yoktur: hızlı açılır, pil yemez. Hepsi bizim; dışarıdan görsel alınmaz.
+- **Kod:** renkler ve ortak parçalar `lib/src/ui/toy.dart` içinde. Yeni ekran
+  `StepScreen`, `PushButton`, `PiloSays` ve `Art` ile kurulur.
+- **Yazı:** başlık Baloo 2, metin Nunito (ikisi de OFL lisanslı, pakette).
+- "Hareketi azalt" açıksa animasyonlar durur. Yazı iki kat büyüyünce ekran bozulmaz.
+
+Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri alındı.
+
 ## Aşamalar
 1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.
 2. **Apple Health:** uyku otomatik gelir, kullanıcı istemezse kart seçer.

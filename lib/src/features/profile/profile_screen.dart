@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_state.dart';
+import '../../ui/toy.dart';
+import '../chart/chart_tiles.dart';
 import 'birth_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -37,47 +39,41 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final chart = ref.watch(appStateProvider.select((s) => s.chart));
     if (chart == null) return const SizedBox.shrink();
-    final rising = chart.risingSign;
-    final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Haritam')),
+      backgroundColor: skyBlue,
+      appBar: AppBar(
+        backgroundColor: skyBlue,
+        title: const Text('Haritam'),
+        leading: IconButton(
+          tooltip: 'Geri',
+          icon: const Icon(Icons.arrow_back_rounded, size: 28),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            for (final (label, value) in [
-              ('Güneş', chart.sunSign),
-              (
-                'Ay',
-                rising == null
-                    ? '${chart.moonSign} (yaklaşık)'
-                    : chart.moonSign,
-              ),
-              ('Yükselen', rising ?? 'Doğum saati gerekli'),
-            ])
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(label),
-                trailing: Text(value, style: text.titleMedium),
-              ),
-            const Divider(height: 32),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.edit_outlined),
-              title: const Text('Doğum bilgimi düzelt'),
-              onTap: () => Navigator.push(
+            ChartTiles(chart),
+            const SizedBox(height: 24),
+            PushButton.text(
+              'Doğum bilgimi düzelt',
+              color: Colors.white,
+              onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(builder: (_) => const BirthScreen()),
               ),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.delete_outline),
-              title: const Text('Bütün bilgilerimi sil'),
-              onTap: () => _delete(context, ref),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () => _delete(context, ref),
+              child: const Text('Bütün bilgilerimi sil'),
             ),
-            const Divider(height: 32),
-            Text('Bilmen gerekenler', style: text.titleMedium),
+            const SizedBox(height: 32),
+            Text(
+              'Bilmen gerekenler',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             const Text(
               'Astro eğlence ve kendine zaman ayırman içindir. Astroloji '
@@ -87,6 +83,13 @@ class ProfileScreen extends ConsumerWidget {
               'uzmanla konuş. Acil durumda 112\'yi ara.\n\n'
               'Kartları yapay zekâ anlık yazmaz; hepsi önceden hazırlanmıştır. '
               'Bilgilerin telefonundan çıkmaz.',
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => showLicensePage(context: context),
+                child: const Text('Lisanslar'),
+              ),
             ),
           ],
         ),

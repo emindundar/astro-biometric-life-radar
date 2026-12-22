@@ -15,7 +15,13 @@ enum Energy {
 
 /// The core rule of the app: the body decides, the sky explains.
 class DailyCard {
-  const DailyCard._(this.headline, this.sky, this.advice);
+  const DailyCard._(
+    this.house,
+    this.headline,
+    this.topic,
+    this.sky,
+    this.advice,
+  );
 
   factory DailyCard.forDay(NatalChart chart, DateTime day, Energy energy) {
     // Local noon, so the card is the same all day.
@@ -23,13 +29,18 @@ class DailyCard {
     final house = chart.houseOf(moonLongitude(noon));
     final variant = _dayNumber(day) % 2;
     return DailyCard._(
+      house,
       energy.headline,
-      'Ay bugün $house. evinde. ${skyTexts[house - 1][variant]}',
+      topics[house - 1],
+      'Ay bugün haritanın $house. evinde. ${skyTexts[house - 1][variant]}',
       adviceTexts[house - 1][energy.index][variant],
     );
   }
 
+  /// Where the moon is in the user's chart, 1 to 12.
+  final int house;
   final String headline;
+  final String topic;
   final String sky;
   final String advice;
 }

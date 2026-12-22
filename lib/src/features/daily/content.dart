@@ -19,8 +19,24 @@ const archetypes = [
   Archetype('Sessiz Sanatçı', 'Bugün ağırdan alıyorum', Energy.low),
   Archetype('Sakin Kaptan', 'Fena değilim', Energy.mid),
   Archetype('Meraklı Yolcu', 'İdare ederim', Energy.mid),
-  Archetype('Neşeli Çocuk', 'Pilim dolu', Energy.high),
-  Archetype('Ateşli Savaşçı', 'Enerjim yerinde', Energy.high),
+  Archetype('Neşeli Kaşif', 'Pilim dolu', Energy.high),
+  Archetype('Cesur Dağcı', 'Enerjim yerinde', Energy.high),
+];
+
+/// The house in one word: [house - 1].
+const topics = [
+  'Sen',
+  'Değerlerin',
+  'İletişim',
+  'Yuva',
+  'Keyif',
+  'Düzen',
+  'İlişkiler',
+  'Güven',
+  'Keşif',
+  'Hedefler',
+  'Arkadaşlar',
+  'Dinlenme',
 ];
 
 /// What the moon's house stands for: [house - 1][variant].
