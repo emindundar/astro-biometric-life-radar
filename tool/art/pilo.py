@@ -1,6 +1,6 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high|give|cheer> [frame ...]
+python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze> [frame ...]
 """
 import math
 import sys
@@ -89,13 +89,13 @@ class Pilo:
 
     def pose(self, *, squash=1.0, lift=0.0, sway=0.0, turn=0.0, blink=0.0, lids=0.0,
              happy=False, mouth='smile', arms=(20, 20), spin=0.0, hoop=0.95,
-             tilt=16.0, roll=0.0, card=None):
+             tilt=16.0, roll=0.0, card=None, back=0.0):
         """Angles in degrees. [squash] > 1 stretches; volume is kept."""
         self.root.location.z = lift
         wide = 1 / math.sqrt(squash)
         self.body.scale = (wide, wide, squash)
         self.body.location.z = 0.22 + 1.03 * squash
-        self.body.rotation_euler = (0, math.radians(sway), math.radians(turn))
+        self.body.rotation_euler = (math.radians(-back), math.radians(sway), math.radians(turn))
         for eye, lid, curve in zip(self.eyes, self.lids, self.happy):
             eye.scale.z = max(0.08, 1 - blink)
             for part in [eye, *eye.children]:
@@ -149,6 +149,10 @@ def frame_pose(name, t):
         return dict(squash=0.94 + 0.10 * hop, lift=0.15 * hop, sway=6 * wave, happy=True,
                     mouth='open', arms=(62 + 8 * wave, 62 - 8 * wave), spin=720 * t,
                     hoop=2.42 + 0.06 * hop, tilt=9, roll=6 * math.sin(2 * math.pi * t + 1))
+    if name == 'gaze':  # sits inside the hoop and looks up at the stars
+        return dict(squash=0.93 + 0.02 * wave, back=29 + 2 * wave, turn=7 * wave,
+                    sway=2.5 * wave, blink=blink_at(t, 0.35, 0.42), arms=(-42, -42),
+                    hoop=0.11, tilt=0, spin=28)
     # high: two jumps per loop
     u = (2 * t) % 1
     if u < 0.24:  # crouch and land

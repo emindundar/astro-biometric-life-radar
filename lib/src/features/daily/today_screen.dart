@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../profile/profile_screen.dart';
+import '../sky/sky_screen.dart';
 import 'daily_card.dart';
 import 'hoop_picker.dart';
 import 'sling_card.dart';
@@ -34,6 +35,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _today = ref.read(clockProvider)();
     _changing = false;
     _picked = null;
+    _repicked = null;
     _justAnswered = false;
     _step = 0;
   });
@@ -42,7 +44,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Pilo must not blink out while a new pose loads.
-    for (final pose in ['hello', 'low', 'mid', 'high', 'give', 'cheer']) {
+    for (final pose in [
+      'hello',
+      'low',
+      'mid',
+      'high',
+      'give',
+      'cheer',
+      'gaze',
+    ]) {
       precacheImage(AssetImage('assets/art/$pose.webp'), context);
     }
   }
@@ -59,8 +69,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     super.dispose();
   }
 
-  /// The user wants to pick again; the old answer stays until they do.
+  /// The user wants to pick again.
   bool _changing = false;
+
+  /// The new pick on a day that has an answer. The old one and its star stay
+  /// saved until this one is answered too.
+  Energy? _repicked;
 
   /// Where the bead stands; null until the user moves it.
   Energy? _picked;
@@ -85,15 +99,26 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   void _confirm(Energy picked) {
     // Midnight may have passed. A fresh pick counts for the new day; one left
     // over from yesterday's card does not.
-    final old = ref.read(appStateProvider).days[dayKey(_today)]?.energy;
-    if (_dayChanged && picked == old) return _startDay();
+    final old = ref.read(appStateProvider).days[dayKey(_today)];
+    if (_dayChanged && picked == (_repicked ?? old?.energy)) {
+      return _startDay();
+    }
+    final answered = !_dayChanged && old?.matched != null;
     _today = ref.read(clockProvider)();
     _step = 0;
-    _save(DayEntry(picked));
+    if (answered) {
+      setState(() {
+        _changing = false;
+        _repicked = picked;
+      });
+    } else {
+      _save(DayEntry(picked));
+    }
   }
 
   void _save(DayEntry entry) {
     _changing = false;
+    _repicked = null;
     ref.read(appStateProvider.notifier).saveDay(_today, entry);
   }
 
@@ -102,7 +127,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final state = ref.watch(appStateProvider);
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
-    final entry = _changing ? null : state.days[dayKey(_today)];
+    final repicked = _repicked;
+    final entry = _changing
+        ? null
+        : repicked != null
+        ? DayEntry(repicked)
+        : state.days[dayKey(_today)];
     if (entry == null) {
       final answered = state.days[dayKey(_today)]?.matched != null;
       return _question(context, answered);
@@ -150,9 +180,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
     return StepScreen(
       step: 'question',
-      color: picked == null ? skyBlue : energyColors[picked]!,
+      energy: picked,
       title: _date,
-      onBack: answered ? () => setState(() => _changing = false) : null,
+      onBack: answered
+          ? () => setState(() {
+              _changing = false;
+              _repicked = null;
+            })
+          : null,
       trailing: _profileButton,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,14 +325,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ],
         ),
         [
-          PushButton.text(
-            'Uygun',
-            color: Colors.white,
-            onPressed: () => answer(true),
-          ),
+          PushButton.text('Uygun', second: true, onPressed: () => answer(true)),
           PushButton.text(
             'Bana göre değil',
-            color: Colors.white,
+            second: true,
             onPressed: () => answer(false),
           ),
         ],
@@ -305,7 +336,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     };
     return StepScreen(
       step: _step,
-      color: energyColors[energy]!,
+      energy: energy,
       progress: (_step + 1) / 4,
       decor: _step < 2,
       onBack: () => _step == 0 ? _pickAgain(energy) : setState(() => _step--),
@@ -323,7 +354,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final text = Theme.of(context).textTheme;
     return StepScreen(
       step: 'summary',
-      color: energyColors[entry.energy]!,
+      energy: entry.energy,
       title: _date,
       trailing: _profileButton,
       body: Column(
@@ -340,8 +371,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             order: 1,
             child: _Week(today: _today, days: days, stamp: _justAnswered),
           ),
+          Pop(order: 2, child: SkyPanel(days: days)),
           Pop(
-            order: 2,
+            order: 3,
             child: Panel(
               child: Column(
                 spacing: 8,
@@ -409,7 +441,11 @@ class _Week extends StatelessWidget {
                             const ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'][i],
                           ),
                         ),
-                        _dot(days[dayKey(day)]?.energy, i + 1 == today.weekday),
+                        _dot(
+                          context,
+                          days[dayKey(day)]?.energy,
+                          i + 1 == today.weekday,
+                        ),
                       ],
                     ),
                   ),
@@ -421,10 +457,12 @@ class _Week extends StatelessWidget {
     );
   }
 
-  Widget _dot(Energy? energy, bool isToday) {
+  Widget _dot(BuildContext context, Energy? energy, bool isToday) {
+    final mood = Mood.of(context);
+    final ring = isToday ? mood.text : null;
     final mark = _circle(
-      energyColors[energy] ?? const Color(0xFFEFEBF4),
-      ring: isToday,
+      energyAccents[energy] ?? mood.quiet,
+      ring: ring,
       child: energy == null
           ? null
           : const Icon(Icons.check_rounded, size: 22, color: ink),
@@ -433,19 +471,19 @@ class _Week extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        _circle(const Color(0xFFEFEBF4), ring: true),
+        _circle(mood.quiet, ring: ring),
         Stamp(child: mark),
       ],
     );
   }
 
-  Widget _circle(Color color, {required bool ring, Widget? child}) => Container(
+  Widget _circle(Color color, {Color? ring, Widget? child}) => Container(
     width: 34,
     height: 34,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: color,
-      border: ring ? Border.all(color: ink, width: 3) : null,
+      border: ring == null ? null : Border.all(color: ring, width: 3),
     ),
     child: child,
   );

@@ -4,18 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/daily/daily_card.dart';
+import 'mood.dart';
 
-/// The look of the app: Pilo's clay world. See docs/design.md.
-const ink = Color(0xFF2B2140);
-const coral = Color(0xFFD93A2B);
-const cream = Color(0xFFFFF8EA);
-const skyBlue = Color(0xFF7CC8FB);
-
-const energyColors = {
-  Energy.low: Color(0xFFA9B4F5),
-  Energy.mid: Color(0xFF6FD8A8),
-  Energy.high: Color(0xFFFFB84D),
-};
+export 'mood.dart';
 
 /// Headings start big, so they grow less: a long word must fit on one line.
 TextScaler headingScaler(BuildContext context) =>
@@ -25,10 +16,13 @@ String houseArt(int house) => 'h${house.toString().padLeft(2, '0')}';
 
 /// A rendered 3D loop. Stands still when the phone asks for less motion.
 class Art extends StatelessWidget {
-  const Art(this.name, {super.key, required this.size});
+  const Art(this.name, {super.key, required this.size, this.tint});
 
   final String name;
   final double size;
+
+  /// Multiplied with the picture, to dim it.
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) => Image.asset(
@@ -37,6 +31,8 @@ class Art extends StatelessWidget {
     height: size,
     gaplessPlayback: true,
     excludeFromSemantics: true,
+    color: tint,
+    colorBlendMode: BlendMode.modulate,
   );
 }
 
@@ -77,9 +73,22 @@ class _PiloState extends State<Pilo> {
   Widget build(BuildContext context) => GestureDetector(
     excludeFromSemantics: true, // play, nothing to miss
     onTap: _cheer,
-    child: Bounce(
-      key: ValueKey(_touches),
-      child: Art(_calm == null ? widget.pose : 'cheer', size: widget.size),
+    // A moon gives light: at night it glows.
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          colors: [
+            const Color(
+              0xFFFFE3A0,
+            ).withValues(alpha: 0.28 * Mood.of(context).dust),
+            const Color(0x00FFE3A0),
+          ],
+        ),
+      ),
+      child: Bounce(
+        key: ValueKey(_touches),
+        child: Art(_calm == null ? widget.pose : 'cheer', size: widget.size),
+      ),
     ),
   );
 }
@@ -135,7 +144,7 @@ class PushButton extends StatefulWidget {
   const PushButton({
     super.key,
     required this.onPressed,
-    this.color = coral,
+    this.second = false,
     required this.child,
   });
 
@@ -143,11 +152,13 @@ class PushButton extends StatefulWidget {
     String label, {
     super.key,
     required this.onPressed,
-    this.color = coral,
+    this.second = false,
   }) : child = Text(label, textAlign: TextAlign.center);
 
   final VoidCallback? onPressed;
-  final Color color;
+
+  /// A second choice, or one of several equal ones: not coral.
+  final bool second;
   final Widget child;
 
   @override
@@ -161,8 +172,12 @@ class _PushButtonState extends State<PushButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
-    final color = enabled ? widget.color : const Color(0xFFE4DFEA);
-    final dark = ThemeData.estimateBrightnessForColor(color) == Brightness.dark;
+    final mood = Mood.of(context);
+    final (color, textColor) = !enabled
+        ? (mood.quiet, mood.onQuiet)
+        : widget.second
+        ? (mood.button, mood.text)
+        : (coral, Colors.white);
     final radius = BorderRadius.circular(20);
     final sunk = _down || !enabled;
     return MergeSemantics(
@@ -174,7 +189,7 @@ class _PushButtonState extends State<PushButton> {
           margin: EdgeInsets.only(top: sunk ? _depth : 0),
           padding: EdgeInsets.only(bottom: sunk ? 0 : _depth),
           decoration: BoxDecoration(
-            color: Color.lerp(color, ink, 0.28),
+            color: enabled ? Color.lerp(color, ink, 0.28) : null,
             borderRadius: radius,
           ),
           child: Material(
@@ -198,11 +213,7 @@ class _PushButtonState extends State<PushButton> {
                 ),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(
-                    color: !enabled
-                        ? const Color(0xFF6B6379)
-                        : dark
-                        ? Colors.white
-                        : ink,
+                    color: textColor,
                     fontSize: 19,
                     fontWeight: FontWeight.w900,
                   ),
@@ -217,7 +228,7 @@ class _PushButtonState extends State<PushButton> {
   }
 }
 
-/// White, rounded, holds text on a coloured screen.
+/// Rounded, holds text on a coloured screen.
 class Panel extends StatelessWidget {
   const Panel({super.key, required this.child});
 
@@ -225,7 +236,7 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: Mood.of(context).panel,
     borderRadius: BorderRadius.circular(24),
     child: Padding(padding: const EdgeInsets.all(20), child: child),
   );
@@ -263,9 +274,9 @@ class PiloSays extends StatelessWidget {
                 child: Center(
                   child: Transform.rotate(
                     angle: 0.785,
-                    child: const SizedBox.square(
+                    child: SizedBox.square(
                       dimension: 18,
-                      child: ColoredBox(color: Colors.white),
+                      child: ColoredBox(color: Mood.of(context).panel),
                     ),
                   ),
                 ),
@@ -298,7 +309,7 @@ class StepScreen extends StatelessWidget {
   const StepScreen({
     super.key,
     required this.step,
-    required this.color,
+    this.energy,
     this.progress,
     this.onBack,
     this.title,
@@ -311,7 +322,9 @@ class StepScreen extends StatelessWidget {
 
   /// Changing it slides the new content in.
   final Object step;
-  final Color color;
+
+  /// Colours the screen; null while nothing is chosen.
+  final Energy? energy;
   final double? progress;
   final VoidCallback? onBack;
   final String? title;
@@ -329,82 +342,111 @@ class StepScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
     final media = MediaQuery.of(context);
+    final theme = Theme.of(context);
+    final mood = Mood.of(context).on(energy);
+    final color = mood.background(energy);
+    final isNight = theme.brightness == Brightness.dark;
+    final cloud = Color.lerp(Colors.white, const Color(0xFF7C80B8), mood.dust);
     return PopScope(
       canPop: onBack == null,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) onBack!();
       },
-      child: Scaffold(
-        // The keyboard has round corners: the scene must show behind them.
-        resizeToAvoidBottomInset: false,
-        body: AnimatedContainer(
-          duration: Duration(milliseconds: still ? 0 : 450),
-          curve: Curves.easeOutCubic,
-          color: color,
-          child: Stack(
-            children: [
-              // The hill everyone stands on.
-              Positioned(
-                top: media.size.height * 0.52,
-                left: -media.size.width * 0.35,
-                right: -media.size.width * 0.35,
-                height: media.size.height,
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Color(0x40FFFFFF),
-                    borderRadius: BorderRadius.all(Radius.elliptical(500, 160)),
-                  ),
-                ),
-              ),
-              if (decor) ...[
-                Positioned(
-                  top: media.size.height * 0.10,
-                  right: -40,
-                  child: const Art('cloud', size: 150),
-                ),
-                Positioned(
-                  top: media.size.height * 0.30,
-                  left: -58,
-                  child: const Art('cloud', size: 120),
-                ),
-                Positioned(
-                  top: media.size.height * 0.13,
-                  left: 30,
-                  child: const Art('star', size: 48),
-                ),
-              ],
-              SafeArea(
-                bottom: false,
-                minimum: EdgeInsets.only(bottom: media.viewInsets.bottom),
-                child: Column(
-                  children: [
-                    _bar(context, still),
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: Duration(milliseconds: still ? 0 : 350),
-                        reverseDuration: Duration.zero,
-                        switchInCurve: Curves.easeOutCubic,
-                        transitionBuilder: (child, animation) =>
-                            SlideTransition(
-                              position: Tween(
-                                begin: const Offset(0.25, 0),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: FadeTransition(
-                                opacity: animation,
-                                child: child,
-                              ),
-                            ),
-                        child: KeyedSubtree(
-                          key: ValueKey(step),
-                          child: _content(media.padding.bottom),
-                        ),
-                      ),
-                    ),
+      child: AnnotatedRegion(
+        value: isNight ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: Theme(
+          data: theme.copyWith(extensions: [mood]),
+          child: Scaffold(
+            // The keyboard has round corners: the scene must show behind them.
+            resizeToAvoidBottomInset: false,
+            body: AnimatedContainer(
+              duration: Duration(milliseconds: still ? 0 : 450),
+              curve: Curves.easeOutCubic,
+              // Deeper overhead, lighter where it meets the hill.
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.center,
+                  colors: [
+                    Color.lerp(color, night, isNight ? 0.45 : 0.06)!,
+                    color,
                   ],
                 ),
               ),
-            ],
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    bottom: media.size.height * 0.45,
+                    child: RepaintBoundary(
+                      child: CustomPaint(painter: DustPainter(mood.dust)),
+                    ),
+                  ),
+                  // The hill everyone stands on.
+                  Positioned(
+                    top: media.size.height * 0.52,
+                    left: -media.size.width * 0.35,
+                    right: -media.size.width * 0.35,
+                    height: media.size.height,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: mood.hill,
+                        borderRadius: const BorderRadius.all(
+                          Radius.elliptical(500, 160),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (decor) ...[
+                    Positioned(
+                      top: media.size.height * 0.10,
+                      right: -40,
+                      child: Art('cloud', size: 150, tint: cloud),
+                    ),
+                    Positioned(
+                      top: media.size.height * 0.30,
+                      left: -58,
+                      child: Art('cloud', size: 120, tint: cloud),
+                    ),
+                    Positioned(
+                      top: media.size.height * 0.13,
+                      left: 30,
+                      child: const Art('star', size: 48),
+                    ),
+                  ],
+                  SafeArea(
+                    bottom: false,
+                    minimum: EdgeInsets.only(bottom: media.viewInsets.bottom),
+                    child: Column(
+                      children: [
+                        _bar(context, still),
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: Duration(milliseconds: still ? 0 : 350),
+                            reverseDuration: Duration.zero,
+                            switchInCurve: Curves.easeOutCubic,
+                            transitionBuilder: (child, animation) =>
+                                SlideTransition(
+                                  position: Tween(
+                                    begin: const Offset(0.25, 0),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                                ),
+                            child: KeyedSubtree(
+                              key: ValueKey(step),
+                              child: _content(media.padding.bottom),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -441,7 +483,7 @@ class StepScreen extends StatelessWidget {
                         minHeight: 14,
                         borderRadius: BorderRadius.circular(7),
                         color: coral,
-                        backgroundColor: Colors.white70,
+                        backgroundColor: Mood.of(context).button,
                       ),
                     ),
                   ),

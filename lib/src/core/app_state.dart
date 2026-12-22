@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/chart/natal_chart.dart';
@@ -17,6 +18,31 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
   AppStateNotifier.new,
 );
+
+/// Day, night, or whatever the phone uses.
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
+
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  static const _key = 'theme';
+
+  @override
+  ThemeMode build() {
+    final saved = ref.watch(prefsProvider).getString(_key);
+    return ThemeMode.values.asNameMap()[saved] ?? ThemeMode.system;
+  }
+
+  Future<void> choose(ThemeMode mode) async {
+    state = mode;
+    await ref.read(prefsProvider).setString(_key, mode.name);
+  }
+
+  Future<void> forget() async {
+    state = ThemeMode.system;
+    await ref.read(prefsProvider).remove(_key);
+  }
+}
 
 /// What the user told us on one day.
 class DayEntry {
@@ -95,5 +121,6 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
+    await ref.read(themeModeProvider.notifier).forget();
   }
 }

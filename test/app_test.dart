@@ -296,6 +296,7 @@ void main() {
   testWidgets('deleting removes everything from the phone', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.text('Gece'));
     await tap(tester, find.text('Bütün bilgilerimi sil'));
     await tap(tester, find.text('Sil'));
     expect(find.text('Başlayalım'), findsOneWidget);
@@ -317,51 +318,54 @@ void main() {
     }
   });
 
-  testWidgets('every step holds up at twice the text size and the '
-      'tap-target and contrast rules', (tester) async {
-    tester.view.physicalSize = const Size(375 * 3, 667 * 3); // iPhone SE
-    tester.view.devicePixelRatio = 3;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    final semantics = tester.ensureSemantics();
-    Future<void> check() async {
-      expect(tester.takeException(), isNull);
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    }
+  for (final light in Brightness.values) {
+    testWidgets('every step holds up at twice the text size and the '
+        'tap-target and contrast rules, ${light.name}', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = light;
+      tester.view.physicalSize = const Size(375 * 3, 667 * 3); // iPhone SE
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final semantics = tester.ensureSemantics();
+      Future<void> check() async {
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      }
 
-    await open(tester);
-    await check();
-    await tap(tester, find.text('Başlayalım'));
-    await check();
-    await spin(tester, DateTime(1995, 3, 2));
-    await tap(tester, find.text('02.03.1995, devam'));
-    await check();
-    await tap(tester, find.text('Saatimi bilmiyorum'));
-    await check();
-    await tap(tester, find.text('İstanbul'));
-    await check();
-    await tap(tester, find.text('İlk kartıma geç'));
-    await check();
-    for (final energy in Energy.values) {
-      await tap(tester, find.text(energyLabels[energy]!));
+      await open(tester);
       await check();
-      await tap(tester, find.text('Kartımı hazırla'));
+      await tap(tester, find.text('Başlayalım'));
       await check();
-      await tap(tester, find.text('Günün konusunu aç'));
+      await spin(tester, DateTime(1995, 3, 2));
+      await tap(tester, find.text('02.03.1995, devam'));
       await check();
-      await tap(tester, find.text('Öğüdümü göster'));
+      await tap(tester, find.text('Saatimi bilmiyorum'));
       await check();
-      await tap(tester, find.text('Uygun'));
+      await tap(tester, find.text('İstanbul'));
       await check();
-      await tap(tester, find.text('Seçimimi değiştir'));
-    }
-    await tap(tester, find.byTooltip('Haritam'));
-    await check();
-    semantics.dispose();
-  });
+      await tap(tester, find.text('İlk kartıma geç'));
+      await check();
+      for (final energy in Energy.values) {
+        await tap(tester, find.text(energyLabels[energy]!));
+        await check();
+        await tap(tester, find.text('Kartımı hazırla'));
+        await check();
+        await tap(tester, find.text('Günün konusunu aç'));
+        await check();
+        await tap(tester, find.text('Öğüdümü göster'));
+        await check();
+        await tap(tester, find.text('Uygun'));
+        await check();
+        await tap(tester, find.text('Seçimimi değiştir'));
+      }
+      await tap(tester, find.byTooltip('Haritam'));
+      await check();
+      semantics.dispose();
+    });
+  }
 
   testWidgets('no energy is chosen until the bead moves', (tester) async {
     await openWithBirth(tester);
@@ -474,6 +478,50 @@ void main() {
     expect(stateOf(tester).days.values.single.energy, Energy.high);
   });
 
+  // Found in review: a finished figure lost its star while choosing again.
+  testWidgets('the old answer and its star stay until the new one is given', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Düşük'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    DayEntry saved() => stateOf(tester).days.values.single;
+    expect((saved().energy, saved().matched), (Energy.high, true));
+    await tap(tester, find.byTooltip('Geri')); // back to the hoop
+    await tap(tester, find.byTooltip('Geri')); // back to the old answer
+    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+    expect(find.text('Harekete geç'), findsOneWidget);
+
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Düşük'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    await tap(tester, find.text('Günün konusunu aç'));
+    await tap(tester, find.text('Öğüdümü göster'));
+    await tap(tester, find.text('Bana göre değil'));
+    expect((saved().energy, saved().matched), (Energy.low, false));
+  });
+
+  // Found in review: "Otomatik" was cut off on a narrow phone.
+  testWidgets('the names of the looks fit a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await loadFonts(tester);
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    for (final name in ['Otomatik', 'Gündüz', 'Gece']) {
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(name), matching: find.byType(RichText)),
+      );
+      expect(text.size.width, text.getMaxIntrinsicWidth(double.infinity));
+    }
+  });
+
   testWidgets('the card flies only when pulled far enough', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.text('Orta'));
@@ -531,6 +579,138 @@ void main() {
     await tester.pump();
     expect(find.byType(Stamp), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  Future<void> meet(WidgetTester tester, int days) async {
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appStateProvider.notifier);
+    for (var i = 1; i <= days; i++) {
+      await notifier.saveDay(
+        DateTime(now.year, now.month, now.day - i),
+        const DayEntry(Energy.mid, true),
+      );
+    }
+  }
+
+  testWidgets(
+    'an answer puts a star in the sky and touching it tells its day',
+    (tester) async {
+      await openWithBirth(tester);
+      await readCard(tester, Energy.high);
+      await tap(tester, find.text('Uygun'));
+      await tap(tester, find.text('Bakmak için dokun'));
+      expect(find.textContaining('6 yıldız var'), findsOneWidget);
+      expect(find.textContaining('Çay bardağı'), findsNothing); // a surprise
+      await tap(tester, find.bySemanticsLabel(RegExp('22 Ara.*Harekete geç')));
+      expect(
+        find.textContaining('Harekete geç. Günün konusu:'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('the seventh star names the picture, older ones can be seen', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await meet(tester, 13);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Bana göre değil'));
+    expect(find.text('Bir şekil tamamlandı!'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bakmak için dokun'));
+    await tester.tap(find.text('Bakmak için dokun'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Kedi!'), findsNothing); // not before it is drawn
+    await tester.pumpAndSettle();
+    expect(find.text('Kedi!'), findsOneWidget);
+    await tap(tester, find.byTooltip('Önceki şekil'));
+    expect(find.text('Çay bardağı!'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+  });
+
+  testWidgets('with less motion the sky stands still at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await openWithBirth(tester);
+    await meet(tester, 6);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bakmak için dokun'));
+    expect(find.text('Çay bardağı!'), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('the sky fits a small phone with the largest text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.75;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await loadFonts(tester);
+    await openWithBirth(tester);
+    await meet(tester, 13);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bakmak için dokun'));
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Kedi!'));
+  });
+
+  testWidgets('the look follows the phone until the user picks one', (
+    tester,
+  ) async {
+    final phone = tester.platformDispatcher;
+    phone.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(phone.clearAllTestValues);
+    Brightness shown() =>
+        Theme.of(tester.element(find.byType(StepScreen).first)).brightness;
+    await openWithBirth(tester);
+    expect(shown(), Brightness.dark);
+
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.text('Gündüz'));
+    await tap(tester, find.byTooltip('Geri'));
+    expect(shown(), Brightness.light);
+
+    await open(tester); // still so after a restart
+    expect(shown(), Brightness.light);
+
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.text('Otomatik'));
+    await tap(tester, find.byTooltip('Geri'));
+    expect(shown(), Brightness.dark);
+  });
+
+  // Found on the simulator: a see-through colour was laid down twice.
+  testWidgets('a button that is off is one layer of paint', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Başlayalım'));
+    final box = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: find.widgetWithText(PushButton, 'Tarihi seç'),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    expect((box.decoration! as BoxDecoration).color, isNull);
+  });
+
+  testWidgets('VoiceOver can tell which look is on', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tester.ensureVisible(find.text('Gece'));
+    await tester.pumpAndSettle();
+    final dark = find.semantics.byLabel(RegExp('^Gece'));
+    tester.semantics.tap(dark);
+    await tester.pumpAndSettle();
+    expect(dark.evaluate().single.flagsCollection.isSelected, Tristate.isTrue);
+    semantics.dispose();
   });
 
   // Found on the iPhone 17 simulator, 22 December 2026.
@@ -596,8 +776,11 @@ void main() {
     expect(tester.getRect(link).bottom, lessThanOrEqualTo(874 - 34));
 
     await tap(tester, find.byTooltip('Haritam'));
-    expect(tester.getRect(find.byType(ListView)).bottom, 874);
-    await tester.drag(find.byType(ListView), const Offset(0, -4000));
+    expect(tester.getRect(find.byType(SingleChildScrollView)).bottom, 874);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -4000),
+    );
     await tester.pumpAndSettle();
     final licenses = find.widgetWithText(TextButton, 'Lisanslar');
     expect(tester.getRect(licenses).bottom, lessThanOrEqualTo(874 - 34));
@@ -609,14 +792,14 @@ void main() {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
     expect(find.bySemanticsLabel('Güneş\nOğlak'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.drag(find.byType(Scrollable), const Offset(0, -200));
     await tester.pumpAndSettle();
     final bar = find.descendant(
       of: find.byType(AppBar),
       matching: find.byType(Material),
     );
     final material = tester.widget<Material>(bar.first);
-    expect(material.color, skyBlue);
+    expect(material.color, Mood.day.sky);
     expect(material.elevation, 0);
     await tap(tester, find.byTooltip('Geri'));
     final icon = tester.widget<RichText>(

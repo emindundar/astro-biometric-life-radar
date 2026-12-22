@@ -73,6 +73,24 @@ void main() {
     }
   });
 
+  test('with the same energy every day, advice rarely returns within 7 weeks, '
+      'never within 3', () {
+    final lastSeen = <String, int>{};
+    var early = 0;
+    for (var i = 0; i < 730; i++) {
+      final card = DailyCard.forDay(
+        chart,
+        DateTime(2027, 1, 1 + i),
+        Energy.mid,
+      );
+      final gap = i - (lastSeen[card.advice] ?? -999);
+      expect(gap, greaterThan(21), reason: card.advice);
+      if (gap < 49) early++;
+      lastSeen[card.advice] = i;
+    }
+    expect(early, lessThan(730 * 0.15));
+  });
+
   test('each day offers one archetype per energy level', () {
     for (var i = 0; i < 10; i++) {
       final offered = archetypesFor(DateTime(2027, 1, 1 + i));
@@ -82,13 +100,13 @@ void main() {
   });
 
   test(
-    'all 12 houses have two texts for every energy level, none repeated',
+    'all 12 houses have six advices for every energy level, none repeated',
     () {
       expect(skyTexts, hasLength(12));
       expect(adviceTexts, hasLength(12));
       for (final house in adviceTexts) {
         expect(house, hasLength(3));
-        expect(house.expand((e) => e), hasLength(6));
+        expect(house.map((e) => e.length), everyElement(6));
       }
       expect(sentences.toSet(), hasLength(sentences.length));
     },

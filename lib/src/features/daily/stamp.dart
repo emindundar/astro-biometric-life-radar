@@ -71,7 +71,9 @@ class _StampState extends State<Stamp> with SingleTickerProviderStateMixin {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: ink.withValues(alpha: 0.5 * (1 - wave)),
+                      color: Mood.of(
+                        context,
+                      ).text.withValues(alpha: 0.5 * (1 - wave)),
                       width: 3,
                     ),
                   ),
