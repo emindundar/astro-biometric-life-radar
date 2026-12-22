@@ -1,0 +1,99 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../features/chart/natal_chart.dart';
+import '../features/daily/daily_card.dart';
+
+/// Overridden in main() and in tests.
+final prefsProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError(),
+);
+
+/// Overridden in tests to fix the day.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
+  AppStateNotifier.new,
+);
+
+/// What the user told us on one day.
+class DayEntry {
+  const DayEntry(this.energy, [this.matched]);
+
+  final Energy energy;
+
+  /// Whether the card felt right; null until answered.
+  final bool? matched;
+}
+
+class AppState {
+  AppState({this.birth, this.days = const {}})
+    : chart = birth == null ? null : NatalChart(birth);
+
+  final BirthData? birth;
+  final NatalChart? chart;
+
+  /// Keyed by [dayKey].
+  final Map<String, DayEntry> days;
+}
+
+String dayKey(DateTime day) => day.toIso8601String().substring(0, 10);
+
+/// Everything stays on the phone; nothing here is sent anywhere.
+class AppStateNotifier extends Notifier<AppState> {
+  static const _birthKey = 'birth';
+  static const _daysKey = 'days';
+
+  @override
+  AppState build() {
+    final prefs = ref.watch(prefsProvider);
+    final birth = prefs.getString(_birthKey);
+    final days = prefs.getString(_daysKey);
+    return AppState(
+      birth: birth == null
+          ? null
+          : BirthData.fromJson(jsonDecode(birth) as Map<String, dynamic>),
+      days: {
+        if (days != null)
+          for (final MapEntry(:key, :value)
+              in (jsonDecode(days) as Map<String, dynamic>).entries)
+            key: DayEntry(
+              Energy.values.byName(value['energy'] as String),
+              value['matched'] as bool?,
+            ),
+      },
+    );
+  }
+
+  Future<void> saveBirth(BirthData birth) async {
+    state = AppState(birth: birth, days: state.days);
+    await ref
+        .read(prefsProvider)
+        .setString(_birthKey, jsonEncode(birth.toJson()));
+  }
+
+  Future<void> saveDay(DateTime day, DayEntry entry) async {
+    state = AppState(
+      birth: state.birth,
+      days: {...state.days, dayKey(day): entry},
+    );
+    await ref
+        .read(prefsProvider)
+        .setString(
+          _daysKey,
+          jsonEncode({
+            for (final MapEntry(:key, :value) in state.days.entries)
+              key: {'energy': value.energy.name, 'matched': value.matched},
+          }),
+        );
+  }
+
+  Future<void> deleteEverything() async {
+    state = AppState();
+    final prefs = ref.read(prefsProvider);
+    await prefs.remove(_birthKey);
+    await prefs.remove(_daysKey);
+  }
+}

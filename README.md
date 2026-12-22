@@ -1,16 +1,16 @@
-# astro
+# Astro
 
-A new Flutter project.
+Doğum haritanı ve o günkü enerjini birleştiren günlük kart. Tasarım:
+[docs/design.md](docs/design.md).
 
-## Getting Started
+## Mac'te çalıştırma
+Flutter 3.47 veya üstü ve Xcode gerekir.
 
-This project is a starting point for a Flutter application.
+```bash
+flutter upgrade
+flutter pub get
+open -a Simulator
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Testler: `flutter test`
