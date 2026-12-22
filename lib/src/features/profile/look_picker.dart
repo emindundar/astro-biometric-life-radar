@@ -69,13 +69,16 @@ class LookPicker extends ConsumerWidget {
                             // Three words side by side have no room to grow.
                             MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.2,
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontWeight: mode == chosen
-                                      ? FontWeight.w900
-                                      : FontWeight.w700,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontWeight: mode == chosen
+                                        ? FontWeight.w900
+                                        : FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),

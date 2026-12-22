@@ -127,7 +127,8 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                 builder: (_, _) => Column(
                   spacing: 20,
                   children: [
-                    _words(page),
+                    // VoiceOver must hear the name appear.
+                    Semantics(liveRegion: true, child: _words(page)),
                     // Only once the picture has shown itself.
                     if (page.isComplete && !_drawing)
                       Pop(
@@ -197,7 +198,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     if (selected != null) {
       final star = page.stars[selected];
       return PiloSays(
-        MaterialLocalizations.of(context).formatMediumDate(star.day),
+        MaterialLocalizations.of(context).formatFullDate(star.day),
         detail: _about(star),
         pose: 'gaze',
       );
@@ -254,7 +255,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                 button: true,
                 selected: index == _page && _selected == i,
                 label:
-                    '${MaterialLocalizations.of(context).formatMediumDate(star.day)}. '
+                    '${MaterialLocalizations.of(context).formatFullDate(star.day)}. '
                     '${_about(star)}',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
