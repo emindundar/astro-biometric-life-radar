@@ -195,6 +195,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     setState(() => _sharing = true);
     try {
       final picture = await drawShareCard(_pages[_page]);
+      if (!mounted) return;
       await ref.read(shareProvider)(picture, from);
     } on Exception {
       messenger.showSnackBar(

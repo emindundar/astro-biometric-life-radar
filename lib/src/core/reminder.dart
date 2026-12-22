@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -7,14 +6,14 @@ import 'app_state.dart';
 
 typedef Morning = ({DateTime at, String text});
 
-/// No guilt, no "you missed a day": see docs/content-rules.md.
+/// They fit any hour. No guilt, no "you missed a day": see docs/content-rules.md.
 const reminderTexts = [
   'Bugünün kartı hazır.',
   'Bugün enerjin nasıl? 20 saniyede seç.',
   'Günün kartı sapanda. Çek ve bırak!',
   'Gökyüzünde bir yıldızlık yer var.',
-  'Pilo uyandı, çemberini çeviriyor.',
-  'Kahven hazırsa kartın da hazır.',
+  'Pilo çemberini çeviriyor. Bugünün kartı onda.',
+  'Çayın ya da kahven hazırsa kartın da hazır.',
   'Küçük bir öğüt, sonra gün senin.',
 ];
 
@@ -47,21 +46,27 @@ List<Morning> morningsFrom(
 /// The phone's own notifications; nothing comes from a server.
 class PhoneBell {
   final _plugin = FlutterLocalNotificationsPlugin();
-  late final _ready = _plugin.initialize(
-    settings: const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      // Permission is asked when the user wants the reminder, not before.
-      iOS: DarwinInitializationSettings(
-        requestAlertPermission: false,
-        requestSoundPermission: false,
-        requestBadgePermission: false,
+  bool _isOpen = false;
+
+  Future<void> _open() async {
+    if (_isOpen) return;
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_notification'),
+        // Permission is asked when the user wants the reminder, not before.
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestSoundPermission: false,
+          requestBadgePermission: false,
+        ),
       ),
-    ),
-  );
+    );
+    _isOpen = true;
+  }
 
   /// True when the user lets us ring.
   Future<bool> ask() async {
-    await _ready;
+    await _open();
     final granted =
         await _plugin
             .resolvePlatformSpecificImplementation<
@@ -76,19 +81,37 @@ class PhoneBell {
     return granted ?? false;
   }
 
+  /// Whether we may ring now, without asking.
+  Future<bool> mayRing() async {
+    await _open();
+    final ios = await _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.checkPermissions();
+    return ios?.isEnabled ??
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.areNotificationsEnabled() ??
+        false;
+  }
+
   /// Replaces everything planned before.
   Future<void> plan(List<Morning> mornings) async {
-    await _ready;
+    await _open();
     await _plugin.cancelAll();
     for (final (id, (:at, :text)) in mornings.indexed) {
+      if (!at.isAfter(DateTime.now())) continue; // the phone slept meanwhile
       await _plugin.zonedSchedule(
         id: id,
-        title: 'Günaydın!',
+        title: 'Pilo',
         body: text,
         scheduledDate: tz.TZDateTime.from(at, tz.UTC),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails('morning', 'Sabah hatırlatması'),
+          android: AndroidNotificationDetails('morning', 'Günlük hatırlatma'),
           iOS: DarwinNotificationDetails(),
         ),
       );
@@ -97,6 +120,11 @@ class PhoneBell {
 }
 
 final bellProvider = Provider((_) => PhoneBell());
+
+/// The user can take the permission back in the phone's settings.
+final mayRingProvider = FutureProvider.autoDispose(
+  (ref) => ref.watch(bellProvider).mayRing(),
+);
 
 /// Minutes after midnight, or null while the reminder is off.
 final reminderProvider = NotifierProvider<ReminderNotifier, int?>(
@@ -151,11 +179,16 @@ class ReminderNotifier extends Notifier<int?> {
   /// Called whenever the app opens and whenever an answer changes.
   Future<void> plan() async {
     final minutes = state;
-    if (minutes == null) return;
+    // Silence is planned too, in case turning it off failed.
+    if (minutes == null) return _run(const []);
     final now = ref.read(clockProvider)();
     final today = ref.read(appStateProvider).days[dayKey(now)];
     await _run(
-      morningsFrom(now, minutes: minutes, answeredToday: today != null),
+      morningsFrom(
+        now,
+        minutes: minutes,
+        answeredToday: today?.matched != null,
+      ),
     );
   }
 
@@ -163,8 +196,9 @@ class ReminderNotifier extends Notifier<int?> {
   Future<void> _run(List<Morning> mornings) => _last = _last.then((_) async {
     try {
       await ref.read(bellProvider).plan(mornings);
-    } on PlatformException {
-      // The card works without the reminder; the next opening tries again.
+    } catch (_) {
+      // The card works without the reminder; the next opening tries again. An
+      // error that got out would block every later plan.
     }
   });
 }
