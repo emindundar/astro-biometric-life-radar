@@ -9,8 +9,6 @@ import '../../ui/toy.dart';
 import '../daily/daily_card.dart';
 import 'sky.dart';
 
-const night = Color(0xFF2A2358);
-
 /// The pictures the user's days have drawn, one per page. The newest star
 /// falls into place when the screen opens.
 class SkyScreen extends ConsumerStatefulWidget {
@@ -250,7 +248,11 @@ class SkyPanel extends StatelessWidget {
       button: true,
       child: Material(
         color: night,
-        borderRadius: BorderRadius.circular(24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          // Keeps its edge when the screen is night too.
+          side: BorderSide(color: Mood.of(context).quiet),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => Navigator.push(
@@ -321,18 +323,7 @@ class _SkyPainter extends CustomPainter {
     // Smaller in the summary's preview, never thinner than visible.
     final unit = math.max(size.width / 360, 0.4);
 
-    final random = math.Random(page.figure.name.length);
-    final dust = Paint();
-    for (var i = 0; i < 60; i++) {
-      dust.color = Colors.white.withValues(
-        alpha: 0.12 + 0.3 * random.nextDouble(),
-      );
-      canvas.drawCircle(
-        Offset(random.nextDouble(), random.nextDouble()) * size.width,
-        (0.6 + random.nextDouble()) * unit,
-        dust,
-      );
-    }
+    paintDust(canvas, size, seed: page.figure.name.length, unit: unit);
 
     final last = page.stars.length - 1;
     final fall = Curves.easeIn.transform((arrival.value / lands).clamp(0, 1));
@@ -358,7 +349,7 @@ class _SkyPainter extends CustomPainter {
 
     for (final (i, star) in page.stars.indexed) {
       final home = page.figure.points[i] * scale;
-      final color = energyColors[star.energy]!;
+      final color = energyAccents[star.energy]!;
       if (i == last && fall < 1) {
         // A shooting star from the upper left, with its tail.
         final start = Offset(-0.15 * size.width, -0.25 * size.width);

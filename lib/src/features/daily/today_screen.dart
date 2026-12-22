@@ -159,7 +159,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
     return StepScreen(
       step: 'question',
-      color: picked == null ? skyBlue : energyColors[picked]!,
+      energy: picked,
       title: _date,
       onBack: answered ? () => setState(() => _changing = false) : null,
       trailing: _profileButton,
@@ -299,14 +299,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ],
         ),
         [
-          PushButton.text(
-            'Uygun',
-            color: Colors.white,
-            onPressed: () => answer(true),
-          ),
+          PushButton.text('Uygun', second: true, onPressed: () => answer(true)),
           PushButton.text(
             'Bana göre değil',
-            color: Colors.white,
+            second: true,
             onPressed: () => answer(false),
           ),
         ],
@@ -314,7 +310,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     };
     return StepScreen(
       step: _step,
-      color: energyColors[energy]!,
+      energy: energy,
       progress: (_step + 1) / 4,
       decor: _step < 2,
       onBack: () => _step == 0 ? _pickAgain(energy) : setState(() => _step--),
@@ -332,7 +328,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final text = Theme.of(context).textTheme;
     return StepScreen(
       step: 'summary',
-      color: energyColors[entry.energy]!,
+      energy: entry.energy,
       title: _date,
       trailing: _profileButton,
       body: Column(
@@ -419,7 +415,11 @@ class _Week extends StatelessWidget {
                             const ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'][i],
                           ),
                         ),
-                        _dot(days[dayKey(day)]?.energy, i + 1 == today.weekday),
+                        _dot(
+                          context,
+                          days[dayKey(day)]?.energy,
+                          i + 1 == today.weekday,
+                        ),
                       ],
                     ),
                   ),
@@ -431,10 +431,12 @@ class _Week extends StatelessWidget {
     );
   }
 
-  Widget _dot(Energy? energy, bool isToday) {
+  Widget _dot(BuildContext context, Energy? energy, bool isToday) {
+    final mood = Mood.of(context);
+    final ring = isToday ? mood.text : null;
     final mark = _circle(
-      energyColors[energy] ?? const Color(0xFFEFEBF4),
-      ring: isToday,
+      energyAccents[energy] ?? mood.quiet,
+      ring: ring,
       child: energy == null
           ? null
           : const Icon(Icons.check_rounded, size: 22, color: ink),
@@ -443,19 +445,19 @@ class _Week extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        _circle(const Color(0xFFEFEBF4), ring: true),
+        _circle(mood.quiet, ring: ring),
         Stamp(child: mark),
       ],
     );
   }
 
-  Widget _circle(Color color, {required bool ring, Widget? child}) => Container(
+  Widget _circle(Color color, {Color? ring, Widget? child}) => Container(
     width: 34,
     height: 34,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: color,
-      border: ring ? Border.all(color: ink, width: 3) : null,
+      border: ring == null ? null : Border.all(color: ring, width: 3),
     ),
     child: child,
   );

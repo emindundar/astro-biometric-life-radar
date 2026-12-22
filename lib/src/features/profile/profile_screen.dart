@@ -5,6 +5,7 @@ import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
 import 'birth_screen.dart';
+import 'look_picker.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -40,9 +41,9 @@ class ProfileScreen extends ConsumerWidget {
     final chart = ref.watch(appStateProvider.select((s) => s.chart));
     if (chart == null) return const SizedBox.shrink();
     return Scaffold(
-      backgroundColor: skyBlue,
+      backgroundColor: Mood.of(context).sky,
       appBar: AppBar(
-        backgroundColor: skyBlue,
+        backgroundColor: Mood.of(context).sky,
         scrolledUnderElevation: 0,
         title: const Text('Haritam'),
         leading: IconButton(
@@ -53,52 +54,57 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             20,
             8,
             20,
             24 + MediaQuery.paddingOf(context).bottom,
           ),
-          children: [
-            ChartTiles(chart),
-            const SizedBox(height: 24),
-            PushButton.text(
-              'Doğum bilgimi düzelt',
-              color: Colors.white,
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const BirthScreen()),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ChartTiles(chart),
+              const SizedBox(height: 24),
+              const LookPicker(),
+              const SizedBox(height: 24),
+              PushButton.text(
+                'Doğum bilgimi düzelt',
+                second: true,
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const BirthScreen()),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => _delete(context, ref),
-              child: const Text('Bütün bilgilerimi sil'),
-            ),
-            const SizedBox(height: 32),
-            Text(
-              'Bilmen gerekenler',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Astro eğlence ve kendine zaman ayırman içindir. Astroloji '
-              'bilimsel bir yöntem değildir; kartlar tıbbi, psikolojik, hukuki '
-              'ya da finansal tavsiye yerine geçmez.\n\n'
-              'Zor bir dönemden geçiyorsan güvendiğin biriyle ya da bir '
-              'uzmanla konuş. Acil durumda 112\'yi ara.\n\n'
-              'Kartları yapay zekâ anlık yazmaz; hepsi önceden hazırlanmıştır. '
-              'Bilgilerin telefonundan çıkmaz.',
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => showLicensePage(context: context),
-                child: const Text('Lisanslar'),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => _delete(context, ref),
+                child: const Text('Bütün bilgilerimi sil'),
               ),
-            ),
-          ],
+              const SizedBox(height: 32),
+              Text(
+                'Bilmen gerekenler',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Astro eğlence ve kendine zaman ayırman içindir. Astroloji '
+                'bilimsel bir yöntem değildir; kartlar tıbbi, psikolojik, hukuki '
+                'ya da finansal tavsiye yerine geçmez.\n\n'
+                'Zor bir dönemden geçiyorsan güvendiğin biriyle ya da bir '
+                'uzmanla konuş. Acil durumda 112\'yi ara.\n\n'
+                'Kartları yapay zekâ anlık yazmaz; hepsi önceden hazırlanmıştır. '
+                'Bilgilerin telefonundan çıkmaz.',
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => showLicensePage(context: context),
+                  child: const Text('Lisanslar'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

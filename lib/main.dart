@@ -41,7 +41,12 @@ class AstroApp extends ConsumerWidget {
       locale: const Locale('tr'),
       supportedLocales: const [Locale('tr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: _theme(),
+      theme: _theme(Brightness.light, Mood.day),
+      darkTheme: _theme(Brightness.dark, Mood.dark.on(null)),
+      themeMode: ref.watch(themeModeProvider),
+      themeAnimationDuration: Duration(
+        milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 500,
+      ),
       // Beyond twice the size, long Turkish words no longer fit on a line.
       builder: (_, child) =>
           MediaQuery.withClampedTextScaling(maxScaleFactor: 2, child: child!),
@@ -50,26 +55,28 @@ class AstroApp extends ConsumerWidget {
   }
 }
 
-ThemeData _theme() {
-  const display = TextStyle(
+ThemeData _theme(Brightness brightness, Mood mood) {
+  final display = TextStyle(
     fontFamily: 'Baloo2',
     fontWeight: FontWeight.w800,
-    color: ink,
+    color: mood.text,
     height: 1.1,
   );
-  const body = TextStyle(
+  final body = TextStyle(
     fontFamily: 'Nunito',
     fontWeight: FontWeight.w700,
-    color: ink,
+    color: mood.text,
     height: 1.35,
   );
   return ThemeData(
     fontFamily: 'Nunito',
+    extensions: [mood],
     colorScheme: ColorScheme.fromSeed(
-      seedColor: skyBlue,
-      primary: ink,
-      onSurface: ink,
-      surface: cream,
+      brightness: brightness,
+      seedColor: Mood.day.sky,
+      primary: mood.text,
+      onSurface: mood.text,
+      surface: mood.sky,
     ),
     textTheme: TextTheme(
       displaySmall: display.copyWith(fontSize: 38),
@@ -81,9 +88,9 @@ ThemeData _theme() {
       bodyMedium: body.copyWith(fontSize: 17),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(foregroundColor: ink),
+      style: IconButton.styleFrom(foregroundColor: mood.text),
     ),
-    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+    dialogTheme: DialogThemeData(backgroundColor: mood.panel),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
@@ -95,7 +102,7 @@ ThemeData _theme() {
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: mood.panel,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
         borderSide: BorderSide.none,

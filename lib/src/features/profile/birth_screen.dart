@@ -63,7 +63,6 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
     };
     return StepScreen(
       step: _step,
-      color: skyBlue,
       progress: _step == _Step.hello ? null : _step.index / 4,
       onBack: _step == _Step.hello ? null : _back,
       scrolls: _step != _Step.city,
@@ -76,7 +75,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
   (Widget, List<Widget>) _hello(BuildContext context) => (
     Column(
       children: [
-        const Pop(child: Art('hello', size: 340)),
+        const Pop(child: Pilo('hello', size: 340)),
         Text(
           'Merhaba, ben Pilo!',
           textAlign: TextAlign.center,
@@ -165,7 +164,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         ),
         PushButton.text(
           'Saatimi bilmiyorum',
-          color: Colors.white,
+          second: true,
           onPressed: () {
             _minutes = null;
             _go(_Step.city);
@@ -183,13 +182,14 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         child: SizedBox(
           height: 200,
           child: CupertinoTheme(
-            data: const CupertinoThemeData(
+            data: CupertinoThemeData(
+              brightness: Theme.of(context).brightness,
               textTheme: CupertinoTextThemeData(
                 dateTimePickerTextStyle: TextStyle(
                   fontFamily: 'Nunito',
                   fontWeight: FontWeight.w700,
                   fontSize: 21,
-                  color: ink,
+                  color: Mood.of(context).text,
                 ),
               ),
             ),
@@ -242,7 +242,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
                   itemCount: found.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, i) => PushButton(
-                    color: Colors.white,
+                    second: true,
                     onPressed: () {
                       _city = found[i];
                       _go(_Step.chart);
