@@ -838,6 +838,25 @@ void main() {
     expect(find.text(advice), findsOneWidget);
   });
 
+  testWidgets('on the birthday Pilo wears a hat, before and after', (
+    tester,
+  ) async {
+    now = DateTime(2027, 6, 10, 8);
+    await openWithBirth(tester);
+    final birth = stateOf(tester).birth!;
+    now = DateTime(2027, birth.date.month, birth.date.day, 8);
+    await open(tester);
+    Finder pose(String name) =>
+        find.byWidgetPredicate((w) => w is Pilo && w.pose == name);
+    expect(find.text('İyi ki doğdun!'), findsOneWidget);
+    expect(pose('party'), findsOneWidget);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    expect(pose('party'), findsOneWidget);
+    await open(tester); // the party is over once the app is closed
+    expect(pose('party'), findsNothing);
+  });
+
   testWidgets('the month skips empty months and names every day', (
     tester,
   ) async {

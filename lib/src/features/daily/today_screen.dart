@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/reminder.dart';
+import '../../ui/confetti.dart';
 import '../../ui/toy.dart';
+import '../chart/natal_chart.dart';
 import '../month/month.dart';
 import '../month/month_screen.dart';
 import '../profile/profile_screen.dart';
@@ -11,6 +13,7 @@ import '../profile/reminder_panel.dart';
 import '../sky/sky_screen.dart';
 import 'daily_card.dart';
 import 'hoop_picker.dart';
+import 'occasion.dart';
 import 'sling_card.dart';
 import 'stamp.dart';
 
@@ -57,6 +60,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       'give',
       'cheer',
       'gaze',
+      if (_occasion?.isParty ?? false) 'party',
     ]) {
       precacheImage(AssetImage('assets/art/$pose.webp'), context);
     }
@@ -133,6 +137,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final state = ref.watch(appStateProvider);
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
+    // Paper falls when a special day opens and once more when it is done.
+    final burst = !(_occasion?.isParty ?? false)
+        ? 0
+        : _justAnswered
+        ? 2
+        : state.days[dayKey(_today)]?.matched == null
+        ? 1
+        : 0;
+    return Confetti(burst: burst, child: _screen(state, chart));
+  }
+
+  Widget _screen(AppState state, NatalChart chart) {
     final repicked = _repicked;
     final entry = _changing
         ? null
@@ -148,6 +164,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ? _cardStep(context, card, entry.energy)
         : _summary(context, card, entry, state.days);
   }
+
+  Occasion? get _occasion => switch (ref.read(appStateProvider).birth) {
+    final birth? => occasionOf(_today, birth.date),
+    null => null,
+  };
 
   String get _date => MaterialLocalizations.of(context).formatFullDate(_today);
 
@@ -165,6 +186,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final picked = _picked;
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final archetype = today[picked];
+    final special = _occasion;
     // With big text the hoop comes first: it must be seen without scrolling.
     final bigText = _textScale >= 1.3;
     final words = Semantics(
@@ -172,13 +194,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       child: Column(
         children: [
           Text(
-            archetype?.name ?? 'Çemberi sen çevir',
+            archetype?.name ?? special?.title ?? 'Çemberi sen çevir',
             textAlign: TextAlign.center,
             style: text.headlineSmall,
             textScaler: headingScaler(context),
           ),
           Text(
-            archetype?.meaning ?? 'Boncuğu kaydır, kartın ona göre gelsin.',
+            archetype?.meaning ??
+                special?.words ??
+                'Boncuğu kaydır, kartın ona göre gelsin.',
             textAlign: TextAlign.center,
           ),
         ],
@@ -210,7 +234,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Center(
             child: Bounce(
               key: ValueKey(picked),
-              child: Pilo(picked?.name ?? 'hello', size: _sceneSize),
+              child: Pilo(
+                picked?.name ?? special?.pose ?? 'hello',
+                size: _sceneSize,
+              ),
             ),
           ),
           if (!bigText) ...[words, const SizedBox(height: 8)],
@@ -368,7 +395,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         children: [
           PiloSays(
             'Yarın görüşürüz!',
-            pose: _justAnswered ? 'cheer' : entry.energy.name,
+            pose: _justAnswered
+                ? (_occasion?.isParty ?? false)
+                      ? 'party'
+                      : 'cheer'
+                : entry.energy.name,
             detail: entry.matched!
                 ? 'Cevabını not aldım.'
                 : 'Not aldım. Yarın yeni bir kart var.',

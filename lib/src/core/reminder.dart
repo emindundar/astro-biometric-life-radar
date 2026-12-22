@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../features/daily/occasion.dart';
 import 'app_state.dart';
 
 typedef Morning = ({DateTime at, String text});
@@ -23,6 +24,7 @@ List<Morning> morningsFrom(
   DateTime now, {
   required int minutes,
   required bool answeredToday,
+  required DateTime bornOn,
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
@@ -32,6 +34,7 @@ List<Morning> morningsFrom(
         (
           at: at,
           text:
+              occasionOf(at, bornOn)?.reminder ??
               reminderTexts[DateTime.utc(
                     at.year,
                     at.month,
@@ -180,7 +183,8 @@ class ReminderNotifier extends Notifier<int?> {
   Future<void> plan() async {
     final minutes = state;
     // Silence is planned too, in case turning it off failed.
-    if (minutes == null) return _run(const []);
+    final birth = ref.read(appStateProvider).birth;
+    if (minutes == null || birth == null) return _run(const []);
     final now = ref.read(clockProvider)();
     final today = ref.read(appStateProvider).days[dayKey(now)];
     await _run(
@@ -188,6 +192,7 @@ class ReminderNotifier extends Notifier<int?> {
         now,
         minutes: minutes,
         answeredToday: today?.matched != null,
+        bornOn: birth.date,
       ),
     );
   }

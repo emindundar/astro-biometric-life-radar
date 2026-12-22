@@ -1,6 +1,6 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze> [frame ...]
+python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party> [frame ...]
 """
 import math
 import sys
@@ -8,7 +8,7 @@ import sys
 import bpy
 from mathutils import Vector
 
-from scene import arc, ball, box, clay, clear, empty, plate, render, ring, stage, tube
+from scene import arc, ball, box, clay, clear, empty, plate, render, ring, rod, stage, tube
 
 FRAMES = 40
 SKIN, SKIN_DARK, INK = 'FFD27A', 'F2B94B', '2B2140'
@@ -87,9 +87,21 @@ class Pilo:
                  (1.42 * math.sin(math.radians(a)), -1.42 * math.cos(math.radians(a)), 0),
                  0.125, self.spin)
 
+        # A paper hat for days worth celebrating.
+        self.hat = empty((0.30, -0.12, 0.93), self.body)
+        self.hat.rotation_euler = (math.radians(6), math.radians(19), 0)
+        rod(clay(TEAL), (0, 0, 0.34), 0.40, 0.80, self.hat, top=0.03)
+        ball(clay('FFFFFF'), (0, 0, 0.78), 0.12, self.hat)
+        ring(clay('FFFFFF'), (0, 0, -0.05), 0.40, 0.055, self.hat)
+        for angle, z in [(-105, 0.12), (-60, 0.30), (-125, 0.42), (-20, 0.10), (-80, 0.56)]:
+            r = 0.40 - 0.37 * (z + 0.06) / 0.80
+            a = math.radians(angle)
+            ball(clay(CORAL), (r * math.cos(a), r * math.sin(a), z), 0.055, self.hat)
+
     def pose(self, *, squash=1.0, lift=0.0, sway=0.0, turn=0.0, blink=0.0, lids=0.0,
              happy=False, mouth='smile', arms=(20, 20), spin=0.0, hoop=0.95,
-             tilt=16.0, roll=0.0, card=None, back=0.0):
+             tilt=16.0, roll=0.0, card=None, back=0.0,
+             hat=False):
         """Angles in degrees. [squash] > 1 stretches; volume is kept."""
         self.root.location.z = lift
         wide = 1 / math.sqrt(squash)
@@ -112,6 +124,8 @@ class Pilo:
         for part in self.card.children:
             part.hide_render = card is None
         self.card.rotation_euler = (math.radians(-8), math.radians(card or 0), math.radians(-10))
+        for part in self.hat.children:
+            part.hide_render = not hat
         self.hoop.location.z = hoop
         self.hoop.rotation_euler = (math.radians(tilt), math.radians(roll), 0)
         self.spin.rotation_euler.z = math.radians(spin)
@@ -149,6 +163,11 @@ def frame_pose(name, t):
         return dict(squash=0.94 + 0.10 * hop, lift=0.15 * hop, sway=6 * wave, happy=True,
                     mouth='open', arms=(62 + 8 * wave, 62 - 8 * wave), spin=720 * t,
                     hoop=2.42 + 0.06 * hop, tilt=9, roll=6 * math.sin(2 * math.pi * t + 1))
+    if name == 'party':  # dances from foot to foot in a paper hat
+        step = abs(wave)
+        return dict(squash=0.95 + 0.08 * step, lift=0.10 * step, sway=9 * wave, happy=True,
+                    mouth='open', arms=(30 + 34 * wave, 30 - 34 * wave), spin=720 * t,
+                    roll=7 * wave, hat=True)
     if name == 'gaze':  # sits inside the hoop and looks up at the stars
         return dict(squash=0.93 + 0.02 * wave, back=29 + 2 * wave, turn=7 * wave,
                     sway=2.5 * wave, blink=blink_at(t, 0.35, 0.42), arms=(-42, -42),

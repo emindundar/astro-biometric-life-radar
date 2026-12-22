@@ -2,8 +2,12 @@ import 'package:astro/src/core/reminder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  List<Morning> plan(DateTime now, {bool answered = false}) =>
-      morningsFrom(now, minutes: 510, answeredToday: answered);
+  List<Morning> plan(DateTime now, {bool answered = false}) => morningsFrom(
+    now,
+    minutes: 510,
+    answeredToday: answered,
+    bornOn: DateTime(1995, 6, 10),
+  );
 
   test('today counts only before the hour and without an answer', () {
     expect(plan(DateTime(2026, 12, 22, 7)).first.at.day, 22);
