@@ -1,0 +1,87 @@
+# Astro: geçmiş ve sıradaki işler
+
+Son güncelleme: 22 Aralık 2026. Çalışma dalı `claude/friendly-cori-i4c5k6`;
+`main` hâlâ Ocak 2026'daki eski hâlinde, PR açılmadı.
+
+## Kullanıcının istedikleri
+- Telefonda her gün açılan bir "uygulama arkadaşı". Akıllı saat varsa veri oradan
+  gelir. Hızlı olur, yormaz, veri toplaması çok kolay olur.
+- Pazarlama her kararda düşünülür: "insanlar bunu nasıl kullanır, neden paylaşır?"
+- Proje Claude Code ile sürekli gelişir: kendi hatasını arar, kendini eleştirir,
+  hep test eder.
+- Çok soru sorulmasın. Kullanıcı yalnızca gerçekten gerektiğinde devreye girer.
+- Hukuki risk düşük kalsın. Yapay zekânın kötü öğüt vermesi, kandırılması ya da
+  gerçek olmayanı gerçek gibi sunması istenmiyor.
+- Görünüm: ilk sade arayüz "berbat, çocuk projesi gibi" bulundu. Çok sayıda 3B
+  görsel ve animasyon, Duolingo gibi basit ve yönlendiren bir akış istendi.
+- Beğendiği tarz (kopyalanmayacak): dokunulan şeyin fiziksel tepki vermesi. Örnek:
+  yanlış kodda domino gibi devrilen kutular, sapan gibi gerilen şifre alanı.
+
+## Neler oldu
+1. **Başlangıç (Ocak 2026):** iki ayrı temel vardı. Bu depo boş ekranlı bir Flutter
+   uygulamasıydı ve sahte uyku verisi (hep 7,25 saat) dönüyordu. `astro_backend`
+   ise doğum haritası hesaplayan bir Node.js sunucusuydu. Aralarında bağ yoktu.
+2. **Ev hatası:** `astro_backend` 1. evi atlıyor, bütün evleri bir kaydırıyordu.
+   Oradaki aynı adlı dalda düzeltildi (`9848d72`, 3 test); `main`'e alınmadı.
+3. **Yön seçimi:** kullanıcı "önce Türkiye" ve "beden karar versin" dedi.
+4. **Günlük kart:** sunucusuz, telefonda hesaplayan sürüm yazıldı. Sahte veri
+   dönen kod silindi (git geçmişinde duruyor).
+5. **Yaş:** 18+ kullanıcı kaybettirdiği için 16+ yapıldı; Apple Health 18+ kaldı.
+6. **"Seçimimi değiştir"** eklendi.
+7. **Pilo ve 3B arayüz:** bütün ekranlar adım adım akışa çevrildi. Bağımsız denetim
+   saati bilinmeyen doğuma 12:00 yazıldığını buldu; düzeltildi, testi var.
+
+## Araştırmadan kalanlar
+- "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
+  güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
+  gelirlilerde %37; en güçlü grup 18-49 yaş kadınlar, %43. Hedef bu yüzden 25-40
+  yaş, çalışan, çoğu kadın kullanıcı.
+- Doğum haritasını saat verisiyle birleştiren başka uygulama bulunamadı. Fark bu.
+- Apple falı doymuş kategori sayıyor (4.3(b)). Uygulama "burç" değil, astroloji
+  diliyle konuşan günlük enerji arkadaşı olarak tanıtılacak.
+- Apple sağlık verisini reklamda kullandırmıyor (5.1.3). Gelir bu yüzden abonelik.
+- Yıllık abonelerin yaklaşık %72'si ilk yıl iptal ediyor (RevenueCat 2026). Asıl
+  iş satmak değil, her gün açtırmak.
+- Paylaşım kartı abonelikten önce gelmeli: kullanıcı getiren o. Uyku bilgisi
+  paylaşıma varsayılan olarak girmez.
+- Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
+
+## Bilinen durum
+- 27 test geçiyor. Arayüz yalnızca tarayıcıda (390x844) gezildi. Yeni arayüz
+  **iPhone simülatöründe, gerçek telefonda ve Android'de denenmedi**; animasyon
+  akıcılığı orada bakılmalı. VoiceOver da denenmedi.
+- Görseller yaklaşık 7,5 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+  düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
+- `.github/workflows/test.yml` hazır ama henüz hiç çalışmadı (PR ve `main` için).
+- Dart'ta `\b` Türkçe harfleri tanımaz; yasak kelime testi bu yüzden harfleri
+  açıkça yazar.
+- `timezone` paketinde `latest.dart` bir saat dilimini içermiyor; `latest_all.dart`
+  kullanılır.
+- `astro_backend` ilk sürümde yok. Dönülürse: bulunamayan eve sessizce "1. ev"
+  diyor, kutup bölgelerinde hata veriyor, Swiss Ephemeris'in AGPL/ücretli lisansı
+  çözülmeli.
+
+## 3B görselleri yeniden üretmek
+Python 3.13 gerekir. Pilo'nun 160 karesi dört çekirdekte yaklaşık 20 dakika sürer.
+
+```bash
+python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
+mkdir -p /tmp/kare
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high
+/tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
+/tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
+/tmp/art/bin/python tool/art/icon.py .
+```
+
+## Sıradaki işler
+1. Uygulamayı iPhone simülatöründe aç, bütün ekranları gez, bulunanları düzelt.
+2. Dokunuşa tepki veren etkileşimler (öneri): enerjiyi Pilo'nun çemberini çevirerek
+   seçmek, günün kartını sapan gibi çekip açmak, gün bitince haftaya damga basmak.
+   Her biri düz dokunuşla ve "Hareketi azalt" açıkken de çalışmalı.
+3. Öğüt adımına Pilo'nun kartı uzattığı yeni bir poz.
+4. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
+   isteğe bağlı, izin metni açık. İstemeyen kart seçmeye devam eder. Gerçek saat
+   verisi için ücretli Apple geliştirici hesabı gerekebilir.
+5. 50-100 kişilik deneme, sonra paylaşım kartı, hatırlatma ve abonelik.
+6. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
+   anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.
