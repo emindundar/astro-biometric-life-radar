@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../core/reminder.dart';
 import '../../ui/toy.dart';
 import '../profile/profile_screen.dart';
+import '../profile/reminder_panel.dart';
 import '../sky/sky_screen.dart';
 import 'daily_card.dart';
 import 'hoop_picker.dart';
@@ -26,6 +28,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
       if (_dayChanged) _startDay();
+      ref.read(reminderProvider.notifier).plan();
     },
   );
 
@@ -60,6 +63,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   void initState() {
     super.initState();
     _lifecycle;
+    ref.read(reminderProvider.notifier).plan();
   }
 
   @override
@@ -346,6 +350,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             child: _Week(today: _today, days: days, stamp: _justAnswered),
           ),
           Pop(order: 2, child: SkyPanel(days: days)),
+          if (days.length > 1) const ReminderOffer(),
           Pop(
             order: 3,
             child: Panel(

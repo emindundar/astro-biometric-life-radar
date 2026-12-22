@@ -4,6 +4,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
@@ -20,10 +21,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class FakeBell implements PhoneBell {
+  bool allowed = true;
+  List<Morning> planned = const [];
+
+  @override
+  Future<bool> ask() async => allowed;
+
+  @override
+  Future<void> plan(List<Morning> mornings) async => planned = mornings;
+}
+
 void main() {
   var now = DateTime(2026, 12, 22, 8);
   final shared = <int>[]; // sizes of the pictures handed to the phone
   var shareFails = false;
+  final bell = FakeBell();
 
   Future<void> open(WidgetTester tester) async {
     final prefs = await SharedPreferences.getInstance();
@@ -33,6 +46,7 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
+          bellProvider.overrideWithValue(bell),
           shareProvider.overrideWithValue((png, _) async {
             if (shareFails) throw PlatformException(code: 'no');
             shared.add(png.length);
@@ -620,6 +634,65 @@ void main() {
     shareFails = true;
     await share();
     expect(find.textContaining('Paylaşılamadı'), findsOneWidget);
+  });
+
+  testWidgets('the reminder is offered once and rings from tomorrow', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    expect(find.text('Haber ver'), findsNothing); // not on the first day
+    await meet(tester, 1);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Haber ver'));
+    expect(find.text('Haber ver'), findsNothing);
+    expect(bell.planned, hasLength(14));
+    expect(bell.planned.first.at, DateTime(2026, 12, 23, 8, 30));
+    await open(tester);
+    expect(find.text('Haber ver'), findsNothing);
+
+    await tap(tester, find.byTooltip('Haritam'));
+    expect(find.text('Her gün 08:30'), findsOneWidget);
+    await tap(tester, find.byType(Switch));
+    expect(bell.planned, isEmpty);
+    expect(find.text('Her gün 08:30'), findsNothing);
+  });
+
+  testWidgets('once answered, today does not ring any more', (tester) async {
+    now = DateTime(2026, 12, 22, 7);
+    addTearDown(() => now = DateTime(2026, 12, 22, 8));
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.byType(Switch));
+    expect(bell.planned.first.at.day, 22);
+    await tap(tester, find.byTooltip('Geri'));
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(bell.planned.first.at.day, 23);
+  });
+
+  testWidgets('without permission the reminder stays off and says why', (
+    tester,
+  ) async {
+    bell.allowed = false;
+    addTearDown(() => bell.allowed = true);
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.byType(Switch));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(find.textContaining('izin vermiyor'), findsOneWidget);
+  });
+
+  testWidgets('deleting everything also silences the reminder', (tester) async {
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tap(tester, find.byType(Switch));
+    expect(bell.planned, isNotEmpty);
+    await tap(tester, find.text('Bütün bilgilerimi sil'));
+    await tap(tester, find.text('Sil'));
+    expect(bell.planned, isEmpty);
+    expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
   });
 
   testWidgets('with less motion the sky stands still at once', (tester) async {

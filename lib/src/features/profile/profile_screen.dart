@@ -6,6 +6,7 @@ import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
+import 'reminder_panel.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -66,6 +67,8 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               ChartTiles(chart),
               const SizedBox(height: 24),
+              const ReminderPanel(),
+              const SizedBox(height: 12),
               const LookPicker(),
               const SizedBox(height: 24),
               PushButton.text(
