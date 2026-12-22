@@ -1052,6 +1052,27 @@ void main() {
     expect(onHomeScreen, isNull);
   });
 
+  testWidgets(
+    'the map tells how to put Pilo on the home screen',
+    (tester) async {
+      await openWithBirth(tester);
+      await tap(tester, find.byTooltip('Haritam'));
+      expect(find.text('Pilo ana ekranda'), findsOneWidget);
+      expect(
+        find.textContaining(
+          debugDefaultTargetPlatformOverride == TargetPlatform.iOS
+              ? 'araç takımı ekle'
+              : 'widget',
+        ),
+        findsOneWidget,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
   testWidgets('deleting everything clears the home screen too', (tester) async {
     await openWithBirth(tester);
     await readCard(tester, Energy.low);

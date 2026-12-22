@@ -94,6 +94,12 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    arkasına giren Güneş, başka şehirde yanlış kalan "Ay gökyüzünde", 15 dakika yuvarlanan
    süre, Venüs'ün yanında karışan Jüpiter, güneş battıktan sonra "İyi günler".
 
+18. **Ana ekran aracı (23 Aralık 2026):** paket kullanılmadı; `home_widget.dart` günün
+   biten kartını yerli koda verir (`ios/PiloWidget/`, `PiloWidget.kt`). iPhone'da
+   uygulama grubu `project.pbxproj` içindeki `APP_GROUP` ayarından gelir. Yazı tipi
+   dosyalarının içindeki ad farklıdır: Swift'te "Baloo2-Regular" ve "Nunito-ExtraLight"
+   yazılır. Android araçlarında kendi yazı tipimiz kullanılamaz, telefonunki kullanılır.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -110,7 +116,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 145 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 149 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -148,11 +154,9 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. Ana ekran aracı: Pilo ve günün kartı, uygulama açılmadan. İki platformda da yerel
-   kod ister; iPhone'da uygulama grubu gerekir.
-2. 50-100 kişilik deneme, sonra abonelik.
-3. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
+1. 50-100 kişilik deneme, sonra abonelik.
+2. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
    `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
    geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
-4. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
+3. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
    anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.
