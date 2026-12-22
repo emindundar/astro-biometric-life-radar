@@ -38,6 +38,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _today = ref.read(clockProvider)();
     _changing = false;
     _picked = null;
+    _repicked = null;
     _justAnswered = false;
     _step = 0;
   });
@@ -72,8 +73,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     super.dispose();
   }
 
-  /// The user wants to pick again; the old answer stays until they do.
+  /// The user wants to pick again.
   bool _changing = false;
+
+  /// The new pick on a day that has an answer. The old one and its star stay
+  /// saved until this one is answered too.
+  Energy? _repicked;
 
   /// Where the bead stands; null until the user moves it.
   Energy? _picked;
@@ -98,15 +103,26 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   void _confirm(Energy picked) {
     // Midnight may have passed. A fresh pick counts for the new day; one left
     // over from yesterday's card does not.
-    final old = ref.read(appStateProvider).days[dayKey(_today)]?.energy;
-    if (_dayChanged && picked == old) return _startDay();
+    final old = ref.read(appStateProvider).days[dayKey(_today)];
+    if (_dayChanged && picked == (_repicked ?? old?.energy)) {
+      return _startDay();
+    }
+    final answered = !_dayChanged && old?.matched != null;
     _today = ref.read(clockProvider)();
     _step = 0;
-    _save(DayEntry(picked));
+    if (answered) {
+      setState(() {
+        _changing = false;
+        _repicked = picked;
+      });
+    } else {
+      _save(DayEntry(picked));
+    }
   }
 
   void _save(DayEntry entry) {
     _changing = false;
+    _repicked = null;
     ref.read(appStateProvider.notifier).saveDay(_today, entry);
   }
 
@@ -115,7 +131,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final state = ref.watch(appStateProvider);
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
-    final entry = _changing ? null : state.days[dayKey(_today)];
+    final repicked = _repicked;
+    final entry = _changing
+        ? null
+        : repicked != null
+        ? DayEntry(repicked)
+        : state.days[dayKey(_today)];
     if (entry == null) {
       final answered = state.days[dayKey(_today)]?.matched != null;
       return _question(context, answered);
@@ -165,7 +186,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       step: 'question',
       energy: picked,
       title: _date,
-      onBack: answered ? () => setState(() => _changing = false) : null,
+      onBack: answered
+          ? () => setState(() {
+              _changing = false;
+              _repicked = null;
+            })
+          : null,
       trailing: _profileButton,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
