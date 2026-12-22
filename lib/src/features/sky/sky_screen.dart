@@ -121,7 +121,9 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: AnimatedBuilder(
                 animation: _arrival,
-                builder: (_, _) => _words(page),
+                // VoiceOver must hear the name appear.
+                builder: (_, _) =>
+                    Semantics(liveRegion: true, child: _words(page)),
               ),
             ),
           ],
@@ -159,7 +161,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     if (selected != null) {
       final star = page.stars[selected];
       return PiloSays(
-        MaterialLocalizations.of(context).formatMediumDate(star.day),
+        MaterialLocalizations.of(context).formatFullDate(star.day),
         detail: _about(star),
         pose: 'gaze',
       );
@@ -219,7 +221,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                 button: true,
                 selected: index == _page && _selected == i,
                 label:
-                    '${MaterialLocalizations.of(context).formatMediumDate(star.day)}. '
+                    '${MaterialLocalizations.of(context).formatFullDate(star.day)}. '
                     '${_about(star)}',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,

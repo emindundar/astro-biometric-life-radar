@@ -478,6 +478,50 @@ void main() {
     expect(stateOf(tester).days.values.single.energy, Energy.high);
   });
 
+  // Found in review: a finished figure lost its star while choosing again.
+  testWidgets('the old answer and its star stay until the new one is given', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Düşük'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    DayEntry saved() => stateOf(tester).days.values.single;
+    expect((saved().energy, saved().matched), (Energy.high, true));
+    await tap(tester, find.byTooltip('Geri')); // back to the hoop
+    await tap(tester, find.byTooltip('Geri')); // back to the old answer
+    expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+    expect(find.text('Harekete geç'), findsOneWidget);
+
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Düşük'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    await tap(tester, find.text('Günün konusunu aç'));
+    await tap(tester, find.text('Öğüdümü göster'));
+    await tap(tester, find.text('Bana göre değil'));
+    expect((saved().energy, saved().matched), (Energy.low, false));
+  });
+
+  // Found in review: "Otomatik" was cut off on a narrow phone.
+  testWidgets('the names of the looks fit a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await loadFonts(tester);
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    for (final name in ['Otomatik', 'Gündüz', 'Gece']) {
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(name), matching: find.byType(RichText)),
+      );
+      expect(text.size.width, text.getMaxIntrinsicWidth(double.infinity));
+    }
+  });
+
   testWidgets('the card flies only when pulled far enough', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.text('Orta'));

@@ -57,6 +57,9 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    seçildi, gece görünümü yıldızlı gökyüzünden türetildi. Pilo ve kart renkleri
    beğenildiği için değişmedi. Simülatör, kapalı butonun rengi iki kez bindiği için
    yazısının solduğunu gösterdi; düzeltildi, testi var.
+   Bağımsız inceleme, "Seçimimi değiştir"in o günün yıldızını sildiğini buldu: artık
+   eski cevap, yenisi verilene kadar saklanır. Açılış ekranı telefonun ayarına uyar,
+   uygulamadaki seçime değil; bunu işletim sistemi çizdiği için kabul edildi.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -74,7 +77,7 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 47 test geçiyor. Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda ve
+- 71 test geçiyor. Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda ve
   Android'de denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - iPhone'da kenardan kaydırarak geri dönme adım ekranlarında çalışmıyor; geri oku
