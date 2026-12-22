@@ -24,7 +24,8 @@ class PiloWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { manager.updateAppWidget(it, views(context, manager.getAppWidgetOptions(it))) }
-        // At midnight a new card waits. No exact alarm: a few minutes do not matter.
+        // At midnight a new card waits. Ten minutes is the shortest window Android allows without
+        // the exact alarm permission; a plain set() may come an hour late.
         val midnight = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, 1)
             set(Calendar.HOUR_OF_DAY, 0)
@@ -32,7 +33,7 @@ class PiloWidget : AppWidgetProvider() {
             set(Calendar.SECOND, 1)
         }
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
-            .set(AlarmManager.RTC, midnight.timeInMillis, PendingIntent.getBroadcast(
+            .setWindow(AlarmManager.RTC, midnight.timeInMillis, 10 * 60 * 1000L, PendingIntent.getBroadcast(
                 context, 0, updateIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             ))
     }
