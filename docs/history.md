@@ -72,6 +72,15 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 14. **Ay özeti (23 Aralık 2026):** haftaya dokununca açılır. Öğüt, "Uygun" denince
    kelimesi kelimesine saklanır; önceki günlerin öğüdü bu yüzden listede yoktur.
 
+15. **İki platform (23 Aralık 2026):** kullanıcı Android'i de baştan istedi, akıllı saati
+   sonraki aşamaya koydu. Android'e uyarlanan simge eklendi (`icon.py` üretir). CI,
+   APK'yı üç gün saklar; Java olmayan bilgisayarda emülatöre oradan kurulur.
+   Emülatörde (Android 16) baştan sona gezildi: açılış, akış, geri tuşu, koyu tema,
+   izin ve gerçek bildirim çalışıyor. Bulunan hata: dünden açık kalan sayfa yeni günün
+   kartını örtüyordu; iki platformda da düzeltildi. Android hatırlatmayı bir saate kadar
+   geciktirebilir; kesin saat izni alarm uygulamalarına özgü olduğu için istenmedi.
+16. **Özel günler (23 Aralık 2026):** `party` pozu, konfeti, dolunay (`occasion.dart`).
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -88,18 +97,18 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 97 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
-- Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda ve
-  Android'de denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
+- 105 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
+  denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - iPhone'da kenardan kaydırarak geri dönme adım ekranlarında çalışmıyor; geri oku
   çalışıyor.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 8,3 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 9,1 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
-- Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Hiç açılıp
-  gezilmedi.
+- Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
+  gezildi, gerçek telefonda denenmedi.
 - Hatırlatma sabit anlara kurulur: başka saat dilimine giden, uygulamayı açana kadar
   eski saatle uyarılır.
 - `cfprefsd` yeniden başlatılınca simülatör açık/koyu ayarını uygulamalara iletmiyor;
@@ -113,13 +122,13 @@ Son güncelleme: 22 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
   çözülmeli.
 
 ## 3B görselleri yeniden üretmek
-Python 3.13 gerekir. Pilo'nun 280 karesi dört çekirdekte yaklaşık
+Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
 30 dakika sürer; 40 karelik bir poz M4 işlemcide birkaç dakikadır.
 
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
 /tmp/art/bin/python tool/art/icon.py .

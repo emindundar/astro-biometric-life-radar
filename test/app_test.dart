@@ -16,6 +16,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/ui/toy.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -856,6 +857,55 @@ void main() {
     await open(tester); // the party is over once the app is closed
     expect(pose('party'), findsNothing);
   });
+
+  testWidgets('a new day opens on its card, not on a page left open', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bu ayın özeti'));
+    void comeBack() {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+    }
+
+    comeBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Ay özeti'), findsOneWidget); // the same day stays put
+    now = DateTime(2026, 12, 23, 8);
+    comeBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+  });
+
+  testWidgets(
+    'only Android warns that the reminder may be late',
+    (tester) async {
+      await openWithBirth(tester);
+      await tap(tester, find.byTooltip('Haritam'));
+      await tap(tester, find.byType(Switch));
+      final note = find.textContaining('geciktirebilir');
+      expect(
+        note,
+        debugDefaultTargetPlatformOverride == TargetPlatform.android
+            ? findsOneWidget
+            : findsNothing,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 
   testWidgets('the month skips empty months and names every day', (
     tester,

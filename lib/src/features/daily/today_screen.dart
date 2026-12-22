@@ -32,7 +32,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   // Left open overnight, the app must greet the new day.
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
-      if (_dayChanged) _startDay();
+      if (_dayChanged) {
+        // A page left open last night must not hide the new card.
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        _startDay();
+      }
       ref.read(reminderProvider.notifier).plan();
     },
   );

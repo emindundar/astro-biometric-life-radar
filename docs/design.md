@@ -52,6 +52,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
+- **Özel günler:** doğum gününde ve yılın ilk günü Pilo parti şapkası takar, konfeti
+  yağar; dolunay gecesi göğe bakar. Hepsi takvimden ve gerçek gökyüzünden,
+  telefonda hesaplanır.
 - **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
   seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
   canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok

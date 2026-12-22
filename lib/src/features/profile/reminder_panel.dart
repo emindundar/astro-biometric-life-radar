@@ -130,12 +130,16 @@ class _ReminderPanelState extends ConsumerState<ReminderPanel> {
             const Text(_blocked)
           else if (minutes == null)
             const Text('Kartın hazır olunca Pilo haber verir.')
-          else
+          else ...[
             TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
               onPressed: () => _pickTime(minutes),
               child: Text('Her gün ${_clock(context, minutes)}'),
             ),
+            // Ringing on the minute takes a permission meant for alarm clocks.
+            if (Theme.of(context).platform == TargetPlatform.android)
+              const Text('Android bunu biraz geciktirebilir.'),
+          ],
         ],
       ),
     );
