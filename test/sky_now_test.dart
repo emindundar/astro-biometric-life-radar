@@ -1,6 +1,10 @@
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'daily_card_test.dart' show isBanned;
 
 final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
 const turkey = Duration(hours: 3);
@@ -88,8 +92,8 @@ void main() {
     var said = 0;
     for (var day = 0; day < 365; day++) {
       final words = at(2027, 1, 1 + day, 14, 30).words;
-      if (words.contains('uzun')) expect(day, inInclusiveRange(1, 172));
-      if (words.contains('kısa')) expect(day, inInclusiveRange(170, 356));
+      if (words.contains('uzadı')) expect(day, inInclusiveRange(1, 172));
+      if (words.contains('kısaldı')) expect(day, inInclusiveRange(170, 356));
       if (words.contains('düne göre')) said++;
     }
     expect(said, greaterThan(50));
@@ -107,6 +111,34 @@ void main() {
     expect(sky.words, contains('Ay'));
   });
 
+  testWidgets('every sentence fits on two lines of a small phone', (
+    tester,
+  ) async {
+    final nunito = FontLoader('Nunito')
+      ..addFont(rootBundle.load('assets/fonts/Nunito-Bold.ttf'));
+    await tester.runAsync(nunito.load);
+    const style = TextStyle(
+      fontFamily: 'Nunito',
+      fontWeight: FontWeight.w700,
+      fontSize: 17,
+    );
+    for (final city in cities) {
+      for (var i = 0; i < 60; i++) {
+        final utc = DateTime.utc(2027, 1, 1 + i * 6, i * 5 % 24);
+        final sky = SkyNow(utc, city, offset: SkyNow.offsetOf(city, utc));
+        final text = TextPainter(
+          text: TextSpan(text: sky.words, style: style),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: 375 - 80);
+        expect(
+          text.computeLineMetrics().length,
+          lessThan(3),
+          reason: sky.words,
+        );
+      }
+    }
+  });
+
   test('every city has something true and short to say, at any hour', () {
     for (final city in cities) {
       for (var hour = 0; hour < 24; hour++) {
@@ -114,6 +146,7 @@ void main() {
           final utc = DateTime.utc(2027, month, 15, hour);
           final sky = SkyNow(utc, city, offset: SkyNow.offsetOf(city, utc));
           expect(sky.words, isNotEmpty);
+          expect(isBanned(sky.words), isFalse, reason: sky.words);
           expect(sky.words.length, lessThan(100));
         }
       }

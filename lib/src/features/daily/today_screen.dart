@@ -11,6 +11,8 @@ import '../month/month_screen.dart';
 import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
+import '../sky/sky_light.dart';
+import '../sky/sky_now.dart';
 import '../sky/sky_screen.dart';
 import 'daily_card.dart';
 import 'hoop_picker.dart';
@@ -44,8 +46,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         );
         _startDay();
       } else {
-        // The full moon goes by the hour as well.
-        setState(() => _today = ref.read(clockProvider)());
+        // The sky and the full moon go by the hour.
+        final now = ref.read(clockProvider)();
+        setState(() {
+          // Coming back later is a new visit, not the end of the last one.
+          if (now.difference(_today).inMinutes >= 60) _justAnswered = false;
+          _today = now;
+        });
       }
       ref.read(reminderProvider.notifier).plan();
     },
@@ -185,6 +192,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     null => null,
   };
 
+  SkyNow? get _sky => switch (ref.read(appStateProvider).birth) {
+    final birth? => SkyNow(_today, birth.city),
+    null => null,
+  };
+
   String get _date => MaterialLocalizations.of(context).formatFullDate(_today);
 
   Widget get _profileButton => IconButton(
@@ -202,6 +214,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final archetype = today[picked];
     final special = _occasion;
+    // The first card must explain the hoop; later Pilo looks outside.
+    final sky = ref.read(appStateProvider).days.isEmpty ? null : _sky;
     // With big text the hoop comes first: it must be seen without scrolling.
     final bigText = _textScale >= 1.3;
     final words = Semantics(
@@ -211,16 +225,28 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Text(
             archetype?.name ??
                 (bigText ? null : special?.title) ??
+                sky?.greeting ??
                 'Çemberi sen çevir',
             textAlign: TextAlign.center,
             style: text.headlineSmall,
             textScaler: headingScaler(context),
           ),
-          Text(
-            archetype?.meaning ??
-                special?.words ??
-                'Boncuğu kaydır, kartın ona göre gelsin.',
-            textAlign: TextAlign.center,
+          // Room for two even lines, so that the hoop stays under the finger
+          // while the words change.
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: sky == null ? 0 : 20),
+            constraints: BoxConstraints(
+              minHeight: sky == null
+                  ? 0
+                  : MediaQuery.textScalerOf(context).scale(17) * 1.35 * 2,
+            ),
+            child: Text(
+              archetype?.meaning ??
+                  special?.words ??
+                  sky?.words ??
+                  'Boncuğu kaydır, kartın ona göre gelsin.',
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
       ),
@@ -229,6 +255,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       step: 'question',
       energy: picked,
       title: _date,
+      // Big text needs the room.
+      backdrop: bigText || _sky == null ? null : SkyLight(_sky!),
       onBack: answered
           ? () => setState(() {
               _changing = false;
@@ -405,6 +433,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     Map<String, DayEntry> days,
   ) {
     final text = Theme.of(context).textTheme;
+    final sky = _sky;
     return StepScreen(
       step: 'summary',
       energy: entry.energy,
@@ -414,13 +443,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         spacing: 12,
         children: [
           PiloSays(
-            'Yarın görüşürüz!',
+            _justAnswered || sky == null ? 'Yarın görüşürüz!' : sky.greeting,
             pose: _justAnswered
                 ? (_occasion?.isParty ?? false)
                       ? 'party'
                       : 'cheer'
                 : entry.energy.name,
-            detail: entry.matched!
+            detail: !_justAnswered && sky != null
+                ? sky.words
+                : entry.matched!
                 ? 'Cevabını not aldım.'
                 : 'Not aldım. Yarın yeni bir kart var.',
           ),

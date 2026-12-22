@@ -321,6 +321,7 @@ class StepScreen extends StatelessWidget {
     this.trailing,
     this.scrolls = true,
     this.decor = false,
+    this.backdrop,
     required this.body,
     this.actions = const [],
   });
@@ -340,6 +341,9 @@ class StepScreen extends StatelessWidget {
 
   /// Clouds and a star, for scenes with nothing they could cover.
   final bool decor;
+
+  /// Drawn on the sky, behind everything.
+  final Widget? backdrop;
   final Widget body;
   final List<Widget> actions;
 
@@ -386,6 +390,8 @@ class StepScreen extends StatelessWidget {
                       child: CustomPaint(painter: DustPainter(mood.dust)),
                     ),
                   ),
+                  if (backdrop case final backdrop?)
+                    Positioned.fill(child: backdrop),
                   // The hill everyone stands on.
                   Positioned(
                     top: media.size.height * 0.52,

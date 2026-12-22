@@ -85,6 +85,11 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    ikisi de düzeltildi, testi var. Dolunay on altı yıl boyunca başka bir hesapla
    karşılaştırıldı, fark yok.
 
+17. **Açılış saati (23 Aralık 2026):** kullanıcı istedi. `sky_now.dart` güneşi, Ay'ı ve
+   gezegenleri doğum şehrinin ufkuna göre hesaplar; İstanbul'un yayımlanmış gün doğumu ve
+   batımıyla 5 dakika içinde uyuşur. İlk kartta çemberi anlatan söz kalır. Test,
+   söz uzayınca çemberin parmağın altından kaydığını buldu; iki satırlık yer ayrıldı.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -101,7 +106,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 110 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 123 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

@@ -6,7 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../chart/cities.dart';
 
-typedef Place = ({double altitude, double azimuth});
+typedef Place = ({double altitude, double azimuth, double hourAngle});
 
 /// The real sky at one moment, and what Pilo says about it. Everything here is
 /// computed; where the phone cannot know, it is null and nothing is said.
@@ -70,7 +70,8 @@ class SkyNow {
   }
 
   /// Where a body stands over the city: height above the horizon, and the
-  /// direction counted from north over east.
+  /// direction counted from north over east. The hour angle is 0 where it stands
+  /// highest, negative before.
   Place? place(String body) {
     final city = _city;
     if (city == null) return null;
@@ -88,7 +89,11 @@ class SkyNow {
       -sin(hourAngle),
       tan(declination) * cos(lat) - sin(lat) * cos(hourAngle),
     );
-    return (altitude: altitude / _rad, azimuth: azimuth / _rad % 360);
+    return (
+      altitude: altitude / _rad,
+      azimuth: azimuth / _rad % 360,
+      hourAngle: hourAngle / _rad,
+    );
   }
 
   String get words {
@@ -102,7 +107,7 @@ class SkyNow {
     final toSet = set.difference(_utc);
     if (isDay) {
       if (noon.difference(_utc).abs() <= const Duration(minutes: 40)) {
-        return 'Güneş şu sıralar $city göğünde günün en yüksek yerinde.';
+        return 'Güneş şu sıralar $city göğünde en yüksek yerinde.';
       }
       if (_utc.isBefore(noon)) {
         return '$city ufkunda güneş ${_lasting(-toRise)} önce doğdu.';
@@ -111,8 +116,8 @@ class SkyNow {
       if (toSet > const Duration(hours: 2) &&
           _day.isEven &&
           growth.abs() >= 1) {
-        return '$city göğünde bugün gündüz, düne göre '
-            '${growth.abs().round()} dakika daha ${growth > 0 ? 'uzun' : 'kısa'}.';
+        return '$city göğünde gündüz düne göre '
+            '${growth.abs().round()} dakika ${growth > 0 ? 'uzadı' : 'kısaldı'}.';
       }
       return '$city ufkunda güneşin batmasına ${_lasting(toSet)} var.';
     }
@@ -132,7 +137,7 @@ class SkyNow {
       ])
         if (place(body) case final at? when at.altitude > 10)
           'Hava açıksa ${_direction(at.azimuth)} yönüne bak: '
-              'oradaki parlak nokta $name.',
+              'parlak nokta $name.',
       if (moon < -2) 'Ay şu an ufkun altında. Sahne yıldızların.',
     ];
     return sights.isEmpty

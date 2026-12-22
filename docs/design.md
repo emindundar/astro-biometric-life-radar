@@ -49,6 +49,11 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
 - **Hatırlatma:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
   denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar.
+- **Açılış saati:** Pilo saate göre selam verir ve o anın gerçek gökyüzünden tek bir şey
+  söyler: güneşin doğuşu ve batışı, Ay'ın aydınlık yüzü, ufkun üstündeki parlak gezegen.
+  Güneş ya da Ay, durduğu yerde ve gerçek evresiyle görünür. Aynı gün akşam açılınca da
+  yeni bir söz vardır. Konum izni istenmez: doğum şehri adıyla anılır, telefon başka
+  saat dilimindeyse şehir adı ve konum gösterilmez. Hava durumu bilinmez, söylenmez.
 - **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
