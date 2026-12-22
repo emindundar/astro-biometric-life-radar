@@ -1,7 +1,7 @@
 Kısaca: Bilgilerin telefonunda durur. Hesap açmazsın, bize hiçbir şey gelmez.
 
 Telefonunda ne saklanır?
-Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin enerji, kartlara verdiğin cevaplar, görünüm ve hatırlatma seçimin.
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, görünüm ve hatırlatma seçimin.
 
 Ne için kullanılır?
 Yalnızca haritanı hesaplamak, günün kartını ve gökyüzünü göstermek için. Hesap telefonunda yapılır.

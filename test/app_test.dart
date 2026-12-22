@@ -739,6 +739,53 @@ void main() {
     expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
   });
 
+  testWidgets('the month keeps the advice that felt right', (tester) async {
+    await openWithBirth(tester);
+    await meet(tester, 3);
+    await tester.pumpAndSettle();
+    await readCard(tester, Energy.high);
+    final advice = tester
+        .widgetList<Text>(
+          find.descendant(of: find.byType(Panel), matching: find.byType(Text)),
+        )
+        .first
+        .data!;
+    await tap(tester, find.text('Uygun'));
+    await open(tester); // it survives a restart
+    await tap(tester, find.text('Ayına bak'));
+    expect(find.text('Çoğunlukla dengedeydin.'), findsOneWidget);
+    expect(find.text('Yüksek 1'), findsOneWidget);
+    final next = find.widgetWithIcon(IconButton, Icons.chevron_right_rounded);
+    expect(tester.widget<IconButton>(next).onPressed, isNull); // no future
+    await tester.scrollUntilVisible(find.text(advice), 200);
+    expect(find.text(advice), findsOneWidget);
+  });
+
+  for (final light in Brightness.values) {
+    testWidgets('the month holds up with large text, ${light.name}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      tester.platformDispatcher.platformBrightnessTestValue = light;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await loadFonts(tester);
+      await openWithBirth(tester);
+      await readCard(tester, Energy.low);
+      await tap(tester, find.text('Uygun'));
+      await tap(tester, find.text('Ayına bak'));
+      final semantics = tester.ensureSemantics();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantics.dispose();
+    });
+  }
+
   testWidgets('the privacy text can be read in the app', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));

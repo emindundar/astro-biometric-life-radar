@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/reminder.dart';
 import '../../ui/toy.dart';
+import '../month/month_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
 import '../sky/sky_screen.dart';
@@ -258,7 +259,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
     void answer(bool matched) {
       _justAnswered = true;
-      _save(DayEntry(energy, matched));
+      _save(DayEntry(energy, matched, matched ? card.advice : null));
     }
 
     final (body, actions) = switch (_step) {
@@ -422,42 +423,63 @@ class _Week extends StatelessWidget {
         DateTime(today.year, today.month, today.day - today.weekday + i),
     ];
     final met = week.where((d) => days.containsKey(dayKey(d))).length;
-    return Panel(
-      child: Column(
-        spacing: 12,
-        children: [
-          Text(
-            'Bu hafta $met gün buluştuk',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                for (final (i, day) in week.indexed)
-                  Expanded(
-                    child: Column(
-                      spacing: 4,
-                      children: [
-                        // Seven letters in a row have no room to grow more.
-                        MediaQuery.withClampedTextScaling(
-                          maxScaleFactor: 1.4,
-                          child: Text(
-                            const ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'][i],
-                          ),
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const MonthScreen()),
+        ),
+        child: Panel(
+          child: Column(
+            spacing: 12,
+            children: [
+              Text(
+                'Bu hafta $met gün buluştuk',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              ExcludeSemantics(
+                child: Row(
+                  children: [
+                    for (final (i, day) in week.indexed)
+                      Expanded(
+                        child: Column(
+                          spacing: 4,
+                          children: [
+                            // Seven letters in a row have no room to grow more.
+                            MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: 1.4,
+                              child: Text(
+                                const [
+                                  'Pt',
+                                  'Sa',
+                                  'Ça',
+                                  'Pe',
+                                  'Cu',
+                                  'Ct',
+                                  'Pz',
+                                ][i],
+                              ),
+                            ),
+                            _dot(
+                              context,
+                              days[dayKey(day)]?.energy,
+                              i + 1 == today.weekday,
+                            ),
+                          ],
                         ),
-                        _dot(
-                          context,
-                          days[dayKey(day)]?.energy,
-                          i + 1 == today.weekday,
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+                      ),
+                  ],
+                ),
+              ),
+              const Text(
+                'Ayına bak',
+                style: TextStyle(decoration: TextDecoration.underline),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

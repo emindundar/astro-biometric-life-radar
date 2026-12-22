@@ -46,12 +46,16 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 
 /// What the user told us on one day.
 class DayEntry {
-  const DayEntry(this.energy, [this.matched]);
+  const DayEntry(this.energy, [this.matched, this.advice]);
 
   final Energy energy;
 
   /// Whether the card felt right; null until answered.
   final bool? matched;
+
+  /// The advice, when it felt right. Kept word for word: the texts and the
+  /// birth data may change later. Null on days from before it was kept.
+  final String? advice;
 }
 
 class AppState {
@@ -88,6 +92,7 @@ class AppStateNotifier extends Notifier<AppState> {
             key: DayEntry(
               Energy.values.byName(value['energy'] as String),
               value['matched'] as bool?,
+              value['advice'] as String?,
             ),
       },
     );
@@ -111,7 +116,11 @@ class AppStateNotifier extends Notifier<AppState> {
           _daysKey,
           jsonEncode({
             for (final MapEntry(:key, :value) in state.days.entries)
-              key: {'energy': value.energy.name, 'matched': value.matched},
+              key: {
+                'energy': value.energy.name,
+                'matched': value.matched,
+                'advice': ?value.advice,
+              },
           }),
         );
   }
