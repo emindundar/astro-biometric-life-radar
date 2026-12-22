@@ -739,6 +739,38 @@ void main() {
     expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
   });
 
+  testWidgets('the privacy text can be read in the app', (tester) async {
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tester.ensureVisible(find.text('Gizlilik'));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Gizlilik'));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hesap açmazsın'), findsOneWidget);
+    expect(find.text('Kime gönderilir?'), findsOneWidget);
+  });
+
+  // The privacy text promises it.
+  test('the released app may not reach the internet', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml');
+    expect(manifest.readAsStringSync(), isNot(contains('.INTERNET')));
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File) continue;
+      final code = file.readAsStringSync();
+      for (final word in [
+        'HttpClient',
+        'package:http',
+        'Socket',
+        '.network(',
+      ]) {
+        expect(code, isNot(contains(word)), reason: file.path);
+      }
+    }
+  });
+
   testWidgets('with less motion the sky stands still at once', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);

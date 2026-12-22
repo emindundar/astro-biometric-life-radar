@@ -6,6 +6,7 @@ import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
+import 'privacy_screen.dart';
 import 'reminder_panel.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -98,6 +99,18 @@ class ProfileScreen extends ConsumerWidget {
                 'uzmanla konuş. Acil durumda 112\'yi ara.\n\n'
                 'Kartları yapay zekâ anlık yazmaz; hepsi önceden hazırlanmıştır. '
                 'Bilgilerin telefonundan çıkmaz.',
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyScreen(),
+                    ),
+                  ),
+                  child: const Text('Gizlilik'),
+                ),
               ),
               Align(
                 alignment: Alignment.centerLeft,

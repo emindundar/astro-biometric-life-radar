@@ -80,68 +80,80 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     final page = _pages[_page];
     final media = MediaQuery.of(context);
     final side = math.min(media.size.width - 24, media.size.height * 0.5);
-    return Scaffold(
-      backgroundColor: night,
-      appBar: AppBar(
-        backgroundColor: night,
-        foregroundColor: Colors.white,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        title: const Text('Gökyüzün', style: TextStyle(color: Colors.white)),
-        leading: IconButton(
-          tooltip: 'Geri',
-          color: Colors.white,
-          icon: const Icon(Icons.arrow_back_rounded, size: 28),
-          onPressed: () => Navigator.pop(context),
+    final theme = Theme.of(context);
+    final dark = Mood.dark.on(null);
+    // It is always night up here, whatever the look of the app.
+    return Theme(
+      data: theme.copyWith(
+        extensions: [dark],
+        textTheme: theme.textTheme.apply(
+          bodyColor: dark.text,
+          displayColor: dark.text,
         ),
       ),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: EdgeInsets.only(bottom: 24 + media.padding.bottom),
-          children: [
-            SizedBox(
-              height: side,
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (page) => setState(() {
-                  _page = page;
-                  _selected = null;
-                }),
-                children: [
-                  for (final (i, page) in _pages.indexed)
-                    Center(
-                      child: SizedBox.square(
-                        dimension: side,
-                        child: _picture(page, i),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (_pages.length > 1) _turner(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: AnimatedBuilder(
-                animation: _arrival,
-                builder: (_, _) => Column(
-                  spacing: 20,
+      child: Scaffold(
+        backgroundColor: night,
+        appBar: AppBar(
+          backgroundColor: night,
+          foregroundColor: Colors.white,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+          scrolledUnderElevation: 0,
+          title: const Text('Gökyüzün', style: TextStyle(color: Colors.white)),
+          leading: IconButton(
+            tooltip: 'Geri',
+            color: Colors.white,
+            icon: const Icon(Icons.arrow_back_rounded, size: 28),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: EdgeInsets.only(bottom: 24 + media.padding.bottom),
+            children: [
+              SizedBox(
+                height: side,
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (page) => setState(() {
+                    _page = page;
+                    _selected = null;
+                  }),
                   children: [
-                    // VoiceOver must hear the name appear.
-                    Semantics(liveRegion: true, child: _words(page)),
-                    // Only once the picture has shown itself.
-                    if (page.isComplete && !_drawing)
-                      Pop(
-                        child: PushButton.text(
-                          'Şekli paylaş',
-                          onPressed: _sharing ? null : _share,
+                    for (final (i, page) in _pages.indexed)
+                      Center(
+                        child: SizedBox.square(
+                          dimension: side,
+                          child: _picture(page, i),
                         ),
                       ),
                   ],
                 ),
               ),
-            ),
-          ],
+              if (_pages.length > 1) _turner(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: AnimatedBuilder(
+                  animation: _arrival,
+                  builder: (_, _) => Column(
+                    spacing: 20,
+                    children: [
+                      // VoiceOver must hear the name appear.
+                      Semantics(liveRegion: true, child: _words(page)),
+                      // Only once the picture has shown itself.
+                      if (page.isComplete && !_drawing)
+                        Pop(
+                          child: PushButton.text(
+                            'Şekli paylaş',
+                            onPressed: _sharing ? null : _share,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

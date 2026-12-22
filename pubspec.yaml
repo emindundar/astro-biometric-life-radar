@@ -63,6 +63,7 @@ flutter:
   assets:
     - assets/art/
     - assets/fonts/OFL.txt
+    - assets/gizlilik.txt
   fonts:
     - family: Baloo2
       fonts:
