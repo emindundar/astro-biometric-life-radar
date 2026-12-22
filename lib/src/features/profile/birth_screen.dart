@@ -81,6 +81,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
           'Merhaba, ben Pilo!',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.displaySmall,
+          textScaler: headingScaler(context),
         ),
         const SizedBox(height: 8),
         const Text(
@@ -202,7 +203,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
   Widget _cityStep(BuildContext context) {
     // Without a search, the likeliest answers come first.
     final first = _city == null
-        ? cities.where((c) => _bigCities.contains(c.name))
+        ? _bigCities.map((name) => cities.firstWhere((c) => c.name == name))
         : [_city!];
     final found = _query.isEmpty
         ? {...first, ...cities}.toList()
@@ -215,6 +216,8 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         const SizedBox(height: 12),
         TextFormField(
           initialValue: _query,
+          autocorrect: false,
+          enableSuggestions: false,
           decoration: const InputDecoration(
             hintText: 'Şehir ara',
             prefixIcon: Icon(Icons.search_rounded),
@@ -233,7 +236,9 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding: EdgeInsets.only(
+                    bottom: 16 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: found.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, i) => PushButton(

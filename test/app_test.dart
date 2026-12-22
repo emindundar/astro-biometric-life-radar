@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
@@ -8,6 +9,8 @@ import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/ui/toy.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -309,5 +312,197 @@ void main() {
     await tap(tester, find.byTooltip('Haritam'));
     await check();
     semantics.dispose();
+  });
+
+  // Found on the iPhone 17 simulator, 22 December 2026.
+
+  Future<void> openCities(WidgetTester tester) async {
+    await open(tester);
+    await tap(tester, find.text('Başlayalım'));
+    await spin(tester, DateTime(1995, 3, 2));
+    await tap(tester, find.text('02.03.1995, devam'));
+    await tap(tester, find.text('Saatimi bilmiyorum'));
+  }
+
+  void iPhone17(WidgetTester tester) {
+    tester.view.physicalSize = const Size(402 * 3, 874 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 62 * 3, bottom: 34 * 3);
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('the biggest city leads and typing is not "corrected"', (
+    tester,
+  ) async {
+    await openCities(tester);
+    double top(String city) => tester.getTopLeft(find.text(city)).dy;
+    expect(top('İstanbul'), lessThan(top('Ankara')));
+    expect(top('Ankara'), lessThan(top('İzmir')));
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.autocorrect, isFalse);
+    expect(field.enableSuggestions, isFalse);
+  });
+
+  testWidgets('the scene goes on behind the rounded keyboard, the list '
+      'stays above it', (tester) async {
+    iPhone17(tester);
+    await openCities(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
+    tester.view.padding = const FakeViewPadding(top: 62 * 3);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(AnimatedContainer).first).height, 874);
+    expect(tester.getRect(find.byType(ListView)).bottom, 874 - 336);
+  });
+
+  testWidgets('lists scroll under the home indicator but can end above it', (
+    tester,
+  ) async {
+    iPhone17(tester);
+    await openCities(tester);
+    expect(tester.getRect(find.byType(ListView)).bottom, 874);
+    await tester.drag(find.byType(ListView), const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    final lastCity = find.widgetWithText(PushButton, cities.last.name);
+    expect(tester.getRect(lastCity).bottom, lessThanOrEqualTo(874 - 34));
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    final last = find.widgetWithText(PushButton, 'Bana göre değil');
+    expect(tester.getRect(last).bottom, lessThanOrEqualTo(874 - 34));
+    await tap(tester, find.text('Uygun'));
+    final scroll = find.byType(SingleChildScrollView);
+    expect(tester.getRect(scroll).bottom, 874);
+    await tester.drag(scroll, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    final link = find.widgetWithText(TextButton, 'Seçimimi değiştir');
+    expect(tester.getRect(link).bottom, lessThanOrEqualTo(874 - 34));
+
+    await tap(tester, find.byTooltip('Haritam'));
+    expect(tester.getRect(find.byType(ListView)).bottom, 874);
+    await tester.drag(find.byType(ListView), const Offset(0, -4000));
+    await tester.pumpAndSettle();
+    final licenses = find.widgetWithText(TextButton, 'Lisanslar');
+    expect(tester.getRect(licenses).bottom, lessThanOrEqualTo(874 - 34));
+  });
+
+  testWidgets('VoiceOver reads the chart one tile at a time and the header '
+      'keeps its colour', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    expect(find.bySemanticsLabel('Güneş\nOğlak'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    final bar = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byType(Material),
+    );
+    final material = tester.widget<Material>(bar.first);
+    expect(material.color, skyBlue);
+    expect(material.elevation, 0);
+    await tap(tester, find.byTooltip('Geri'));
+    final icon = tester.widget<RichText>(
+      find.descendant(
+        of: find.byIcon(Icons.person_rounded),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(icon.text.style!.color, ink);
+    semantics.dispose();
+  });
+
+  testWidgets('Pilo leaves no faint box around itself', (tester) async {
+    await tester.runAsync(() async {
+      for (final name in ['hello', for (final e in Energy.values) e.name]) {
+        final codec = await ui.instantiateImageCodec(
+          File('assets/art/$name.webp').readAsBytesSync(),
+        );
+        for (var i = 0; i < codec.frameCount; i++) {
+          final image = (await codec.getNextFrame()).image;
+          final bytes = (await image.toByteData())!;
+          final w = image.width, h = image.height;
+          int alpha(int x, int y) => bytes.getUint8((y * w + x) * 4 + 3);
+          final edge = [
+            for (var x = 0; x < w; x++) ...[alpha(x, 0), alpha(x, h - 1)],
+            for (var y = 0; y < h; y++) ...[alpha(0, y), alpha(w - 1, y)],
+          ];
+          expect(edge.every((a) => a == 0), isTrue, reason: '$name frame $i');
+          image.dispose();
+        }
+      }
+    });
+  });
+
+  // Last: the real fonts stay loaded for the rest of the file.
+  testWidgets('no word is cut in two at a large accessibility text size', (
+    tester,
+  ) async {
+    for (final (family, files) in [
+      ('Baloo2', ['Baloo2-ExtraBold']),
+      ('Nunito', ['Nunito-Bold', 'Nunito-Black']),
+    ]) {
+      final loader = FontLoader(family);
+      for (final f in files) {
+        loader.addFont(rootBundle.load('assets/fonts/$f.ttf'));
+      }
+      await tester.runAsync(loader.load);
+    }
+    await tester.pump();
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3); // iPhone SE
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2.75;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    void check() {
+      for (final paragraph in tester.renderObjectList<RenderParagraph>(
+        find.byType(RichText),
+      )) {
+        final text = paragraph.text.toPlainText();
+        for (final word in RegExp(r'\S+').allMatches(text)) {
+          final lines = paragraph
+              .getBoxesForSelection(
+                TextSelection(baseOffset: word.start, extentOffset: word.end),
+              )
+              .map((box) => box.top)
+              .toSet();
+          expect(lines, hasLength(1), reason: '${word[0]} in "$text"');
+        }
+      }
+    }
+
+    await openCities(tester);
+    check();
+    await tap(tester, find.text('İstanbul'));
+    check();
+    await tap(tester, find.text('İlk kartıma geç'));
+    // Two months: the moon crosses every house twice.
+    for (var day = 0; day < 56; day++) {
+      now = DateTime(2026, 12, 22 + day, 8);
+      final energy = Energy.values[day % 3];
+      await open(tester);
+      check();
+      final pick = archetypesFor(now).firstWhere((a) => a.energy == energy);
+      await tap(tester, find.text(pick.name));
+      check();
+      await tap(tester, find.text('Günün konusunu aç'));
+      check();
+      await tap(tester, find.text('Öğüdümü göster'));
+      check();
+      await tap(tester, find.text('Uygun'));
+      check();
+    }
+
+    // Just below the point where Pilo moves above the bubble, on a narrow phone.
+    tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+    for (final scale in [1.25, 1.5]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await open(tester);
+      check();
+    }
+
+    double left(String day) => tester.getRect(find.text(day)).left;
+    double right(String day) => tester.getRect(find.text(day)).right;
+    expect(left('Sa') - right('Pt'), greaterThan(4));
+    expect(left('Ça') - right('Sa'), greaterThan(4));
   });
 }

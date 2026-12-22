@@ -40,7 +40,8 @@ yorgunken yere düşer, enerjikken hızla döner.
 - **Kod:** renkler ve ortak parçalar `lib/src/ui/toy.dart` içinde. Yeni ekran
   `StepScreen`, `PushButton`, `PiloSays` ve `Art` ile kurulur.
 - **Yazı:** başlık Baloo 2, metin Nunito (ikisi de OFL lisanslı, pakette).
-- "Hareketi azalt" açıksa animasyonlar durur. Yazı iki kat büyüyünce ekran bozulmaz.
+- "Hareketi azalt" açıksa animasyonlar durur. Yazı en çok iki
+  kat, büyük başlıklar 1,5 kat büyür; hiçbir kelime ortadan bölünmez.
 
 Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri alındı.
 

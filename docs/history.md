@@ -30,6 +30,13 @@ Son güncelleme: 22 Aralık 2026. Çalışma dalı `claude/friendly-cori-i4c5k6`
 6. **"Seçimimi değiştir"** eklendi.
 7. **Pilo ve 3B arayüz:** bütün ekranlar adım adım akışa çevrildi. Bağımsız denetim
    saati bilinmeyen doğuma 12:00 yazıldığını buldu; düzeltildi, testi var.
+8. **iPhone simülatörü (22 Aralık 2026):** bütün ekranlar iPhone 17'de (iOS 26.5)
+   gezildi. Düzeltilenler, hepsinin testi var: Pilo'nun çevresindeki soluk kutu,
+   büyük yazıda bölünen kelimeler ve yapışan gün adları, klavyenin köşelerinde
+   görünen krem zemin, şehir aramasında otomatik düzeltme, İstanbul'un ilk sırada
+   olmaması, alt kenarda kesilen listeler, kaydırınca grileşen "Haritam" başlığı,
+   VoiceOver'ın üç harita kutusunu tek parça okuması. Flutter, iOS projesini
+   kendisi güncelledi: en düşük sürüm artık iOS 15.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -47,10 +54,13 @@ Son güncelleme: 22 Aralık 2026. Çalışma dalı `claude/friendly-cori-i4c5k6`
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 27 test geçiyor. Arayüz yalnızca tarayıcıda (390x844) gezildi. Yeni arayüz
-  **iPhone simülatöründe, gerçek telefonda ve Android'de denenmedi**; animasyon
-  akıcılığı orada bakılmalı. VoiceOver da denenmedi.
-- Görseller yaklaşık 7,5 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- 33 test geçiyor. Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda ve
+  Android'de denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
+  okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
+- iPhone'da kenardan kaydırarak geri dönme adım ekranlarında çalışmıyor; geri oku
+  çalışıyor.
+- 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
+- Görseller yaklaşık 6 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` hazır ama henüz hiç çalışmadı (PR ve `main` için).
 - Dart'ta `\b` Türkçe harfleri tanımaz; yasak kelime testi bu yüzden harfleri
@@ -74,14 +84,13 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. Uygulamayı iPhone simülatöründe aç, bütün ekranları gez, bulunanları düzelt.
-2. Dokunuşa tepki veren etkileşimler (öneri): enerjiyi Pilo'nun çemberini çevirerek
+1. Dokunuşa tepki veren etkileşimler (öneri): enerjiyi Pilo'nun çemberini çevirerek
    seçmek, günün kartını sapan gibi çekip açmak, gün bitince haftaya damga basmak.
    Her biri düz dokunuşla ve "Hareketi azalt" açıkken de çalışmalı.
-3. Öğüt adımına Pilo'nun kartı uzattığı yeni bir poz.
-4. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
+2. Öğüt adımına Pilo'nun kartı uzattığı yeni bir poz.
+3. 2. aşama: Apple Health uykusu. `health` paketi (MIT) düşünüldü; yalnızca 18+,
    isteğe bağlı, izin metni açık. İstemeyen kart seçmeye devam eder. Gerçek saat
    verisi için ücretli Apple geliştirici hesabı gerekebilir.
-5. 50-100 kişilik deneme, sonra paylaşım kartı, hatırlatma ve abonelik.
-6. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
+4. 50-100 kişilik deneme, sonra paylaşım kartı, hatırlatma ve abonelik.
+5. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
    anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.

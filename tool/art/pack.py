@@ -21,7 +21,9 @@ for name in names:
         for f in frames:
             r, g, b, a = f.split()
             solid = a.point(lambda v: 255 if v > 200 else 0).filter(ImageFilter.MaxFilter(3))
-            f.putalpha(ImageChops.multiply(a, ImageChops.lighter(mask, solid)))
+            a = ImageChops.multiply(a, ImageChops.lighter(mask, solid))
+            # The floor leaves a haze of up to 7/255 that shows as a faint box.
+            f.putalpha(a.point(lambda v: max(0, v - 8) * 255 // 247))
     # Pilo sleeps slower than it plays.
     ms = {'low': 80}.get(name, 50)
     frames[0].save(f'{dst}/{name}.webp', save_all=True, append_images=frames[1:],

@@ -42,6 +42,9 @@ class AstroApp extends ConsumerWidget {
       supportedLocales: const [Locale('tr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: _theme(),
+      // Beyond twice the size, long Turkish words no longer fit on a line.
+      builder: (_, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 2, child: child!),
       home: hasBirth ? const TodayScreen() : const BirthScreen(),
     );
   }
@@ -77,6 +80,10 @@ ThemeData _theme() {
       bodyLarge: body.copyWith(fontSize: 17),
       bodyMedium: body.copyWith(fontSize: 17),
     ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(foregroundColor: ink),
+    ),
+    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),

@@ -27,26 +27,29 @@ class ChartTiles extends StatelessWidget {
         ].indexed)
           Pop(
             order: i + 1,
-            child: Panel(
-              child: Row(
-                spacing: 16,
-                children: [
-                  Art(art, size: 76),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label),
-                        Text(
-                          value,
-                          style: rising == null && art == 'rising'
-                              ? text.titleMedium
-                              : text.headlineSmall,
-                        ),
-                      ],
+            child: MergeSemantics(
+              child: Panel(
+                child: Row(
+                  spacing: 16,
+                  children: [
+                    Art(art, size: 76),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(label),
+                          Text(
+                            value,
+                            textScaler: headingScaler(context),
+                            style: rising == null && art == 'rising'
+                                ? text.titleMedium
+                                : text.headlineSmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

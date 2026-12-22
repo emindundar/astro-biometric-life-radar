@@ -15,6 +15,10 @@ const energyColors = {
   Energy.high: Color(0xFFFFB84D),
 };
 
+/// Headings start big, so they grow less: a long word must fit on one line.
+TextScaler headingScaler(BuildContext context) =>
+    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+
 String houseArt(int house) => 'h${house.toString().padLeft(2, '0')}';
 
 /// A rendered 3D loop. Stands still when the phone asks for less motion.
@@ -159,7 +163,8 @@ class Panel extends StatelessWidget {
   );
 }
 
-/// Pilo on the left, what it says on the right.
+/// Pilo on the left, what it says on the right. Large text gets the full width
+/// below Pilo, or long words would be cut in two.
 class PiloSays extends StatelessWidget {
   const PiloSays(this.title, {super.key, this.detail, this.pose = 'mid'});
 
@@ -170,17 +175,23 @@ class PiloSays extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Row(
+    final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
+    return Flex(
+      direction: large ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
       children: [
         Art(pose, size: 116),
-        Expanded(
+        Flexible(
+          flex: large ? 0 : 1,
+          fit: large ? FlexFit.loose : FlexFit.tight,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               Positioned(
-                left: -7,
-                top: 0,
-                bottom: 0,
+                left: large ? 0 : -7,
+                right: large ? 0 : null,
+                top: large ? -7 : 0,
+                bottom: large ? null : 0,
                 child: Center(
                   child: Transform.rotate(
                     angle: 0.785,
@@ -256,6 +267,8 @@ class StepScreen extends StatelessWidget {
         if (!popped) onBack!();
       },
       child: Scaffold(
+        // The keyboard has round corners: the scene must show behind them.
+        resizeToAvoidBottomInset: false,
         body: AnimatedContainer(
           duration: Duration(milliseconds: still ? 0 : 450),
           curve: Curves.easeOutCubic,
@@ -293,6 +306,8 @@ class StepScreen extends StatelessWidget {
                 ),
               ],
               SafeArea(
+                bottom: false,
+                minimum: EdgeInsets.only(bottom: media.viewInsets.bottom),
                 child: Column(
                   children: [
                     _bar(context, still),
@@ -314,7 +329,7 @@ class StepScreen extends StatelessWidget {
                             ),
                         child: KeyedSubtree(
                           key: ValueKey(step),
-                          child: _content(),
+                          child: _content(media.padding.bottom),
                         ),
                       ),
                     ),
@@ -369,16 +384,22 @@ class StepScreen extends StatelessWidget {
     ),
   );
 
-  Widget _content() => Column(
+  /// [bottom] is the home indicator: lists run under it, buttons do not.
+  Widget _content(double bottom) => Column(
     children: [
       Expanded(
         child: scrolls
             ? LayoutBuilder(
                 builder: (_, box) => SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    0,
+                    20,
+                    actions.isEmpty ? bottom : 0,
+                  ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minHeight: box.maxHeight,
+                      minHeight: box.maxHeight - (actions.isEmpty ? bottom : 0),
                       minWidth: double.infinity,
                     ),
                     child: Center(
@@ -397,7 +418,7 @@ class StepScreen extends StatelessWidget {
       ),
       if (actions.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Column(spacing: 12, children: actions),

@@ -152,6 +152,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             title,
             textAlign: TextAlign.center,
             style: text.displaySmall,
+            textScaler: headingScaler(context),
           ),
         ),
         const SizedBox(height: 8),
@@ -198,6 +199,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                       card.advice,
                       textAlign: TextAlign.center,
                       style: text.headlineSmall,
+                      textScaler: headingScaler(context),
                     ),
                     const Text(
                       'Bu öğüt bugün sana uygun mu?\n'
@@ -320,7 +322,9 @@ class _Week extends StatelessWidget {
                     child: Column(
                       spacing: 4,
                       children: [
-                        FittedBox(
+                        // Seven letters in a row have no room to grow more.
+                        MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.4,
                           child: Text(
                             const ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'][i],
                           ),

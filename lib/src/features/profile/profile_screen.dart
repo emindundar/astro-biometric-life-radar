@@ -43,6 +43,7 @@ class ProfileScreen extends ConsumerWidget {
       backgroundColor: skyBlue,
       appBar: AppBar(
         backgroundColor: skyBlue,
+        scrolledUnderElevation: 0,
         title: const Text('Haritam'),
         leading: IconButton(
           tooltip: 'Geri',
@@ -51,8 +52,14 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            8,
+            20,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             ChartTiles(chart),
             const SizedBox(height: 24),
