@@ -25,8 +25,8 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
 
   Future<void> _pickDate() async {
     final now = ref.read(clockProvider)();
-    // The app is for adults.
-    final last = DateTime(now.year - 18, now.month, now.day);
+    // Minimum age: see docs/design.md.
+    final last = DateTime(now.year - 16, now.month, now.day);
     final picked = await showDatePicker(
       context: context,
       initialDate: _date ?? DateTime(1995),
@@ -34,7 +34,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
       lastDate: last,
       initialEntryMode: DatePickerEntryMode.input,
       helpText: 'Doğum tarihin',
-      errorInvalidText: 'Astro 18 yaş ve üzeri içindir',
+      errorInvalidText: 'Astro 16 yaş ve üzeri içindir',
     );
     if (picked != null) setState(() => _date = picked);
   }

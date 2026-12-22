@@ -72,14 +72,27 @@ void main() {
     expect(find.text('Bugün hangisi sana yakın?'), findsOneWidget);
   });
 
-  testWidgets('people under 18 cannot enter their birth date', (tester) async {
+  testWidgets('16 is old enough, one day younger is not', (tester) async {
     await open(tester);
-    await tester.tap(find.text('Doğum tarihi'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '23.12.2008');
-    await tester.tap(find.text('Tamam'));
-    await tester.pumpAndSettle();
-    expect(find.text('Astro 18 yaş ve üzeri içindir'), findsOneWidget);
+    for (final (birthday, allowed) in [
+      ('23.12.2010', false),
+      ('22.12.2010', true),
+    ]) {
+      await tester.tap(find.text('Doğum tarihi'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), birthday);
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Astro 16 yaş ve üzeri içindir'),
+        allowed ? findsNothing : findsOneWidget,
+      );
+      if (!allowed) {
+        await tester.tap(find.text('İptal'));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(find.text('22.12.2010'), findsOneWidget);
   });
 
   testWidgets('today\'s answer is remembered, tomorrow asks again', (
