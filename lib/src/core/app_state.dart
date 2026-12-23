@@ -8,6 +8,7 @@ import '../features/chart/cities.dart';
 import '../features/chart/natal_chart.dart';
 import '../features/daily/daily_card.dart';
 import '../features/pocket/pocket.dart';
+import '../features/two/people.dart';
 
 /// Overridden in main() and in tests.
 final prefsProvider = Provider<SharedPreferences>(
@@ -157,6 +158,7 @@ class AppStateNotifier extends Notifier<AppState> {
     await prefs.remove(_daysKey);
     await ref.read(pocketProvider.notifier).forget();
     await ref.read(placeProvider.notifier).forget();
+    await ref.read(peopleProvider.notifier).forget();
     await ref.read(themeModeProvider.notifier).forget();
   }
 }

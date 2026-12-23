@@ -70,6 +70,12 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   bilgi söyler. Kamera ve konum izni yoktur, şehri kullanıcı söyler. Uydurma yıldız
   çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
   telefonda gök parmakla kaydırılır.
+- **İkiniz:** kullanıcı bir yakınının adını ve doğum gününü yazar; iki haritanın benzer ve
+  farklı yanları yan yana gelir, ikiliye bir ad düşer ("Demli çay") ve resmi paylaşılır.
+  Saat yalnızca sonucu değiştiriyorsa sorulur; bilinmeyen burç yazılmaz. Birlikte geçen
+  günler sayılır, bininci günlerde konfeti yağar. Ana ekranda her gün o kişi için küçük bir
+  öneri vardır. Puan, yüzde ve "uyumsuzsunuz" yoktur. Resimde doğum günü, burç ve gün
+  sayısı yazmaz.
 - **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
   başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
   gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
@@ -113,7 +119,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, Pilo'nun cebi, gökyüzü, göğe tut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük kart, Pilo'nun cebi, gökyüzü, göğe tut, İkiniz, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten
@@ -127,4 +133,4 @@ Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı
 
 ## Yayından önce kullanıcıya düşenler
 Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliğinin (`app.pilo.ay`) ve iPhone'daki uygulama grubunun (`group.app.pilo.ay`) hesaba kaydı,
-avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı), fiyat onayı.
+avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı, İkiniz'de üçüncü kişinin bilgisi), fiyat onayı.

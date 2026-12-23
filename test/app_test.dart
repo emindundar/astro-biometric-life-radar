@@ -617,6 +617,32 @@ void main() {
     expect(find.byType(TextField), findsNothing); // back to the new day
   });
 
+  testWidgets(
+    'midnight keeps a name being typed, but no finished page of two',
+    (tester) async {
+      await openWithBirth(tester);
+      await readCard(tester, Energy.low);
+      await tap(tester, find.text('Uygun'));
+      await tap(tester, find.text('İkiniz'));
+      await tester.enterText(find.byType(TextField), 'Ece');
+      now = now.add(const Duration(days: 1));
+      comeBack(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Ece'), findsOneWidget);
+      await tap(tester, find.text('Devam'));
+      await spin(tester, DateTime(1995, 6, 10));
+      await tap(tester, find.textContaining(', devam'));
+      if (find.text('Saatini bilmiyorum').evaluate().isNotEmpty) {
+        await tap(tester, find.text('Saatini bilmiyorum'));
+      }
+      expect(find.text('Ben ve Ece'), findsOneWidget);
+      now = now.add(const Duration(days: 1));
+      comeBack(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Ben ve Ece'), findsNothing);
+    },
+  );
+
   testWidgets('midnight does not throw away a job being typed', (tester) async {
     await openWithBirth(tester);
     await readCard(tester, Energy.low);
@@ -673,7 +699,7 @@ void main() {
       // Tall enough to show it all: half a button at the edge of the list is
       // not a small target.
       Future<void> checkAll() async {
-        tester.view.physicalSize = const Size(375 * 3, 3000 * 3);
+        tester.view.physicalSize = const Size(375 * 3, 6000 * 3);
         await tester.pumpAndSettle();
         await check();
         tester.view.physicalSize = const Size(375 * 3, 667 * 3);
@@ -1381,7 +1407,10 @@ void main() {
   );
 
   testWidgets('deleting everything clears the home screen too', (tester) async {
-    SharedPreferences.setMockInitialValues({'place': 'Ankara'});
+    SharedPreferences.setMockInitialValues({
+      'place': 'Ankara',
+      'people': '[{"name":"Ece","born":"1995-06-10"}]',
+    });
     await openWithBirth(tester);
     await readCard(tester, Energy.low);
     await tap(tester, find.text('Bana göre değil'));

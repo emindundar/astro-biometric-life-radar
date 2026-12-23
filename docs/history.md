@@ -134,6 +134,10 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    içindir, on yıl sonra bile fark gözle görülmez.
    **Gerçek telefonda denenmedi:** simülatörde pusula yok, yalnızca parmakla kaydırma görüldü.
 
+25. **İkiniz (23 Aralık 2026):** `lib/src/features/two/`. Pilo'ya lavanta renkli bir arkadaş
+   çizildi (`duo`). 10 ikili adı, 16 karşılaştırma ve 36 günlük öneri var. Gün sayısı resme
+   konmadı: ondan doğum günü hesaplanabilirdi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -150,7 +154,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 195 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 207 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -179,7 +183,7 @@ Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, duo
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
 /tmp/art/bin/python tool/art/icon.py .
@@ -187,14 +191,12 @@ mkdir -p /tmp/kare
 
 ## Sıradaki işler
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
-Önce ilk iki madde, sonra deneme.
+İkisi de yapıldı; denenmeleri kaldı.
 
-1. **İkiniz:** bir yakınının doğum bilgisini ekle, iki haritanın ortak ve ayrı yanlarını
-   gör, resmini paylaş. Bilgi telefonda kalır; "uyumsuzsunuz" gibi yargı ve tahmin yok.
-2. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
-3. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
+1. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
+2. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
-4. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
+3. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
    `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
    geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
-5. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
+4. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

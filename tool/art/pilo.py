@@ -1,6 +1,6 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party> [frame ...]
+python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|duo> [frame ...]
 """
 import math
 import sys
@@ -13,11 +13,12 @@ from scene import arc, ball, box, clay, clear, empty, plate, render, ring, rod, 
 FRAMES = 40
 SKIN, SKIN_DARK, INK = 'FFD27A', 'F2B94B', '2B2140'
 CORAL, TEAL, BLUSH = 'FF5A4E', '19C2B0', 'FF9E8C'
+FRIEND, FRIEND_DARK = 'B9A6F5', '9A84E0'
 
 
 class Pilo:
-    def __init__(self):
-        skin = clay(SKIN)
+    def __init__(self, skin=SKIN, dark=SKIN_DARK, feet=CORAL):
+        skin = clay(skin)
         ink = clay(INK, rough=0.12, coat=1)
         self.root = empty()  # feet on the floor
         self.body = empty((0, 0, 1.25), self.root)
@@ -46,7 +47,7 @@ class Pilo:
             ball(clay('FFFFFF', glow=1.5), (-0.045, -0.065, 0.075), 0.042, eye)
             ball(clay('FFFFFF', glow=1.0), (0.04, -0.066, -0.06), 0.02, eye)
             self.eyes.append(eye)
-            lid = ball(clay(SKIN_DARK), (x, -0.925, 0.16), (0.165, 0.1, 0.215), self.body)
+            lid = ball(clay(dark), (x, -0.925, 0.16), (0.165, 0.1, 0.215), self.body)
             cut = lid.modifiers.new('c', 'BOOLEAN')
             bpy.ops.mesh.primitive_cube_add(size=2.6, location=(0, 0, -1.3))
             knife = bpy.context.object
@@ -67,7 +68,7 @@ class Pilo:
             shoulder = empty((side * 0.98, -0.12, 0.02), self.body)
             ball(skin, (side * 0.20, 0, 0), (0.33, 0.17, 0.17), shoulder)
             self.arms.append(shoulder)
-        self.feet = [ball(clay(CORAL), (s * 0.42, -0.18, 0.17), (0.27, 0.36, 0.18), self.root)
+        self.feet = [ball(clay(feet), (s * 0.42, -0.18, 0.17), (0.27, 0.36, 0.18), self.root)
                      for s in (-1, 1)]
 
         # The day's card, as it looks on the sling, in the right hand.
@@ -186,11 +187,35 @@ def frame_pose(name, t):
                 hoop=0.98, roll=9 * math.sin(4 * math.pi * t))
 
 
+def duo(pilo, friend, t):
+    """Two moons hand in hand inside one hoop, swaying towards each other."""
+    wave = math.sin(2 * math.pi * t)
+    for one, side in ((pilo, -1), (friend, 1)):
+        hop = abs(math.sin(2 * math.pi * t + (0 if side < 0 else math.pi / 2)))
+        outer, inner = 34 + 14 * wave * side, -18
+        one.pose(squash=0.96 + 0.06 * hop, lift=0.10 * hop, sway=-side * (4 + 4 * wave),
+                 turn=-side * 12, blink=blink_at(t, 0.3 if side < 0 else 0.55),
+                 mouth='open' if side < 0 else 'smile',
+                 arms=(outer, inner) if side < 0 else (inner, outer),
+                 spin=360 * t, hoop=0.85, tilt=11, roll=4 * wave)
+        one.root.location.x = side * 1.12
+    # One hoop is enough for two.
+    for part in [*friend.hoop.children_recursive]:
+        part.hide_render = True
+    pilo.hoop.location.x = 1.12
+    pilo.hoop.scale = (1.78, 1.45, 1.45)
+
+
 if __name__ == '__main__':
     out, name, *only = sys.argv[1:]
     clear()
-    stage(480, 4.15, look=(0, 0, 1.52))
+    two = name == 'duo'
+    stage(480, 6.0 if two else 4.15, look=(0, 0, 1.15 if two else 1.52))
     pilo = Pilo()
+    friend = Pilo(FRIEND, FRIEND_DARK, TEAL) if two else None
     for i in map(int, only) if only else range(FRAMES):
-        pilo.pose(**frame_pose(name, i / FRAMES))
+        if two:
+            duo(pilo, friend, i / FRAMES)
+        else:
+            pilo.pose(**frame_pose(name, i / FRAMES))
         render(f'{out}/{name}_{i:03}.png')

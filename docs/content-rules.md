@@ -4,8 +4,7 @@ Uygulamadaki her cümle bu kurallara uyar. `test/daily_card_test.dart` yasak
 kelimeleri tarar; test bir metne takılırsa metin değişir, liste kısaltılmaz.
 
 1. **Canlı yapay zekâ ve sohbet yok.** Uygulama çalışırken metin üretmez.
-   Metinler önceden yazılır ve incelenir. Kullanıcı yalnızca "Pilo'nun cebi"ne kendi
-   işini yazabilir; uygulama bu yazıyı okumaz, yorumlamaz, kelimesi kelimesine geri verir.
+   Metinler önceden yazılır ve incelenir. Kullanıcı yalnızca "Pilo'nun cebi"ne kendi işini, "İkiniz"e bir yakınının adını yazabilir; uygulama bu yazıyı okumaz, yorumlamaz, kelimesi kelimesine geri verir.
 2. **Astroloji gerçek diye sunulmaz.** "Şu olacak" denmez, "bu ev şunu anlatır"
    denir. Kesinlik, kader ve gelecek tahmini yok.
 3. **Şu konularda öğüt yok:** sağlık, ilaç, ruh sağlığı, hamilelik, beslenme,
