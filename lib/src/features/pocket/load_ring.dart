@@ -91,7 +91,7 @@ class LoadRing extends StatelessWidget {
                 ],
               ),
         Text(
-          'Konuyu Ay seçti: ${topics[house - 1]}, haritanın $house. evi.',
+          'Konuyu Ay seçti: $house. ev, ${topics[house - 1]}.',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 15),
         ),
