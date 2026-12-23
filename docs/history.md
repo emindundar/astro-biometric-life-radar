@@ -124,6 +124,10 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Bağımsız inceleme sekiz kusur buldu, hepsi düzeltildi; en önemlisi "Geri al"ın
    arada eklenen işi silmesi ve silinen bilgileri geri yazabilmesiydi.
 
+23. **Günün yükü (23 Aralık 2026):** kullanıcı istedi: yapılan iş puan olsun, Pilo ağır günde
+   "rahatla", hafif günde "kitap oku" desin, ama astrolojiden kopmasın. 12 ev, 3 yük, 72 söz
+   (`load.dart`).
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -140,7 +144,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 164 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 170 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

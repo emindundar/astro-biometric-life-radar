@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../daily/daily_card.dart';
+import 'load.dart';
 import 'pocket.dart';
 import 'pocket_panel.dart';
 
@@ -12,7 +14,11 @@ const _weights = {Energy.low: 'Hafif', Energy.mid: 'Orta', Energy.high: 'Ağır'
 /// Where the user hands jobs to Pilo. Saying how heavy a job is throws it into
 /// the pocket: one touch, and nothing chosen for the user.
 class PocketScreen extends ConsumerStatefulWidget {
-  const PocketScreen({super.key});
+  const PocketScreen({super.key, this.did});
+
+  /// The day to write finished work on, or null for the pocket itself. The day
+  /// of the card, also when midnight passes meanwhile.
+  final DateTime? did;
 
   static const route = 'pocket';
 
@@ -31,9 +37,9 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     duration: const Duration(milliseconds: 620),
   )..addStatusListener(_land);
 
-  late final bool _startsEmpty = ref
-      .read(pocketProvider)
-      .every((job) => job.done != null);
+  late final bool _startsEmpty =
+      widget.did != null ||
+      ref.read(pocketProvider).every((job) => job.done != null);
 
   /// The words in the air, and their way.
   String _flying = '';
@@ -65,7 +71,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     final text = _words.text.trim();
     if (text.isEmpty) return; // two weights touched together
     // Saved at once: leaving during the flight must not lose it.
-    ref.read(pocketProvider.notifier).add(text, needs);
+    ref.read(pocketProvider.notifier).add(text, needs, did: widget.did);
     final stage = _stage.currentContext!.findRenderObject()! as RenderBox;
     Offset middle(GlobalKey key) {
       final box = key.currentContext!.findRenderObject()! as RenderBox;
@@ -105,10 +111,17 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     final jobs = ref.watch(pocketProvider);
     final open = jobs.where((job) => job.done == null).toList();
     final done = jobs.reversed.where((job) => job.done != null).toList();
+    final day = widget.did;
+    final did = day != null;
+    final doneToday = [
+      if (day != null) ...done.where((job) => job.done == dayKey(day)),
+    ];
+    // The list this page is about.
+    final own = did ? doneToday : open;
     final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
     return StepScreen(
       step: 'pocket',
-      title: 'Pilo\'nun cebi',
+      title: did ? 'Bugün yaptıkların' : 'Pilo\'nun cebi',
       onBack: () => Navigator.pop(context),
       // Its own list stays at the top: nothing moves while the slip flies.
       scrolls: false,
@@ -131,10 +144,21 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                     child: Bounce(
                       key: ValueKey(_catches),
                       child: PiloSays(
-                        _caught ? 'Cebime girdi!' : 'Aklındaki işi bana ver',
-                        detail: _caught
-                            ? 'Uygun bir gün sana uzatırım.'
-                            : 'Enerjinin yettiği gün cebimden çıkarırım.',
+                        switch ((did, _caught)) {
+                          (true, true) => 'Eline sağlık!',
+                          (true, false) => 'Bugün ne yaptın?',
+                          (false, true) => 'Cebime girdi!',
+                          (false, false) => 'Aklındaki işi bana ver',
+                        },
+                        detail: switch ((did, _caught)) {
+                          (true, true) =>
+                            'Günün yükü ${pointsOf(doneToday)} puan oldu.',
+                          (true, false) =>
+                            'Yaz, ne kadar yorduğuna dokun: 1, 2 ya da 3 puan.',
+                          (false, true) => 'Uygun bir gün sana uzatırım.',
+                          (false, false) =>
+                            'Enerjinin yettiği gün cebimden çıkarırım.',
+                        },
                         pose: _caught ? 'cheer' : 'hello',
                       ),
                     ),
@@ -144,7 +168,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                 MergeSemantics(
                   key: _field,
                   child: Semantics(
-                    label: 'Yapılacak iş',
+                    label: did ? 'Yaptığın iş' : 'Yapılacak iş',
                     child: TextField(
                       controller: _words,
                       autofocus: _startsEmpty,
@@ -153,13 +177,16 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.done,
                       inputFormatters: [LengthLimitingTextInputFormatter(60)],
-                      decoration: const InputDecoration(
-                        hintText: 'Örn. su faturası',
+                      decoration: InputDecoration(
+                        hintText: did ? 'Örn. spor yaptım' : 'Örn. su faturası',
                       ),
                     ),
                   ),
                 ),
-                const Text('Ne kadar güç ister?', textAlign: TextAlign.center),
+                Text(
+                  did ? 'Ne kadar yordu?' : 'Ne kadar güç ister?',
+                  textAlign: TextAlign.center,
+                ),
                 ValueListenableBuilder(
                   valueListenable: _words,
                   builder: (_, words, _) {
@@ -184,31 +211,36 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                           );
                   },
                 ),
-                if (open.isNotEmpty) _heading('Cebimde ${open.length} iş var'),
-                for (final (row, job) in open.indexed) ...[
+                if (own.isNotEmpty)
+                  _heading(
+                    did
+                        ? 'Günün yükü: ${pointsOf(own)} puan'
+                        : 'Cebimde ${own.length} iş var',
+                  ),
+                for (final (row, job) in own.indexed) ...[
                   if (_removed?.row == row) _undoRow(),
                   _row(
                     job,
                     _weights[job.needs]!,
                     Icons.close_rounded,
-                    'Cepten çıkar: ${job.text}',
+                    '${did ? 'Listeden' : 'Cepten'} çıkar: ${job.text}',
                     () => _remove(job, row),
                   ),
                 ],
-                if (_removed case final removed?
-                    when removed.row >= open.length)
+                if (_removed case final removed? when removed.row >= own.length)
                   _undoRow(),
-                if (done.isNotEmpty) _heading('Bitirdiklerin'),
-                for (final job in done.take(20))
-                  _row(
-                    job,
-                    MaterialLocalizations.of(
-                      context,
-                    ).formatShortMonthDay(DateTime.parse(job.done!)),
-                    Icons.undo_rounded,
-                    'Cebe geri koy: ${job.text}',
-                    () => ref.read(pocketProvider.notifier).reopen(job),
-                  ),
+                if (!did && done.isNotEmpty) _heading('Bitirdiklerin'),
+                if (!did)
+                  for (final job in done.take(20))
+                    _row(
+                      job,
+                      MaterialLocalizations.of(
+                        context,
+                      ).formatShortMonthDay(DateTime.parse(job.done!)),
+                      Icons.undo_rounded,
+                      'Cebe geri koy: ${job.text}',
+                      () => ref.read(pocketProvider.notifier).reopen(job),
+                    ),
               ],
             ),
           ),
@@ -260,7 +292,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     mainAxisAlignment: MainAxisAlignment.center,
     spacing: 8,
     children: [
-      const Flexible(child: Text('Cepten çıktı.')),
+      const Flexible(child: Text('Çıkardım.')),
       TextButton(onPressed: _undo, child: const Text('Geri al')),
     ],
   );
