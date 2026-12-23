@@ -85,14 +85,14 @@ class SkyNow {
     final toSet = set.difference(_utc);
     if (isDay) {
       if (noon.difference(_utc).abs() <= const Duration(minutes: 40)) {
-        return 'Güneş şu sıralar $city göğünde en yüksek yerinde.';
+        return 'Güneş şu sıralar $city gökyüzünde en yüksek yerinde.';
       }
       if (_utc.isBefore(noon)) return _ago(city, -toRise, 'doğdu');
       final growth = (set.difference(rise) - _yesterday!).inSeconds / 60;
       if (toSet > const Duration(hours: 2) &&
           _day.isEven &&
           growth.abs() >= 1) {
-        return '$city göğünde gündüz düne göre '
+        return '$city gökyüzünde gündüz düne göre '
             '${growth.abs().round()} dakika ${growth > 0 ? 'uzadı' : 'kısaldı'}.';
       }
       return _until(city, toSet, 'batmasına', 'batacak');
@@ -112,7 +112,7 @@ class SkyNow {
         (venus.altitude - jupiter.altitude).abs() < 25 &&
         ((venus.azimuth - jupiter.azimuth + 180) % 360 - 180).abs() < 35;
     final sights = [
-      if (moon > 8) '$city göğünde Ay var, %$percent aydınlık.',
+      if (moon > 8) '$city gökyüzünde Ay var, %$percent aydınlık.',
       if (venus.altitude > 10) _planet(city, 'Venüs', venus),
       if (jupiter.altitude > 10 && !close) _planet(city, 'Jüpiter', jupiter),
       if (moon < -2) 'Ay $city ufkunun altında. Sahne yıldızların.',
@@ -233,8 +233,8 @@ String _lasting(Duration time) {
 }
 
 String _planet(String city, String name, Place at) => at.altitude > 60
-    ? '$name şu an $city göğünün tepesinde.'
-    : '$name şu an $city göğünün ${_direction(at.azimuth)}.';
+    ? '$name şu an $city gökyüzünün tepesinde.'
+    : '$name şu an $city gökyüzünün ${_direction(at.azimuth)}.';
 
 String _direction(double azimuth) => const [
   'kuzeyinde',

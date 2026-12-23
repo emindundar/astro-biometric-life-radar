@@ -1,7 +1,7 @@
 Kısaca: Bilgilerin telefonunda durur. İstersen bir kopyası kendi Google Drive'ında durur. Bize hiçbir şey gelmez.
 
 Telefonunda ne saklanır?
-Doğum tarihin, istersen doğum saatin, doğduğun şehir, göğe bakarken seçtiğin şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm ve hatırlatma seçimin.
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, gökyüzüne bakarken seçtiğin şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm ve hatırlatma seçimin.
 
 Ne için kullanılır?
 Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak, günün yükünü göstermek, İkiniz'e eklediğin kişiyle haritalarınızı yan yana koymak, ortak günlerinizi saymak ve ona küçük bir öneri göstermek için. Yazdığın işi uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
@@ -24,8 +24,11 @@ Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Res
 Hatırlatma
 Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
 
-Göğe tut
+Gökyüzüne tut
 Gökyüzü penceresi açıkken telefonunun pusulası ve duruşu okunur, saklanmaz. Hangi şehirde olduğunu listeden seçebilirsin. "Konumumdan bul"a dokunur ve izin verirsen yaklaşık konumun bir kez okunur, en yakın şehrin adı kalır; konumun saklanmaz ve kimseye gönderilmez. Kamera kullanılmaz.
+
+Gökyüzü anısı
+Fotoğraf çekersen ya da seçersen o fotoğraf yalnızca telefonunda bir hatıra kartına dönüşür. Astro fotoğrafı saklamaz ve öteki fotoğraflarına bakamaz. Kart, sen paylaşırsan senin seçtiğin yere gider; içinde konum bilgisi olmaz.
 
 Ana ekran aracı
 Eklersen o günün başlığı ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Doğum bilgin ve Pilo'nun cebindeki işler orada yer almaz.

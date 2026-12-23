@@ -12,7 +12,10 @@ const pairTitles = [
   (name: 'Havai fişek', line: 'Ateşle hava: biri fikri atar, öteki parlatır.'),
   (name: 'Demli çay', line: 'Ateşle su: biri kaynatır, öteki yumuşatır.'),
   (name: 'Dağ evi', line: 'İki toprak yan yana: acelesi yok, yeri belli.'),
-  (name: 'Uçurtma', line: 'Toprakla hava: biri ipi tutar, öteki göğe çıkar.'),
+  (
+    name: 'Uçurtma',
+    line: 'Toprakla hava: biri ipi tutar, öteki gökyüzüne çıkar.',
+  ),
   (name: 'Gizli bahçe', line: 'Toprakla su: biri yer açar, öteki yeşertir.'),
   (
     name: 'Rüzgâr gülü',

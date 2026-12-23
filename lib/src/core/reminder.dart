@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../features/daily/occasion.dart';
+import '../features/sky/sky_events.dart';
+import '../features/sky/sky_now.dart';
 import 'app_state.dart';
 
 typedef Morning = ({DateTime at, String text});
@@ -22,6 +24,7 @@ List<Morning> morningsFrom(
   required int minutes,
   required bool answeredToday,
   required DateTime bornOn,
+  List<SkyEvent> events = const [],
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
@@ -32,6 +35,7 @@ List<Morning> morningsFrom(
           at: at,
           text:
               occasionOf(at, bornOn)?.reminder ??
+              _news(events, at) ??
               reminderTexts[DateTime.utc(
                     at.year,
                     at.month,
@@ -41,6 +45,16 @@ List<Morning> morningsFrom(
                   reminderTexts.length],
         ),
   ];
+}
+
+String? _news(List<SkyEvent> events, DateTime at) {
+  for (final event in events) {
+    final when = event.when(at);
+    if (event.at.isAfter(at) && when.startsWith('Bu')) {
+      return '$when ${event.title} var. Kartın da hazır.';
+    }
+  }
+  return null;
 }
 
 class PhoneBell {
@@ -178,6 +192,14 @@ class ReminderNotifier extends Notifier<int?> {
         minutes: minutes,
         answeredToday: today?.matched != null,
         bornOn: birth.date,
+        events: switch (cityOverhead(
+          ref.read(placeProvider),
+          birth.city,
+          now,
+        )) {
+          final city? => skyEvents(now, city, days: 16),
+          null => const [],
+        },
       ),
     );
   }

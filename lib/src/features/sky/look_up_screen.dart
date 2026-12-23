@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
-import '../chart/city_list.dart';
 import 'look_up.dart';
+import 'place_step.dart';
 import 'sky_now.dart';
 import 'window_painter.dart';
 
@@ -180,39 +180,14 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   Widget build(BuildContext context) {
     final sky = _sky;
     if (sky == null || _choosing) {
-      return StepScreen(
-        step: 'place',
-        scrolls: false,
+      return PlaceStep(
         onBack: () => _choosing
             ? setState(() => _choosing = false)
             : Navigator.pop(context),
-        body: CityList(
-          question: 'Şu an neredesin?',
-          detail: 'Gök şehirden şehre değişir.',
-          first:
-              cityOverhead(
-                ref.read(placeProvider),
-                ref.read(appStateProvider).birth?.city,
-                ref.read(clockProvider)(),
-              ) ??
-              ref.read(appStateProvider).birth?.city,
-          locates: true,
-          onChosen: (city) {
-            if (cityOverhead(city, null, ref.read(clockProvider)()) == null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Telefonunun saati bu şehrin saatinden farklı.',
-                  ),
-                ),
-              );
-              return;
-            }
-            ref.read(placeProvider.notifier).choose(city);
-            _choosing = false;
-            _look();
-          },
-        ),
+        onChosen: () {
+          _choosing = false;
+          _look();
+        },
       );
     }
     final theme = Theme.of(context);
@@ -278,7 +253,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                                 ),
                               ),
                               onPressed: () => setState(() => _choosing = true),
-                              child: Text('${sky.city.name} göğü'),
+                              child: Text('${sky.city.name} gökyüzü'),
                             ),
                           ),
                         ),
@@ -319,7 +294,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       return PiloSays(
         sky.isDark ? 'Şu an öne çıkan bir ışık yok' : 'Yıldızlar şimdi saklı',
         detail: sky.isDark
-            ? 'Biraz sonra yine bak, gök durmadan döner.'
+            ? 'Biraz sonra yine bak, gökyüzü durmadan döner.'
             : 'Gün ışığı onları örtüyor. Hava kararınca birlikte buluruz.',
         pose: 'gaze',
       );
@@ -331,7 +306,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       'Aradığımız: ${sight.name}',
       detail: [
         _where,
-        if (!_feels) 'Göğü parmağınla kaydır.',
+        if (!_feels) 'Gökyüzünü parmağınla kaydır.',
         if (_disturbed)
           'Yakında metal ya da mıknatıs var, yön şaşıyor.'
         else if (_feels && _trust < 2)

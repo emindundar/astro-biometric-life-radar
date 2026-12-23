@@ -17,7 +17,11 @@
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Göğünü göstermek için yaklaşık konumundan şehrini bulur. Konumun saklanmaz ve gönderilmez.</string>
+	<string>Gökyüzünü göstermek için yaklaşık konumundan şehrini bulur. Konumun saklanmaz ve gönderilmez.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Çektiğin gökyüzü fotoğrafı telefonunda bir hatıra kartına dönüşür. Saklanmaz.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Yalnızca seçtiğin gökyüzü fotoğrafı bir hatıra kartına dönüşür. Saklanmaz.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Paylaştığın şekli fotoğraflarına kaydetmek için.</string>
 	<key>CFBundleDisplayName</key>

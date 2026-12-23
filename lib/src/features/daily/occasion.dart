@@ -16,7 +16,7 @@ enum Occasion {
   fullMoon(
     pose: 'gaze',
     title: 'Bu gece dolunay',
-    words: 'Boncuğu kaydır, gece göğe de bak.',
+    words: 'Boncuğu kaydır, gece gökyüzüne de bak.',
     reminder: 'Bu gece dolunay. Günün kartı da hazır.',
   );
 

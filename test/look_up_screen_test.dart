@@ -177,7 +177,7 @@ void main() {
 
   testWidgets('a city with another clock is not kept', (tester) async {
     await open(tester);
-    await tester.tap(find.text('İstanbul göğü'));
+    await tester.tap(find.text('İstanbul gökyüzü'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.enterText(find.byType(TextField), 'berlin');
     await tester.pump(const Duration(milliseconds: 100));
@@ -225,7 +225,7 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Konumumdan bul'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('İstanbul göğü'), findsOneWidget);
+    expect(find.text('İstanbul gökyüzü'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getKeys(), {'place'});
     expect(prefs.getString('place'), 'İstanbul');
@@ -266,7 +266,7 @@ void main() {
     await tester.ensureVisible(find.text('İstanbul'));
     await tester.tap(find.text('İstanbul'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('İstanbul göğü'), findsOneWidget);
+    expect(find.text('İstanbul gökyüzü'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('place'), 'İstanbul');
   });
@@ -295,7 +295,7 @@ void main() {
     );
     await tester.tap(find.text('Ankara'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Ankara göğü'), findsOneWidget);
+    expect(find.text('Ankara gökyüzü'), findsOneWidget);
   });
 
   testWidgets('large text fits, and buttons are large enough', (tester) async {

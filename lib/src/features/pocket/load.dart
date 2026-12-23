@@ -195,7 +195,7 @@ const restTexts = [
   [
     [
       'Bugün yükün hafif. Kitabını al, bir köşeye kıvrıl.',
-      'Vaktin olursa: göğe beş dakika bak, hiçbir şey yapmadan.',
+      'Vaktin olursa: gökyüzüne beş dakika bak, hiçbir şey yapmadan.',
     ],
     [
       'Bugün dolu. Işığı kıs, sevdiğin yavaş bir müzik aç.',
