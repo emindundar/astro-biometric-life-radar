@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/cloud.dart';
@@ -409,5 +410,14 @@ void main() {
       );
       await expectLater(offline.read(), throwsA(isA<CloudAway>()));
     });
+  });
+
+  test('the iPhone comes back to Astro after the Google sign-in', () {
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    final id = RegExp(
+      r'<key>GIDClientID</key>\s*<string>([\w-]+)\.apps\.googleusercontent\.com<',
+    ).firstMatch(plist)?[1];
+    expect(id, isNotNull);
+    expect(plist, contains('<string>com.googleusercontent.apps.$id</string>'));
   });
 }
