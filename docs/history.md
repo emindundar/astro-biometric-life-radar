@@ -142,6 +142,12 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    bağlıdır ve yalnızca "Göğe tut"ta sorulur; paket yok (`Where`). Yalnızca yaklaşık konum
    istenir: gök için şehir düzeyi yeter, asıl hata payı pusuladadır.
 
+27. **Yedek (23 Aralık 2026):** kullanıcı "uygulama silinince her şey gidiyor" dedi. İlk
+   adım olarak dosya yedeği yapıldı; kullanıcı bunu yetersiz buldu, asıl çözüm hesaptır (`backup.dart`, `file_selector` paketi). Aynı gün internet ve yapay
+   zekâ yasağının kendi isteği olmadığını söyledi; sohbet botunu yine tehlikeli buluyor.
+   Karar `docs/design.md` tablosunda: içerik internetten inebilir, kullanıcı bilgisi çıkmaz,
+   yapay zekâ yalnızca hazırlıkta kullanılır.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -158,7 +164,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 215 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 220 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -197,10 +203,18 @@ mkdir -p /tmp/kare
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 İkisi de yapıldı; denenmeleri kaldı.
 
-1. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
-2. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
+1. **Yedek** Android'de denenmeli: silip yeniden kurunca geri geliyor mu?
+2. **Gökyüzü takvimi:** tutulma, gök taşı yağmuru, gezegen buluşması. Astroloji haberi
+   çekilmez: telifli ve çoğu gelecek tahmini. Bunlar gerçek olaylardır ve hesaplanabilir.
+3. **Hesap ve eşitleme (kullanıcı istedi):** Apple ve Google ile giriş, yedek dosyasının
+   içeriği bulutta tek belge. Öneri Firebase, Avrupa bölgesi; proje kullanıcının hesabında
+   açılır, onayı bekleniyor. Gerekenler: iki telefonun verisini birleştiren kural, uygulama
+   içinden hesap silme (Apple şartı), yeni gizlilik metni ve mağaza etiketi, KVKK için
+   yurt dışına aktarım görüşü. Apple ile giriş ücretli geliştirici hesabı ister.
+4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
+5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
-3. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
+6. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
    `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
    geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
-4. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
+7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

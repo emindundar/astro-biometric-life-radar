@@ -9,6 +9,7 @@ import '../chart/chart_tiles.dart';
 import '../chart/cities.dart';
 import '../chart/city_list.dart';
 import '../chart/natal_chart.dart';
+import 'backup_panel.dart';
 
 enum _Step { hello, date, time, city, chart }
 
@@ -93,9 +94,13 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
     [
       PushButton.text('Başlayalım', onPressed: () => _go(_Step.date)),
       const Text(
-        'Bilgilerin telefonunda kalır, kimseye gönderilmez.',
+        'Bilgilerin telefonunda kalır, bize gönderilmez.',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 15),
+      ),
+      TextButton(
+        onPressed: () => restoreBackup(context, ref),
+        child: const Text('Yedeğim var'),
       ),
     ],
   );

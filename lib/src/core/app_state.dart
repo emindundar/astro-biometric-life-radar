@@ -97,7 +97,8 @@ class AppState {
 
 String dayKey(DateTime day) => day.toIso8601String().substring(0, 10);
 
-/// Everything stays on the phone; nothing here is sent anywhere.
+/// Everything stays on the phone. A copy leaves it only when the user makes one
+/// (backup.dart) or through the phone's own encrypted backup.
 class AppStateNotifier extends Notifier<AppState> {
   static const _birthKey = 'birth';
   static const _daysKey = 'days';
@@ -105,8 +106,10 @@ class AppStateNotifier extends Notifier<AppState> {
   @override
   AppState build() {
     final prefs = ref.watch(prefsProvider);
-    final birth = prefs.getString(_birthKey);
-    final days = prefs.getString(_daysKey);
+    return read(prefs.getString(_birthKey), prefs.getString(_daysKey));
+  }
+
+  static AppState read(String? birth, String? days) {
     return AppState(
       birth: birth == null
           ? null
