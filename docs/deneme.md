@@ -15,7 +15,10 @@ açan 18 yaşından büyük olmalı, Google kimlik isteyebilir ve bir Android te
 2. Kalıcı uygulama kimliği: `app.pilo.ay` (Play'de boş olduğu ilk yüklemede kesinleşir).
    Kimlik sonradan değişirse telefon onu başka uygulama sayar, yıldızlar taşınmaz.
 3. Google Play hesabı. Gizlilik metninin web adresi ve iletişim adresi.
-4. En az bir gerçek Android telefonda bütün akış.
+4. Google Cloud'daki "Astro" projesi yayına alınır (Audience, "Publish app"). Alınmazsa yalnızca
+   listeye eklenen hesaplar Google ile girebilir ve izin yedi günde bir düşer.
+   Play kendi anahtarıyla imzalar: Play Console'daki SHA-1 için ikinci bir Android kimliği açılır.
+5. En az bir gerçek Android telefonda bütün akış.
 
 ## Derleme
 `develop` üzerinde `deneme-1`, `deneme-2` gibi bir etiket gönderilir. CI `apk` ve

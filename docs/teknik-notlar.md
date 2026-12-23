@@ -59,6 +59,7 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
 - Bulutta iki dosya oluşursa önce ilki yazılır, öteki ancak ondan sonra silinir.
 - Yeni sürümün yazdığı ya da bozuk dosyanın üstüne hiç yazılmaz.
 - `disconnect()` kullanılmaz: kullanıcının öteki telefonlarının iznini de kaldırırdı.
+- `GIDClientID` ve ters yazılmış hâli `Info.plist` içindedir; ikisi uymazsa giriş uygulamaya dönmez.
 
 ## Test
 - Dart'ta `\b` yalnızca ASCII harfleri tanır; yasak kelime testi harfleri açıkça yazar.

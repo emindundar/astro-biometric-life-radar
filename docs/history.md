@@ -163,6 +163,13 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    gelmesini önler. Yayınlanmayan `macos`, `linux`, `windows`, `web` ve Xcode'un kendi yazdığı
    proje dosyaları olduğu gibi duruyor.
 
+30. **Google kimlikleri (23 Aralık 2026):** kullanıcının hesabında "Astro" projesi açıldı; Drive
+   erişimi, iPhone ve Android kimlikleri hazır. Kimlikler gizli değildir, depoda durabilir.
+   Google bu izni "hassas olmayan" sayıyor. Giriş ekranı simülatörde açıldı. Proje "deneme"
+   durumunda: yalnızca listeye eklenen hesaplar girebilir. Düğme bu yüzden yalnızca `deneme-…`
+   derlemelerinde görünür. Android kimliği asıl imza anahtarına bağlıdır, PR derlemelerinde
+   Google girişi çalışmaz.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -179,7 +186,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 255 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 256 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -221,9 +228,9 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 1. **Yedek** Android'de denenmeli: silip yeniden kurunca geri geliyor mu?
 2. **Gökyüzü takvimi:** tutulma, gök taşı yağmuru, gezegen buluşması. Astroloji haberi
    çekilmez: telifli ve çoğu gelecek tahmini. Bunlar gerçek olaylardır ve hesaplanabilir.
-3. **Eşitleme** (`merge.dart`, `sync.dart`): Google Drive bağlantısı yazılıyor. Karar
-   `docs/design.md` tablosunda. Google Cloud'da proje ve giriş kimlikleri gerekir;
-   girişi kullanıcı yapar. iCloud, Apple geliştirici hesabı açılınca.
+3. **Eşitleme** (`merge.dart`, `sync.dart`): kimlikler hazır, gerçek hesapla denenmeli. Karar
+   `docs/design.md` tablosunda. 50-100 kişilik denemeden önce Google
+   projesi yayına alınmalı (gizlilik metninin web adresi gerekir), yoksa herkes elle eklenir. iCloud, Apple geliştirici hesabı açılınca.
 4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
