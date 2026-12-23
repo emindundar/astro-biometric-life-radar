@@ -20,7 +20,7 @@ class BackupPanel extends ConsumerWidget {
         'astro-yedek-$day.json',
         from,
       );
-      if (sent) _say(messenger, 'Yedeğin gönderdiğin yerde duruyor.');
+      if (sent) _say(messenger, 'Yedeğin alındı.');
     } on Exception {
       _say(messenger, 'Yedek alınamadı. Yeniden dene.');
     }
@@ -37,14 +37,18 @@ class BackupPanel extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         Text(
-          '${Theme.of(context).platform == TargetPlatform.android ? 'Telefonunun Google yedeği açıksa ve ekran kilidin varsa Astro\'yu yeniden kurunca bilgilerin geri gelir. Kendi kopyanı da alabilirsin: ' : 'Astro\'yu silersen her şey gider. Arada bir kopyanı al: '}'
-          'tek bir dosya olur, nereye koyacağını sen seçersin. İçinde doğum '
-          'bilgin ve yazdıkların var, yalnızca güvendiğin yere koy.',
+          Theme.of(context).platform == TargetPlatform.android
+              ? 'Telefonunun Google yedeği açıksa ve ekran kilidin varsa '
+                    'Astro\'yu yeniden kurunca bilgilerin döner. Kendi kopyanı '
+                    'da alabilirsin.'
+              : 'Astro\'yu silersen her şey gider. Arada bir kopyanı al.',
         ),
-        PushButton.text(
-          'Yedek al',
-          second: true,
-          onPressed: () => _save(context, ref),
+        PushButton.text('Yedek al', onPressed: () => _save(context, ref)),
+        const Text(
+          'Tek bir dosya olur, yerini sen seçersin. Dosyayı açan içindekileri '
+          'okuyabilir.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 15),
         ),
         TextButton(
           onPressed: () => restoreBackup(context, ref),
