@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../features/daily/occasion.dart';
+import '../features/sky/sky_events.dart';
+import '../features/sky/sky_now.dart';
 import 'app_state.dart';
 
 typedef Morning = ({DateTime at, String text});
@@ -22,6 +24,7 @@ List<Morning> morningsFrom(
   required int minutes,
   required bool answeredToday,
   required DateTime bornOn,
+  List<SkyEvent> events = const [],
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
@@ -31,7 +34,10 @@ List<Morning> morningsFrom(
         (
           at: at,
           text:
-              occasionOf(at, bornOn)?.reminder ??
+              switch (occasionOf(at, bornOn)) {
+                final occasion? when occasion.isParty => occasion.reminder,
+                final occasion => _news(events, at) ?? occasion?.reminder,
+              } ??
               reminderTexts[DateTime.utc(
                     at.year,
                     at.month,
@@ -42,6 +48,13 @@ List<Morning> morningsFrom(
         ),
   ];
 }
+
+String? _news(List<SkyEvent> events, DateTime at) => events
+    .where(
+      (e) => e.at.isAfter(at) && e.at.isBefore(at.add(const Duration(days: 1))),
+    )
+    .firstOrNull
+    ?.news(at);
 
 class PhoneBell {
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -137,6 +150,7 @@ class ReminderNotifier extends Notifier<int?> {
       appStateProvider,
       (_, now) => now.birth == null ? forget() : plan(),
     );
+    ref.listen(placeProvider, (_, _) => plan());
     return ref.watch(prefsProvider).getInt(_key);
   }
 
@@ -178,6 +192,14 @@ class ReminderNotifier extends Notifier<int?> {
         minutes: minutes,
         answeredToday: today?.matched != null,
         bornOn: birth.date,
+        events: switch (cityOverhead(
+          ref.read(placeProvider),
+          birth.city,
+          now,
+        )) {
+          final city? => skyEvents(now, city, days: 16),
+          null => const [],
+        },
       ),
     );
   }

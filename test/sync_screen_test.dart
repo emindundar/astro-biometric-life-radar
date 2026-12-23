@@ -179,4 +179,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Merhaba, ben Pilo!'), findsOneWidget);
   });
+
+  testWidgets('waiting for Google shows, giving up takes it away', (
+    tester,
+  ) async {
+    await open(tester, {});
+    final google = sky.asking = Completer();
+    sky.willing = false;
+    await tester.tap(find.text('Daha önce kullandım'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Google Drive\'da'));
+    await tester.pumpAndSettle();
+    expect(find.text('Drive\'ına bakıyorum...'), findsOneWidget);
+    google.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Daha önce kullandım'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
 }

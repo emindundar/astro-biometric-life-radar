@@ -1015,7 +1015,13 @@ void main() {
       await tester.ensureVisible(find.text('Şekli paylaş'));
       await tester.runAsync(() async {
         await tester.tap(find.text('Şekli paylaş'));
-        await Future<void>.delayed(const Duration(milliseconds: 400));
+        await tester.pump();
+        final button = find.widgetWithText(PushButton, 'Şekli paylaş');
+        for (var i = 0; i < 100; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          await tester.pump();
+          if (tester.widget<PushButton>(button).onPressed != null) break;
+        }
       });
       await tester.pump();
     }

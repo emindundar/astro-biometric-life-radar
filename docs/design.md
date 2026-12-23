@@ -65,14 +65,23 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   söyler: güneşin doğuşu ve batışı, Ay'ın aydınlık yüzü, ufkun üstündeki parlak gezegen.
   Güneş ya da Ay, soru ekranında Pilo'nun
   çevresinde durduğu yerde ve gerçek evresiyle görünür. Aynı gün akşam açılınca da
-  yeni bir söz vardır. Burada konum izni istenmez: göğe tutarken seçilen şehir, yoksa doğum şehri adıyla anılır, telefon başka
+  yeni bir söz vardır. Burada konum izni istenmez: gökyüzüne tutarken seçilen şehir, yoksa doğum şehri adıyla anılır, telefon başka
   saat dilimindeyse şehir adı ve konum gösterilmez. Hava durumu bilinmez, söylenmez.
-- **Göğe tut:** telefon göğe çevrilince o yönde gerçekten duran gezegen ve yıldızlar
+- **Gökyüzüne tut:** telefon gökyüzüne çevrilince o yönde gerçekten duran gezegen ve yıldızlar
   görünür; Pilo aranan ışığa yön gösterir, bulununca sevinir ve onunla ilgili tek bir doğru
   bilgi söyler. Kamera yoktur. Şehir listeden seçilir ya da istenirse "Konumumdan bul" ile
   yaklaşık konumdan bulunur: bir kez okunur, yalnızca şehrin adı kalır. Uydurma yıldız
   çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
-  telefonda gök parmakla kaydırılır.
+  telefonda gökyüzü parmakla kaydırılır.
+- **Gökyüzü takvimi:** önündeki bir yılın gerçek gökyüzü olayları: Ay ve Güneş tutulması, gök taşı
+  yağmuru, gezegenlerin yan yana gelişi. Telefonda, seçilen şehrin gökyüzüne göre hesaplanır; o şehirden
+  görünmeyen olay yazılmaz, hiçbir olaya anlam yüklenmez. Hatırlatma açıksa o günün
+  bildirimi olayı haber verir. Güneş tutulmasında koruyucu gözlük hep yazılır.
+- **Gökyüzü anısı:** kullanıcı gökyüzünün fotoğrafını çeker ya da seçer; fotoğraf yavaşça beliren, Pilo'lu
+  bir hatıra kartına dönüşür ve paylaşılır. Fotoğraf saklanmaz, telefondan yalnızca kullanıcı
+  paylaşırsa çıkar; karttaki resimde konum bilgisi kalmaz. Yazı, seçilen fotoğrafta "bu gece" demez: ne zaman
+  çekildiğini bilmeyiz. Kameranın üstüne canlı yıldız çizilmez: pusula 10-15 derece şaşar ve
+  gece görüntüsü kararır, yani yanlış yeri doğru gibi gösterirdi.
 - **İkiniz:** kullanıcı bir yakınının adını ve doğum gününü yazar; iki haritanın benzer ve
   farklı yanları yan yana gelir, ikiliye bir ad düşer ("Demli çay") ve resmi paylaşılır.
   Saat yalnızca sonucu değiştiriyorsa sorulur; bilinmeyen burç yazılmaz. Birlikte geçen
@@ -96,7 +105,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
 - **Özel günler:** doğum gününde ve yılın ilk günü Pilo parti şapkası takar, konfeti
-  yağar; dolunay gecesi göğe bakar. Hepsi takvimden ve gerçek gökyüzünden,
+  yağar; dolunay gecesi gökyüzüne bakar. Hepsi takvimden ve gerçek gökyüzünden,
   telefonda hesaplanır.
 - **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
   seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
@@ -131,7 +140,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, Pilo'nun cebi, gökyüzü, göğe tut, İkiniz, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, İkiniz, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten

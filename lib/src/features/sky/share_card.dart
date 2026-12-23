@@ -106,6 +106,9 @@ void writeLine(
   required double size,
   bool title = false,
   bool fit = false,
+  double left = 80,
+  double width = 920,
+  Color? color,
 }) {
   final painter = TextPainter(
     text: TextSpan(
@@ -115,7 +118,7 @@ void writeLine(
         fontWeight: title ? FontWeight.w800 : FontWeight.w700,
         fontSize: size,
         height: 1.15,
-        color: Mood.dark.text,
+        color: color ?? Mood.dark.text,
       ),
     ),
     textAlign: TextAlign.center,
@@ -123,12 +126,12 @@ void writeLine(
   );
   if (fit) {
     painter.layout();
-    if (painter.width > 920) {
-      painter.textScaler = TextScaler.linear(919 / painter.width);
+    if (painter.width > width) {
+      painter.textScaler = TextScaler.linear((width - 1) / painter.width);
     }
   }
-  painter.layout(minWidth: 920, maxWidth: 920);
+  painter.layout(minWidth: width, maxWidth: width);
   painter
-    ..paint(canvas, Offset(80, top))
+    ..paint(canvas, Offset(left, top))
     ..dispose();
 }

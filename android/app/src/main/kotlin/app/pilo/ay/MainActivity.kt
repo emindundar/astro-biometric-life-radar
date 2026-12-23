@@ -1,5 +1,6 @@
 package app.pilo.ay
 
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -8,6 +9,8 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val compass by lazy { Compass(this) }
     private val where by lazy { Where(this) }
+    private val keep by lazy { Keep(this) }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/widget")
@@ -25,6 +28,10 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "once") where.ask(result) else result.notImplemented()
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/keep")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "file") keep.ask(call, result) else result.notImplemented()
+            }
     }
 
     override fun onRequestPermissionsResult(
@@ -34,6 +41,12 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         where.answered(requestCode, grantResults)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        keep.answered(requestCode, resultCode, data)
     }
 
     override fun onPause() {

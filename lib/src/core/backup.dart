@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -13,6 +14,12 @@ import 'app_state.dart';
 final saveFileProvider =
     Provider<Future<bool> Function(Uint8List bytes, String name, Rect from)>(
       (_) => (bytes, name, from) async {
+        if (defaultTargetPlatform == TargetPlatform.android) {
+          return await const MethodChannel(
+                'astro/keep',
+              ).invokeMethod<bool>('file', {'bytes': bytes, 'name': name}) ??
+              false;
+        }
         final result = await SharePlus.instance.share(
           ShareParams(
             files: [

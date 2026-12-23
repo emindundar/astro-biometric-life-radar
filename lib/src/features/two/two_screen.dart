@@ -411,7 +411,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
                     textScaler: headingScaler(context),
                   ),
                   const Text(
-                    'Bugüne kadar aynı göğün altında bu kadar gün geçirdiniz.',
+                    'Bugüne kadar aynı gökyüzünün altında bu kadar gün geçirdiniz.',
                     textAlign: TextAlign.center,
                   ),
                   if (!two.isRound(today))

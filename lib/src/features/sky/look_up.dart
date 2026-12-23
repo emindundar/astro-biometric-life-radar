@@ -110,7 +110,7 @@ const _wanted = [
     'Turuncu bir dev. Işığı yola yaklaşık 37 yıl önce çıktı.',
   ),
   ('Kapella', 'Capella', 'Tek görünür ama aslında dört yıldızdır.'),
-  ('Kasiyopeya', 'Navi', 'Beş yıldızı göğe bir W çizer.'),
+  ('Kasiyopeya', 'Navi', 'Beş yıldızı gökyüzüne bir W çizer.'),
 ];
 
 class Overhead {
