@@ -28,13 +28,13 @@ void main() {
     expect(noon.at, DateTime.utc(1995, 6, 10, 10));
     expect(noon.sky.sun.altitude, greaterThan(70));
     expect(noon.title, 'Gündüz doğdun');
-    expect(noon.words, contains('hepsi oradaydı'));
+    expect(noon.words, contains('Güneş ışığının ardında'));
 
     final night = BirthSky(born(1995, 6, 10, 23));
     expect(night.title, 'Gece doğdun');
     expect(night.sky.bodies['jupiter']!.altitude, greaterThan(20));
-    expect(night.words, contains('Jüpiter'));
-    expect(night.words, isNot(contains('hepsi oradaydı')));
+    expect(night.planets, contains('Jüpiter'));
+    expect(night.words, isNot(contains('Güneş ışığının ardında')));
   });
 
   test('an unknown hour is said, not made up', () {
@@ -48,7 +48,7 @@ void main() {
     for (var month = 1; month <= 12; month++) {
       for (final hour in [null, 0, 6, 12, 18]) {
         final sky = BirthSky(born(1920 + month * 8, month, 15, hour));
-        expect(isBanned('${sky.title} ${sky.words}'), isFalse);
+        expect(isBanned('${sky.title} ${sky.words} ${sky.planets}'), isFalse);
       }
     }
   });
@@ -105,7 +105,7 @@ void main() {
   ) async {
     await open(tester);
     final moment = painter(tester).sky;
-    final map = find.bySemanticsLabel('Doğduğun anın yıldız haritası');
+    final map = find.bySemanticsLabel(RegExp('yıldız haritası'));
     final finger = await tester.startGesture(tester.getCenter(map));
     await finger.moveBy(const Offset(40, 0));
     await finger.moveBy(const Offset(60, 0));

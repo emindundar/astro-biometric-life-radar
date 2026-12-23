@@ -103,9 +103,9 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ChartTiles(chart),
-              const SizedBox(height: 12),
               BirthSkyPanel(ref.read(appStateProvider).birth!),
+              const SizedBox(height: 12),
+              ChartTiles(chart),
               const SizedBox(height: 24),
               const ReminderPanel(),
               const SizedBox(height: 12),

@@ -39,23 +39,25 @@ class BirthSky {
       ? 'Gece doğdun'
       : 'Alacakaranlıkta doğdun';
 
-  String get words {
+  String get planets {
     final up = [
       for (final MapEntry(:key, value: (name, _, _)) in planetLooks.entries)
         if (sky.bodies[key]!.altitude > 0) name,
     ];
-    final moon = sky.bodies['moon']!.altitude > 0
-        ? '${birth.city.name} gökyüzünde Ay vardı, yüzü %${(sky.now.moonLit * 100).round()} aydınlıktı.'
-        : 'Ay o sırada ${birth.city.name} ufkunun altındaydı.';
-    return [
-      if (birth.minutes == null)
-        'Doğum saatin yok, saat 22.00\'yi çizdim.'
-      else if (sky.sun.altitude > -0.8)
-        'Güneş ışığı yıldızları örtüyordu ama hepsi oradaydı.',
-      moon,
-      if (up.isNotEmpty) 'Ufkun üstündeki gezegenler: ${_listed(up)}.',
-    ].join(' ');
+    return up.isEmpty
+        ? 'Ufkun üstünde gezegen yoktu.'
+        : 'Ufkun üstündeki gezegenler: ${_listed(up)}.';
   }
+
+  String get words => [
+    if (birth.minutes == null)
+      'Doğum saatin yok, saat 22.00\'yi çizdim.'
+    else if (sky.sun.altitude > -0.8)
+      'Yıldızlar Güneş ışığının ardındaydı.',
+    sky.bodies['moon']!.altitude > 0
+        ? 'Ay\'ın yüzü %${(sky.now.moonLit * 100).round()} aydınlıktı.'
+        : 'Ay ufkun altındaydı.',
+  ].join(' ');
 }
 
 String _listed(List<String> names) => names.length == 1
@@ -196,11 +198,13 @@ class BirthSkyPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 6,
     );
-    for (final (letter, at) in const [
-      ('K', Offset(500, 22)),
-      ('G', Offset(500, 978)),
-      ('D', Offset(26, 500)),
-      ('B', Offset(974, 500)),
+    for (final (letter, at) in [
+      if (labels) ...const [
+        ('K', Offset(500, 22)),
+        ('G', Offset(500, 978)),
+        ('D', Offset(26, 500)),
+        ('B', Offset(974, 500)),
+      ],
     ]) {
       _write(canvas, letter, at - const Offset(0, 20), 34, null);
     }

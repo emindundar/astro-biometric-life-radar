@@ -73,6 +73,14 @@ class _BirthSkyScreenState extends ConsumerState<BirthSkyScreen>
   Widget build(BuildContext context) {
     final media = MediaQuery.sizeOf(context);
     final side = min(min(media.width - 24, media.height * 0.5), 520.0);
+    final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
+    final note = Text(
+      _failed
+          ? 'Paylaşılamadı.'
+          : 'Gökyüzünü iyi bilen biri bu resimden doğum tarihini hesaplayabilir.',
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 15),
+    );
     return StepScreen(
       step: 'birth-sky',
       title: 'Doğduğun an gökyüzü',
@@ -82,13 +90,14 @@ class _BirthSkyScreenState extends ConsumerState<BirthSkyScreen>
           _failed ? 'Yeniden dene' : 'Resmini paylaş',
           onPressed: _sharing ? null : _share,
         ),
+        if (!large) note,
       ],
       body: Column(
         spacing: 12,
         children: [
           Semantics(
             image: true,
-            label: 'Doğduğun anın yıldız haritası',
+            label: 'Doğduğun anın yıldız haritası. ${_birth.planets}',
             child: GestureDetector(
               excludeFromSemantics: true,
               onHorizontalDragStart: (_) => _hours.stop(),
@@ -113,19 +122,13 @@ class _BirthSkyScreenState extends ConsumerState<BirthSkyScreen>
               ),
             ),
           ),
-          PiloSays(_birth.title, detail: _birth.words, pose: 'gaze'),
           const Text(
-            'Parmağınla çevir, gökyüzü döner. Bırakınca o ana geri gelir.',
+            'Parmağınla çevir, gökyüzü döner.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15),
           ),
-          Text(
-            _failed
-                ? 'Paylaşılamadı.'
-                : 'Bu resim sana özel: gökyüzünü iyi bilen biri ondan doğum tarihini hesaplayabilir.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 15),
-          ),
+          PiloSays(_birth.title, detail: _birth.words, pose: 'gaze'),
+          if (large) note,
         ],
       ),
     );
