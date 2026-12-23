@@ -1,4 +1,4 @@
-package com.example.astro
+package app.pilo.ay
 
 import android.app.AlarmManager
 import android.app.PendingIntent

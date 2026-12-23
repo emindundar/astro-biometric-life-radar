@@ -12,8 +12,8 @@ açan 18 yaşından büyük olmalı, Google kimlik isteyebilir ve bir Android te
 ## Başlamadan önce
 1. Kalıcı imza anahtarı (hazır, 23 Aralık 2026). GitHub'da `ANDROID_KEYSTORE` (PKCS12 dosyası, base64; anahtarın
    adı `pilo`) ve `ANDROID_KEY_PASSWORD`. Anahtarın yedeği depo dışında saklanır.
-2. Kalıcı uygulama kimliği. Play `com.example` kabul etmez. Kimlik sonradan değişirse
-   telefon onu başka uygulama sayar, yıldızlar taşınmaz.
+2. Kalıcı uygulama kimliği: `app.pilo.ay` (Play'de boş olduğu ilk yüklemede kesinleşir).
+   Kimlik sonradan değişirse telefon onu başka uygulama sayar, yıldızlar taşınmaz.
 3. Google Play hesabı. Gizlilik metninin web adresi ve iletişim adresi.
 4. En az bir gerçek Android telefonda bütün akış.
 
