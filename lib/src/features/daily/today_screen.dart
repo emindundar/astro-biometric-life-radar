@@ -15,6 +15,7 @@ import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
 import '../two/two_panel.dart';
+import '../two/two_screen.dart';
 import '../sky/look_up_panel.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
@@ -48,7 +49,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               route.isFirst ||
               route is PopupRoute ||
               route.settings.name == BirthScreen.route ||
-              route.settings.name == PocketScreen.route,
+              route.settings.name == PocketScreen.route ||
+              route.settings.name == TwoScreen.route,
         );
         _startDay();
       } else {

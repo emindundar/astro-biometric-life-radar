@@ -114,10 +114,45 @@ void main() {
     await tap(tester, find.text('Saatini ekle'));
     await spin(tester, DateTime(2000, 1, 1, 10));
     await tap(tester, find.text('10:00, devam'));
+    expect(find.text('Güneş: sen Oğlak, Ece Koç'), findsOneWidget);
     expect(find.textContaining('Balık ya da Koç'), findsNothing);
     expect(find.text('Resmini paylaş'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect('Ece'.allMatches(prefs.getString('people')!), hasLength(1));
+  });
+
+  testWidgets('a mistake can be corrected, and a stale time is not kept', (
+    tester,
+  ) async {
+    await open(tester);
+    await write(tester, 'Ece', DateTime(1995, 3, 21));
+    await spin(tester, DateTime(2000, 1, 1, 10));
+    await tap(tester, find.byTooltip('Geri')); // the time was not confirmed
+    await spin(tester, DateTime(1995, 3, 14));
+    await tap(tester, find.textContaining(', devam'));
+    if (find.text('Saatini bilmiyorum').evaluate().isNotEmpty) {
+      expect(find.text('Saati seç'), findsOneWidget);
+      await tap(tester, find.text('Saatini bilmiyorum'));
+    }
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('people'), isNot(contains('minutes')));
+
+    await tap(tester, find.text('Bilgisini düzelt'));
+    await tester.enterText(find.byType(TextField), 'Ecem');
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Devam'));
+    await tap(tester, find.textContaining('Değilse değiştir'));
+    await tester.enterText(find.byType(TextField), 'new');
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('New York'));
+    expect(find.text('Doğduğu yer: New York. Değiştir'), findsOneWidget);
+    await tap(tester, find.textContaining(', devam'));
+    if (find.text('Saatini bilmiyorum').evaluate().isNotEmpty) {
+      await tap(tester, find.text('Saatini bilmiyorum'));
+    }
+    expect(find.text('Ben ve Ecem'), findsOneWidget);
+    expect(prefs.getString('people'), contains('New York'));
+    expect('born'.allMatches(prefs.getString('people')!), hasLength(1));
   });
 
   testWidgets('someone can be removed again', (tester) async {
@@ -164,7 +199,11 @@ void main() {
     }
     final png = (await tester.runAsync(
       () => drawTwoCard(
-        Two(me, Person('Annem', DateTime(1962, 7, 9), minutes: 600)),
+        // Twenty wide letters: they must not run into the title.
+        Two(
+          me,
+          Person('Anneannem Müzeyyen H', DateTime(1962, 7, 9), minutes: 600),
+        ),
       ),
     ))!;
     expect(ByteData.sublistView(png).getUint32(16), 1080);

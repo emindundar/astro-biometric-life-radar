@@ -4,7 +4,7 @@ import 'two_texts.dart';
 
 /// Someone close to the user, as the user wrote them down.
 class Person {
-  const Person(this.name, this.born, {this.minutes});
+  const Person(this.name, this.born, {this.minutes, this.city});
 
   final String name;
 
@@ -13,6 +13,9 @@ class Person {
 
   /// Clock time as minutes after midnight, null when unknown.
   final int? minutes;
+
+  /// Where they were born; null means Türkiye, where all clocks agree.
+  final City? city;
 }
 
 enum Element { fire, earth, air, water }
@@ -27,13 +30,12 @@ int rhythmOf(String sign) => signs.indexOf(sign) % 3;
 class Signs {
   Signs(BirthData birth) : this._(_moments(birth));
 
-  /// The place is not asked; clocks are read as in Türkiye.
   Signs.of(Person person)
     : this(
         BirthData(
           date: person.born,
           minutes: person.minutes,
-          city: cities.firstWhere((city) => city.name == 'Ankara'),
+          city: person.city ?? cities.firstWhere((c) => c.name == 'Ankara'),
         ),
       );
 
@@ -55,7 +57,14 @@ class Signs {
 }
 
 /// One side of two people: alike or different, never good or bad.
-typedef Trait = ({String about, bool alike, String text});
+/// [signs] are the user's and the other's.
+typedef Trait = ({
+  String about,
+  String body,
+  (String, String) signs,
+  bool alike,
+  String text,
+});
 
 /// What two charts have in common and what they do not, and the days they have
 /// both been in the world.
@@ -78,12 +87,16 @@ class Two {
     if ((mine.sun, theirs.sun) case (final a?, final b?))
       (
         about: 'Bir işe girişince',
+        body: 'Güneş',
+        signs: (a, b),
         alike: rhythmOf(a) == rhythmOf(b),
         text: rhythmTexts[_place(rhythmOf(a), rhythmOf(b), 3)],
       ),
     if ((mine.moon, theirs.moon) case (final a?, final b?))
       (
         about: 'Yorulunca',
+        body: 'Ay',
+        signs: (a, b),
         alike: elementOf(a) == elementOf(b),
         text: moonTexts[_pair(elementOf(a), elementOf(b))],
       ),
@@ -116,10 +129,10 @@ class Two {
     );
     final house = (moon ~/ 30 - signs.indexOf(sun)) % 12 + 1;
     final texts = gestures[house - 1];
-    return (
-      house: house,
-      text: texts[daysBetween(DateTime(2026), today) % texts.length],
-    );
+    // The extra step keeps three people, who take turns, from always meeting
+    // the same variant.
+    final n = daysBetween(DateTime(2026), today);
+    return (house: house, text: texts[(n + n ~/ 3) % texts.length]);
   }
 }
 

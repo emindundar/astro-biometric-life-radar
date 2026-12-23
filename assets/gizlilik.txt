@@ -1,10 +1,10 @@
 Kısaca: Bilgilerin telefonunda durur. Hesap açmazsın, bize hiçbir şey gelmez.
 
 Telefonunda ne saklanır?
-Doğum tarihin, istersen doğum saatin, doğduğun şehir, göğe bakarken seçtiğin şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati), görünüm ve hatırlatma seçimin.
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, göğe bakarken seçtiğin şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm ve hatırlatma seçimin.
 
 Ne için kullanılır?
-Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak ve günün yükünü göstermek için. Yazdığın işi uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
+Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak günün yükünü göstermek, İkiniz'e eklediğin kişiyle haritalarınızı yan yana koymak, ortak günlerinizi saymak ve ona küçük bir öneri göstermek için. Yazdığın işi uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
 
 Kime gönderilir?
 Kimseye. Astro internete bağlanmaz; reklam, analiz ya da takip aracı içermez.
@@ -13,7 +13,7 @@ Telefonunun yedeği
 iCloud ya da bilgisayar yedeğin açıksa bu bilgiler telefonunun yedeğinde de bulunabilir. O yedeği telefonun yönetir, biz göremeyiz.
 
 Paylaşırsan
-Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Resimde doğum bilgin, tarih ve enerjin yazmaz. İkiniz resminde eklediğin kişinin yazdığın adı görünür, doğum günü görünmez.
+Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Resimde doğum bilgin, tarih ve enerjin yazmaz. İkiniz resminde, eklediğin kişi için yazdığın ad görünür; doğum günü ve burcu yazmaz.
 
 Hatırlatma
 Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
@@ -25,7 +25,7 @@ Ana ekran aracı
 Eklersen o günün başlığı ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Doğum bilgin ve Pilo'nun cebindeki işler orada yer almaz.
 
 Nasıl silinir?
-"Haritam" ekranında "Bütün bilgilerimi sil"e dokun. Uygulamayı kaldırmak da telefonundaki kayıtları siler.
+"Haritam" ekranında "Bütün bilgilerimi sil"e dokun. İkiniz'e eklediğin birini kendi sayfasından tek başına silebilirsin. Uygulamayı kaldırmak da telefonundaki kayıtları siler.
 
 Yaş
 Astro 16 yaş ve üzeri içindir.

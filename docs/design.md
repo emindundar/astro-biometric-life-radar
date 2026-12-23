@@ -134,4 +134,4 @@ Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı
 
 ## Yayından önce kullanıcıya düşenler
 Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliğinin (`app.pilo.ay`) ve iPhone'daki uygulama grubunun (`group.app.pilo.ay`) hesaba kaydı,
-avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı), fiyat onayı.
+avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı, İkiniz'de üçüncü kişinin bilgisi), fiyat onayı.
