@@ -68,8 +68,9 @@ class MailPanel extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Art('h03', size: 110),
+              const Center(child: Art('h03', size: 110)),
               Text(
                 'Ay\'dan mektubun var!',
                 textAlign: TextAlign.center,
