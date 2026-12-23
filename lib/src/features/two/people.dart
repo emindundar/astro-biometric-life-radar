@@ -15,19 +15,18 @@ class PeopleNotifier extends Notifier<List<Person>> {
   static const _key = 'people';
 
   @override
-  List<Person> build() {
-    final saved = ref.watch(prefsProvider).getString(_key);
-    return [
-      if (saved != null)
-        for (final person in jsonDecode(saved) as List<dynamic>)
-          Person(
-            person['name'] as String,
-            DateTime.parse(person['born'] as String),
-            minutes: person['minutes'] as int?,
-            city: cities.where((c) => c.name == person['city']).firstOrNull,
-          ),
-    ];
-  }
+  List<Person> build() => read(ref.watch(prefsProvider).getString(_key));
+
+  static List<Person> read(String? saved) => [
+    if (saved != null)
+      for (final person in jsonDecode(saved) as List<dynamic>)
+        Person(
+          person['name'] as String,
+          DateTime.parse(person['born'] as String),
+          minutes: person['minutes'] as int?,
+          city: cities.where((c) => c.name == person['city']).firstOrNull,
+        ),
+  ];
 
   /// In place of [old], or at the end.
   Future<void> save(Person person, {Person? old}) => _keep(

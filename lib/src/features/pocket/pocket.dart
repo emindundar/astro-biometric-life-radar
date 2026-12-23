@@ -37,18 +37,17 @@ class PocketNotifier extends Notifier<List<Job>> {
   static const _key = 'jobs';
 
   @override
-  List<Job> build() {
-    final saved = ref.watch(prefsProvider).getString(_key);
-    return [
-      if (saved != null)
-        for (final job in jsonDecode(saved) as List<dynamic>)
-          Job(
-            job['text'] as String,
-            Energy.values.byName(job['needs'] as String),
-            done: job['done'] as String?,
-          ),
-    ];
-  }
+  List<Job> build() => read(ref.watch(prefsProvider).getString(_key));
+
+  static List<Job> read(String? saved) => [
+    if (saved != null)
+      for (final job in jsonDecode(saved) as List<dynamic>)
+        Job(
+          job['text'] as String,
+          Energy.values.byName(job['needs'] as String),
+          done: job['done'] as String?,
+        ),
+  ];
 
   /// With [did], a job that was already done that day.
   Future<void> add(String text, Energy needs, {DateTime? did}) => _keep([

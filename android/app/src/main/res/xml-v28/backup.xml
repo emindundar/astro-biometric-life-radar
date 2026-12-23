@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 to 11: only to a cloud that cannot read it, or to a new phone. -->
+<full-backup-content>
+    <include domain="sharedpref" path="FlutterSharedPreferences.xml" requireFlags="clientSideEncryption"/>
+    <include domain="sharedpref" path="FlutterSharedPreferences.xml" requireFlags="deviceToDeviceTransfer"/>
+</full-backup-content>
