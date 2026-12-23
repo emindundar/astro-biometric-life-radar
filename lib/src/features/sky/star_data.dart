@@ -105,7 +105,7 @@ const stars = <String, (double, double, double)>{
 
 /// How far east of true north a compass points, in degrees, for 2027 (World
 /// Magnetic Model 2025). By city.
-const compassError = <String, double>{
+const compassErrors = <String, double>{
   'Adana': 5.7,
   'Adıyaman': 5.9,
   'Afyonkarahisar': 5.8,

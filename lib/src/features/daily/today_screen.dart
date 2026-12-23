@@ -14,6 +14,7 @@ import '../pocket/pocket_screen.dart';
 import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
+import '../sky/look_up_panel.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
 import '../sky/sky_screen.dart';
@@ -207,7 +208,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   };
 
   SkyNow? get _sky => switch (ref.read(appStateProvider).birth) {
-    final birth? => SkyNow(_today, birth.city),
+    final birth? => SkyNow(_today, ref.watch(placeProvider) ?? birth.city),
     null => null,
   };
 
@@ -504,6 +505,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               onFinished: () => setState(() => _finishedJob = true),
             ),
           ),
+          Pop(order: 2, child: LookUpPanel(now: _today)),
           Pop(
             order: 2,
             child: _Week(today: _today, days: days, stamp: _justAnswered),

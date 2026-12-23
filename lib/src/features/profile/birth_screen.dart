@@ -6,9 +6,8 @@ import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
 import '../chart/cities.dart';
+import '../chart/city_list.dart';
 import '../chart/natal_chart.dart';
-
-const _bigCities = ['İstanbul', 'Ankara', 'İzmir'];
 
 enum _Step { hello, date, time, city, chart }
 
@@ -30,7 +29,6 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
   late DateTime? _date = _saved?.date;
   late int? _minutes = _saved?.minutes;
   late City? _city = _saved?.city;
-  String _query = '';
   late _Step _step = _saved == null ? _Step.hello : _Step.date;
 
   BirthData get _birth =>
@@ -202,63 +200,14 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
     ],
   );
 
-  Widget _cityStep(BuildContext context) {
-    // Without a search, the likeliest answers come first.
-    final first = _city == null
-        ? _bigCities.map((name) => cities.firstWhere((c) => c.name == name))
-        : [_city!];
-    final found = _query.isEmpty
-        ? {...first, ...cities}.toList()
-        : cities.where((c) => _fold(c.name).contains(_fold(_query))).toList();
-    return Column(
-      children: [
-        // Leaves with the keyboard, so the list keeps its room.
-        if (MediaQuery.viewInsetsOf(context).bottom == 0)
-          const PiloSays('Nerede doğdun?'),
-        const SizedBox(height: 12),
-        TextFormField(
-          initialValue: _query,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: const InputDecoration(
-            hintText: 'Şehir ara',
-            prefixIcon: Icon(Icons.search_rounded),
-          ),
-          onChanged: (value) => setState(() => _query = value.trim()),
-        ),
-        const SizedBox(height: 12),
-        Expanded(
-          child: found.isEmpty
-              ? const Align(
-                  alignment: Alignment.topCenter,
-                  child: Panel(
-                    child: Text(
-                      'Listede yok. En yakın büyük şehri seçebilirsin.',
-                    ),
-                  ),
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.only(
-                    bottom: 16 + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  itemCount: found.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) => PushButton(
-                    second: true,
-                    onPressed: () {
-                      _city = found[i];
-                      _go(_Step.chart);
-                    },
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(found[i].name),
-                    ),
-                  ),
-                ),
-        ),
-      ],
-    );
-  }
+  Widget _cityStep(BuildContext context) => CityList(
+    question: 'Nerede doğdun?',
+    first: _city,
+    onChosen: (city) {
+      _city = city;
+      _go(_Step.chart);
+    },
+  );
 
   (Widget, List<Widget>) _chartStep() => (
     Column(
@@ -275,16 +224,4 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
       ),
     ],
   );
-}
-
-/// Lets "istanbul", "Istanbul" and "İstanbul" find the same city.
-String _fold(String text) {
-  const from = 'İIıŞşĞğÜüÖöÇç';
-  const to = 'iiissgguuoocc';
-  final buffer = StringBuffer();
-  for (final char in text.split('')) {
-    final i = from.indexOf(char);
-    buffer.write(i < 0 ? char.toLowerCase() : to[i]);
-  }
-  return buffer.toString();
 }

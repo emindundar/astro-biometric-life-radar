@@ -128,12 +128,27 @@ const _wanted = [
 
 /// The sky over a city at one moment.
 class Overhead {
-  Overhead(DateTime now, this.city) : _utc = now.toUtc();
+  Overhead(DateTime now, this.city)
+    : _utc = now.toUtc(),
+      now = SkyNow(now, city);
 
   final DateTime _utc;
   final City city;
 
-  late final sun = bodyPlace('sun', _utc, city);
+  /// For the face of the moon.
+  final SkyNow now;
+
+  /// How far east of true north a compass points here.
+  double get compassError => compassErrors[city.name]!;
+
+  late final Map<String, Place> bodies = {
+    for (final body in const [
+      'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', //
+    ])
+      body: bodyPlace(body, _utc, city),
+  };
+
+  Place get sun => bodies['sun']!;
 
   /// Stars show themselves once the sun is well below the horizon.
   bool get isDark => sun.altitude < -6;
@@ -151,7 +166,7 @@ class Overhead {
       if (stars.containsKey(id))
         Sight(name, fact, starPlaces[id]!)
       else
-        Sight(name, fact, bodyPlace(id, _utc, city), body: id),
+        Sight(name, fact, bodies[id]!, body: id),
   ].where((s) => s.place.altitude > 8 && apart(s.place, sun) > 20).toList();
 
   /// What the eye can find now: by day only the moon.

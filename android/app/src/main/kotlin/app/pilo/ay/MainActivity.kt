@@ -2,6 +2,7 @@ package app.pilo.ay
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -16,5 +17,7 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/compass")
+            .setStreamHandler(Compass(this))
     }
 }

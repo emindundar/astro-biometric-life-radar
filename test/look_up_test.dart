@@ -40,7 +40,7 @@ void main() {
   });
 
   test('every city knows how far its compass is off', () {
-    expect(compassError.keys, unorderedEquals(cities.map((c) => c.name)));
+    expect(compassErrors.keys, unorderedEquals(cities.map((c) => c.name)));
   });
 
   test('every line runs between known stars', () {
