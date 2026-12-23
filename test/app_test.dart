@@ -617,6 +617,32 @@ void main() {
     expect(find.byType(TextField), findsNothing); // back to the new day
   });
 
+  testWidgets(
+    'midnight keeps a name being typed, but no finished page of two',
+    (tester) async {
+      await openWithBirth(tester);
+      await readCard(tester, Energy.low);
+      await tap(tester, find.text('Uygun'));
+      await tap(tester, find.text('İkiniz'));
+      await tester.enterText(find.byType(TextField), 'Ece');
+      now = now.add(const Duration(days: 1));
+      comeBack(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Ece'), findsOneWidget);
+      await tap(tester, find.text('Devam'));
+      await spin(tester, DateTime(1995, 6, 10));
+      await tap(tester, find.textContaining(', devam'));
+      if (find.text('Saatini bilmiyorum').evaluate().isNotEmpty) {
+        await tap(tester, find.text('Saatini bilmiyorum'));
+      }
+      expect(find.text('Ben ve Ece'), findsOneWidget);
+      now = now.add(const Duration(days: 1));
+      comeBack(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Ben ve Ece'), findsNothing);
+    },
+  );
+
   testWidgets('midnight does not throw away a job being typed', (tester) async {
     await openWithBirth(tester);
     await readCard(tester, Energy.low);

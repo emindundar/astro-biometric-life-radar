@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_state.dart';
+import '../chart/cities.dart';
 import 'two.dart';
 
 final peopleProvider = NotifierProvider<PeopleNotifier, List<Person>>(
@@ -23,6 +24,7 @@ class PeopleNotifier extends Notifier<List<Person>> {
             person['name'] as String,
             DateTime.parse(person['born'] as String),
             minutes: person['minutes'] as int?,
+            city: cities.where((c) => c.name == person['city']).firstOrNull,
           ),
     ];
   }
@@ -49,6 +51,7 @@ class PeopleNotifier extends Notifier<List<Person>> {
                 'name': person.name,
                 'born': dayKey(person.born),
                 'minutes': ?person.minutes,
+                'city': ?person.city?.name,
               },
           ]),
         );

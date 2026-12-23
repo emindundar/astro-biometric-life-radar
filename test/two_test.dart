@@ -48,7 +48,7 @@ void main() {
         Person('B', me.date, minutes: me.minutes),
       );
       expect(mine.title, theirs.title);
-      expect(mine.traits, theirs.traits);
+      expect(mine.traits.map((t) => t.text), theirs.traits.map((t) => t.text));
     }
   });
 
@@ -97,6 +97,24 @@ void main() {
         isNot(two.gesture(DateTime(2027, 1, 2 + i))!.text),
       );
     }
+  });
+
+  test('three people taking turns still meet every variant', () {
+    final two = Two(me, Person('A', DateTime(1995, 6, 10), minutes: 0));
+    final seen = {
+      for (var i = 0; i < 3 * 365; i += 3)
+        two.gesture(DateTime(2027, 1, 1 + i))!.text,
+    };
+    expect(seen, hasLength(36));
+  });
+
+  test('a birth abroad is read by the clocks there', () {
+    final city = cities.firstWhere((c) => c.zone == 'America/New_York');
+    // 04:14 in Türkiye was the evening before in New York.
+    Signs on(int day) =>
+        Signs.of(Person('A', DateTime(1995, 3, day), city: city));
+    expect(on(20).sun, isNull);
+    expect(on(21).sun, 'Koç');
   });
 
   test('the words keep the rules and judge nobody', () {

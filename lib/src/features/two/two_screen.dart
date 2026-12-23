@@ -7,14 +7,16 @@ import '../../core/app_state.dart';
 import '../../ui/confetti.dart';
 import '../../ui/toy.dart';
 import '../../ui/wheel.dart';
-import '../daily/content.dart';
+import '../chart/cities.dart';
+import '../chart/city_list.dart';
 import '../sky/share_card.dart';
 import 'people.dart';
 import 'two.dart';
 import 'two_card.dart';
 import 'two_panel.dart';
+import 'two_texts.dart';
 
-enum _Step { all, name, date, time, two }
+enum _Step { all, name, date, place, time, two }
 
 /// The user and someone close, chart next to chart.
 class TwoScreen extends ConsumerStatefulWidget {
@@ -37,10 +39,35 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
   /// Null until the wheel is turned: a default is not an answer.
   DateTime? _born;
   int? _minutes;
+
+  /// Null for Türkiye.
+  City? _city;
   bool _sharing = false;
+
+  late final _opened = ref.read(clockProvider)();
+
+  // Left open overnight, a finished page makes way for the new card; what is
+  // being typed stays.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _opened;
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (daysBetween(_opened, ref.read(clockProvider)()) != 0 &&
+            (_step == _Step.all || _step == _Step.two) &&
+            (ModalRoute.of(context)?.isCurrent ?? false)) {
+          Navigator.pop(context);
+        }
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -51,12 +78,13 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
   }
 
   void _back() {
-    final isNew = _person == null;
     switch (_step) {
       case _Step.date:
         _go(_Step.name);
-      case _Step.time:
-        _go(isNew ? _Step.date : _Step.two);
+      case _Step.time || _Step.place:
+        _go(_Step.date);
+      case _Step.name when _person != null:
+        _go(_Step.two);
       case _Step.name when ref.read(peopleProvider).isNotEmpty:
         _go(_Step.all);
       case _Step.two when ref.read(peopleProvider).length > 1:
@@ -68,22 +96,36 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
 
   void _add() {
     _name.clear();
-    _person = _born = _minutes = null;
+    _person = null;
+    _born = null;
+    _minutes = null;
+    _city = null;
     _go(_Step.name);
+  }
+
+  void _correct(Person person, _Step step) {
+    _name.text = person.name;
+    _born = person.born;
+    _minutes = person.minutes;
+    _city = person.city;
+    _go(step);
   }
 
   /// The time is asked only where it changes the answer.
   void _dated() {
-    final signs = Signs.of(Person('', _born!));
-    signs.sun == null || signs.moon == null ? _go(_Step.time) : _save();
+    final signs = Signs.of(Person('', _born!, city: _city));
+    if (signs.sun == null || signs.moon == null) return _go(_Step.time);
+    _minutes = null;
+    _save();
   }
 
   void _save() {
     final old = _person;
     final person = Person(
-      old?.name ?? _name.text.trim(),
-      old?.born ?? _born!,
+      _name.text.trim(),
+      _born!,
       minutes: _minutes,
+      city: _city,
     );
     ref.read(peopleProvider.notifier).save(person, old: old);
     HapticFeedback.mediumImpact();
@@ -145,6 +187,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
       _Step.all => _all(),
       _Step.name => _nameStep(),
       _Step.date => _dateStep(),
+      _Step.place => (_placeStep(), const <Widget>[]),
       _Step.time => _timeStep(),
       _Step.two => _two(Two(birth, _person!)),
     };
@@ -157,6 +200,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
         step: _step,
         title: 'İkiniz',
         onBack: _back,
+        scrolls: _step != _Step.place,
         body: body,
         actions: actions,
       ),
@@ -189,7 +233,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
         spacing: 20,
         children: [
           const PiloSays(
-            'Kimi seviyorsun?',
+            'Kimi ekleyelim?',
             detail: 'Annen, arkadaşın, eşin... Adını yaz.',
           ),
           Semantics(
@@ -237,8 +281,10 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
           minimumYear: 1920,
           maximumDate: now,
           maximumYear: now.year,
-          onDateTimeChanged: (value) =>
-              setState(() => _born = DateUtils.dateOnly(value)),
+          onDateTimeChanged: (value) => setState(() {
+            _born = DateUtils.dateOnly(value);
+            _minutes = null; // it was the time of another day
+          }),
         ),
       ),
       [
@@ -248,14 +294,34 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
               : '${MaterialLocalizations.of(context).formatCompactDate(born)}, devam',
           onPressed: born == null ? null : _dated,
         ),
+        TextButton(
+          onPressed: () => _go(_Step.place),
+          child: Text(
+            _city == null
+                ? 'Türkiye\'de doğdu. Değilse değiştir'
+                : 'Doğduğu yer: ${_city!.name}. Değiştir',
+            textAlign: TextAlign.center,
+          ),
+        ),
       ],
     );
   }
 
+  Widget _placeStep() => CityList(
+    question: 'Nerede doğdu?',
+    detail: 'Saatler ülkeden ülkeye değişir.',
+    first: _city,
+    onChosen: (city) {
+      _city = city;
+      _minutes = null;
+      _go(_Step.date);
+    },
+  );
+
   (Widget, List<Widget>) _timeStep() {
     final minutes = _minutes;
     final wheel = minutes ?? 12 * 60;
-    final signs = Signs.of(Person('', _person?.born ?? _born!));
+    final signs = Signs.of(Person('', _born!, city: _city));
     final (body, names) = signs.sun == null
         ? ('Güneş', signs.suns)
         : ('Ay', signs.moons);
@@ -326,7 +392,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
             Text(title.line, textAlign: TextAlign.center),
           ],
           for (final (i, trait) in two.traits.indexed)
-            Pop(order: i + 1, child: _trait(trait)),
+            Pop(order: i + 1, child: _trait(trait, person.name)),
           if (_unknown(two) case final words?)
             Panel(
               child: Column(
@@ -334,10 +400,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
                   Text(words, textAlign: TextAlign.center),
                   if (two.theirs.sun == null || two.theirs.moon == null)
                     TextButton(
-                      onPressed: () {
-                        _minutes = person.minutes;
-                        _go(_Step.time);
-                      },
+                      onPressed: () => _correct(person, _Step.time),
                       child: const Text('Saatini ekle'),
                     ),
                 ],
@@ -383,7 +446,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
                     ),
                     Text(gesture.text, textAlign: TextAlign.center),
                     Text(
-                      'Konuyu Ay seçti: ${topics[gesture.house - 1]}.',
+                      'Konuyu Ay seçti: ${theirTopics[gesture.house - 1]}.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 15),
                     ),
@@ -405,6 +468,10 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
                 child: const Text('Başka birini ekle'),
               ),
               TextButton(
+                onPressed: () => _correct(person, _Step.name),
+                child: const Text('Bilgisini düzelt'),
+              ),
+              TextButton(
                 onPressed: () => _remove(person),
                 child: Text('${person.name} silinsin'),
               ),
@@ -422,7 +489,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     );
   }
 
-  Widget _trait(Trait trait) => MergeSemantics(
+  Widget _trait(Trait trait, String name) => MergeSemantics(
     child: Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,6 +517,10 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
               ),
             ],
           ),
+          Text(
+            '${trait.body}: sen ${trait.signs.$1}, $name ${trait.signs.$2}',
+            style: const TextStyle(fontSize: 15),
+          ),
           Text(trait.text),
         ],
       ),
@@ -458,14 +529,14 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
 
   /// Says what is missing, and never fills it in.
   String? _unknown(Two two) {
-    String? tell(String whose, Signs signs) => signs.sun == null
-        ? '$whose doğduğu gün Güneş burç değiştirdi: ${signs.suns.join(' ya da ')}.'
-        : signs.moon == null
-        ? '$whose doğduğu gün Ay burç değiştirdi: ${signs.moons.join(' ya da ')}.'
-        : null;
+    List<String> tell(String on, Signs signs) => [
+      for (final (body, names) in [('Güneş', signs.suns), ('Ay', signs.moons)])
+        if (names.length > 1)
+          '$on $body burç değiştirdi: ${names.join(' ya da ')}.',
+    ];
     final words = [
-      ?tell(two.person.name, two.theirs),
-      ?tell('Senin', two.mine),
+      ...tell('${two.person.name} doğduğu gün', two.theirs),
+      ...tell('Senin doğduğun gün', two.mine),
     ];
     if (words.isEmpty) return null;
     return [

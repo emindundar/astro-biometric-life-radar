@@ -114,6 +114,7 @@ void writeLine(
   required double top,
   required double size,
   bool title = false,
+  bool fit = false,
 }) {
   final painter = TextPainter(
     text: TextSpan(
@@ -128,7 +129,15 @@ void writeLine(
     ),
     textAlign: TextAlign.center,
     textDirection: TextDirection.ltr,
-  )..layout(minWidth: 920, maxWidth: 920);
+  );
+  // Words of the user can be wide: smaller, but still on one line.
+  if (fit) {
+    painter.layout();
+    if (painter.width > 920) {
+      painter.textScaler = TextScaler.linear(919 / painter.width);
+    }
+  }
+  painter.layout(minWidth: 920, maxWidth: 920);
   painter
     ..paint(canvas, Offset(80, top))
     ..dispose();
