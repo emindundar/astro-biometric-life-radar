@@ -152,7 +152,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    `merge.dart` her günü, işi ve kişiyi ayrı birleştirir; `sync.dart` buluşmayı yönetir,
    `cloud.dart` Drive'la konuşur. Google'ın iPhone parçası ad ve
    e-posta iznini kendiliğinden ekler; uygulama bunları kullanmaz ve saklamaz. Simülatörde sahte bulutla
-   görüldü; **gerçek Google hesabıyla denenmedi**. Düğme, uygulama `--dart-define=GOOGLE=true`
+   görüldü, gerçek hesapla deneme 30. maddede. Düğme, uygulama `--dart-define=GOOGLE=true`
    ile derlenmedikçe görünmez: kimlik yokken iPhone'da uygulamayı kapatırdı.
    Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: başka hesap seçilince iki
    kişinin verisinin karışması (artık her kopyanın bir kimliği var, uymuyorsa durup sorar) ve
@@ -173,7 +173,9 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    İlk gerçek giriş iPhone simülatöründe yapıldı; hesabın Drive'ı dolu çıktı. Bu, iki hata
    gösterdi: tutulmayan "yer açınca denerim" sözü ve dolu Drive'da silinemeyen kopya. İkisi de
    düzeltildi. İkinci bir hesapla kayıt çalıştı ve uygulama yeniden
-   açılınca bağlantı sürdü. Silip kurunca geri getirme ve buluttan silme hâlâ denenmedi.
+   açılınca bağlantı sürdü. Uygulama silinip kurulunca doğum bilgisi ve günler
+   birebir geri geldi. "Bütün bilgilerimi sil" hatasız bitti; Drive'daki dosyaya ayrıca
+   bakılmadı. Bunların hepsi iPhone simülatöründe; Android'de hiç denenmedi.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -233,7 +235,9 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 1. **Yedek** Android'de denenmeli: silip yeniden kurunca geri geliyor mu?
 2. **Gökyüzü takvimi:** tutulma, gök taşı yağmuru, gezegen buluşması. Astroloji haberi
    çekilmez: telifli ve çoğu gelecek tahmini. Bunlar gerçek olaylardır ve hesaplanabilir.
-3. **Eşitleme** (`merge.dart`, `sync.dart`): kimlikler hazır, gerçek hesapla denenmeli. Karar
+3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
+   Android'de `deneme-…` derlemesiyle denenmeli. Silerken birkaç saniye ekranda hiçbir şey değişmiyor,
+   bir işaret konmalı. Karar
    `docs/design.md` tablosunda. 50-100 kişilik denemeden önce Google
    projesi yayına alınmalı (gizlilik metninin web adresi gerekir), yoksa herkes elle eklenir. iCloud, Apple geliştirici hesabı açılınca.
 4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
