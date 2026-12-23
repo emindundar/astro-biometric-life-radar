@@ -1,7 +1,7 @@
 Kısaca: Bilgilerin telefonunda durur. Hesap açmazsın, bize hiçbir şey gelmez.
 
 Telefonunda ne saklanır?
-Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, görünüm ve hatırlatma seçimin.
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, göğe bakarken seçtiğin şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, görünüm ve hatırlatma seçimin.
 
 Ne için kullanılır?
 Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak ve günün yükünü göstermek için. Yazdığın işi uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
@@ -17,6 +17,9 @@ Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Res
 
 Hatırlatma
 Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
+
+Göğe tut
+Gökyüzü penceresi açıkken telefonunun pusulası ve duruşu okunur, saklanmaz. Konumuna bakılmaz: hangi şehirde olduğunu sen söylersin. Kamera kullanılmaz.
 
 Ana ekran aracı
 Eklersen o günün başlığı ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Doğum bilgin ve Pilo'nun cebindeki işler orada yer almaz.

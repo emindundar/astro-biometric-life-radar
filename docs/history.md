@@ -128,6 +128,12 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    "rahatla", hafif günde "kitap oku" desin, ama astrolojiden kopmasın. 12 ev, 3 yük, 72 söz
    (`load.dart`).
 
+24. **Göğe tut (23 Aralık 2026):** paket kullanılmadı; iPhone'da CoreMotion, Android'de iki
+   algılayıcı okunur (`look_up.dart`, `Compass`). Yerler ve şehirlerin pusula sapması
+   `tool/sky_data.py` ile üretilir; PyEphem ile karşılaştırılan testi var. Yıldız yerleri 2027
+   içindir, on yıl sonra bile fark gözle görülmez.
+   **Gerçek telefonda denenmedi:** simülatörde pusula yok, yalnızca parmakla kaydırma görüldü.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -144,7 +150,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 172 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 195 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -185,8 +191,7 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 
 1. **İkiniz:** bir yakınının doğum bilgisini ekle, iki haritanın ortak ve ayrı yanlarını
    gör, resmini paylaş. Bilgi telefonda kalır; "uyumsuzsunuz" gibi yargı ve tahmin yok.
-2. **Göğe tut:** telefonu göğe çevirince Pilo o yönde gerçekten duran gezegeni gösterir.
-   Pusula gerekir; gerçek telefonda denenmeden bitti sayılmaz.
+2. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
 3. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
 4. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).

@@ -362,7 +362,7 @@ void main() {
     expect(container.read(appStateProvider).days.keys, ['2026-12-23']);
   });
 
-  testWidgets('the city search still matches its list after going back', (
+  testWidgets('the city search and its list start over after going back', (
     tester,
   ) async {
     await open(tester);
@@ -375,7 +375,12 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, find.text('İzmir'));
     await tap(tester, find.byTooltip('Geri'));
-    expect(find.widgetWithText(TextField, 'izm'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'izm'), findsNothing);
+    // The choice waits on top of the whole list.
+    expect(
+      tester.getTopLeft(find.text('İzmir')).dy,
+      lessThan(tester.getTopLeft(find.text('Adana')).dy),
+    );
   });
 
   testWidgets('deleting removes everything from the phone', (tester) async {
@@ -1376,6 +1381,7 @@ void main() {
   );
 
   testWidgets('deleting everything clears the home screen too', (tester) async {
+    SharedPreferences.setMockInitialValues({'place': 'Ankara'});
     await openWithBirth(tester);
     await readCard(tester, Energy.low);
     await tap(tester, find.text('Bana göre değil'));
@@ -1383,6 +1389,8 @@ void main() {
     await tester.runAsync(stateNotifier(tester).deleteEverything);
     await tester.pumpAndSettle();
     expect(onHomeScreen, isNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), isEmpty); // nothing stays behind
   });
 
   testWidgets('midnight does not throw away what the user is typing', (

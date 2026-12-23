@@ -65,6 +65,11 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   çevresinde durduğu yerde ve gerçek evresiyle görünür. Aynı gün akşam açılınca da
   yeni bir söz vardır. Konum izni istenmez: doğum şehri adıyla anılır, telefon başka
   saat dilimindeyse şehir adı ve konum gösterilmez. Hava durumu bilinmez, söylenmez.
+- **Göğe tut:** telefon göğe çevrilince o yönde gerçekten duran gezegen ve yıldızlar
+  görünür; Pilo aranan ışığa yön gösterir, bulununca sevinir ve onunla ilgili tek bir doğru
+  bilgi söyler. Kamera ve konum izni yoktur, şehri kullanıcı söyler. Uydurma yıldız
+  çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
+  telefonda gök parmakla kaydırılır.
 - **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
   başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
   gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
@@ -108,7 +113,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, Pilo'nun cebi, gökyüzü, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük kart, Pilo'nun cebi, gökyüzü, göğe tut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten

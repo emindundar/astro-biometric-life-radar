@@ -10,6 +10,13 @@ typedef Place = ({double altitude, double azimuth, double hourAngle});
 
 /// The real sky at one moment, and what Pilo says about it. Everything here is
 /// computed; where the phone cannot know, it is null and nothing is said.
+/// The city whose sky is overhead: the one the user [said], else the one they
+/// were [born] in. Null when the phone keeps the time of neither.
+City? cityOverhead(City? said, City? born, DateTime now) => [
+  ?said,
+  ?born,
+].where((c) => SkyNow.offsetOf(c, now) == now.timeZoneOffset).firstOrNull;
+
 class SkyNow {
   SkyNow(DateTime now, City city, {Duration? offset})
     : _utc = now.toUtc(),
@@ -76,25 +83,7 @@ class SkyNow {
   Place? place(String body) {
     final city = _city;
     if (city == null) return null;
-    final (hourAngle, declination) = _equatorial(
-      eph.Body.values.byName(body),
-      _utc,
-      city,
-    );
-    final lat = city.latitude * _rad;
-    final altitude = asin(
-      sin(lat) * sin(declination) +
-          cos(lat) * cos(declination) * cos(hourAngle),
-    );
-    final azimuth = atan2(
-      -sin(hourAngle),
-      tan(declination) * cos(lat) - sin(lat) * cos(hourAngle),
-    );
-    return (
-      altitude: altitude / _rad,
-      azimuth: azimuth / _rad % 360,
-      hourAngle: hourAngle / _rad,
-    );
+    return bodyPlace(body, _utc, city);
   }
 
   /// One true thing about this moment. Always with the city: the user may be
@@ -168,6 +157,38 @@ class SkyNow {
 }
 
 const _rad = pi / 180;
+
+/// Where the sun, the moon or a planet stands over [city].
+Place bodyPlace(String body, DateTime utc, City city) {
+  final (hourAngle, declination) = _equatorial(
+    eph.Body.values.byName(body),
+    utc,
+    city,
+  );
+  return _over(city, hourAngle, declination);
+}
+
+/// The same for a star, from its right ascension and declination in degrees.
+Place starPlace(double ascension, double declination, DateTime utc, City city) {
+  final turn = eph.gastHours(eph.julianDayUt(utc)) * 15 + city.longitude;
+  return _over(city, (turn - ascension) * _rad, declination * _rad);
+}
+
+Place _over(City city, double hourAngle, double declination) {
+  final lat = city.latitude * _rad;
+  final altitude = asin(
+    sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle),
+  );
+  final azimuth = atan2(
+    -sin(hourAngle),
+    tan(declination) * cos(lat) - sin(lat) * cos(hourAngle),
+  );
+  return (
+    altitude: altitude / _rad,
+    azimuth: azimuth / _rad % 360,
+    hourAngle: hourAngle / _rad,
+  );
+}
 
 /// Hour angle and declination, in radians.
 (double, double) _equatorial(eph.Body body, DateTime utc, City city) {
