@@ -143,6 +143,19 @@ void main() {
     await tap(tester, find.text('Öğüdümü göster'));
   }
 
+  void comeBack(WidgetTester tester) {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+  }
+
   setUp(() {
     now = DateTime(2026, 12, 22, 8);
     SharedPreferences.setMockInitialValues({});
@@ -555,8 +568,9 @@ void main() {
 
     // A mistake can be taken back, and undone.
     await tap(tester, find.text('Bugün yaptığımı yaz'));
-    await tap(tester, find.byTooltip('Listeden çıkar: Spor'));
+    await tap(tester, find.byTooltip('Sil: Spor'));
     expect(find.text('Günün yükü: 1 puan'), findsOneWidget);
+    expect(find.text('Eline sağlık!'), findsNothing);
     await tap(tester, find.text('Geri al'));
     expect(find.text('Günün yükü: 4 puan'), findsOneWidget);
 
@@ -567,6 +581,40 @@ void main() {
     await tap(tester, find.text('Uygun'));
     expect(find.textContaining('Günün yükü'), findsNothing);
     expect(find.text('Dolu bir gün'), findsNothing);
+  });
+
+  testWidgets('the day\'s points stay while another job is offered', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    await tester.runAsync(() async {
+      await pocketOf(tester).add('Bekleyen', Energy.low);
+      await pocketOf(tester).add('Spor', Energy.high, did: now);
+    });
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Bir iş daha çıkar'));
+    expect(find.text('Bekleyen'), findsOneWidget);
+    expect(find.text('Dolu bir gün'), findsOneWidget);
+  });
+
+  testWidgets('new work is never written on yesterday unnoticed', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bugün yaptığımı yaz'));
+    await tester.enterText(find.byType(TextField), 'Spor');
+    now = DateTime(2026, 12, 23, 8);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('O gün ne yaptın?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '');
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing); // back to the new day
   });
 
   testWidgets('midnight does not throw away a job being typed', (tester) async {
@@ -1137,19 +1185,6 @@ void main() {
     await open(tester); // the party is over once the app is closed
     expect(pose('party'), findsNothing);
   });
-
-  void comeBack(WidgetTester tester) {
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-  }
 
   group('the hour of opening', () {
     // The phone of someone in İstanbul, wherever these tests run.

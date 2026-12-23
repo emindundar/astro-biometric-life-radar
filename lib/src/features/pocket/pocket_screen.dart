@@ -37,6 +37,29 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     duration: const Duration(milliseconds: 620),
   )..addStatusListener(_land);
 
+  /// Left open overnight, the page would write new work on yesterday. What is
+  /// being typed stays, and the words then name the day.
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () {
+      if (_isPast && _words.text.trim().isEmpty) {
+        Navigator.pop(context);
+      } else {
+        setState(() {});
+      }
+    },
+  );
+
+  bool get _isPast => switch (widget.did) {
+    final day? => dayKey(day) != dayKey(ref.read(clockProvider)()),
+    null => false,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle; // starts listening
+  }
+
   late final bool _startsEmpty =
       widget.did != null ||
       ref.read(pocketProvider).every((job) => job.done != null);
@@ -62,6 +85,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _words.dispose();
     _flight.dispose();
     super.dispose();
@@ -97,7 +121,10 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
   void _remove(Job job, int row) {
     final place = ref.read(pocketProvider).indexOf(job);
     ref.read(pocketProvider.notifier).remove(job);
-    setState(() => _removed = (job: job, row: row, place: place));
+    setState(() {
+      _removed = (job: job, row: row, place: place);
+      _caught = false; // nothing to cheer about
+    });
   }
 
   void _undo() {
@@ -121,7 +148,11 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
     return StepScreen(
       step: 'pocket',
-      title: did ? 'Bugün yaptıkların' : 'Pilo\'nun cebi',
+      title: _isPast
+          ? '${MaterialLocalizations.of(context).formatShortMonthDay(day!)}: yaptıkların'
+          : did
+          ? 'Bugün yaptıkların'
+          : 'Pilo\'nun cebi',
       onBack: () => Navigator.pop(context),
       // Its own list stays at the top: nothing moves while the slip flies.
       scrolls: false,
@@ -146,7 +177,8 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                       child: PiloSays(
                         switch ((did, _caught)) {
                           (true, true) => 'Eline sağlık!',
-                          (true, false) => 'Bugün ne yaptın?',
+                          (true, false) =>
+                            _isPast ? 'O gün ne yaptın?' : 'Bugün ne yaptın?',
                           (false, true) => 'Cebime girdi!',
                           (false, false) => 'Aklındaki işi bana ver',
                         },
@@ -223,7 +255,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                     job,
                     _weights[job.needs]!,
                     Icons.close_rounded,
-                    '${did ? 'Listeden' : 'Cepten'} çıkar: ${job.text}',
+                    did ? 'Sil: ${job.text}' : 'Cepten çıkar: ${job.text}',
                     () => _remove(job, row),
                   ),
                 ],
@@ -292,7 +324,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     mainAxisAlignment: MainAxisAlignment.center,
     spacing: 8,
     children: [
-      const Flexible(child: Text('Çıkardım.')),
+      Flexible(child: Text(widget.did == null ? 'Cepten çıktı.' : 'Sildim.')),
       TextButton(onPressed: _undo, child: const Text('Geri al')),
     ],
   );

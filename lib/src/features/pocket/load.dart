@@ -21,7 +21,7 @@ Load loadOf(int points, Energy energy) {
   final (full, heavy) = switch (energy) {
     Energy.low => (2, 4),
     Energy.mid => (3, 6),
-    Energy.high => (4, 7),
+    Energy.high => (3, 7),
   };
   return points >= heavy
       ? Load.heavy
@@ -45,26 +45,26 @@ String restFor(int house, Load load, DateTime day) {
 const restTexts = [
   [
     [
-      'Gücün duruyor. Uzun zamandır ertelediğin bir hevese yarım saat ver.',
+      'Bugün yükün hafif. Ertelediğin bir hevese yarım saat ver.',
       'Bugün sana yer kaldı. Aynada kendine bir göz kırp, sonra canının istediğini yap.',
     ],
     [
-      'Güzel doldurdun. Şimdi yarım saat yalnızca kendin için bir şey yap.',
+      'Günü güzel doldurdun. Şimdi yarım saat yalnızca kendin için bir şey yap.',
       'Bugün iyi yol aldın. Sevdiğin kıyafeti giy, akşamı biraz özel kıl.',
     ],
     [
       'Bugün çok şey taşıdın. Akşam sıra sende: kimseye yetişmeden otur.',
-      'Koca bir günü bitirdin. Bu akşamın tek işi sensin.',
+      'Koca bir gün bu. Akşamın tek işi sensin.',
     ],
   ],
   [
     [
-      'Rahat bir gündü. Sevdiğin bir eşyanı temizleyip yerine koymaya ne dersin?',
-      'Vaktin var. Evdeki en güzel fincanı çıkar, içeceğini onunla iç.',
+      'Bugün yükün hafif. Sevdiğin bir eşyanı temizleyip yerine koymaya ne dersin?',
+      'Vaktin olursa: evdeki en güzel fincanı çıkar, içeceğini onunla iç.',
     ],
     [
       'Emeğin birikti. Kendine küçük bir güzellik seç: güzel bir müzik, güzel bir koku.',
-      'Dolu geçti. Elindeki bir şeyin tadını yavaş yavaş çıkar.',
+      'Bugün dolu. Elindeki bir şeyin tadını yavaş yavaş çıkar.',
     ],
     [
       'Çok emek verdin. En yumuşak battaniye bu akşam senin.',
@@ -73,142 +73,142 @@ const restTexts = [
   ],
   [
     [
-      'Aklın boş kalmış olabilir. Bir kitaptan on sayfa okumaya ne dersin?',
-      'Hafif geçti. Sevdiğin birine uzun bir mesaj yazmanın tam sırası.',
+      'Bugün yükün hafif. Bir kitaptan on sayfa okumaya ne dersin?',
+      'Bugün yükün hafif. Sevdiğin birine uzun bir mesaj yazmanın tam sırası.',
     ],
     [
-      'Kafan epey çalıştı. Akşam için kısa bir öykü ya da sevdiğin bir yayın iyi gider.',
-      'Dolu bir gündü. Bugünü üç cümleyle bir deftere yaz.',
+      'Bugün dolu. Akşam için kısa bir öykü ya da sevdiğin bir yayın iyi gider.',
+      'Bugün dolu. Bugünü üç cümleyle bir deftere yaz.',
     ],
     [
-      'Bugün çok şey düşündün. Telefonu bir süre başka odaya bırak.',
-      'Kafan dolmuştur. Bu akşam konuşmak yok, sevdiğin bir şarkı var.',
+      'Bugün epey iş gördün. Telefonu bir süre başka odaya bırak.',
+      'Koca bir gün bu. Akşam sessizlik ve sevdiğin bir şarkı yeter.',
     ],
   ],
   [
     [
-      'Vaktin var. Evde bir köşeyi sevdiğin gibi yap.',
-      'Rahat bir gündü. Aileden birini arayıp eski bir anıyı sormaya ne dersin?',
+      'Vaktin olursa: evde bir köşeyi sevdiğin gibi yap.',
+      'Bugün yükün hafif. Aileden birini arayıp eski bir anıyı sormaya ne dersin?',
     ],
     [
       'Güzel çalıştın. Evin en sevdiğin köşesi seni bekliyor.',
-      'Dolu geçti. Işıkları kıs, evin sesini dinle.',
+      'Bugün dolu. Işıkları kıs, evin sesini dinle.',
     ],
     [
       'Bugün çok yoruldun. Kapıyı kapat, pijamanı giy, gerisi yarın.',
-      'Koca bir gündü. Evde bu akşam hiçbir şey toplanmasa da olur.',
+      'Koca bir gün bu. Evde bu akşam hiçbir şey toplanmasa da olur.',
     ],
   ],
   [
     [
-      'Oyun için enerjin var. Sevdiğin bir şeyi çiz, çal ya da söyle.',
-      'Hafif bir gündü. Çocukken sevdiğin bir oyunu hatırla, bir el oyna.',
+      'Biraz oyuna ne dersin? Sevdiğin bir şeyi çiz, çal ya da söyle.',
+      'Bugün yükün hafif. Çocukken sevdiğin bir oyunu hatırla, bir el oyna.',
     ],
     [
       'Emek de var, keyif de olsun. Seni güldüren bir şey aç.',
-      'Dolu geçti. Mutfakta bir şarkı boyunca dans etmeye ne dersin?',
+      'Bugün dolu. Mutfakta bir şarkı boyunca dans etmeye ne dersin?',
     ],
     [
       'Bugün çok çalıştın. Akşam yalnızca keyif: sevdiğin filmi yeniden izle.',
-      'Koca bir günün ardından alkış senin. Seni güldüren birini ara.',
+      'Koca bir gün bu, alkış senin. Seni güldüren birini ara.',
     ],
   ],
   [
     [
-      'Gün hafifti. Tek bir çekmeceyi düzelt, tadı şaşırtır.',
-      'Vaktin var. Yarının kıyafetini şimdiden seç, sabah sana teşekkür eder.',
+      'Bugün yükün hafif. Tek bir çekmeceyi düzelt, tadı şaşırtır.',
+      'Vaktin olursa: yarının kıyafetini şimdiden seç, sabahın kolaylaşsın.',
     ],
     [
-      'İşler yoluna girdi. Listeyi kapat, bugün bu kadarı tamam.',
-      'Dolu bir gündü. Masanı topla, sonra bırak dağınık kalan dağınık kalsın.',
+      'Bugün epey iş gördün. İstersen bugünlük bu kadar yeter.',
+      'Bugün dolu. Masanı topla, sonra bırak dağınık kalan dağınık kalsın.',
     ],
     [
       'Bugün çok iş gördün. Kalan ne varsa cebimde durur, sen dinlen.',
-      'Koca bir gündü. Düzen bu akşam izinli, sen de.',
+      'Koca bir gün bu. Düzen bu akşam izinli, sen de.',
     ],
   ],
   [
     [
-      'Rahat bir gündü. Sevdiğin biriyle kısa bir yürüyüşe ne dersin?',
-      'Vaktin var. Birine "günün nasıl geçti?" diye sor, sonuna kadar dinle.',
+      'Bugün yükün hafif. Sevdiğin biriyle kısa bir yürüyüşe ne dersin?',
+      'Vaktin olursa: birine "günün nasıl geçti?" diye sor, sonuna kadar dinle.',
     ],
     [
-      'Güzel doldurdun. Bugünü sevdiğin birine anlat.',
-      'Dolu geçti. Akşam çayını biriyle paylaş.',
+      'Günü güzel doldurdun. Bugünü sevdiğin birine anlat.',
+      'Bugün dolu. Akşam çayını biriyle paylaş.',
     ],
     [
       'Bugün çok yoruldun. Birinden küçük bir yardım istemek de olur.',
-      'Koca bir gündü. Bu akşam sofrayı bir başkası kursun.',
+      'Koca bir gün bu. Bu akşam sofrayı bir başkası kursun.',
     ],
   ],
   [
     [
-      'Hafif bir gündü. Artık kullanmadığın bir şeyi ver, yerin açılsın.',
-      'Vaktin var. Merak ettiğin bir konuyu sonuna kadar oku.',
+      'Bugün yükün hafif. Artık kullanmadığın bir şeyi ver, yerin açılsın.',
+      'Vaktin olursa: merak ettiğin bir konuyu sonuna kadar oku.',
     ],
     [
-      'Bugün epey şey bitirdin. Aklında kalanı bir kâğıda yaz ve katla.',
-      'Dolu geçti. On dakika sessizce oturmak iyi gelir.',
+      'Bugün emek verdin. Aklında kalanı bir kâğıda yaz ve katla.',
+      'Bugün dolu. On dakika sessizce oturmaya ne dersin?',
     ],
     [
       'Bugün çok şey taşıdın. Akşam bir şeyi bırak: yarına kalan yarına kalsın.',
-      'Koca bir gündü. Kimseye açıklama yapmadan erken çekilebilirsin.',
+      'Koca bir gün bu. Kimseye açıklama yapmadan erken çekilebilirsin.',
     ],
   ],
   [
     [
-      'Gücün duruyor. Hiç girmediğin bir sokağa girmeye ne dersin?',
-      'Hafif bir gündü. Uzak bir şehir seç, on dakika onu oku.',
+      'Haritada hiç gitmediğin bir sokak seç, bir gündüz uğrarsın.',
+      'Bugün yükün hafif. Uzak bir şehir seç, on dakika onu oku.',
     ],
     [
       'Güzel yol aldın. Akşam başka bir ülkeden bir şarkı dinle.',
-      'Dolu geçti. Pencereden en uzağa bak, gözün de gezsin.',
+      'Bugün dolu. Pencereden en uzağa bak, gözün de gezsin.',
     ],
     [
-      'Bugün çok yol gittin. Keşif bu akşam kanepeden: bir gezi filmi aç.',
-      'Koca bir gündü. Bu gece yalnızca hayal kur, yol bekler.',
-    ],
-  ],
-  [
-    [
-      'Gücün var. Büyük hedefin için on dakikalık minik bir adım at.',
-      'Hafif bir gündü. Bu yıl başardığın üç şeyi yaz.',
-    ],
-    [
-      'Emek verdin, görünüyor. Bugün bitirdiklerine bir daha bak.',
-      'Dolu geçti. Hedefler yerinde duruyor, akşam senin.',
-    ],
-    [
-      'Bugün çok çalıştın. Merdivende bir basamağa otur, manzaraya bak.',
-      'Koca bir gündü. İşi kapat: yarının işi yarının.',
+      'Bugün çok iş gördün. Keşif bu akşam kanepeden: bir gezi filmi aç.',
+      'Koca bir gün bu. Bu gece yalnızca hayal kur, yol bekler.',
     ],
   ],
   [
     [
-      'Vaktin var. Uzun zamandır yazmadığın bir arkadaşına selam ver.',
-      'Hafif bir gündü. Hafta sonu için birine küçük bir plan öner.',
+      'Büyük hedefin için on dakikalık minik bir adım atmaya ne dersin?',
+      'Bugün yükün hafif. Bu yıl başardığın üç şeyi yaz.',
     ],
     [
-      'Güzel doldurdun. Bugünün en komik anını bir arkadaşına anlat.',
-      'Dolu geçti. Aynı şeye güldüğün insanlarla iki satır yazış.',
+      'Emek verdin, görünüyor. Bugün yaptığına bir daha bak.',
+      'Bugün dolu. Hedefler yerinde duruyor, akşam senin.',
     ],
     [
-      'Bugün çok koşturdun. Planı ertelemek ayıp değil, arkadaşın anlar.',
-      'Koca bir gündü. Bu akşam kalabalık yok, bir tek iyi dost yeter.',
+      'Bugün çok çalıştın. Tırmanış dursun, biraz manzaraya bak.',
+      'Koca bir gün bu. İşi kapat: yarının işi yarının.',
     ],
   ],
   [
     [
-      'Hafif bir gündü. Kitabını al, bir köşeye kıvrıl.',
-      'Vaktin var. Göğe beş dakika bak, hiçbir şey yapmadan.',
+      'Vaktin olursa: uzun zamandır yazmadığın bir arkadaşına selam ver.',
+      'Bugün yükün hafif. Hafta sonu için birine küçük bir plan öner.',
     ],
     [
-      'Dolu geçti. Işığı kıs, sevdiğin yavaş bir müzik aç.',
+      'Günü güzel doldurdun. Bugünün en komik anını bir arkadaşına anlat.',
+      'Bugün dolu. Aynı şeye güldüğün insanlarla iki satır yazış.',
+    ],
+    [
+      'Bugün çok iş gördün. Bu akşam bir arkadaşına kısa bir selam yeter.',
+      'Koca bir gün bu. Bu akşam kalabalık yok, bir tek iyi dost yeter.',
+    ],
+  ],
+  [
+    [
+      'Bugün yükün hafif. Kitabını al, bir köşeye kıvrıl.',
+      'Vaktin olursa: göğe beş dakika bak, hiçbir şey yapmadan.',
+    ],
+    [
+      'Bugün dolu. Işığı kıs, sevdiğin yavaş bir müzik aç.',
       'Güzel çalıştın. Bu akşam bir saatini hiçbir şeye ayır.',
     ],
     [
       'Bugün çok yoruldun. Rahatla, bu gece erken yatmak serbest.',
-      'Koca bir gündü. Bana bırak, ben nöbetteyim. Sen dinlen.',
+      'Koca bir gün bu. Bana bırak, ben nöbetteyim. Sen dinlen.',
     ],
   ],
 ];

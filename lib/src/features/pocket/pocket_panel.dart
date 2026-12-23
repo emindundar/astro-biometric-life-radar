@@ -79,12 +79,6 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
                     ? const Stamp(child: _DoneMark())
                     : const _DoneMark(),
               ),
-              LoadRing(
-                done: done,
-                energy: widget.energy,
-                house: widget.house,
-                today: widget.today,
-              ),
               if (fitting.isNotEmpty)
                 TextButton(
                   onPressed: () => setState(() => _wantsMore = true),
@@ -129,6 +123,13 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
             ),
           ),
           ...children,
+          if (done.isNotEmpty)
+            LoadRing(
+              done: done,
+              energy: widget.energy,
+              house: widget.house,
+              today: widget.today,
+            ),
           // The first job is the invitation; later the day's job comes first.
           if (jobs.isEmpty)
             PushButton.text('Cebe iş at', onPressed: _openPocket),
