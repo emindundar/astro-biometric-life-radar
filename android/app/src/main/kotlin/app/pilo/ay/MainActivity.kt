@@ -6,6 +6,7 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private val compass by lazy { Compass(this) }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/widget")
@@ -18,6 +19,21 @@ class MainActivity : FlutterActivity() {
                 }
             }
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/compass")
-            .setStreamHandler(Compass(this))
+            .setStreamHandler(compass)
+    }
+
+    override fun onPause() {
+        compass.pause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        compass.resume()
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        compass.onCancel(null)
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 }

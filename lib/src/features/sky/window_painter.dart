@@ -155,10 +155,12 @@ class WindowPainter extends CustomPainter {
     if (shows(moon)) {
       canvas
         ..save()
-        ..translate(moon!.dx - 40, moon.dy - 40);
+        ..translate(moon!.dx, moon.dy)
+        ..rotate(_towardsSun(now))
+        ..translate(-40, -40);
       MoonPainter(
         lit: sky.now.moonLit,
-        litOnRight: sky.now.moonGrows,
+        litOnRight: true, // turned to where the sun really is
       ).paint(canvas, const Size.square(80));
       canvas.restore();
       _label(canvas, 'Ay', moon + const Offset(0, 52));
@@ -170,6 +172,16 @@ class WindowPainter extends CustomPainter {
       if (shows(at)) _label(canvas, name, at! + const Offset(0, 6), big: true);
     }
     _guide(canvas, size, now, middle, place);
+  }
+
+  /// The way from the moon to the sun on the screen, 0 to the right.
+  double _towardsSun(Hold now) {
+    final (moon, sun) = (sky.bodies['moon']!, sky.sun);
+    final m = now.see(moon.azimuth, moon.altitude);
+    final s = now.see(sun.azimuth, sun.altitude);
+    // A small step from the moon towards the sun, as the window shows it.
+    final (x, y, z) = (m.x + s.x / 100, m.y + s.y / 100, m.z + s.z / 100);
+    return atan2(-(y / -z - m.y / -m.z), x / -z - m.x / -m.z);
   }
 
   /// The horizon keeps a little light, so up and down are felt at once.

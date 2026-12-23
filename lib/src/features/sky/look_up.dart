@@ -169,11 +169,17 @@ class Overhead {
         Sight(name, fact, bodies[id]!, body: id),
   ].where((s) => s.place.altitude > 8 && apart(s.place, sun) > 20).toList();
 
-  /// What the eye can find now: by day only the moon.
+  /// What the eye can find now. By day only the moon, and only when it is wide
+  /// enough to see and far from the sun; at dusk the bright ones come first.
   List<Sight> get visible => [
     for (final sight in sights)
-      if (isDark || sight.body == 'moon') sight,
+      if (sun.altitude < -11 ||
+          isDark && (sight.body != null || _bright.contains(sight.name)) ||
+          sight.body == 'moon' && apart(sight.place, sun) > 45)
+        sight,
   ];
+
+  static const _bright = {'Sirius', 'Vega', 'Arkturus', 'Kapella'};
 }
 
 /// Degrees between two points of the sky.
@@ -204,10 +210,12 @@ const figures = {
 };
 
 /// What the phone feels, several times a second: up x, y, z, then the magnet
-/// x, y, z in microtesla. An error means it has no compass.
-final compassProvider = Provider<Stream<List<double>> Function()>(
-  (_) =>
-      () => const EventChannel('astro/compass').receiveBroadcastStream().map(
-        (event) => [for (final n in event as List) (n as num).toDouble()],
-      ),
+/// x, y, z in microtesla, then how far the magnet is to be trusted (0 not at
+/// all, 1 a little, 2 well). An error means it has no compass.
+///
+/// One stream for all: a page that closes late must not silence the next one.
+final compassProvider = Provider<Stream<List<double>>>(
+  (_) => const EventChannel('astro/compass').receiveBroadcastStream().map(
+    (event) => [for (final n in event as List) (n as num).toDouble()],
+  ),
 );

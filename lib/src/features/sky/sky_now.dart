@@ -10,6 +10,13 @@ typedef Place = ({double altitude, double azimuth, double hourAngle});
 
 /// The real sky at one moment, and what Pilo says about it. Everything here is
 /// computed; where the phone cannot know, it is null and nothing is said.
+/// The city whose sky is overhead: the one the user [said], else the one they
+/// were [born] in. Null when the phone keeps the time of neither.
+City? cityOverhead(City? said, City? born, DateTime now) => [
+  ?said,
+  ?born,
+].where((c) => SkyNow.offsetOf(c, now) == now.timeZoneOffset).firstOrNull;
+
 class SkyNow {
   SkyNow(DateTime now, City city, {Duration? offset})
     : _utc = now.toUtc(),

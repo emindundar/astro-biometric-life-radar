@@ -32,7 +32,14 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   /// The last seconds of the compass, smoothed: hands tremble.
   Vec? _up, _magnet;
 
-  bool get _feels => _up != null;
+  /// Whether the compass turns the window, and not the finger.
+  bool _feels = false;
+
+  /// How far the compass is to be trusted, see [compassProvider].
+  int _trust = 2;
+
+  /// Whether the words speak of left and right, or of up and down.
+  bool _sideways = true;
   bool _choosing = false;
   Overhead? _sky;
   String? _target;
@@ -45,16 +52,12 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   void initState() {
     super.initState();
     _look();
-    // Until a compass speaks: near what is looked for, but not on it.
-    if (_sight case final sight?) {
-      _hold.value = Hold.towards(sight.place.azimuth + 40, 25);
-      _judge();
-    }
+
     _clock = Timer.periodic(const Duration(seconds: 30), (_) => _look());
     // Without a compass the stream only reports that, and the finger stays.
     _compass = ref
-        .read(compassProvider)()
-        .listen(_feel, onError: (Object _) {});
+        .read(compassProvider)
+        .listen(_feel, onError: (Object _) => setState(() => _feels = false));
   }
 
   @override
@@ -74,6 +77,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       return;
     }
     final sky = Overhead(now, city);
+    final opens = _sky == null;
     setState(() {
       _sky = sky;
       if (sky.visible.every((s) => s.name != _target)) {
@@ -81,11 +85,20 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
         _found = false;
       }
     });
+    // Until a compass speaks: near what is looked for, but not on it.
+    if (_sight case final sight? when opens && !_feels) {
+      _hold.value = Hold.towards(sight.place.azimuth + 40, 25);
+    }
     _judge();
   }
 
   void _feel(List<double> felt) {
-    final [ux, uy, uz, mx, my, mz] = felt;
+    final [ux, uy, uz, mx, my, mz, trust] = felt;
+    if (mx == 0 && my == 0 && mz == 0) {
+      _magnet = null; // no reading yet
+      if (_feels) setState(() => _feels = false);
+      return;
+    }
     Vec smooth(Vec? old, Vec now) {
       if (old == null) return now;
       double mix(double a, double b) => a + (b - a) * 0.15;
@@ -103,7 +116,13 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       magnet.x * magnet.x + magnet.y * magnet.y + magnet.z * magnet.z,
     );
     final disturbed = pull < 18 || pull > 85;
-    if (disturbed != _disturbed) setState(() => _disturbed = disturbed);
+    if (!_feels || disturbed != _disturbed || trust.toInt() != _trust) {
+      setState(() {
+        _feels = true;
+        _disturbed = disturbed;
+        _trust = trust.toInt();
+      });
+    }
     _hold.value = hold;
     _judge();
   }
@@ -134,12 +153,21 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     var where = '';
     if (_sight case final sight?) {
       final off = hold.offFrom(sight.place);
-      found = off < (_found ? _far : _near);
+      // A compass that may be wrong must not say "here it is".
+      final sure = !_feels || _trust > 0 && !_disturbed;
+      found = sure && off < (_found ? _far : _near);
       if (!found) {
         final seen = hold.see(sight.place.azimuth, sight.place.altitude);
-        where = off > 100
+        final turn =
+            180 - ((sight.place.azimuth - hold.azimuth) % 360 - 180).abs();
+        // One way must clearly win before the words change: hands tremble.
+        final (x, y) = (seen.x.abs(), seen.y.abs());
+        _sideways = _sideways ? x * 1.4 > y : x > y * 1.4;
+        where = hold.altitude < -20
+            ? 'Telefonunu yukarı kaldır.'
+            : off > 70 && turn > 100 && hold.altitude < 60
             ? 'Arkanda kalıyor, dön.'
-            : seen.x.abs() > seen.y.abs()
+            : _sideways
             ? (seen.x > 0 ? 'Daha sağda.' : 'Daha solda.')
             : (seen.y > 0 ? 'Daha yukarıda.' : 'Daha aşağıda.');
       }
@@ -177,12 +205,14 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
           question: 'Şu an neredesin?',
           detail: 'Gök şehirden şehre değişir. Konumuna bakmam, sen söyle.',
           first:
-              ref.read(placeProvider) ?? ref.read(appStateProvider).birth?.city,
+              cityOverhead(
+                ref.read(placeProvider),
+                ref.read(appStateProvider).birth?.city,
+                ref.read(clockProvider)(),
+              ) ??
+              ref.read(appStateProvider).birth?.city,
           onChosen: (city) {
-            ref.read(placeProvider.notifier).choose(city);
-            _choosing = false;
-            _look();
-            if (_sky == null) {
+            if (cityOverhead(city, null, ref.read(clockProvider)()) == null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
@@ -190,7 +220,11 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                   ),
                 ),
               );
+              return;
             }
+            ref.read(placeProvider.notifier).choose(city);
+            _choosing = false;
+            _look();
           },
         ),
       );
@@ -219,13 +253,16 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                 child: GestureDetector(
                   excludeFromSemantics: true, // the words below say it all
                   onPanUpdate: _drag,
-                  child: CustomPaint(
-                    painter: WindowPainter(
-                      sky,
-                      _hold,
-                      target: _sight,
-                      found: _found,
-                      textScaler: headingScaler(context),
+                  // The words and Pilo need not be drawn again with the sky.
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: WindowPainter(
+                        sky,
+                        _hold,
+                        target: _sight,
+                        found: _found,
+                        textScaler: headingScaler(context),
+                      ),
                     ),
                   ),
                 ),
@@ -311,7 +348,10 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       detail: [
         _where,
         if (!_feels) 'Göğü parmağınla kaydır.',
-        if (_disturbed) 'Yakında metal ya da mıknatıs var, yön şaşabilir.',
+        if (_disturbed)
+          'Yakında metal ya da mıknatıs var, yön şaşıyor.'
+        else if (_feels && _trust < 2)
+          'Pusula emin değil: telefonu havada sekiz çizer gibi çevir.',
       ].join(' '),
       pose: 'gaze',
     );

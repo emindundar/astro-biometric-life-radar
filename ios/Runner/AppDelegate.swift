@@ -57,16 +57,29 @@ private class Compass: NSObject, FlutterStreamHandler {
     else { return FlutterError(code: "no-compass", message: nil, details: nil) }
     motion.deviceMotionUpdateInterval = 1.0 / 30
     motion.showsDeviceMovementDisplay = true
-    motion.startDeviceMotionUpdates(using: frame, to: .main) { data, _ in
-      guard let data, data.magneticField.accuracy != .uncalibrated else { return }
+    motion.startDeviceMotionUpdates(using: frame, to: .main) { data, error in
+      guard let data else {
+        if error != nil { events(FlutterError(code: "no-compass", message: nil, details: nil)) }
+        return
+      }
       let (down, field) = (data.gravity, data.magneticField.field)
-      events([-down.x, -down.y, -down.z, field.x, field.y, field.z])
+      // 0: not to be trusted, 1: poor, 2: good.
+      let trust: Double
+      switch data.magneticField.accuracy {
+      case .uncalibrated: trust = 0
+      case .low: trust = 1
+      default: trust = 2
+      }
+      events([-down.x, -down.y, -down.z, field.x, field.y, field.z, trust])
     }
+    // Nobody touches the screen while holding it up.
+    UIApplication.shared.isIdleTimerDisabled = true
     return nil
   }
 
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     motion.stopDeviceMotionUpdates()
+    UIApplication.shared.isIdleTimerDisabled = false
     return nil
   }
 }

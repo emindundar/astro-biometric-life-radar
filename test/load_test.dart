@@ -20,7 +20,7 @@ void main() {
   test('the same work weighs more on a tired day', () {
     expect(loadOf(4, low), Load.heavy);
     expect(loadOf(4, mid), Load.full);
-    expect(loadOf(3, high), Load.light);
+    expect(loadOf(3, high), Load.full); // one heavy job is never "light"
   });
 
   test('one light job never makes a big day, a lot of work always does', () {

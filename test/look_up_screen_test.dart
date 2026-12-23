@@ -5,6 +5,7 @@ import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/sky/look_up.dart';
 import 'package:astro/src/features/sky/look_up_screen.dart';
+import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/sky/window_painter.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +20,12 @@ final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
 
 /// What a phone feels when its back points there; the magnet pulls north and
 /// into the ground.
-List<double> feel(double azimuth, double altitude, {double pull = 48}) {
+List<double> feel(
+  double azimuth,
+  double altitude, {
+  double pull = 48,
+  double trust = 2,
+}) {
   final hold = Hold.towards(azimuth, altitude);
   // The compass is off by the error of the city, so turn the magnet with it.
   final north = Overhead(DateTime.utc(2026, 12, 23, 18), istanbul).compassError;
@@ -29,7 +35,15 @@ List<double> feel(double azimuth, double altitude, {double pull = 48}) {
     y: flat.y * 0.53 - hold.up.y * 0.85,
     z: flat.z * 0.53 - hold.up.z * 0.85,
   );
-  return [hold.up.x, hold.up.y, hold.up.z, m.x * pull, m.y * pull, m.z * pull];
+  return [
+    hold.up.x,
+    hold.up.y,
+    hold.up.z,
+    m.x * pull,
+    m.y * pull,
+    m.z * pull,
+    trust,
+  ];
 }
 
 void main() {
@@ -58,7 +72,7 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
           compassProvider.overrideWithValue(
-            () => hasCompass
+            hasCompass
                 ? compass.stream
                 : Stream.error(PlatformException(code: 'no-compass')),
           ),
@@ -127,6 +141,72 @@ void main() {
     final at = sky().visible.first.place;
     await point(tester, feel(at.azimuth + 60, at.altitude, pull: 200));
     expect(words('mıknatıs'), findsOneWidget);
+    await point(tester, feel(at.azimuth, at.altitude, pull: 200));
+    expect(words('İşte'), findsNothing);
+  });
+
+  testWidgets('an uncalibrated compass never says "here it is"', (
+    tester,
+  ) async {
+    await open(tester);
+    final at = sky().visible.first.place;
+    await point(tester, feel(at.azimuth, at.altitude, trust: 0));
+    expect(words('sekiz çizer'), findsOneWidget);
+    expect(words('İşte'), findsNothing);
+    await point(tester, feel(at.azimuth, at.altitude));
+    expect(words('İşte'), findsOneWidget);
+  });
+
+  testWidgets('without a reading of the magnet the finger still works', (
+    tester,
+  ) async {
+    await open(tester);
+    await point(tester, [0, 1, 0, 0, 0, 0, 0]);
+    expect(words('parmağınla kaydır'), findsOneWidget);
+  });
+
+  testWidgets('a phone held as for reading is raised, not turned around', (
+    tester,
+  ) async {
+    await open(tester);
+    final at = sky().visible.first.place;
+    await point(tester, feel(at.azimuth, -60));
+    expect(words('yukarı kaldır'), findsOneWidget);
+    expect(words('Arkanda'), findsNothing);
+  });
+
+  testWidgets('a city with another clock is not kept', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('İstanbul göğü'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.enterText(find.byType(TextField), 'berlin');
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Berlin'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(words('saatinden farklı'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('place'), 'İstanbul');
+  });
+
+  test('the city overhead is the one whose clock the phone keeps', () {
+    final berlin = cities.firstWhere((c) => c.name == 'Berlin');
+    expect(cityOverhead(berlin, istanbul, now), istanbul);
+    expect(cityOverhead(istanbul, berlin, now), istanbul);
+    expect(cityOverhead(berlin, null, now), isNull);
+  });
+
+  test('by day the moon is far from the sun, at dusk faint stars wait', () {
+    for (var hour = 0; hour < 24 * 60; hour++) {
+      final sky = Overhead(DateTime.utc(2027, 1, 1, hour), istanbul);
+      for (final sight in sky.visible) {
+        if (!sky.isDark) {
+          expect(sight.body, 'moon');
+          expect(apart(sight.place, sky.sun), greaterThan(45));
+        } else if (sky.sun.altitude > -11) {
+          expect(sight.name, isNot(anyOf('Ülker', 'Büyük Ayı', 'Kasiyopeya')));
+        }
+      }
+    }
   });
 
   testWidgets('by day nobody is sent to the sun', (tester) async {
