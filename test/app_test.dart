@@ -1346,6 +1346,7 @@ void main() {
   );
 
   testWidgets('deleting everything clears the home screen too', (tester) async {
+    SharedPreferences.setMockInitialValues({'place': 'Ankara'});
     await openWithBirth(tester);
     await readCard(tester, Energy.low);
     await tap(tester, find.text('Bana göre değil'));
@@ -1353,6 +1354,8 @@ void main() {
     await tester.runAsync(stateNotifier(tester).deleteEverything);
     await tester.pumpAndSettle();
     expect(onHomeScreen, isNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), isEmpty); // nothing stays behind
   });
 
   testWidgets('midnight does not throw away what the user is typing', (

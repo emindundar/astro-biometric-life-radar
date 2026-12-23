@@ -161,7 +161,7 @@ class WindowPainter extends CustomPainter {
         litOnRight: sky.now.moonGrows,
       ).paint(canvas, const Size.square(80));
       canvas.restore();
-      _label(canvas, 'Ay', moon + const Offset(0, 34));
+      _label(canvas, 'Ay', moon + const Offset(0, 52));
     }
     // Over all that has set: nobody can find it there.
     _ground(canvas, size, now, middle, focus);
