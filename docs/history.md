@@ -193,7 +193,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 259 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 260 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -236,8 +236,7 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 2. **Gökyüzü takvimi:** tutulma, gök taşı yağmuru, gezegen buluşması. Astroloji haberi
    çekilmez: telifli ve çoğu gelecek tahmini. Bunlar gerçek olaylardır ve hesaplanabilir.
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
-   Android'de `deneme-…` derlemesiyle denenmeli. Silerken birkaç saniye ekranda hiçbir şey değişmiyor,
-   bir işaret konmalı. Karar
+   Android'de `deneme-…` derlemesiyle denenmeli. Karar
    `docs/design.md` tablosunda. 50-100 kişilik denemeden önce Google
    projesi yayına alınmalı (gizlilik metninin web adresi gerekir), yoksa herkes elle eklenir. iCloud, Apple geliştirici hesabı açılınca.
 4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?

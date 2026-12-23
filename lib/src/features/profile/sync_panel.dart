@@ -81,6 +81,7 @@ class SyncPanel extends ConsumerWidget {
             : 'Google Drive\'ında yer kalmamış. Yer açıp yeniden bağlan.',
       SyncState.unreadable =>
         'Drive\'daki kopyayı okuyamadım. Astro\'yu güncelle, sonra yeniden dene.',
+      SyncState.erasing => 'Google Drive\'daki kopya siliniyor...',
       SyncState.erased =>
         'Başka telefonunda her şeyi sildin, eşitleme durdu. Bu telefondakiler '
             'duruyor.',
