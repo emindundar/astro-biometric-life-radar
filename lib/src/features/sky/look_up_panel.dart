@@ -15,14 +15,15 @@ class LookUpPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final city =
-        ref.watch(placeProvider) ?? ref.watch(appStateProvider).birth?.city;
-    if (city == null) return const SizedBox.shrink();
-    // In another time zone the city is certainly not the one overhead.
-    final near = SkyNow.offsetOf(city, now) == now.timeZoneOffset;
-    final names = near
-        ? Overhead(now, city).visible.take(3).map((s) => s.name).toList()
-        : const <String>[];
+    final city = cityOverhead(
+      ref.watch(placeProvider),
+      ref.watch(appStateProvider).birth?.city,
+      now,
+    );
+    final names = [
+      if (city != null)
+        ...Overhead(now, city).visible.take(3).map((s) => s.name),
+    ];
     return Semantics(
       button: true,
       child: Material(
@@ -52,7 +53,9 @@ class LookUpPanel extends ConsumerWidget {
                   textScaler: headingScaler(context),
                 ),
                 Text(
-                  names.isEmpty
+                  city == null
+                      ? 'Şu an hangi şehirdesin? Göğünü birlikte bulalım.'
+                      : names.isEmpty
                       ? 'Hava kararınca hangi ışık ne, birlikte bulalım.'
                       : 'Şu an ${city.name} göğünde: ${names.join(', ')}.',
                   textAlign: TextAlign.center,

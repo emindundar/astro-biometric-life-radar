@@ -208,7 +208,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   };
 
   SkyNow? get _sky => switch (ref.read(appStateProvider).birth) {
-    final birth? => SkyNow(_today, ref.watch(placeProvider) ?? birth.city),
+    final birth? => SkyNow(
+      _today,
+      cityOverhead(ref.watch(placeProvider), birth.city, _today) ?? birth.city,
+    ),
     null => null,
   };
 
