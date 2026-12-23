@@ -76,7 +76,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Doğduğun an gökyüzü:** doğum anında, doğulan şehrin üstünde gerçekten duran yıldızlar, gezegenler
   ve Ay'ın o günkü yüzü yuvarlak bir haritada. Açılınca gökyüzü döne döne o ana gelir; parmakla
   çevrilir, bırakınca geri döner. Saat bilinmiyorsa 22.00 çizilir ve bu yazılır. Resmi
-  paylaşılır; tarih yazmaz ama hesaplanabileceği ekranda söylenir. Anlam yüklenmez.
+  paylaşılır; tarih yazmaz ama tarihin, saatin ve yaklaşık yerin hesaplanabileceği ekranda söylenir. Anlam yüklenmez.
 - **Gökyüzü takvimi:** önündeki bir yılın gerçek gökyüzü olayları: Ay ve Güneş tutulması, gök taşı
   yağmuru, gezegenlerin yan yana gelişi. Telefonda, seçilen şehrin gökyüzüne göre hesaplanır; o şehirden
   görünmeyen olay yazılmaz, hiçbir olaya anlam yüklenmez. Hatırlatma açıksa o günün

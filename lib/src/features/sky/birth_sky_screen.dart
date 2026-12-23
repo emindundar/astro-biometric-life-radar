@@ -74,16 +74,20 @@ class _BirthSkyScreenState extends ConsumerState<BirthSkyScreen>
     final media = MediaQuery.sizeOf(context);
     final side = min(min(media.width - 24, media.height * 0.5), 520.0);
     final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
-    final note = Text(
-      _failed
-          ? 'Paylaşılamadı.'
-          : 'Gökyüzünü iyi bilen biri bu resimden doğum tarihini hesaplayabilir.',
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 15),
+    final note = Column(
+      children: [
+        if (_failed)
+          Semantics(liveRegion: true, child: const Text('Paylaşılamadı.')),
+        const Text(
+          'Gökyüzünü iyi bilen biri bu resimden doğum tarihini, saatini ve yaklaşık yerini hesaplayabilir.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 15),
+        ),
+      ],
     );
     return StepScreen(
       step: 'birth-sky',
-      title: 'Doğduğun an gökyüzü',
+      title: _birth.name,
       onBack: () => Navigator.pop(context),
       actions: [
         PushButton.text(
@@ -97,7 +101,7 @@ class _BirthSkyScreenState extends ConsumerState<BirthSkyScreen>
         children: [
           Semantics(
             image: true,
-            label: 'Doğduğun anın yıldız haritası. ${_birth.planets}',
+            label: '${_birth.name}, yıldız haritası. ${_birth.planets}',
             child: GestureDetector(
               excludeFromSemantics: true,
               onHorizontalDragStart: (_) => _hours.stop(),
@@ -107,25 +111,30 @@ class _BirthSkyScreenState extends ConsumerState<BirthSkyScreen>
                 const Duration(milliseconds: 1100),
                 Curves.elasticOut,
               ),
-              onHorizontalDragCancel: () => _return(
-                const Duration(milliseconds: 1100),
-                Curves.elasticOut,
-              ),
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation: _hours,
                   builder: (_, _) => CustomPaint(
                     size: Size.square(side),
-                    painter: BirthSkyPainter(_birth.turned(_hours.value)),
+                    painter: BirthSkyPainter(
+                      _birth.turned(_hours.value),
+                      scale: min(
+                        MediaQuery.textScalerOf(context).scale(10) / 10,
+                        1.5,
+                      ),
+                      compass: Mood.of(context).text,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          const Text(
-            'Parmağınla çevir, gökyüzü döner.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15),
+          const ExcludeSemantics(
+            child: Text(
+              'Parmağınla çevir, gökyüzü döner.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15),
+            ),
           ),
           PiloSays(_birth.title, detail: _birth.words, pose: 'gaze'),
           if (large) note,
@@ -181,7 +190,7 @@ class BirthSkyPanel extends StatelessWidget {
                     spacing: 4,
                     children: [
                       Text(
-                        'Doğduğun an gökyüzü',
+                        BirthSky(birth).name,
                         style: Theme.of(
                           context,
                         ).textTheme.titleLarge!.copyWith(color: Colors.white),

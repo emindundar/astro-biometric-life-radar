@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:astro/src/core/app_state.dart';
@@ -40,7 +41,7 @@ void main() {
   test('an unknown hour is said, not made up', () {
     final sky = BirthSky(born(1995, 6, 10));
     expect(sky.at, DateTime.utc(1995, 6, 10, 19));
-    expect(sky.title, 'O günün gecesi');
+    expect(sky.title, 'O günün akşamı');
     expect(sky.words, startsWith('Doğum saatin yok, saat 22.00\'yi çizdim.'));
   });
 
@@ -57,6 +58,54 @@ void main() {
     final sky = BirthSky(born(1995, 6, 10, 13));
     expect(sky.turned(0), same(sky.sky));
     expect(sky.turned(-12).sun.altitude, isNegative);
+  });
+
+  test('the lit side of the Moon looks at the Sun, even below the horizon', () {
+    double apart(
+      ({double altitude, double azimuth}) a,
+      ({double altitude, double azimuth}) b,
+    ) {
+      const degree = pi / 180;
+      final (h, t) = (a.altitude * degree, b.altitude * degree);
+      return acos(
+            sin(h) * sin(t) +
+                cos(h) * cos(t) * cos((a.azimuth - b.azimuth) * degree),
+          ) /
+          degree;
+    }
+
+    for (var month = 1; month <= 12; month++) {
+      final sky = BirthSky(born(1994, month, 12, 22)).sky;
+      final moon = sky.bodies['moon']!;
+      final from = (altitude: moon.altitude, azimuth: moon.azimuth);
+      final sun = (altitude: sky.sun.altitude, azimuth: sky.sun.azimuth);
+      final next = stepTowards(moon, sky.sun);
+      expect(apart(from, sun) - apart(next, sun), closeTo(0.05, 0.002));
+    }
+  });
+
+  test('every light keeps a name that covers no other name', () {
+    const words = Size(110, 41);
+    for (var seed = 0; seed < 300; seed++) {
+      final random = Random(seed);
+      final middle = Offset(
+        200 + random.nextDouble() * 600,
+        200 + random.nextDouble() * 600,
+      );
+      final lights = [
+        for (var i = 0; i < 5; i++)
+          middle + Offset(random.nextDouble() * 160, random.nextDouble() * 160),
+      ];
+      final dots = [
+        for (final at in lights) Rect.fromCircle(center: at, radius: 14),
+      ];
+      final taken = <Rect>[];
+      for (final at in lights) {
+        final spot = nameSpot(at, 14, words, dots, taken);
+        expect(taken.any(spot.overlaps), isFalse, reason: 'seed $seed');
+        taken.add(spot);
+      }
+    }
   });
 
   late List<Uint8List> shared;
@@ -116,6 +165,21 @@ void main() {
     expect(painter(tester).sky, same(moment));
   });
 
+  testWidgets('a touch that turns nothing gives no shake', (tester) async {
+    await open(tester);
+    var shakes = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') shakes++;
+        return null;
+      },
+    );
+    await tester.tap(find.bySemanticsLabel(RegExp('yıldız haritası')));
+    await tester.pumpAndSettle();
+    expect(shakes, 0);
+  });
+
   testWidgets('large text on a small phone fits', (tester) async {
     await open(tester, scale: 2);
     expect(tester.takeException(), isNull);
@@ -157,6 +221,8 @@ void main() {
       for (final (name, birth) in [
         ('night', born(1995, 6, 10, 23)),
         ('day', born(1988, 11, 3, 10)),
+        ('crowd', born(1999, 8, 11, 10)),
+        ('unknown', born(1994, 11, 10)),
       ]) {
         final png = await drawBirthCard(BirthSky(birth));
         final codec = await ui.instantiateImageCodec(png);

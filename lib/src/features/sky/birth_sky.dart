@@ -31,8 +31,11 @@ class BirthSky {
       ? sky
       : Overhead(at.add(Duration(seconds: (hours * 3600).round())), birth.city);
 
+  String get name =>
+      birth.minutes == null ? 'Doğduğun günün gökyüzü' : 'Doğduğun an gökyüzü';
+
   String get title => birth.minutes == null
-      ? 'O günün gecesi'
+      ? 'O günün akşamı'
       : sky.sun.altitude > -0.8
       ? 'Gündüz doğdun'
       : sky.isDark
@@ -64,6 +67,21 @@ String _listed(List<String> names) => names.length == 1
     ? names.single
     : '${names.sublist(0, names.length - 1).join(', ')} ve ${names.last}';
 
+({double altitude, double azimuth}) stepTowards(Place from, Place to) {
+  const degree = pi / 180;
+  final (h, t) = (from.altitude * degree, to.altitude * degree);
+  final turn = (to.azimuth - from.azimuth) * degree;
+  final bearing = atan2(
+    sin(turn) * cos(t),
+    cos(h) * sin(t) - sin(h) * cos(t) * cos(turn),
+  );
+  const step = 0.05;
+  return (
+    altitude: from.altitude + cos(bearing) * step,
+    azimuth: from.azimuth + sin(bearing) * step / cos(h),
+  );
+}
+
 const _shapes = [
   ['Vega', 'Deneb', 'Altair', 'Vega'],
   ['Deneb', 'Sadr', 'Albereo'],
@@ -75,10 +93,17 @@ const _shapes = [
 ];
 
 class BirthSkyPainter extends CustomPainter {
-  const BirthSkyPainter(this.sky, {this.labels = true});
+  const BirthSkyPainter(
+    this.sky, {
+    this.labels = true,
+    this.scale = 1,
+    this.compass = Colors.white,
+  });
 
   final Overhead sky;
   final bool labels;
+  final double scale;
+  final Color compass;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -117,11 +142,13 @@ class BirthSkyPainter extends CustomPainter {
           ).createShader(disc),
       );
 
-    Offset spot(Place at) {
-      final reach = radius * (90 - at.altitude) / 90;
-      final angle = at.azimuth * pi / 180;
+    Offset on(double altitude, double azimuth) {
+      final reach = radius * (90 - altitude) / 90;
+      final angle = azimuth * pi / 180;
       return middle + Offset(-sin(angle) * reach, -cos(angle) * reach);
     }
+
+    Offset spot(Place at) => on(at.altitude, at.azimuth);
 
     canvas
       ..save()
@@ -151,17 +178,11 @@ class BirthSkyPainter extends CustomPainter {
         );
       }
     }
-    for (final MapEntry(:key, value: (_, color, size)) in planetLooks.entries) {
-      final place = sky.bodies[key]!;
-      if (place.altitude > 0) _light(canvas, spot(place), size * 1.9, color);
-    }
-    if (sky.sun.altitude > 0) {
-      _light(canvas, spot(sky.sun), 34, const Color(0xFFFFD36B));
-    }
     final moon = sky.bodies['moon']!;
     if (moon.altitude > 0) {
       final at = spot(moon);
-      final towards = spot(sky.sun) - at;
+      final next = stepTowards(moon, sky.sun);
+      final towards = on(next.altitude, next.azimuth) - at;
       canvas
         ..save()
         ..translate(at.dx, at.dy)
@@ -173,21 +194,35 @@ class BirthSkyPainter extends CustomPainter {
       ).paint(canvas, const Size.square(110));
       canvas.restore();
     }
+    for (final MapEntry(:key, value: (_, color, size)) in planetLooks.entries) {
+      final place = sky.bodies[key]!;
+      if (place.altitude > 0) _light(canvas, spot(place), size * 1.9, color);
+    }
+    if (sky.sun.altitude > 0) {
+      _light(canvas, spot(sky.sun), 34, const Color(0xFFFFD36B));
+    }
     canvas.restore();
 
     if (labels) {
+      final bodies = [
+        ('Güneş', sky.sun, 34.0),
+        ('Ay', moon, 40.0),
+        for (final MapEntry(:key, value: (text, _, size))
+            in planetLooks.entries)
+          (text, sky.bodies[key]!, size * 1.9),
+      ].where((body) => body.$2.altitude > 0).toList();
+      final dots = [
+        for (final (_, place, size) in bodies)
+          Rect.fromCircle(center: spot(place), radius: size),
+      ];
       final taken = <Rect>[];
-      void name(String text, Place place, double below) {
-        if (place.altitude > 0) {
-          _write(canvas, text, spot(place) + Offset(0, below), 30, taken);
-        }
-      }
-
-      name('Ay', moon, 44);
-      name('Güneş', sky.sun, 40);
-      for (final MapEntry(:key, value: (text, _, size))
-          in planetLooks.entries) {
-        name(text, sky.bodies[key]!, size * 1.9 + 4);
+      for (final (text, place, size) in bodies) {
+        final words = _words(text, 36 * scale, Colors.white);
+        final box = nameSpot(spot(place), size, words.size, dots, taken);
+        words
+          ..paint(canvas, box.topLeft)
+          ..dispose();
+        taken.add(box);
       }
     }
     canvas.drawCircle(
@@ -200,13 +235,16 @@ class BirthSkyPainter extends CustomPainter {
     );
     for (final (letter, at) in [
       if (labels) ...const [
-        ('K', Offset(500, 22)),
-        ('G', Offset(500, 978)),
+        ('K', Offset(500, 26)),
+        ('G', Offset(500, 974)),
         ('D', Offset(26, 500)),
         ('B', Offset(974, 500)),
       ],
     ]) {
-      _write(canvas, letter, at - const Offset(0, 20), 34, null);
+      final words = _words(letter, 38 * min(scale, 1.2), compass);
+      words
+        ..paint(canvas, at - words.size.center(Offset.zero))
+        ..dispose();
     }
     canvas.restore();
   }
@@ -226,42 +264,68 @@ class BirthSkyPainter extends CustomPainter {
     canvas.drawCircle(at, radius, Paint()..color = color);
   }
 
-  void _write(
-    Canvas canvas,
-    String text,
-    Offset top,
-    double size,
-    List<Rect>? taken,
-  ) {
-    final words = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          fontFamily: 'Baloo2',
-          fontWeight: FontWeight.w800,
-          fontSize: size,
-          height: 1.15,
-          color: Colors.white,
-          shadows: const [Shadow(color: Color(0xCC14102E), blurRadius: 8)],
-        ),
+  TextPainter _words(String text, double size, Color color) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: TextStyle(
+        fontFamily: 'Baloo2',
+        fontWeight: FontWeight.w800,
+        fontSize: size,
+        height: 1.15,
+        color: color,
+        shadows: [
+          if (color == Colors.white)
+            const Shadow(color: Color(0xCC14102E), blurRadius: 8),
+        ],
       ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final place = (top - Offset(words.width / 2, 0)) & words.size;
-    if (taken == null || !taken.any(place.overlaps)) {
-      words.paint(canvas, place.topLeft);
-      taken?.add(place);
-    }
-    words.dispose();
-  }
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
 
   @override
-  bool shouldRepaint(BirthSkyPainter old) => old.sky != sky;
+  bool shouldRepaint(BirthSkyPainter old) =>
+      old.sky != sky || old.scale != scale || old.compass != compass;
+}
+
+Rect nameSpot(
+  Offset at,
+  double radius,
+  Size words,
+  List<Rect> dots,
+  List<Rect> taken,
+) {
+  final (aside, away) = (radius + words.width / 2 + 6, radius + 4);
+  final spots = [
+    for (final far in [0.0, 0.8, 1.6, 2.4].map((n) => n * words.height))
+      for (final centre in [
+        Offset(0, away + words.height / 2 + far),
+        Offset(0, -away - words.height / 2 - far),
+        Offset(aside, far),
+        Offset(-aside, far),
+        Offset(aside, -far),
+        Offset(-aside, -far),
+      ])
+        Rect.fromCenter(
+          center: at + centre,
+          width: words.width,
+          height: words.height,
+        ),
+  ].where((spot) => spot.left > 0 && spot.right < 1000);
+  bool free(Rect spot) => !taken.any(spot.overlaps);
+  return spots.firstWhere(
+    (spot) => free(spot) && !dots.any(spot.overlaps),
+    orElse: () => spots.firstWhere(free, orElse: () => spots.first),
+  );
 }
 
 Future<Uint8List> drawBirthCard(BirthSky birth) => drawStory((canvas) async {
   final pilo = await loadArt('gaze');
-  writeLine(canvas, 'Ben doğduğumda', top: 170, size: 62);
+  writeLine(
+    canvas,
+    birth.birth.minutes == null ? 'Doğduğum günün akşamı' : 'Ben doğduğumda',
+    top: 170,
+    size: 62,
+  );
   writeLine(
     canvas,
     'gökyüzü böyleydi',

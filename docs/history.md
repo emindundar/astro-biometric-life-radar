@@ -200,6 +200,9 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 33. **Doğduğun an gökyüzü (24 Aralık 2026):** `birth_sky.dart`. "Göğe tut"un 97 gerçek yıldızıyla çizilir;
    yıldız yerleri 2027 içindir, 1920 için bile fark bir buçuk derecedir, haritada görülmez. İlk gün
    "Haritan hazır!" ekranında ve "Haritam"da açılır.
+   Bağımsız inceleme dokuz kusur buldu, düzeltildi. En önemlileri: Ay'ın aydınlık yüzünün Güneş'e değil
+   haritadaki düz çizgiye bakması, saat bilinmezken resmin yine de "ben doğduğumda" demesi ve haritaların
+   yarısında bir gezegenin adsız kalması. Resimden tarih, saat ve yaklaşık yer hesaplanabilir; ekranda yazar.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -217,7 +220,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 289 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 292 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
