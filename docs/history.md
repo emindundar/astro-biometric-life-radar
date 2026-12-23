@@ -138,6 +138,10 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    çizildi (`duo`). 10 ikili adı, 16 karşılaştırma ve 36 günlük öneri var. Gün sayısı resme
    konmadı: ondan doğum günü hesaplanabilirdi.
 
+26. **Konumumdan bul (23 Aralık 2026):** kullanıcı önerdi, hata payı azalsın diye. İsteğe
+   bağlıdır ve yalnızca "Göğe tut"ta sorulur; paket yok (`Where`). Yalnızca yaklaşık konum
+   istenir: gök için şehir düzeyi yeter, asıl hata payı pusuladadır.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -154,7 +158,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 207 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 212 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

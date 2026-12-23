@@ -203,7 +203,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
             : Navigator.pop(context),
         body: CityList(
           question: 'Şu an neredesin?',
-          detail: 'Gök şehirden şehre değişir. Konumuna bakmam, sen söyle.',
+          detail: 'Gök şehirden şehre değişir.',
           first:
               cityOverhead(
                 ref.read(placeProvider),
@@ -211,6 +211,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                 ref.read(clockProvider)(),
               ) ??
               ref.read(appStateProvider).birth?.city,
+          locates: true,
           onChosen: (city) {
             if (cityOverhead(city, null, ref.read(clockProvider)()) == null) {
               ScaffoldMessenger.of(context).showSnackBar(

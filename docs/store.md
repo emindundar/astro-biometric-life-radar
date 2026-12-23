@@ -52,7 +52,8 @@ büyük olasılıkla alınmıştır; App Store Connect'te denenmeden kesinleşme
 **Ekran görüntüsü sırası:** 1 enerji çemberi, 2 sapan, 3 öğüt, 4 biten şekil,
 5 ay özeti, 6 gece görünümü.
 
-**Gizlilik etiketi:** "Veri toplanmıyor". Bir ağ isteği ya da analiz eklenirse bu
+**Gizlilik etiketi:** "Veri toplanmıyor". Yaklaşık konum yalnızca telefonda okunur,
+saklanmaz ve gönderilmez; Google Play'de izin nedeni sorulursa bu yazılır. Bir ağ isteği ya da analiz eklenirse bu
 cevap ve `assets/gizlilik.txt` aynı gün değişmelidir.
 
 **İnceleme notu (İngilizce, Apple görür):**

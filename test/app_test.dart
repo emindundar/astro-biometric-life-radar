@@ -1682,7 +1682,7 @@ void main() {
     tester.view.padding = const FakeViewPadding(top: 62 * 3);
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(AnimatedContainer).first).height, 874);
-    expect(tester.getRect(find.byType(ListView)).bottom, 874 - 336);
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, 874 - 336);
   });
 
   testWidgets('lists scroll under the home indicator but can end above it', (
@@ -1690,8 +1690,8 @@ void main() {
   ) async {
     iPhone17(tester);
     await openCities(tester);
-    expect(tester.getRect(find.byType(ListView)).bottom, 874);
-    await tester.drag(find.byType(ListView), const Offset(0, -20000));
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, 874);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -20000));
     await tester.pumpAndSettle();
     final lastCity = find.widgetWithText(PushButton, cities.last.name);
     expect(tester.getRect(lastCity).bottom, lessThanOrEqualTo(874 - 34));
