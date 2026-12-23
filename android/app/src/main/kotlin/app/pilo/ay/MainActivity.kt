@@ -1,4 +1,4 @@
-package com.example.astro
+package app.pilo.ay
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

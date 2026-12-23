@@ -113,6 +113,10 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Anahtar kullanıcının onayıyla oluşturuldu: aslı kullanıcının bilgisayarında, depo
    dışında; kopyası GitHub gizli ayarlarında. `deneme-0` derlemesi bu anahtarla imzalandı.
 
+21. **Kalıcı kimlik (23 Aralık 2026):** kullanıcı `app.pilo.ay` seçti; iki platformda aynı.
+   Telefonda görünen ad "Astro" olarak kaldı. Eski kimlikle kurulu kopyalar ayrı uygulama
+   sayılır, verileri taşınmaz.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -165,9 +169,9 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gerekenler: kalıcı
-   uygulama kimliği, Google Play hesabı.
+1. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
+   Google Play hesabı.
 2. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
    `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
    geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
-3. Yayın öncesi: `com.example.astro` kimliği, avukat görüşü. Tam liste `docs/design.md` sonunda.
+3. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

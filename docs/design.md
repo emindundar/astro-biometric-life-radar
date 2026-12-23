@@ -111,5 +111,5 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
 Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı.
 
 ## Yayından önce kullanıcıya düşenler
-Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliği (`com.example.astro` ve iPhone'daki uygulama grubu değişecek),
+Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliğinin (`app.pilo.ay`) ve iPhone'daki uygulama grubunun (`group.app.pilo.ay`) hesaba kaydı,
 avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı), fiyat onayı.

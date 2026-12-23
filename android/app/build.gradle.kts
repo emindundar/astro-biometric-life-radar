@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.astro"
+    namespace = "app.pilo.ay"
     compileSdk = 37 // flutter_local_notifications needs it
     ndkVersion = flutter.ndkVersion
 
@@ -16,8 +16,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.astro"
+        applicationId = "app.pilo.ay"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
