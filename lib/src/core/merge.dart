@@ -9,7 +9,7 @@ typedef Item = ({int time, String? text});
 
 typedef Items = Map<String, Item>;
 
-const _lists = ['jobs', 'people'];
+const _lists = ['jobs', 'people', 'letters'];
 
 Items stamp(Items? seen, Saved saved, int now, Items cloud) {
   final here = _split(saved);

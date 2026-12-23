@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/pocket/pocket.dart';
+import '../features/mail/letter.dart';
 import '../features/two/people.dart';
 import 'app_state.dart';
 import 'backup.dart';
@@ -54,6 +55,7 @@ class Sync extends Notifier<SyncState> {
       ..listen(appStateProvider, (_, _) => _plan())
       ..listen(pocketProvider, (_, _) => _plan())
       ..listen(peopleProvider, (_, _) => _plan())
+      ..listen(lettersProvider, (_, _) => _plan())
       ..listen(placeProvider, (_, _) => _plan());
     final lifecycle = AppLifecycleListener(onResume: run, onPause: run);
     ref.onDispose(() {

@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../features/daily/occasion.dart';
+import '../features/mail/letter.dart';
 import '../features/sky/sky_events.dart';
 import '../features/sky/sky_now.dart';
 import 'app_state.dart';
+
+const mailReminder = 'Ay\'dan bir mektubun var.';
 
 typedef Morning = ({DateTime at, String text});
 
@@ -25,6 +28,7 @@ List<Morning> morningsFrom(
   required bool answeredToday,
   required DateTime bornOn,
   List<SkyEvent> events = const [],
+  Set<String> mail = const {},
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
@@ -36,6 +40,7 @@ List<Morning> morningsFrom(
           text:
               switch (occasionOf(at, bornOn)) {
                 final occasion? when occasion.isParty => occasion.reminder,
+                _ when mail.contains(dayKey(at)) => mailReminder,
                 final occasion => _news(events, at) ?? occasion?.reminder,
               } ??
               reminderTexts[DateTime.utc(
@@ -150,7 +155,9 @@ class ReminderNotifier extends Notifier<int?> {
       appStateProvider,
       (_, now) => now.birth == null ? forget() : plan(),
     );
-    ref.listen(placeProvider, (_, _) => plan());
+    ref
+      ..listen(placeProvider, (_, _) => plan())
+      ..listen(lettersProvider, (_, _) => plan());
     return ref.watch(prefsProvider).getInt(_key);
   }
 
@@ -192,6 +199,10 @@ class ReminderNotifier extends Notifier<int?> {
         minutes: minutes,
         answeredToday: today?.matched != null,
         bornOn: birth.date,
+        mail: {
+          for (final letter in ref.read(lettersProvider))
+            if (!letter.read) letter.opens,
+        },
         events: switch (cityOverhead(
           ref.read(placeProvider),
           birth.city,

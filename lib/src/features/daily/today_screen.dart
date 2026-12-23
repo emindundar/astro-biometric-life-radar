@@ -6,6 +6,8 @@ import '../../core/reminder.dart';
 import '../../ui/confetti.dart';
 import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
+import '../mail/letter.dart';
+import '../mail/mail_panel.dart';
 import '../month/month.dart';
 import '../month/month_screen.dart';
 import '../pocket/pocket.dart';
@@ -474,6 +476,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ? 'Cevabını not aldım.'
                 : 'Not aldım. Yarın yeni bir kart var.',
           ),
+          if (ref.watch(lettersProvider).arrived(_today) != null)
+            const Pop(order: 1, child: MailPanel()),
           Pop(
             order: 1,
             child: PocketPanel(

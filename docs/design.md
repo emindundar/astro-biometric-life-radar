@@ -92,6 +92,10 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   günler sayılır, bininci günlerde konfeti yağar. Ana ekranda her gün o kişi için küçük bir
   öneri vardır. Puan, yüzde ve "uyumsuzsunuz" yoktur. Resimde doğum günü, burç ve gün
   sayısı yazmaz.
+- **Ay'a mektup:** kullanıcı kendine bir mektup yazar, zarf Ay'a uçar ve bir sonraki gerçek dolunayda
+  geri gelir (en az bir hafta sonra). O güne kadar okunmaz, istenirse silinir. Ekranda Ay o gecenin gerçek
+  evresiyle durur. Hatırlatma açıksa mektubun geldiği haber verilir, içinden tek kelime yazmaz. Aynı anda tek
+  mektup yoldadır; okunanlar saklanır. Uygulama mektubu yorumlamaz. Paylaşım düğmesi yoktur: özeldir.
 - **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
   başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
   gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
@@ -144,7 +148,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../mail/mail_panel.dart';
 import 'calendar_screen.dart';
 import 'look_up.dart';
 import 'look_up_screen.dart';
@@ -76,6 +77,13 @@ class LookUpPanel extends ConsumerWidget {
             endIndent: 20,
           ),
           NextEvent(now: now, city: city),
+          const Divider(
+            height: 1,
+            color: Colors.white24,
+            indent: 20,
+            endIndent: 20,
+          ),
+          MailRow(now: now),
         ],
       ),
     );
