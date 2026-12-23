@@ -7,6 +7,7 @@ import '../../core/sync.dart';
 import '../../ui/toy.dart';
 import '../../ui/wheel.dart';
 import '../chart/chart_tiles.dart';
+import '../sky/birth_sky_screen.dart';
 import '../chart/cities.dart';
 import '../chart/city_list.dart';
 import '../chart/natal_chart.dart';
@@ -240,6 +241,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
       spacing: 12,
       children: [
         const PiloSays('Haritan hazır!', pose: 'high'),
+        Pop(child: BirthSkyPanel(_birth)),
         ChartTiles(NatalChart(_birth)),
       ],
     ),
