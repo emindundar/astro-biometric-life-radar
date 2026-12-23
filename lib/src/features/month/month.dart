@@ -45,9 +45,9 @@ class Month {
   }
 
   /// The advice the user called right, newest first.
-  List<({DateTime day, String advice})> get liked => [
+  List<({DateTime day, String text})> get liked => [
     for (final day in days.keys.toList()..sort((a, b) => b.compareTo(a)))
-      if (days[day]!.advice case final advice?) (day: day, advice: advice),
+      if (days[day]!.advice case final advice?) (day: day, text: advice),
   ];
 }
 

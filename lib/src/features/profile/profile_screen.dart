@@ -18,7 +18,8 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Bütün bilgilerin silinsin mi?'),
         content: const Text(
-          'Doğum bilgin ve günlük cevapların bu telefondan silinir. '
+          'Doğum bilgin, günlük cevapların ve Pilo\'nun cebindeki işler bu '
+          'telefondan silinir. '
           'Geri alınamaz.',
         ),
         actions: [

@@ -8,6 +8,9 @@ import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
 import '../month/month.dart';
 import '../month/month_screen.dart';
+import '../pocket/pocket.dart';
+import '../pocket/pocket_panel.dart';
+import '../pocket/pocket_screen.dart';
 import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
@@ -42,12 +45,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           (route) =>
               route.isFirst ||
               route is PopupRoute ||
-              route.settings.name == BirthScreen.route,
+              route.settings.name == BirthScreen.route ||
+              route.settings.name == PocketScreen.route,
         );
         _startDay();
       } else {
         // The sky and the full moon go by the hour.
-        setState(() => _today = ref.read(clockProvider)());
+        setState(() {
+          _today = ref.read(clockProvider)();
+          _finishedJob = false;
+        });
       }
       ref.read(reminderProvider.notifier).plan();
     },
@@ -61,6 +68,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _picked = null;
     _repicked = null;
     _answeredAt = null;
+    _finishedJob = false;
     _step = 0;
   });
 
@@ -110,6 +118,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   DateTime? _answeredAt;
 
+  /// Pilo is glad about a job that was just finished.
+  bool _finishedJob = false;
+
   /// The stamp falls once, right after the answer; not when the app reopens.
   /// An hour later the goodbye is over too.
   bool get _justAnswered => switch (_answeredAt) {
@@ -125,6 +136,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       _today = ref.read(clockProvider)();
       _picked = energy;
       _answeredAt = null;
+      _finishedJob = false;
       _changing = true;
     });
   }
@@ -446,6 +458,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   ) {
     final text = Theme.of(context).textTheme;
     final sky = _sky;
+    // Not when the job went back into the pocket.
+    final jobs = ref.watch(pocketProvider);
+    final doneToday = jobs.any((job) => job.done == dayKey(_today));
+    final glad = _finishedJob && doneToday;
+    final hands = !doneToday && jobsFor(jobs, entry.energy).isNotEmpty;
     return StepScreen(
       step: 'summary',
       energy: entry.energy,
@@ -455,13 +472,23 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         spacing: 12,
         children: [
           PiloSays(
-            _justAnswered || sky == null ? 'Yarın görüşürüz!' : sky.greeting,
-            pose: _justAnswered
+            glad
+                ? 'Bir iş eksildi!'
+                : _justAnswered || sky == null
+                ? 'Yarın görüşürüz!'
+                : sky.greeting,
+            pose: glad
+                ? 'cheer'
+                : _justAnswered
                 ? (_occasion?.isParty ?? false)
                       ? 'party'
                       : 'cheer'
+                : hands
+                ? 'give'
                 : entry.energy.name,
-            detail: !_justAnswered && sky != null
+            detail: glad
+                ? 'Cebim hafifledi.'
+                : !_justAnswered && sky != null
                 ? sky.words
                 : entry.matched!
                 ? 'Cevabını not aldım.'
@@ -469,17 +496,26 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           Pop(
             order: 1,
+            child: PocketPanel(
+              key: ValueKey(dayKey(_today)),
+              today: _today,
+              energy: entry.energy,
+              onFinished: () => setState(() => _finishedJob = true),
+            ),
+          ),
+          Pop(
+            order: 2,
             child: _Week(today: _today, days: days, stamp: _justAnswered),
           ),
           // The offer brings its own space, so none is left when it goes.
           Column(
             children: [
-              Pop(order: 2, child: SkyPanel(days: days)),
+              Pop(order: 3, child: SkyPanel(days: days)),
               if (days.length > 1) const ReminderOffer(),
             ],
           ),
           Pop(
-            order: 3,
+            order: 4,
             child: Panel(
               child: Column(
                 spacing: 8,

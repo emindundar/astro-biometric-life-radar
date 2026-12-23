@@ -36,12 +36,18 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Tek ekran, tek iş.** Üstte ilerleme, ortada sahne, altta tek kırmızı buton.
   Beyaz buton ikinci seçenektir; öğüt sorusunda iki cevap da
   beyazdır, çünkü yönlendirme cevabı bozar. Buton ne yapacağını yazar.
-- **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özetten sonra yapılacak
-  iş yoktur; uygulama "yarın görüşürüz" der; bir saat sonra yeniden açılırsa saate göre selam verir.
+- **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özette, cepte
+  uygun bir iş varsa o gösterilir; uygulama "yarın görüşürüz" der; bir saat sonra yeniden açılırsa saate göre selam verir.
 - **Varsayılan değer cevap sayılmaz:** tarih ve saat seçilmeden devam edilemez.
 - **Dokunulan şey tepki verir.** Enerji, Pilo'nun çemberindeki boncuk kaydırılarak
   seçilir; günün kartı sapan gibi çekilip bırakılır; cevap verilince haftaya damga
   iner. Hepsi düz dokunuşla, VoiceOver ile ve "Hareketi azalt" açıkken de çalışır.
+- **Pilo'nun cebi:** kullanıcı aklındaki gerçek işi kendi kelimeleriyle yazar, "Hafif",
+  "Orta" ya da "Ağır"a dokununca iş cebe uçar. Kart cevaplanınca Pilo o günün enerjisine
+  uyan tek işi çıkarır: en ağır olandan, eşitse en eskiden başlar. Yorgun güne ağır iş
+  verilmez; bekleyen iş için suçlama, süre ve sayaç yoktur. Biten işe damga iner, ay
+  özetinde görünür. Uygulama yazıyı yorumlamaz. Cep ana ekran aracına gitmez: kilit
+  ekranında başkası okuyabilir.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
@@ -98,7 +104,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, gökyüzü, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük kart, Pilo'nun cebi, gökyüzü, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten

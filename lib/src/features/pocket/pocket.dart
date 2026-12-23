@@ -1,0 +1,89 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/app_state.dart';
+import '../daily/daily_card.dart';
+
+/// Something the user wants to get done, in their own words. The app never
+/// reads or judges the words; it only gives them back.
+class Job {
+  const Job(this.text, this.needs, {this.done});
+
+  final String text;
+
+  /// The least energy a day must have for it.
+  final Energy needs;
+
+  /// The [dayKey] it was finished on.
+  final String? done;
+}
+
+/// The open jobs a day with this [energy] can carry: the heaviest first, then
+/// the one that has waited longest.
+List<Job> jobsFor(List<Job> jobs, Energy energy) => [
+  for (final needs in Energy.values.reversed)
+    if (needs.index <= energy.index)
+      ...jobs.where((job) => job.done == null && job.needs == needs),
+];
+
+final pocketProvider = NotifierProvider<PocketNotifier, List<Job>>(
+  PocketNotifier.new,
+);
+
+/// Kept on the phone only. Open jobs stand oldest first, finished ones in the
+/// order they were finished.
+class PocketNotifier extends Notifier<List<Job>> {
+  static const _key = 'jobs';
+
+  @override
+  List<Job> build() {
+    final saved = ref.watch(prefsProvider).getString(_key);
+    return [
+      if (saved != null)
+        for (final job in jsonDecode(saved) as List<dynamic>)
+          Job(
+            job['text'] as String,
+            Energy.values.byName(job['needs'] as String),
+            done: job['done'] as String?,
+          ),
+    ];
+  }
+
+  Future<void> add(String text, Energy needs) =>
+      _keep([...state, Job(text, needs)]);
+
+  Future<void> finish(Job job, DateTime day) =>
+      _keep([..._without(job), Job(job.text, job.needs, done: dayKey(day))]);
+
+  /// It came out today, so it stays the next one to come out.
+  Future<void> reopen(Job job) =>
+      _keep([Job(job.text, job.needs), ..._without(job)]);
+
+  Future<void> remove(Job job) => _keep(_without(job));
+
+  Future<void> putBack(Job job, int place) =>
+      _keep([...state]..insert(place.clamp(0, state.length), job));
+
+  List<Job> _without(Job job) => [
+    ...state.where((other) => !identical(other, job)),
+  ];
+
+  Future<void> _keep(List<Job> jobs) async {
+    state = jobs;
+    await ref
+        .read(prefsProvider)
+        .setString(
+          _key,
+          jsonEncode([
+            for (final job in jobs)
+              {'text': job.text, 'needs': job.needs.name, 'done': ?job.done},
+          ]),
+        );
+  }
+
+  Future<void> forget() async {
+    state = const [];
+    await ref.read(prefsProvider).remove(_key);
+  }
+}

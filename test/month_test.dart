@@ -50,7 +50,7 @@ void main() {
     expect(month.count(high), 0);
     expect(month.count(low), 1);
     expect(month.count(mid), 1);
-    expect(month.liked.single.advice, 'Dinlen.');
+    expect(month.liked.single.text, 'Dinlen.');
   });
 
   test('a month knows its length and first weekday', () {

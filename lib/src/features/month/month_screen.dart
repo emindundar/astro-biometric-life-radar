@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../daily/daily_card.dart';
+import '../pocket/pocket.dart';
 import 'month.dart';
 
 const _weekdays = [
@@ -45,6 +46,14 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   late int _index = _months.indexOf(DateTime(_now.year, _now.month));
 
   DateTime get _first => _months[_index];
+
+  /// The jobs finished in the month on show, newest first.
+  List<({DateTime day, String text})> get _finished => [
+    for (final job in ref.read(pocketProvider))
+      if (job.done case final done?
+          when done.startsWith(dayKey(_first).substring(0, 8)))
+        (day: DateTime.parse(done), text: job.text),
+  ]..sort((a, b) => b.day.compareTo(a.day));
 
   void _go(int by) => setState(() => _index += by);
 
@@ -95,37 +104,41 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                   ],
                 ),
               ),
-              if (month.liked.isNotEmpty) ...[
-                const SizedBox(height: 28),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Sana uyan öğütler',
-                    style: theme.textTheme.headlineSmall,
-                    textScaler: headingScaler(context),
+              for (final (title, entries) in [
+                ('Bitirdiğin işler', _finished),
+                ('Sana uyan öğütler', month.liked),
+              ])
+                if (entries.isNotEmpty) ...[
+                  const SizedBox(height: 28),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: theme.textTheme.headlineSmall,
+                      textScaler: headingScaler(context),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                for (final (:day, :advice) in month.liked)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: MergeSemantics(
-                      child: Panel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 4,
-                          children: [
-                            Text(
-                              words.formatMediumDate(day),
-                              style: const TextStyle(fontSize: 15),
-                            ),
-                            Text(advice, style: theme.textTheme.titleMedium),
-                          ],
+                  const SizedBox(height: 12),
+                  for (final (:day, :text) in entries)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: MergeSemantics(
+                        child: Panel(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 4,
+                            children: [
+                              Text(
+                                words.formatMediumDate(day),
+                                style: const TextStyle(fontSize: 15),
+                              ),
+                              Text(text, style: theme.textTheme.titleMedium),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
             ],
           ),
         ),
