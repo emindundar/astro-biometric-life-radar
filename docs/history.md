@@ -150,8 +150,9 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 
 28. **Eşitleme (23 Aralık 2026):** kullanıcı, verinin kişinin kendi bulutunda durmasını onayladı.
    `merge.dart` her günü, işi ve kişiyi ayrı birleştirir; `sync.dart` buluşmayı yönetir,
-   `cloud.dart` Drive'la konuşur. Google'dan ad ve e-posta istenmez. Simülatörde sahte bulutla
-   görüldü; **gerçek Google hesabıyla denenmedi**. Düğme, uygulama `--dart-define=GOOGLE=true`
+   `cloud.dart` Drive'la konuşur. Google'ın iPhone parçası ad ve
+   e-posta iznini kendiliğinden ekler; uygulama bunları kullanmaz ve saklamaz. Simülatörde sahte bulutla
+   görüldü, gerçek hesapla deneme 30. maddede. Düğme, uygulama `--dart-define=GOOGLE=true`
    ile derlenmedikçe görünmez: kimlik yokken iPhone'da uygulamayı kapatırdı.
    Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: başka hesap seçilince iki
    kişinin verisinin karışması (artık her kopyanın bir kimliği var, uymuyorsa durup sorar) ve
@@ -162,6 +163,19 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Hepsi silindi, önemli nedenler `docs/teknik-notlar.md`'de; `comments_test.dart` geri
    gelmesini önler. Yayınlanmayan `macos`, `linux`, `windows`, `web` ve Xcode'un kendi yazdığı
    proje dosyaları olduğu gibi duruyor.
+
+30. **Google kimlikleri (23 Aralık 2026):** kullanıcının hesabında "Astro" projesi açıldı; Drive
+   erişimi, iPhone ve Android kimlikleri hazır. Kimlikler gizli değildir, depoda durabilir.
+   Google bu izni "hassas olmayan" sayıyor. Giriş ekranı simülatörde açıldı. Proje "deneme"
+   durumunda: yalnızca listeye eklenen hesaplar girebilir. Düğme bu yüzden yalnızca `deneme-…`
+   derlemelerinde görünür. Android kimliği asıl imza anahtarına bağlıdır, PR derlemelerinde
+   Google girişi çalışmaz.
+   İlk gerçek giriş iPhone simülatöründe yapıldı; hesabın Drive'ı dolu çıktı. Bu, iki hata
+   gösterdi: tutulmayan "yer açınca denerim" sözü ve dolu Drive'da silinemeyen kopya. İkisi de
+   düzeltildi. İkinci bir hesapla kayıt çalıştı ve uygulama yeniden
+   açılınca bağlantı sürdü. Uygulama silinip kurulunca doğum bilgisi ve günler
+   birebir geri geldi. "Bütün bilgilerimi sil" hatasız bitti; Drive'daki dosyaya ayrıca
+   bakılmadı. Bunların hepsi iPhone simülatöründe; Android'de hiç denenmedi.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -179,7 +193,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 255 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 259 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -221,9 +235,11 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 1. **Yedek** Android'de denenmeli: silip yeniden kurunca geri geliyor mu?
 2. **Gökyüzü takvimi:** tutulma, gök taşı yağmuru, gezegen buluşması. Astroloji haberi
    çekilmez: telifli ve çoğu gelecek tahmini. Bunlar gerçek olaylardır ve hesaplanabilir.
-3. **Eşitleme** (`merge.dart`, `sync.dart`): Google Drive bağlantısı yazılıyor. Karar
-   `docs/design.md` tablosunda. Google Cloud'da proje ve giriş kimlikleri gerekir;
-   girişi kullanıcı yapar. iCloud, Apple geliştirici hesabı açılınca.
+3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
+   Android'de `deneme-…` derlemesiyle denenmeli. Silerken birkaç saniye ekranda hiçbir şey değişmiyor,
+   bir işaret konmalı. Karar
+   `docs/design.md` tablosunda. 50-100 kişilik denemeden önce Google
+   projesi yayına alınmalı (gizlilik metninin web adresi gerekir), yoksa herkes elle eklenir. iCloud, Apple geliştirici hesabı açılınca.
 4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.

@@ -56,9 +56,12 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
 - Yedek yazılırken bütün anahtarlar aynı anda yazılır; arada verilen cevap kaybolmaz.
 - Eşitlemede bir iş kendi yazısının özetiyle adlandırılır: silinen işin yazısı bulutta kalmaz.
 - Saat geri alınsa bile yeni değişiklik eskisinden büyük zaman alır.
+- Dolu Drive yazmayı reddeder ama silmeye izin verir: "Bütün bilgilerimi sil" o zaman dosyayı
+  kaldırır. Öteki telefon kendi kopyasını bulamayınca durur, geri yazmaz.
 - Bulutta iki dosya oluşursa önce ilki yazılır, öteki ancak ondan sonra silinir.
 - Yeni sürümün yazdığı ya da bozuk dosyanın üstüne hiç yazılmaz.
 - `disconnect()` kullanılmaz: kullanıcının öteki telefonlarının iznini de kaldırırdı.
+- `GIDClientID` ve ters yazılmış hâli `Info.plist` içindedir; ikisi uymazsa giriş uygulamaya dönmez.
 
 ## Test
 - Dart'ta `\b` yalnızca ASCII harfleri tanır; yasak kelime testi harfleri açıkça yazar.

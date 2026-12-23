@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/cloud.dart';
@@ -18,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class Sky implements Cloud, Account {
   List<String> files = [];
   Exception? weather;
+  bool full = false;
   bool willing = true;
   Completer<void>? gate;
   int writes = 0;
@@ -37,9 +39,13 @@ class Sky implements Cloud, Account {
   @override
   Future<void> write(String text) async {
     if (weather case final e?) throw e;
+    if (full) throw CloudFull();
     writes++;
     files = [text];
   }
+
+  @override
+  Future<void> clear() async => files = [];
 
   @override
   Future<Cloud?> connect() async => willing ? this : null;
@@ -192,6 +198,21 @@ void main() {
     sky.weather = CloudAway();
     await expectLater(of(a).erase(), throwsA(isA<CloudAway>()));
     expect(of(a).isConnected, isTrue);
+  });
+
+  test('a full cloud can still be emptied, and stays empty', () async {
+    final a = await phone({'birth': birth});
+    await join(a);
+    final b = await phone({});
+    await join(b);
+    sky.full = true;
+    await of(a).erase();
+    expect(sky.files, isEmpty);
+    expect(of(a).isConnected, isFalse);
+    sky.full = false;
+    await of(b).run();
+    expect(b.read(syncProvider), SyncState.changed);
+    expect(sky.files, isEmpty);
   });
 
   test('leaving keeps both copies and sends nothing more', () async {
@@ -389,6 +410,25 @@ void main() {
       ]);
     });
 
+    test('emptying deletes every file', () async {
+      final cloud = drive(
+        (r) => r.method == 'DELETE'
+            ? json('', 204)
+            : r.url.path == '/drive/v3/files'
+            ? json({
+                'files': [
+                  {'id': '1'},
+                  {'id': '2'},
+                ],
+              })
+            : json(''),
+      );
+      await cloud.read();
+      asked.clear();
+      await cloud.clear();
+      expect(asked, ['DELETE /drive/v3/files/2', 'DELETE /drive/v3/files/1']);
+    });
+
     test('what goes wrong is told apart', () async {
       for (final (status, body, error) in [
         (401, '', isA<CloudDenied>()),
@@ -409,5 +449,14 @@ void main() {
       );
       await expectLater(offline.read(), throwsA(isA<CloudAway>()));
     });
+  });
+
+  test('the iPhone comes back to Astro after the Google sign-in', () {
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    final id = RegExp(
+      r'<key>GIDClientID</key>\s*<string>([\w-]+)\.apps\.googleusercontent\.com<',
+    ).firstMatch(plist)?[1];
+    expect(id, isNotNull);
+    expect(plist, contains('<string>com.googleusercontent.apps.$id</string>'));
   });
 }

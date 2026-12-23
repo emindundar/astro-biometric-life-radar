@@ -104,6 +104,19 @@ void main() {
     expect(find.text('Google ile devam et'), findsOneWidget);
   });
 
+  testWidgets('a full Drive promises a retry only when there is one', (
+    tester,
+  ) async {
+    await open(tester, {'birth': birth});
+    await profile(tester);
+    sky.full = true;
+    await tap(tester, 'Google ile devam et');
+    expect(find.textContaining('yeniden bağlan'), findsOneWidget);
+    sky.full = false;
+    await tap(tester, 'Google ile devam et');
+    expect(find.textContaining('güvende'), findsOneWidget);
+  });
+
   testWidgets('a file loaded on one phone leaves the cloud alone', (
     tester,
   ) async {

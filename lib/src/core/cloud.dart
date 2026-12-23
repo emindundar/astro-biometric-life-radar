@@ -6,6 +6,8 @@ abstract interface class Cloud {
   Future<List<String>> read();
 
   Future<void> write(String text);
+
+  Future<void> clear();
 }
 
 class CloudDenied implements Exception {}
@@ -68,7 +70,14 @@ class DriveCloud implements Cloud {
       }),
       text,
     );
-    while (_ids.length > 1) {
+    await _keep(1);
+  }
+
+  @override
+  Future<void> clear() => _keep(0);
+
+  Future<void> _keep(int count) async {
+    while (_ids.length > count) {
       await _send('DELETE', _file(_ids.last));
       _ids.removeLast();
     }

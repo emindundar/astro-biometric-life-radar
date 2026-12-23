@@ -121,7 +121,11 @@ class Sync extends Notifier<SyncState> {
             .where((text) => text.isNotEmpty && !isErased(text))
             .every((text) => decodeCopy(text).id == seen?.id);
         if (!ours) throw CloudDenied();
-        await cloud.write(encodeErased());
+        try {
+          await cloud.write(encodeErased());
+        } on CloudFull {
+          await cloud.clear();
+        }
         await _stop(SyncState.off);
       }
       await ref.read(prefsProvider).remove(_seenKey);

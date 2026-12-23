@@ -75,7 +75,10 @@ class SyncPanel extends ConsumerWidget {
             : 'Google\'a bağlanamadım. İstersen yeniden dene.',
       SyncState.denied =>
         'Google Drive izni yok. Yeniden bağlanıp kutuyu işaretle.',
-      SyncState.full => 'Google Drive\'ında yer kalmamış. Yer açınca denerim.',
+      SyncState.full =>
+        connected
+            ? 'Google Drive\'ında yer kalmamış. Yer açınca denerim.'
+            : 'Google Drive\'ında yer kalmamış. Yer açıp yeniden bağlan.',
       SyncState.unreadable =>
         'Drive\'daki kopyayı okuyamadım. Astro\'yu güncelle, sonra yeniden dene.',
       SyncState.erased =>
