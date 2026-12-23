@@ -10,7 +10,7 @@ açan 18 yaşından büyük olmalı, Google kimlik isteyebilir ve bir Android te
 (Kaynak: Play Console yardımı, 14151465 ve 6112435; 23 Aralık 2026'da okundu.)
 
 ## Başlamadan önce
-1. Kalıcı imza anahtarı. GitHub'da `ANDROID_KEYSTORE` (PKCS12 dosyası, base64; anahtarın
+1. Kalıcı imza anahtarı (hazır, 23 Aralık 2026). GitHub'da `ANDROID_KEYSTORE` (PKCS12 dosyası, base64; anahtarın
    adı `pilo`) ve `ANDROID_KEY_PASSWORD`. Anahtarın yedeği depo dışında saklanır.
 2. Kalıcı uygulama kimliği. Play `com.example` kabul etmez. Kimlik sonradan değişirse
    telefon onu başka uygulama sayar, yıldızlar taşınmaz.
