@@ -15,9 +15,9 @@ final shareProvider = Provider<Future<void> Function(Uint8List png, Rect from)>(
       (png, from) => SharePlus.instance.share(
         ShareParams(
           files: [
-            XFile.fromData(png, mimeType: 'image/png', name: 'gokyuzum.png'),
+            XFile.fromData(png, mimeType: 'image/png', name: 'astro.png'),
           ],
-          fileNameOverrides: const ['gokyuzum.png'],
+          fileNameOverrides: const ['astro.png'],
           sharePositionOrigin: from,
         ),
       ),
@@ -26,30 +26,12 @@ final shareProvider = Provider<Future<void> Function(Uint8List png, Rect from)>(
 /// A finished figure as a tall picture for stories. Carries the figure and
 /// nothing about the user: no birth data, no dates, and all stars in one
 /// colour, because their colours would tell the energies.
-Future<Uint8List> drawShareCard(SkyPage page) async {
-  const size = Size(1080, 1920);
-  final bytes = await rootBundle.load('assets/art/gaze.webp');
-  final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
-  final pilo = (await codec.getNextFrame()).image;
-  codec.dispose();
-
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  final all = Offset.zero & size;
-  canvas.drawRect(
-    all,
-    Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [night, Mood.dark.low, Mood.dark.high],
-      ).createShader(all),
-  );
-  paintDust(canvas, const Size(1080, 1400), seed: 3, count: 150, unit: 2.4);
+Future<Uint8List> drawShareCard(SkyPage page) => drawStory((canvas) async {
+  final pilo = await loadArt('gaze');
 
   // Story apps cover the top 250 and the bottom 250 with their own buttons.
-  _write(canvas, '${page.figure.name}!', top: 250, size: 118, title: true);
-  _write(canvas, 'Gökyüzümde bu belirdi.', top: 396, size: 44);
+  writeLine(canvas, '${page.figure.name}!', top: 250, size: 118, title: true);
+  writeLine(canvas, 'Gökyüzümde bu belirdi.', top: 396, size: 44);
 
   canvas
     ..save()
@@ -80,21 +62,53 @@ Future<Uint8List> drawShareCard(SkyPage page) async {
     image: pilo,
     filterQuality: FilterQuality.high,
   );
-  _write(canvas, 'Her güne bir yıldız.', top: 1500, size: 44);
-  _write(canvas, 'Seninki ne çizecek?', top: 1552, size: 60, title: true);
-  _write(canvas, 'Astro', top: 1640, size: 40);
+  writeLine(canvas, 'Her güne bir yıldız.', top: 1500, size: 44);
+  writeLine(canvas, 'Seninki ne çizecek?', top: 1552, size: 60, title: true);
+  writeLine(canvas, 'Astro', top: 1640, size: 40);
 
+  return [pilo];
+});
+
+/// The first frame of a rendered loop.
+Future<ui.Image> loadArt(String name) async {
+  final bytes = await rootBundle.load('assets/art/$name.webp');
+  final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
+  final image = (await codec.getNextFrame()).image;
+  codec.dispose();
+  return image;
+}
+
+/// A night sky as tall as a story, with [scene] on it. The scene gives back the
+/// pictures it loaded.
+Future<Uint8List> drawStory(
+  Future<List<ui.Image>> Function(Canvas canvas) scene,
+) async {
+  const size = Size(1080, 1920);
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final all = Offset.zero & size;
+  canvas.drawRect(
+    all,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [night, Mood.dark.low, Mood.dark.high],
+      ).createShader(all),
+  );
+  paintDust(canvas, const Size(1080, 1400), seed: 3, count: 150, unit: 2.4);
+  final loaded = await scene(canvas);
   final picture = recorder.endRecording();
   final image = await picture.toImage(size.width.toInt(), size.height.toInt());
   final png = await image.toByteData(format: ui.ImageByteFormat.png);
-  for (final used in [pilo, image]) {
+  for (final used in [...loaded, image]) {
     used.dispose();
   }
   picture.dispose();
   return png!.buffer.asUint8List();
 }
 
-void _write(
+void writeLine(
   Canvas canvas,
   String text, {
   required double top,

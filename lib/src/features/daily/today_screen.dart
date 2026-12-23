@@ -14,6 +14,7 @@ import '../pocket/pocket_screen.dart';
 import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
+import '../two/two_panel.dart';
 import '../sky/look_up_panel.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
@@ -505,6 +506,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               onFinished: () => setState(() => _finishedJob = true),
             ),
           ),
+          Pop(order: 2, child: TwoPanel(today: _today)),
           Pop(order: 2, child: LookUpPanel(now: _today)),
           Pop(
             order: 2,

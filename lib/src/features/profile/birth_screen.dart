@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../../ui/wheel.dart';
 import '../chart/chart_tiles.dart';
 import '../chart/cities.dart';
 import '../chart/city_list.dart';
@@ -107,14 +108,14 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         date != null &&
         date.isAfter(DateTime(now.year - 16, now.month, now.day));
     return (
-      _wheel(
-        PiloSays(
+      WheelStep(
+        says: PiloSays(
           'Ne zaman doğdun?',
           detail: tooYoung
               ? 'Astro 16 yaş ve üzeri içindir.'
               : 'Kaydırarak seç.',
         ),
-        CupertinoDatePicker(
+        picker: CupertinoDatePicker(
           mode: CupertinoDatePickerMode.date,
           initialDateTime: date ?? DateTime(1995),
           minimumDate: DateTime(1920),
@@ -144,12 +145,12 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
       alwaysUse24HourFormat: true,
     );
     return (
-      _wheel(
-        const PiloSays(
+      WheelStep(
+        says: const PiloSays(
           'Saat kaçta?',
           detail: 'Bilmiyorsan yükselen burcun hesaplanmaz, gerisi çalışır.',
         ),
-        CupertinoDatePicker(
+        picker: CupertinoDatePicker(
           mode: CupertinoDatePickerMode.time,
           use24hFormat: true,
           initialDateTime: DateTime(2000, 1, 1, wheel ~/ 60, wheel % 60),
@@ -173,32 +174,6 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
       ],
     );
   }
-
-  Widget _wheel(Widget says, Widget picker) => Column(
-    spacing: 20,
-    children: [
-      says,
-      Panel(
-        child: SizedBox(
-          height: 200,
-          child: CupertinoTheme(
-            data: CupertinoThemeData(
-              brightness: Theme.of(context).brightness,
-              textTheme: CupertinoTextThemeData(
-                dateTimePickerTextStyle: TextStyle(
-                  fontFamily: 'Nunito',
-                  fontWeight: FontWeight.w700,
-                  fontSize: 21,
-                  color: Mood.of(context).text,
-                ),
-              ),
-            ),
-            child: picker,
-          ),
-        ),
-      ),
-    ],
-  );
 
   Widget _cityStep(BuildContext context) => CityList(
     question: 'Nerede doğdun?',
