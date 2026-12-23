@@ -1,6 +1,3 @@
-// Every sentence here is written in advance and must follow
-// docs/content-rules.md. Nothing is generated while the app runs.
-
 import 'daily_card.dart';
 
 class Archetype {
@@ -8,12 +5,10 @@ class Archetype {
 
   final String name;
 
-  /// Says openly what picking the card tells the app.
   final String meaning;
   final Energy energy;
 }
 
-/// Two per energy level.
 const archetypes = [
   Archetype('Yorgun Gezgin', 'Pilim az', Energy.low),
   Archetype('Sessiz Sanatçı', 'Bugün ağırdan alıyorum', Energy.low),
@@ -23,7 +18,6 @@ const archetypes = [
   Archetype('Cesur Dağcı', 'Enerjim yerinde', Energy.high),
 ];
 
-/// The house in one word: [house - 1].
 const topics = [
   'Sen',
   'Değerlerin',
@@ -39,7 +33,6 @@ const topics = [
   'Dinlenme',
 ];
 
-/// What the moon's house stands for: [house - 1][variant].
 const skyTexts = [
   [
     'Astrolojide bu ev seni, duruşunu ve ilk izlenimi anlatır.',
@@ -115,7 +108,6 @@ const skyTexts = [
   ],
 ];
 
-/// What to do with it: [house - 1][energy][variant].
 const adviceTexts = [
   [
     [

@@ -8,10 +8,6 @@ import '../chart/cities.dart';
 
 typedef Place = ({double altitude, double azimuth, double hourAngle});
 
-/// The real sky at one moment, and what Pilo says about it. Everything here is
-/// computed; where the phone cannot know, it is null and nothing is said.
-/// The city whose sky is overhead: the one the user [said], else the one they
-/// were [born] in. Null when the phone keeps the time of neither.
 City? cityOverhead(City? said, City? born, DateTime now) => [
   ?said,
   ?born,
@@ -27,7 +23,6 @@ class SkyNow {
     _sunDay();
   }
 
-  /// The clock of [city] at that moment.
   static Duration offsetOf(City city, DateTime at) {
     if (tz.timeZoneDatabase.locations.isEmpty) tzdata.initializeTimeZones();
     return tz.TZDateTime.from(at, tz.getLocation(city.zone)).timeZoneOffset;
@@ -36,8 +31,6 @@ class SkyNow {
   final DateTime _utc;
   final Duration _offset;
 
-  /// The city of birth, or null when the phone is not in its time zone: then
-  /// the user is certainly somewhere else.
   final City? _city;
 
   DateTime? sunrise, sunset;
@@ -54,7 +47,6 @@ class SkyNow {
     if (hour >= 11 && hour < 18 && (set == null || _utc.isBefore(set))) {
       return 'İyi günler!';
     }
-    // "İyi geceler" would be a goodbye.
     return hour >= 11 && hour < 23 ? 'İyi akşamlar!' : 'Merhaba gece kuşu!';
   }
 
@@ -66,7 +58,6 @@ class SkyNow {
         _utc.isBefore(set);
   }
 
-  /// How much of the moon's face is lit, 0 to 1.
   double get moonLit => (1 - cos(_elongation * _rad)) / 2;
   bool get moonGrows => _elongation < 180;
 
@@ -77,17 +68,12 @@ class SkyNow {
         360;
   }
 
-  /// Where a body stands over the city: height above the horizon, and the
-  /// direction counted from north over east. The hour angle is 0 where it stands
-  /// highest, negative before.
   Place? place(String body) {
     final city = _city;
     if (city == null) return null;
     return bodyPlace(body, _utc, city);
   }
 
-  /// One true thing about this moment. Always with the city: the user may be
-  /// far from it, and Türkiye alone is an hour of sky wide.
   String get words {
     final percent = (moonLit * 100).round();
     final city = _city?.name;
@@ -121,7 +107,6 @@ class SkyNow {
     final moon = place('moon')!.altitude;
     final venus = place('venus')!;
     final jupiter = place('jupiter')!;
-    // Two bright points side by side: the reader could not tell which is which.
     final close =
         venus.altitude > 0 &&
         (venus.altitude - jupiter.altitude).abs() < 25 &&
@@ -137,8 +122,6 @@ class SkyNow {
         : sights[_day % sights.length];
   }
 
-  /// Sunrise, noon and sunset of the local day; null where the sun does not
-  /// rise or set.
   void _sunDay() {
     final city = _city;
     if (city == null) return;
@@ -158,7 +141,6 @@ class SkyNow {
 
 const _rad = pi / 180;
 
-/// Where the sun, the moon or a planet stands over [city].
 Place bodyPlace(String body, DateTime utc, City city) {
   final (hourAngle, declination) = _equatorial(
     eph.Body.values.byName(body),
@@ -168,7 +150,6 @@ Place bodyPlace(String body, DateTime utc, City city) {
   return _over(city, hourAngle, declination);
 }
 
-/// The same for a star, from its right ascension and declination in degrees.
 Place starPlace(double ascension, double declination, DateTime utc, City city) {
   final turn = eph.gastHours(eph.julianDayUt(utc)) * 15 + city.longitude;
   return _over(city, (turn - ascension) * _rad, declination * _rad);
@@ -190,7 +171,6 @@ Place _over(City city, double hourAngle, double declination) {
   );
 }
 
-/// Hour angle and declination, in radians.
 (double, double) _equatorial(eph.Body body, DateTime utc, City city) {
   final jd = eph.julianDayUt(utc);
   final at = eph.position(body, jd);
@@ -219,7 +199,6 @@ Place _over(City city, double hourAngle, double declination) {
     var at = noon;
     for (var i = 0; i < 3; i++) {
       final (hourAngle, declination) = _equatorial(eph.Body.sun, at, city);
-      // The upper edge of the sun, lifted by the air: 0.833 degrees.
       final reach =
           (sin(-0.833 * _rad) - sin(lat) * sin(declination)) /
           (cos(lat) * cos(declination));
@@ -242,8 +221,6 @@ String _ago(String city, Duration time, String verb) =>
     '$city ufkunda güneş '
     '${time.inMinutes < 3 ? 'az' : _lasting(time)} önce $verb.';
 
-/// To five minutes, since a horizon with hills is never exact; far off, to
-/// half an hour, and then it says so.
 String _lasting(Duration time) {
   final minutes = (time.inSeconds / 300).round() * 5;
   if (minutes < 60) return '$minutes dakika';

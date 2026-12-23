@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/toy.dart';
 import 'natal_chart.dart';
 
-/// Sun, moon and rising sign, one after the other.
 class ChartTiles extends StatelessWidget {
   const ChartTiles(this.chart, {super.key});
 

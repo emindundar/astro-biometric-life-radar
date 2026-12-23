@@ -7,7 +7,6 @@ import 'people.dart';
 import 'two.dart';
 import 'two_screen.dart';
 
-/// Something small for someone close, a different person each day.
 class TwoPanel extends ConsumerWidget {
   const TwoPanel({super.key, required this.today});
 
@@ -83,6 +82,5 @@ class TwoPanel extends ConsumerWidget {
   }
 }
 
-/// 12000 as 12.000.
 String countOf(BuildContext context, int count) =>
     MaterialLocalizations.of(context).formatDecimal(count);

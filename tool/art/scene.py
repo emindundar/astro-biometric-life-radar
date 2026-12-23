@@ -145,9 +145,9 @@ def stage(size, ortho, look=(0, 0, 0), samples=20, shadow=True):
         ob.location = loc
         ob.rotation_euler = (Vector(look) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
 
-    area((-2.2, -3.5, 8), 520, 4, 'FFF3E0')  # key
-    area((3, -8, 3), 260, 6, 'E8EEFF')  # fill
-    area((2.5, 3.5, 7), 300, 3, 'FFE3C2')  # rim
+    area((-2.2, -3.5, 8), 520, 4, 'FFF3E0')
+    area((3, -8, 3), 260, 6, 'E8EEFF')
+    area((2.5, 3.5, 7), 300, 3, 'FFE3C2')
 
     cam = bpy.data.objects.new('c', bpy.data.cameras.new('c'))
     bpy.context.collection.objects.link(cam)

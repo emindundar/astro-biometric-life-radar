@@ -22,14 +22,9 @@ Vec _mix(Vec a, double s, Vec b, double t) =>
     (x: a.x * s + b.x * t, y: a.y * s + b.y * t, z: a.z * s + b.z * t);
 Vec _unit(Vec a) => _mix(a, 1 / _length(a), a, 0);
 
-/// How the phone is held: true east, true north and up, each seen from the
-/// phone (x to the right of the screen, y to its top, z out of it).
 class Hold {
   const Hold(this.east, this.north, this.up);
 
-  /// From what the phone feels: the way up and the pull of the magnet, which
-  /// also points into the ground. [error] is how far east of true north the
-  /// compass points. Null where the two are in one line, or one is missing.
   static Hold? felt(Vec up, Vec magnet, double error) {
     if (_length(up) == 0 || _length(magnet) == 0) return null;
     final u = _unit(up);
@@ -41,7 +36,6 @@ class Hold {
     return Hold(_mix(e, c, n, s), _mix(n, c, e, -s), u);
   }
 
-  /// Held upright, its back towards this point of the sky.
   factory Hold.towards(double azimuth, double altitude) {
     final (ca, sa) = (cos(azimuth * _rad), sin(azimuth * _rad));
     final (ch, sh) = (cos(altitude * _rad), sin(altitude * _rad));
@@ -54,37 +48,30 @@ class Hold {
 
   final Vec east, north, up;
 
-  /// The point of the sky as the phone sees it; ahead of its back z is -1.
   Vec see(double azimuth, double altitude) {
     final (ca, sa) = (cos(azimuth * _rad), sin(azimuth * _rad));
     final (ch, sh) = (cos(altitude * _rad), sin(altitude * _rad));
     return _mix(_mix(east, sa * ch, north, ca * ch), 1, up, sh);
   }
 
-  /// Where the back of the phone points.
   double get azimuth => atan2(-east.z, -north.z) / _rad % 360;
   double get altitude => asin((-up.z).clamp(-1, 1)) / _rad;
 
-  /// Degrees between the back of the phone and a point of the sky.
   double offFrom(Place at) =>
       acos((-see(at.azimuth, at.altitude).z).clamp(-1, 1)) / _rad;
 }
 
-/// Something the phone can point at.
 class Sight {
   const Sight(this.name, this.fact, this.place, {this.body});
 
   final String name;
 
-  /// One thing that is always true about it.
   final String fact;
   final Place place;
 
-  /// Its name in the ephemeris; null for stars.
   final String? body;
 }
 
-/// What is worth finding, the easiest first. Facts hold on any day.
 const _wanted = [
   ('Ay', 'moon', 'Işığı sana bir saniyeden biraz uzun sürede ulaşır.'),
   (
@@ -126,7 +113,6 @@ const _wanted = [
   ('Kasiyopeya', 'Navi', 'Beş yıldızı göğe bir W çizer.'),
 ];
 
-/// The sky over a city at one moment.
 class Overhead {
   Overhead(DateTime now, this.city)
     : _utc = now.toUtc(),
@@ -135,22 +121,25 @@ class Overhead {
   final DateTime _utc;
   final City city;
 
-  /// For the face of the moon.
   final SkyNow now;
 
-  /// How far east of true north a compass points here.
   double get compassError => compassErrors[city.name]!;
 
   late final Map<String, Place> bodies = {
     for (final body in const [
-      'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', //
+      'sun',
+      'moon',
+      'mercury',
+      'venus',
+      'mars',
+      'jupiter',
+      'saturn',
     ])
       body: bodyPlace(body, _utc, city),
   };
 
   Place get sun => bodies['sun']!;
 
-  /// Stars show themselves once the sun is well below the horizon.
   bool get isDark => sun.altitude < -6;
 
   late final Map<String, Place> starPlaces = {
@@ -159,8 +148,6 @@ class Overhead {
       key: starPlace(ascension, declination, _utc, city),
   };
 
-  /// High enough to see over roofs, and far enough from the sun: nobody should
-  /// search next to it, and nothing could be seen there.
   late final List<Sight> sights = [
     for (final (name, id, fact) in _wanted)
       if (stars.containsKey(id))
@@ -169,8 +156,6 @@ class Overhead {
         Sight(name, fact, bodies[id]!, body: id),
   ].where((s) => s.place.altitude > 8 && apart(s.place, sun) > 20).toList();
 
-  /// What the eye can find now. By day only the moon, and only when it is wide
-  /// enough to see and far from the sun; at dusk the bright ones come first.
   List<Sight> get visible => [
     for (final sight in sights)
       if (sun.altitude < -11 ||
@@ -182,11 +167,9 @@ class Overhead {
   static const _bright = {'Sirius', 'Vega', 'Arkturus', 'Kapella'};
 }
 
-/// Degrees between two points of the sky.
 double apart(Place a, Place b) =>
     Hold.towards(a.azimuth, a.altitude).offFrom(b);
 
-/// Lines between stars, as people have long drawn them.
 const figures = {
   'Büyük Ayı': [
     [
@@ -209,11 +192,6 @@ const figures = {
   ],
 };
 
-/// What the phone feels, several times a second: up x, y, z, then the magnet
-/// x, y, z in microtesla, then how far the magnet is to be trusted (0 not at
-/// all, 1 a little, 2 well). An error means it has no compass.
-///
-/// One stream for all: a page that closes late must not silence the next one.
 final compassProvider = Provider<Stream<List<double>>>(
   (_) => const EventChannel('astro/compass').receiveBroadcastStream().map(
     (event) => [for (final n in event as List) (n as num).toDouble()],

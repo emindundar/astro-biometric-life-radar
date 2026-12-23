@@ -17,14 +17,12 @@ const _weekdays = [
   'pazar',
 ];
 
-/// Colour alone would not tell them apart for everyone.
 const _marks = {
   Energy.low: (Icons.bedtime_rounded, 'Düşük'),
   Energy.mid: (Icons.remove_rounded, 'Orta'),
   Energy.high: (Icons.bolt_rounded, 'Yüksek'),
 };
 
-/// The month in colours, and the advice that felt right.
 class MonthScreen extends ConsumerStatefulWidget {
   const MonthScreen({super.key});
 
@@ -36,8 +34,6 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   late final _days = ref.read(appStateProvider).days;
   late final DateTime _now = ref.read(clockProvider)();
 
-  /// This month and those with a card. An empty one would only show what was
-  /// missed.
   late final List<DateTime> _months = {
     DateTime(_now.year, _now.month),
     for (final day in _days.keys.map(DateTime.parse))
@@ -47,7 +43,6 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
 
   DateTime get _first => _months[_index];
 
-  /// The jobs finished in the month on show, newest first.
   List<({DateTime day, String text})> get _finished => [
     for (final job in ref.read(pocketProvider))
       if (job.done case final done?
@@ -175,7 +170,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         ),
         Expanded(
           child: Semantics(
-            liveRegion: true, // says which month the arrows brought
+            liveRegion: true,
             child: Text(
               name,
               textAlign: TextAlign.center,
@@ -194,7 +189,6 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   }
 }
 
-/// A calendar of colours that washes in from the first day to the last.
 class _Grid extends StatelessWidget {
   const _Grid(this.month, this.now);
 
@@ -213,7 +207,6 @@ class _Grid extends StatelessWidget {
       builder: (context, time, _) => Column(
         spacing: 6,
         children: [
-          // Seven letters in a row have no room to grow more.
           ExcludeSemantics(
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.4,
@@ -289,7 +282,6 @@ class _Grid extends StatelessWidget {
   }
 }
 
-/// The key to the colours, with how often each came.
 class _Counts extends StatelessWidget {
   const _Counts(this.month);
 

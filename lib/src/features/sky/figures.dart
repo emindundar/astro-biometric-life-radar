@@ -1,24 +1,19 @@
 import 'dart:ui';
 
-/// A picture seven stars draw. Texts follow docs/content-rules.md.
 class SkyFigure {
   const SkyFigure(this.name, this.line, this.points, this.edges);
 
   final String name;
 
-  /// What Pilo says when it is complete.
   final String line;
 
-  /// In a 100 by 100 square, in the order the stars arrive.
   final List<Offset> points;
 
-  /// Pairs of indexes into [points].
   final List<(int, int)> edges;
 }
 
 const starsPerFigure = 7;
 
-/// Everyday things from home, not the classic constellations.
 const figures = [
   SkyFigure(
     'Çay bardağı',

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The same as lib/src/ui/mood.dart. -->
 <resources>
     <color name="widget_text">#2B2140</color>
     <color name="widget_ready">#AAD8F7</color>

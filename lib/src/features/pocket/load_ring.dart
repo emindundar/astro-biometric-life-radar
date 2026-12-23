@@ -8,8 +8,6 @@ import '../daily/daily_card.dart';
 import 'load.dart';
 import 'pocket.dart';
 
-/// The points of the day on Pilo's hoop, one piece for each job, and what
-/// Pilo makes of it.
 class LoadRing extends StatelessWidget {
   const LoadRing({
     super.key,
@@ -52,7 +50,6 @@ class LoadRing extends StatelessWidget {
         child: SizedBox.square(
           dimension: 92,
           child: Center(
-            // It has to stay inside the hoop.
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: Text('$points', style: text.headlineMedium),
@@ -107,7 +104,6 @@ class _Hoop extends CustomPainter {
   final double grown;
   final Color track;
 
-  /// The hoop closes at a very big day; more jobs share it.
   static const _round = 10;
 
   @override
@@ -124,9 +120,7 @@ class _Hoop extends CustomPainter {
     for (final needs in jobs) {
       final sweep = step * (needs.index + 1);
       final shown = (points * step * grown - from).clamp(0.0, sweep);
-      // A thin gap tells the jobs apart.
       if (shown > 0.06) {
-        // The ink edge makes the pale colours stand out from the track.
         canvas
           ..drawArc(box, from - pi / 2, shown - 0.06, false, brush..color = ink)
           ..drawArc(

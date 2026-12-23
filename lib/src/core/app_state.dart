@@ -10,19 +10,16 @@ import '../features/daily/daily_card.dart';
 import '../features/pocket/pocket.dart';
 import '../features/two/people.dart';
 
-/// Overridden in main() and in tests.
 final prefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(),
 );
 
-/// Overridden in tests to fix the day.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(
   AppStateNotifier.new,
 );
 
-/// Day, night, or whatever the phone uses.
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
@@ -47,7 +44,6 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   }
 }
 
-/// The city the user says they are in; null until they say so.
 final placeProvider = NotifierProvider<PlaceNotifier, City?>(PlaceNotifier.new);
 
 class PlaceNotifier extends Notifier<City?> {
@@ -70,17 +66,13 @@ class PlaceNotifier extends Notifier<City?> {
   }
 }
 
-/// What the user told us on one day.
 class DayEntry {
   const DayEntry(this.energy, [this.matched, this.advice]);
 
   final Energy energy;
 
-  /// Whether the card felt right; null until answered.
   final bool? matched;
 
-  /// The advice, when it felt right. Kept word for word: the texts and the
-  /// birth data may change later. Null on days from before it was kept.
   final String? advice;
 }
 
@@ -91,14 +83,11 @@ class AppState {
   final BirthData? birth;
   final NatalChart? chart;
 
-  /// Keyed by [dayKey].
   final Map<String, DayEntry> days;
 }
 
 String dayKey(DateTime day) => day.toIso8601String().substring(0, 10);
 
-/// Everything stays on the phone. A copy leaves it only when the user makes one
-/// (backup.dart) or through the phone's own encrypted backup.
 class AppStateNotifier extends Notifier<AppState> {
   static const _birthKey = 'birth';
   static const _daysKey = 'days';

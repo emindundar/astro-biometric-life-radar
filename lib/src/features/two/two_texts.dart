@@ -1,10 +1,5 @@
-/// The rules of docs/content-rules.md apply: two people are alike or
-/// different, never right or wrong for each other. The words must fit a
-/// mother, a friend and a partner alike.
 library;
 
-/// By the elements of the two suns, in the order fire, earth, air, water:
-/// fire-fire, fire-earth, fire-air, fire-water, earth-earth, ...
 const pairTitles = [
   (
     name: 'Şenlik ateşi',
@@ -33,8 +28,6 @@ const pairTitles = [
   ),
 ];
 
-/// By how the two suns move: begins-begins, begins-keeps, begins-turns,
-/// keeps-keeps, keeps-turns, turns-turns.
 const rhythmTexts = [
   'Astrolojide ikiniz de başlatan burçlardan. İlk adım için sıraya girebilirsiniz.',
   'Astrolojide biriniz başlatan, öteki sürdüren burçlardan. Biri yolu açar, öteki yolda tutar.',
@@ -44,7 +37,6 @@ const rhythmTexts = [
   'Astrolojide ikiniz de uyum sağlayan burçlardan. Plan değişince eğlence başlar.',
 ];
 
-/// By the elements of the two moons, in the order of [pairTitles].
 const moonTexts = [
   'Ay burçlarınız ateşten. Astrolojide ateş hareketle dinlenir: ikinize de küçük bir macera yakışır.',
   'Astrolojide biriniz ateş, öteki toprak Ay\'ından: biri dışarı çıkıp açılır, öteki evde toparlanır.',
@@ -58,7 +50,6 @@ const moonTexts = [
   'Ay burçlarınız sudan. Astrolojide su sessizlikle dinlenir: yan yana susmak da sohbettir.',
 ];
 
-/// What the twelve houses stand for, said of the other.
 const theirTopics = [
   'Kendisi',
   'Değerleri',
@@ -74,7 +65,6 @@ const theirTopics = [
   'Dinlenme',
 ];
 
-/// Something small for the other: [house - 1][variant].
 const gestures = [
   [
     'Bugün onda güzel bulduğun bir şeyi ona söyle.',

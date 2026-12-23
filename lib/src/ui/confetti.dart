@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'toy.dart';
 
-/// A shower of paper over [child] whenever [burst] grows past the last one, so
-/// the same reason never drops it twice. Nothing falls when the phone asks for less motion.
 class Confetti extends StatefulWidget {
   const Confetti({super.key, required this.burst, required this.child});
 
@@ -71,7 +69,7 @@ class _Paper extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (time.value == 0 || time.value == 1) return;
-    final random = Random(7); // the same shower on every frame
+    final random = Random(7);
     for (var i = 0; i < 70; i++) {
       final x = random.nextDouble();
       final start = random.nextDouble() * 0.35;
@@ -90,7 +88,6 @@ class _Paper extends CustomPainter {
           -20 + t * speed * size.height,
         )
         ..rotate(sway + t * 7)
-        // Turning over in the air makes it thin, then wide.
         ..scale(1, cos(sway + t * 16));
       i.isEven
           ? canvas.drawRRect(

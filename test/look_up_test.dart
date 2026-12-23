@@ -13,7 +13,6 @@ import 'daily_card_test.dart' show isBanned;
 City city(String name) => cities.firstWhere((c) => c.name == name);
 
 void main() {
-  // Written with PyEphem, which shares no code with the app.
   test('planets and stars stand where another program puts them', () {
     final file = File('test/fixtures/sky_places.json').readAsStringSync();
     for (final row in jsonDecode(file) as List) {
@@ -29,7 +28,6 @@ void main() {
           azimuth: (value[1] as num).toDouble(),
           hourAngle: 0.0,
         );
-        // The moon is near enough to shift by a degree with the place on earth.
         expect(
           apart(mine, other),
           lessThan(name == 'moon' ? 1.1 : 0.2),
@@ -53,7 +51,6 @@ void main() {
     );
   });
 
-  // The pull of the earth in Türkiye: north, and steeply into the ground.
   const dip = 58 * pi / 180;
 
   test('a phone lying on the table, its top to the north, sees the ground', () {
@@ -68,7 +65,6 @@ void main() {
   });
 
   test('held upright it looks where its back points', () {
-    // Facing north: the magnet pulls into the screen and down.
     final north = Hold.felt(
       (x: 0, y: 1, z: 0),
       (x: 0, y: -45 * sin(dip), z: -45 * cos(dip)),
@@ -77,7 +73,6 @@ void main() {
     expect(sin(north.azimuth * pi / 180), closeTo(0, 1e-9));
     expect(cos(north.azimuth * pi / 180), closeTo(1, 1e-9));
     expect(north.altitude, closeTo(0, 1e-9));
-    // Facing east: north is on the left of the screen.
     final east = Hold.felt(
       (x: 0, y: 1, z: 0),
       (x: -45 * cos(dip), y: -45 * sin(dip), z: 0),
@@ -102,7 +97,6 @@ void main() {
     expect(hold.see(130, 35).z, closeTo(-1, 1e-9));
     expect(hold.see(140, 35).x, greaterThan(0));
     expect(hold.see(130, 45).y, greaterThan(0));
-    // Whatever the phone feels in that position leads back to it.
     final up = hold.up;
     final (n, d) = (45 * cos(dip), -45 * sin(dip));
     final back = Hold.felt(up, (

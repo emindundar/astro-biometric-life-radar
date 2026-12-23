@@ -16,7 +16,6 @@ SkyNow at(int year, int month, int day, int hour, [int minute = 0]) => SkyNow(
 );
 
 void main() {
-  // Published times for İstanbul, to within a few minutes.
   test('the sun rises and sets when the almanac says', () {
     void check(SkyNow sky, (int, int) rise, (int, int) set) {
       for (final (at, (hour, minute)) in [
@@ -35,15 +34,15 @@ void main() {
 
   test('the sun is where it should be', () {
     final noon = at(2026, 6, 21, 13, 10).place('sun')!;
-    expect(noon.altitude, closeTo(72.4, 1)); // 90 - 41 + 23.4
+    expect(noon.altitude, closeTo(72.4, 1));
     expect(noon.azimuth, closeTo(180, 8));
     expect(at(2026, 6, 21, 1).place('sun')!.altitude, isNegative);
   });
 
   test('the moon shows its real face', () {
-    expect(at(2026, 12, 24, 4).moonLit, greaterThan(0.99)); // full
-    expect(at(2026, 12, 9, 4).moonLit, lessThan(0.01)); // new
-    expect(at(2026, 12, 17, 9).moonLit, closeTo(0.5, 0.07)); // first quarter
+    expect(at(2026, 12, 24, 4).moonLit, greaterThan(0.99));
+    expect(at(2026, 12, 9, 4).moonLit, lessThan(0.01));
+    expect(at(2026, 12, 17, 9).moonLit, closeTo(0.5, 0.07));
     expect(at(2026, 12, 17, 9).moonGrows, isTrue);
     expect(at(2026, 12, 30, 9).moonGrows, isFalse);
   });
@@ -67,7 +66,6 @@ void main() {
   });
 
   test('times are close enough to act on', () {
-    // Sunset at 17:38.
     expect(at(2026, 12, 21, 16, 22).words, contains('1 saat 15 dakika var'));
     expect(at(2026, 12, 21, 17, 37).words, contains('birazdan batacak'));
     expect(at(2026, 12, 21, 17, 41).words, contains('önce battı'));

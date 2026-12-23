@@ -1,7 +1,6 @@
 import '../daily/daily_card.dart';
 import 'pocket.dart';
 
-/// How full the user's day was, from the jobs they finished themselves.
 enum Load {
   light('Hafif bir gün'),
   full('Dolu bir gün'),
@@ -12,11 +11,9 @@ enum Load {
   final String title;
 }
 
-/// A light job is 1 point, a medium one 2, a heavy one 3.
 int pointsOf(Iterable<Job> jobs) =>
     jobs.fold(0, (sum, job) => sum + job.needs.index + 1);
 
-/// The same work weighs more on a day that began tired: the body decides.
 Load loadOf(int points, Energy energy) {
   final (full, heavy) = switch (energy) {
     Energy.low => (2, 4),
@@ -30,7 +27,6 @@ Load loadOf(int points, Energy energy) {
       : Load.light;
 }
 
-/// What Pilo proposes after such a day, coloured by the [house] the moon is in.
 String restFor(int house, Load load, DateTime day) {
   final pair = restTexts[house - 1][load.index];
   return pair[DateTime.utc(
@@ -41,7 +37,6 @@ String restFor(int house, Load load, DateTime day) {
       pair.length];
 }
 
-/// [house - 1][load][variant]. The rules of docs/content-rules.md apply.
 const restTexts = [
   [
     [

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
 
-/// Drops [child] onto the page like a rubber stamp, once.
 class Stamp extends StatefulWidget {
   const Stamp({super.key, required this.child});
 
@@ -48,7 +47,6 @@ class _StampState extends State<Stamp> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _time,
     builder: (context, child) {
-      // Waits for the panel to pop in, then falls.
       final fall = const Interval(
         0.4,
         _lands,

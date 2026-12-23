@@ -3,8 +3,6 @@ import '../daily/daily_card.dart';
 
 const weekdayLetters = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 
-/// What the answers of one month add up to. Says only what the answers show;
-/// where they do not, it is null.
 class Month {
   Month(this.first, Map<String, DayEntry> days)
     : days = {
@@ -13,7 +11,6 @@ class Month {
             DateTime.parse(key): value,
       };
 
-  /// The first day of the month.
   final DateTime first;
   final Map<DateTime, DayEntry> days;
 
@@ -24,12 +21,9 @@ class Month {
   int count(Energy energy) =>
       days.values.where((day) => day.energy == energy).length;
 
-  /// The energy chosen most often, if one stands out.
   Energy? get mostly =>
       hasEnough ? _top({for (final e in Energy.values) e: count(e)}) : null;
 
-  /// The weekday, 1 to 7, that was high most of the time. Counted against its
-  /// own days, or the weekday the app is opened most would always win.
   int? get livelyWeekday {
     final share = <int, double>{};
     for (var weekday = 1; weekday <= 7; weekday++) {
@@ -44,14 +38,12 @@ class Month {
     return top != null && share[top]! > 0.5 ? top : null;
   }
 
-  /// The advice the user called right, newest first.
   List<({DateTime day, String text})> get liked => [
     for (final day in days.keys.toList()..sort((a, b) => b.compareTo(a)))
       if (days[day]!.advice case final advice?) (day: day, text: advice),
   ];
 }
 
-/// The key with the highest count, or null when two share it.
 K? _top<K, N extends num>(Map<K, N> counts) {
   if (counts.isEmpty) return null;
   final most = counts.values.reduce((a, b) => a > b ? a : b);

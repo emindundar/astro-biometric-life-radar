@@ -18,7 +18,6 @@ void main() {
       for (final e in [null, ...Energy.values]) {
         final on = mood.on(e);
         final back = mood.background(e);
-        // The hill lies over the background and carries text as well.
         final hill = Color.alphaBlend(mood.hill, back);
         for (final under in [back, hill, on.panel, on.button]) {
           expect(contrast(on.text, under), greaterThan(7), reason: '$e $under');

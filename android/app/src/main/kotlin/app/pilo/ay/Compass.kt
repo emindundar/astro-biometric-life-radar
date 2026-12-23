@@ -10,7 +10,6 @@ import android.view.Surface
 import android.view.WindowManager
 import io.flutter.plugin.common.EventChannel
 
-/** How the phone is held: the way up and the magnet, both seen from the screen. */
 class Compass(private val activity: Activity) : EventChannel.StreamHandler, SensorEventListener {
     private val sensors = activity.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val gravity = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY)
@@ -26,7 +25,6 @@ class Compass(private val activity: Activity) : EventChannel.StreamHandler, Sens
         }
         sink = events
         resume()
-        // Nobody touches the screen while holding it up.
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
@@ -36,7 +34,6 @@ class Compass(private val activity: Activity) : EventChannel.StreamHandler, Sens
         activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    /** Android does not stop sensors by itself when the app is left. */
     fun pause() {
         sensors.unregisterListener(this)
         up = null
@@ -50,18 +47,15 @@ class Compass(private val activity: Activity) : EventChannel.StreamHandler, Sens
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        // At rest this sensor points up, not down.
         if (event.sensor.type != Sensor.TYPE_MAGNETIC_FIELD) {
             up = onScreen(event.values)
             return
         }
         val now = up ?: return
-        // 0: not to be trusted, 1: poor, 2: good.
         val trust = event.accuracy.coerceIn(0, 2).toDouble()
         sink?.success(now + onScreen(event.values) + trust)
     }
 
-    /** Sensors know the device; tablets may show the app turned on it. */
     @Suppress("DEPRECATION")
     private fun onScreen(v: FloatArray): List<Double> {
         val (x, y) = when (activity.windowManager.defaultDisplay.rotation) {

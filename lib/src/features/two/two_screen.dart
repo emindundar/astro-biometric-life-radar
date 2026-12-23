@@ -18,11 +18,9 @@ import 'two_texts.dart';
 
 enum _Step { all, name, date, place, time, two }
 
-/// The user and someone close, chart next to chart.
 class TwoScreen extends ConsumerStatefulWidget {
   const TwoScreen({super.key, this.person});
 
-  /// Whom to show first; null to add someone.
   final Person? person;
 
   static const route = 'two';
@@ -36,18 +34,14 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
   late _Step _step = _person == null ? _Step.name : _Step.two;
   final _name = TextEditingController();
 
-  /// Null until the wheel is turned: a default is not an answer.
   DateTime? _born;
   int? _minutes;
 
-  /// Null for Türkiye.
   City? _city;
   bool _sharing = false;
 
   late final _opened = ref.read(clockProvider)();
 
-  // Left open overnight, a finished page makes way for the new card; what is
-  // being typed stays.
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -111,7 +105,6 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     _go(step);
   }
 
-  /// The time is asked only where it changes the answer.
   void _dated() {
     final signs = Signs.of(Person('', _born!, city: _city));
     if (signs.sun == null || signs.moon == null) return _go(_Step.time);
@@ -182,7 +175,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
   @override
   Widget build(BuildContext context) {
     final birth = ref.watch(appStateProvider).birth;
-    if (birth == null) return const SizedBox.shrink(); // everything deleted
+    if (birth == null) return const SizedBox.shrink();
     final (body, actions) = switch (_step) {
       _Step.all => _all(),
       _Step.name => _nameStep(),
@@ -283,7 +276,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
           maximumYear: now.year,
           onDateTimeChanged: (value) => setState(() {
             _born = DateUtils.dateOnly(value);
-            _minutes = null; // it was the time of another day
+            _minutes = null;
           }),
         ),
       ),
@@ -527,7 +520,6 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     ),
   );
 
-  /// Says what is missing, and never fills it in.
   String? _unknown(Two two) {
     List<String> tell(String on, Signs signs) => [
       for (final (body, names) in [('Güneş', signs.suns), ('Ay', signs.moons)])

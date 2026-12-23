@@ -14,7 +14,7 @@ Geçmiş, nedenler ve sıradaki işler: @docs/history.md
 - Hata gizlenmez: hesaplanamayan ya da seçilmeyen şey için uydurma değer dönülmez.
 - Önce başarısız test, sonra kod. Bulunan her hata için bir test kalır.
 - Kodda yorum ya da açıklama satırı olmaz (kullanıcının kuralı). Neden, isimle ve testle
-  anlatılır; gerekirse `docs/history.md`'ye yazılır. Yalnızca aracın okuduğu satırlar
+  anlatılır; gerekirse `docs/teknik-notlar.md`'ye yazılır. Yalnızca aracın okuduğu satırlar
   (`// ignore:`, `#!`) kalabilir.
 - Ürün ve teknik kararları kendin ver, en düşük riskli olanı seç. Şunlar için sor:
   ödeme, mağaza hesabı, yayın, `main`'e birleştirme.

@@ -11,8 +11,6 @@ import 'share_card.dart';
 import 'sky.dart';
 import 'sky_painter.dart';
 
-/// The pictures the user's days have drawn, one per page. The newest star
-/// falls into place when the screen opens.
 class SkyScreen extends ConsumerStatefulWidget {
   const SkyScreen({super.key});
 
@@ -32,7 +30,6 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
   bool _landed = false;
   bool _sharing = false;
 
-  /// The star the user touched, on this page.
   int? _selected;
 
   void _thud() {
@@ -82,7 +79,6 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     final side = math.min(media.size.width - 24, media.size.height * 0.5);
     final theme = Theme.of(context);
     final dark = Mood.dark.on(null);
-    // It is always night up here, whatever the look of the app.
     return Theme(
       data: theme.copyWith(
         extensions: [dark],
@@ -138,9 +134,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                   builder: (_, _) => Column(
                     spacing: 20,
                     children: [
-                      // VoiceOver must hear the name appear.
                       Semantics(liveRegion: true, child: _words(page)),
-                      // Only once the picture has shown itself.
                       if (page.isComplete && !_drawing)
                         Pop(
                           child: PushButton.text(
@@ -183,12 +177,10 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     ],
   );
 
-  /// The name waits until the picture is drawn.
   bool get _drawing =>
       _page == _pages.length - 1 && _arrival.value < SkyPainter.drawn;
 
   Future<void> _share() async {
-    // Anchors the share sheet on an iPad.
     final box = context.findRenderObject()! as RenderBox;
     final from = box.localToGlobal(Offset.zero) & box.size;
     final messenger = ScaffoldMessenger.of(context);
@@ -233,7 +225,6 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     );
   }
 
-  /// Only what is sure for a past day: what the user chose and the topic.
   String _about(SkyStar star) {
     final chart = ref.read(appStateProvider).chart!;
     final card = DailyCard.forDay(chart, star.day, star.energy);
@@ -264,7 +255,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                 height: 48,
               ),
               child: Semantics(
-                container: true, // or a lone star melts into the page
+                container: true,
                 button: true,
                 selected: index == _page && _selected == i,
                 label:
@@ -282,7 +273,6 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
   );
 }
 
-/// The way in from the day's summary: a small piece of the same sky.
 class SkyPanel extends StatelessWidget {
   const SkyPanel({super.key, required this.days});
 
@@ -299,7 +289,6 @@ class SkyPanel extends StatelessWidget {
         color: night,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          // Keeps its edge when the screen is night too.
           side: BorderSide(color: Mood.of(context).quiet),
         ),
         clipBehavior: Clip.antiAlias,
@@ -310,7 +299,6 @@ class SkyPanel extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),
-            // Large text gets the full width, as in PiloSays.
             child: Flex(
               direction: large ? Axis.vertical : Axis.horizontal,
               mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,

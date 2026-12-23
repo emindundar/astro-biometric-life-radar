@@ -41,7 +41,6 @@ void main() {
     expect(one, other);
   });
 
-  // SHARE_OUT=folder flutter test test/share_test.dart writes them to look at.
   final out = Platform.environment['SHARE_OUT'];
   testWidgets('pictures for the eye', skip: out == null, (tester) async {
     for (final (family, file) in [

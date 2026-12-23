@@ -26,8 +26,6 @@ import 'occasion.dart';
 import 'sling_card.dart';
 import 'stamp.dart';
 
-/// Asks how the body feels, opens the card in three steps, then rests on a
-/// summary until tomorrow.
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -38,12 +36,9 @@ class TodayScreen extends ConsumerStatefulWidget {
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   late DateTime _today = ref.read(clockProvider)();
 
-  // Left open overnight, the app must greet the new day.
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
       if (_dayChanged) {
-        // A page left open last night must not hide the new card, but what the
-        // user is typing or choosing stays.
         Navigator.of(context).popUntil(
           (route) =>
               route.isFirst ||
@@ -54,7 +49,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         );
         _startDay();
       } else {
-        // The sky and the full moon go by the hour.
         setState(() {
           _today = ref.read(clockProvider)();
           _finishedJob = false;
@@ -79,7 +73,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Pilo must not blink out while a new pose loads.
     for (final pose in [
       'hello',
       'low',
@@ -107,26 +100,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     super.dispose();
   }
 
-  /// The user wants to pick again.
   bool _changing = false;
 
-  /// The new pick on a day that has an answer. The old one and its star stay
-  /// saved until this one is answered too.
   Energy? _repicked;
 
-  /// Where the bead stands; null until the user moves it.
   Energy? _picked;
 
-  /// Which part of the card is open: energy, sky, advice.
   int _step = 0;
 
   DateTime? _answeredAt;
 
-  /// Pilo is glad about a job that was just finished.
   bool _finishedJob = false;
 
-  /// The stamp falls once, right after the answer; not when the app reopens.
-  /// An hour later the goodbye is over too.
   bool get _justAnswered => switch (_answeredAt) {
     final at? => _today.difference(at).inMinutes < 60,
     null => false,
@@ -146,8 +131,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   void _confirm(Energy picked) {
-    // Midnight may have passed. A fresh pick counts for the new day; one left
-    // over from yesterday's card does not.
     final old = ref.read(appStateProvider).days[dayKey(_today)];
     if (_dayChanged && picked == (_repicked ?? old?.energy)) {
       return _startDay();
@@ -176,7 +159,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final state = ref.watch(appStateProvider);
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
-    // Paper falls when a special day opens and once more when it is done.
     final day = _today.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
     final burst = !(_occasion?.isParty ?? false)
         ? 0
@@ -234,10 +216,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final picked = _picked;
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final special = _occasion;
-    // The first card must explain the hoop; later Pilo looks outside.
     final sky = _sky;
     final greeted = ref.read(appStateProvider).days.isEmpty ? null : sky;
-    // With big text the hoop comes first: it must be seen without scrolling.
     final bigText = _textScale >= 1.3;
     Widget line(String title, String detail) => Column(
       children: [
@@ -270,8 +250,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       liveRegion: true,
       child: bigText
           ? lines[shown]
-          // All of them take their room, one is seen: the hoop below stays
-          // under the finger while the words change.
           : IndexedStack(
               alignment: Alignment.topCenter,
               index: shown,
@@ -295,7 +273,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Semantics(
             header: true,
             child: Text(
-              // Down by the hoop, big text would push it off the screen.
               bigText && picked == null && special != null
                   ? special.title
                   : 'Bugün enerjin nasıl?',
@@ -336,8 +313,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
-  /// Pilo shares the screen with something to touch, so it gives way on
-  /// small phones and to large text.
   double get _sceneSize =>
       (MediaQuery.sizeOf(context).height * 0.27 / _textScale).clamp(110, 240);
 
@@ -363,7 +338,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ],
     );
     void answer(bool matched) {
-      // A card answered after midnight still belongs to its own day.
       if (!_dayChanged) _today = ref.read(clockProvider)();
       _answeredAt = _today;
       _save(DayEntry(energy, matched, matched ? card.advice : null));
@@ -465,7 +439,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   ) {
     final text = Theme.of(context).textTheme;
     final sky = _sky;
-    // Not when the job went back into the pocket.
     final jobs = ref.watch(pocketProvider);
     final doneToday = jobs.any((job) => job.done == dayKey(_today));
     final glad = _finishedJob && doneToday;
@@ -517,7 +490,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             order: 2,
             child: _Week(today: _today, days: days, stamp: _justAnswered),
           ),
-          // The offer brings its own space, so none is left when it goes.
           Column(
             children: [
               Pop(order: 3, child: SkyPanel(days: days)),
@@ -552,14 +524,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 }
 
-/// The days of this week that have a card. Missed days are never pointed out.
 class _Week extends StatelessWidget {
   const _Week({required this.today, required this.days, required this.stamp});
 
   final DateTime today;
   final Map<String, DayEntry> days;
 
-  /// Whether today's mark falls into place now.
   final bool stamp;
 
   @override
@@ -593,7 +563,6 @@ class _Week extends StatelessWidget {
                         child: Column(
                           spacing: 4,
                           children: [
-                            // Seven letters in a row have no room to grow more.
                             MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.4,
                               child: Text(weekdayLetters[i]),

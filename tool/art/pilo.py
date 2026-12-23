@@ -20,11 +20,10 @@ class Pilo:
     def __init__(self, skin=SKIN, dark=SKIN_DARK, feet=CORAL):
         skin = clay(skin)
         ink = clay(INK, rough=0.12, coat=1)
-        self.root = empty()  # feet on the floor
+        self.root = empty()
         self.body = empty((0, 0, 1.25), self.root)
 
         moon = ball(skin, scale=(1.08, 1.0, 1.0), parent=self.body)
-        # Craters: smooth dents, kept clear of the face.
         for x, y, z, r, depth in [(0.62, -0.42, 0.68, 0.24, 0.07),
                                   (0.30, -0.35, 0.90, 0.13, 0.05),
                                   (-0.80, -0.35, 0.52, 0.17, 0.06),
@@ -71,7 +70,6 @@ class Pilo:
         self.feet = [ball(clay(feet), (s * 0.42, -0.18, 0.17), (0.27, 0.36, 0.18), self.root)
                      for s in (-1, 1)]
 
-        # The day's card, as it looks on the sling, in the right hand.
         self.card = empty((1.36, -0.62, 0.40), self.body)
         box(clay('FFFFFF'), (0, 0, 0), (0.80, 0.09, 1.02), self.card, bevel=0.045)
         box(clay('8E6BE0'), (0, -0.03, 0), (0.67, 0.09, 0.89), self.card, bevel=0.04)
@@ -88,7 +86,6 @@ class Pilo:
                  (1.42 * math.sin(math.radians(a)), -1.42 * math.cos(math.radians(a)), 0),
                  0.125, self.spin)
 
-        # A paper hat for days worth celebrating.
         self.hat = empty((0.30, -0.12, 0.93), self.body)
         self.hat.rotation_euler = (math.radians(6), math.radians(19), 0)
         rod(clay(TEAL), (0, 0, 0.34), 0.40, 0.80, self.hat, top=0.03)
@@ -153,29 +150,28 @@ def frame_pose(name, t):
                     turn=9 * math.sin(2 * math.pi * t + 0.6),
                     blink=blink_at(t, 0.3, 0.78),
                     arms=(-14 + 8 * wave, -14 + 8 * wave), spin=360 * t, roll=4 * wave)
-    if name == 'give':  # leans in, holding the card out
+    if name == 'give':
         nod = math.sin(4 * math.pi * t)
         return dict(squash=1 + 0.025 * nod, sway=5 + 3 * wave, turn=-4 + 4 * wave,
                     blink=blink_at(t, 0.45), mouth='open', card=10 + 5 * wave,
                     arms=(-12 + 10 * wave, 14 + 5 * wave), spin=360 * t, roll=3 * wave,
                     lift=0.05 + 0.04 * nod, hoop=0.72)
-    if name == 'cheer':  # twirls the hoop above its head
+    if name == 'cheer':
         hop = abs(math.sin(2 * math.pi * t))
         return dict(squash=0.94 + 0.10 * hop, lift=0.15 * hop, sway=6 * wave, happy=True,
                     mouth='open', arms=(62 + 8 * wave, 62 - 8 * wave), spin=720 * t,
                     hoop=2.42 + 0.06 * hop, tilt=9, roll=6 * math.sin(2 * math.pi * t + 1))
-    if name == 'party':  # dances from foot to foot in a paper hat
+    if name == 'party':
         step = abs(wave)
         return dict(squash=0.95 + 0.08 * step, lift=0.10 * step, sway=9 * wave, happy=True,
                     mouth='open', arms=(30 + 34 * wave, 30 - 34 * wave), spin=720 * t,
                     roll=7 * wave, hat=True)
-    if name == 'gaze':  # sits inside the hoop and looks up at the stars
+    if name == 'gaze':
         return dict(squash=0.93 + 0.02 * wave, back=29 + 2 * wave, turn=7 * wave,
                     sway=2.5 * wave, blink=blink_at(t, 0.35, 0.42), arms=(-42, -42),
                     hoop=0.11, tilt=0, spin=28)
-    # high: two jumps per loop
     u = (2 * t) % 1
-    if u < 0.24:  # crouch and land
+    if u < 0.24:
         k = math.sin(math.pi * u / 0.24)
         squash, lift = 1 - 0.17 * k, 0.0
     else:
@@ -199,7 +195,6 @@ def duo(pilo, friend, t):
                  arms=(outer, inner) if side < 0 else (inner, outer),
                  spin=360 * t, hoop=0.85, tilt=11, roll=4 * wave)
         one.root.location.x = side * 1.12
-    # One hoop is enough for two.
     for part in [*friend.hoop.children_recursive]:
         part.hide_render = True
     pilo.hoop.location.x = 1.12

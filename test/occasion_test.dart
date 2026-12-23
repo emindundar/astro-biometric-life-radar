@@ -22,7 +22,6 @@ void main() {
   });
 
   test('the full moon is the real one, on one night only', () {
-    // 24 December 2026, 01:28 UTC: the night that starts on the 23rd.
     expect(on(2026, 12, 22), isNull);
     expect(on(2026, 12, 23), Occasion.fullMoon);
     expect(on(2026, 12, 24), isNull);

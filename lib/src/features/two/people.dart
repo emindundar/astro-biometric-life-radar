@@ -10,7 +10,6 @@ final peopleProvider = NotifierProvider<PeopleNotifier, List<Person>>(
   PeopleNotifier.new,
 );
 
-/// The people the user added, kept on the phone only.
 class PeopleNotifier extends Notifier<List<Person>> {
   static const _key = 'people';
 
@@ -28,7 +27,6 @@ class PeopleNotifier extends Notifier<List<Person>> {
         ),
   ];
 
-  /// In place of [old], or at the end.
   Future<void> save(Person person, {Person? old}) {
     final place = old == null ? -1 : _placeOf(old);
     return _keep(

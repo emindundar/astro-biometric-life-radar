@@ -7,8 +7,6 @@ import '../features/chart/cities.dart';
 
 typedef Spot = ({double latitude, double longitude});
 
-/// Asks the phone once, roughly, where it is. The phone asks the user first.
-/// Throws a [PlatformException]: `denied` without permission, else `unknown`.
 final whereProvider = Provider<Future<Spot> Function()>(
   (_) => () async {
     final spot = await const MethodChannel(
@@ -18,8 +16,6 @@ final whereProvider = Provider<Future<Spot> Function()>(
   },
 );
 
-/// The known city closest to [spot], or null when none is near enough for its
-/// sky to be the same to the eye: two degrees.
 City? nearestCity(Spot spot) {
   final (distance, city) = cities
       .map((city) => (_degrees(spot, city), city))

@@ -1,13 +1,11 @@
 import SwiftUI
 import WidgetKit
 
-/// The finished card of one day, written by the app (lib/src/core/home_widget.dart).
 struct Card {
   let energy: String
   let title: String
   let text: String
 
-  /// Nil until the card of [day] is answered.
   static func of(_ day: Date) -> Card? {
     guard
       let group = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String,
@@ -34,7 +32,6 @@ struct Moments: TimelineProvider {
     completion(Moment(date: Date(), card: Card.of(Date())))
   }
 
-  /// Now, and midnight: then a new card waits. The app reloads it in between.
   func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) {
     let now = Date()
     let calendar = Calendar.current
@@ -56,7 +53,6 @@ struct PiloView: View {
   private var title: String { moment.card?.title ?? "Bugünün kartı hazır" }
   private var text: String { moment.card?.text ?? "Bugün enerjin nasıl? 20 saniyede seç." }
 
-  /// The same backgrounds as lib/src/ui/mood.dart.
   private var sky: Color {
     switch moment.card?.energy {
     case "low": return Color(hex: isNight ? 0x2A2148 : 0xCECCF4)
@@ -72,7 +68,6 @@ struct PiloView: View {
   }
 
   private var heading: some View {
-    // The files are bold cuts that kept the names of the fonts they were cut from.
     Text(title).font(.custom("Baloo2-Regular", size: 20, relativeTo: .headline))
   }
 
@@ -96,7 +91,6 @@ struct PiloView: View {
         }
       }
     }
-    // Bigger text would cut the advice short; the app itself shows it larger.
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     .foregroundColor(Color(hex: isNight ? 0xEFECFA : 0x2B2140))
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -115,7 +109,6 @@ extension View {
 }
 
 extension Image {
-  /// A tinted home screen would paint Pilo as one white shape.
   @ViewBuilder func keepsFace() -> some View {
     if #available(iOS 18.0, *) {
       widgetAccentedRenderingMode(.desaturated)

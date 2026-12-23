@@ -13,7 +13,6 @@ import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 
-/** Where the phone is, roughly and once. Nothing is kept here. */
 class Where(private val activity: Activity) : LocationListener {
     private val places = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val clock = Handler(Looper.getMainLooper())
@@ -67,7 +66,6 @@ class Where(private val activity: Activity) : LocationListener {
 
     override fun onProviderEnabled(provider: String) = Unit
 
-    // Android 9 and older still call it.
     @Deprecated("Deprecated in Java")
     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
 

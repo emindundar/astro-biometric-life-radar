@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
 
-/// What is kept and where. The store needs the same text on the web, so it
-/// lives in one file.
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
@@ -50,7 +48,6 @@ class PrivacyScreen extends StatelessWidget {
     );
   }
 
-  /// A heading on its own line, then the words.
   Widget _part(String part) => Builder(
     builder: (context) {
       final [title, ...rest] = part.split('\n');

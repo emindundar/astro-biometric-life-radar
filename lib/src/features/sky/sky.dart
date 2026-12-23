@@ -4,7 +4,6 @@ import 'figures.dart';
 
 typedef SkyStar = ({DateTime day, Energy energy});
 
-/// One picture and the stars it has so far.
 class SkyPage {
   const SkyPage(this.figure, this.stars);
 
@@ -15,8 +14,6 @@ class SkyPage {
   bool get isComplete => missing == 0;
 }
 
-/// Every answered day is one star. Days without an answer leave no gap, so
-/// nothing is ever lost. The last page is the one that grows.
 List<SkyPage> skyOf(Map<String, DayEntry> days) {
   final stars = [
     for (final key in days.keys.toList()..sort())

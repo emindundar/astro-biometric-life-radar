@@ -11,13 +11,9 @@ import 'pocket_panel.dart';
 
 const _weights = {Energy.low: 'Hafif', Energy.mid: 'Orta', Energy.high: 'Ağır'};
 
-/// Where the user hands jobs to Pilo. Saying how heavy a job is throws it into
-/// the pocket: one touch, and nothing chosen for the user.
 class PocketScreen extends ConsumerStatefulWidget {
   const PocketScreen({super.key, this.did});
 
-  /// The day to write finished work on, or null for the pocket itself. The day
-  /// of the card, also when midnight passes meanwhile.
   final DateTime? did;
 
   static const route = 'pocket';
@@ -37,8 +33,6 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     duration: const Duration(milliseconds: 620),
   )..addStatusListener(_land);
 
-  /// Left open overnight, the page would write new work on yesterday. What is
-  /// being typed stays, and the words then name the day.
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
       if (_isPast && _words.text.trim().isEmpty) {
@@ -57,14 +51,13 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
   @override
   void initState() {
     super.initState();
-    _lifecycle; // starts listening
+    _lifecycle;
   }
 
   late final bool _startsEmpty =
       widget.did != null ||
       ref.read(pocketProvider).every((job) => job.done != null);
 
-  /// The words in the air, and their way.
   String _flying = '';
   Offset _from = Offset.zero;
   Offset _to = Offset.zero;
@@ -93,8 +86,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
 
   void _throw(Energy needs) {
     final text = _words.text.trim();
-    if (text.isEmpty) return; // two weights touched together
-    // Saved at once: leaving during the flight must not lose it.
+    if (text.isEmpty) return;
     ref.read(pocketProvider.notifier).add(text, needs, did: widget.did);
     final stage = _stage.currentContext!.findRenderObject()! as RenderBox;
     Offset middle(GlobalKey key) {
@@ -114,8 +106,6 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
         : _flight.forward(from: 0);
   }
 
-  /// The job just taken out, to put back: its row among the open jobs and its
-  /// place in the pocket. Forgotten when the page is left.
   ({Job job, int row, int place})? _removed;
 
   void _remove(Job job, int row) {
@@ -123,7 +113,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     ref.read(pocketProvider.notifier).remove(job);
     setState(() {
       _removed = (job: job, row: row, place: place);
-      _caught = false; // nothing to cheer about
+      _caught = false;
     });
   }
 
@@ -143,7 +133,6 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     final doneToday = [
       if (day != null) ...done.where((job) => job.done == dayKey(day)),
     ];
-    // The list this page is about.
     final own = did ? doneToday : open;
     final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
     return StepScreen(
@@ -154,7 +143,6 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
           ? 'Bugün yaptıkların'
           : 'Pilo\'nun cebi',
       onBack: () => Navigator.pop(context),
-      // Its own list stays at the top: nothing moves while the slip flies.
       scrolls: false,
       body: Stack(
         key: _stage,
@@ -171,7 +159,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                 KeyedSubtree(
                   key: _pilo,
                   child: Semantics(
-                    liveRegion: true, // tells VoiceOver that it was caught
+                    liveRegion: true,
                     child: Bounce(
                       key: ValueKey(_catches),
                       child: PiloSays(
@@ -196,7 +184,6 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                     ),
                   ),
                 ),
-                // The hint is gone once something is typed.
                 MergeSemantics(
                   key: _field,
                   child: Semantics(
@@ -204,7 +191,6 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                     child: TextField(
                       controller: _words,
                       autofocus: _startsEmpty,
-                      // At normal text size the weights show above the keyboard.
                       scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 150),
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.done,
@@ -329,7 +315,6 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
     ],
   );
 
-  /// The slip on its way: up in an arc, turning, smaller and smaller.
   Widget _paper() => AnimatedBuilder(
     animation: _flight,
     builder: (context, _) {

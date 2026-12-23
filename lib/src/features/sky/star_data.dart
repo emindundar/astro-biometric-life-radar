@@ -1,5 +1,3 @@
-/// Real stars: name, right ascension, declination (degrees, for 2027) and
-/// magnitude, where smaller is brighter. Written by `tool/sky_data.py`.
 const stars = <String, (double, double, double)>{
   'Sirius': (101.58, -16.76, -1.4),
   'Canopus': (96.14, -52.71, -0.6),
@@ -103,8 +101,6 @@ const stars = <String, (double, double, double)>{
   'Arkab Posterior': (291.29, -44.75, 4.3),
 };
 
-/// How far east of true north a compass points, in degrees, for 2027 (World
-/// Magnetic Model 2025). By city.
 const compassErrors = <String, double>{
   'Adana': 5.7,
   'Adıyaman': 5.9,

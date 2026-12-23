@@ -78,7 +78,7 @@ void main() {
     await tester.enterText(find.byType(TextField), name);
     await tester.pumpAndSettle();
     await tap(tester, find.text('Devam'));
-    await tap(tester, find.text('Tarihi seç')); // nothing chosen yet
+    await tap(tester, find.text('Tarihi seç'));
     expect(find.text('$name ne zaman doğdu?'), findsOneWidget);
     await spin(tester, born);
     await tap(tester, find.textContaining(', devam'));
@@ -93,7 +93,7 @@ void main() {
     ].firstWhere((d) => Signs.of(Person('', d)).moon != null);
     await write(tester, 'Annem', born);
     expect(find.text('Ben ve Annem'), findsOneWidget);
-    expect(find.text('Rüzgâr gülü'), findsNothing); // earth and air
+    expect(find.text('Rüzgâr gülü'), findsNothing);
     expect(find.text('Uçurtma'), findsOneWidget);
     expect(find.text('Bugün Annem için'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
@@ -106,11 +106,10 @@ void main() {
     await open(tester);
     await write(tester, 'Ece', DateTime(1995, 3, 21));
     expect(find.textContaining('Güneş burç değiştirdi'), findsOneWidget);
-    await tap(tester, find.text('Saati seç')); // a default is no answer
+    await tap(tester, find.text('Saati seç'));
     await tap(tester, find.text('Saatini bilmiyorum'));
     expect(find.textContaining('Balık ya da Koç'), findsOneWidget);
-    expect(find.text('Resmini paylaş'), findsNothing); // nothing to show yet
-    // The time can come later.
+    expect(find.text('Resmini paylaş'), findsNothing);
     await tap(tester, find.text('Saatini ekle'));
     await spin(tester, DateTime(2000, 1, 1, 10));
     await tap(tester, find.text('10:00, devam'));
@@ -127,7 +126,7 @@ void main() {
     await open(tester);
     await write(tester, 'Ece', DateTime(1995, 3, 21));
     await spin(tester, DateTime(2000, 1, 1, 10));
-    await tap(tester, find.byTooltip('Geri')); // the time was not confirmed
+    await tap(tester, find.byTooltip('Geri'));
     await spin(tester, DateTime(1995, 3, 14));
     await tap(tester, find.textContaining(', devam'));
     if (find.text('Saatini bilmiyorum').evaluate().isNotEmpty) {
@@ -199,7 +198,6 @@ void main() {
     }
     final png = (await tester.runAsync(
       () => drawTwoCard(
-        // Twenty wide letters: they must not run into the title.
         Two(
           me,
           Person('Anneannem Müzeyyen H', DateTime(1962, 7, 9), minutes: 600),

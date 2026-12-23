@@ -63,7 +63,6 @@ void main() {
       }
       for (var i = 0; i < starsPerFigure; i++) {
         for (var j = 0; j < i; j++) {
-          // Two stars must be far enough apart to touch one of them.
           expect(
             (f.points[i] - f.points[j]).distance,
             greaterThan(12),

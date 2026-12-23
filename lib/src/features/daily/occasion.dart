@@ -1,13 +1,10 @@
 import '../chart/natal_chart.dart';
 
-/// A day that is not like the others. Found on the phone, from the calendar and
-/// the real sky.
 enum Occasion {
   birthday(
     pose: 'party',
     title: 'İyi ki doğdun!',
     words: 'Boncuğu kaydır, doğum günü kartın gelsin.',
-    // The lock screen is seen by others, so it does not tell why.
     reminder: 'Pilo bugün şapkasını taktı. Kartın hazır.',
   ),
   newYear(
@@ -46,8 +43,6 @@ Occasion? occasionOf(DateTime day, DateTime bornOn) {
     return Occasion.birthday;
   }
   if (day.month == 1 && day.day == 1) return Occasion.newYear;
-  // From noon to noon, so that it names the night and not the date; before
-  // dawn it is still the night of yesterday.
   final evening = day.hour < 5 ? day.day - 1 : day.day;
   final noon = DateTime(day.year, day.month, evening, 12);
   final next = DateTime(day.year, day.month, evening + 1, 12);
@@ -56,7 +51,6 @@ Occasion? occasionOf(DateTime day, DateTime bornOn) {
       : null;
 }
 
-/// How far the moon is past the point opposite the sun, 0 to 360.
 double _pastFull(DateTime at) {
   final utc = at.toUtc();
   return (moonLongitude(utc) - sunLongitude(utc) - 180) % 360;

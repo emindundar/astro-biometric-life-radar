@@ -10,7 +10,7 @@ when=ephem.Date('2027/1/1')
 names={}
 seen={}
 for n in S.stars:
-    if n == 'Alcaid': continue  # an older spelling of Alkaid
+    if n == 'Alcaid': continue
     s=S.star(n); s.compute(when,epoch=when)
     k=(round(math.degrees(s.a_ra),2),round(math.degrees(s.a_dec),2))
     if k in seen: continue
@@ -22,9 +22,9 @@ for n,ra,dec,mag in [('Navi','0:56:42.53','60:43:00.3',2.15),('Ruchbah','1:25:48
 need='Dubhe Merak Phecda Megrez Alioth Mizar Alkaid Betelgeuse Bellatrix Mintaka Alnilam Alnitak Saiph Rigel Schedar Caph Navi Ruchbah Segin Alcyone Polaris Sirius Vega Arcturus Capella Altair Deneb Castor Pollux'.split()
 for n in need:
     if n not in names: raise SystemExit('missing '+n)
-out=["/// Real stars: name, right ascension, declination (degrees, for 2027) and\n/// magnitude, where smaller is brighter. Written by `tool/sky_data.py`.\nconst stars = <String, (double, double, double)>{\n"]
+out=["const stars = <String, (double, double, double)>{\n"]
 for n,(a,d,m) in sorted(names.items(),key=lambda x:x[1][2]): out.append(f"  '{n}': ({a:.2f}, {d:.2f}, {m:.1f}),\n")
-out.append("};\n\n/// How far east of true north a compass points, in degrees, for 2027 (World\n/// Magnetic Model 2025). By city.\nconst compassErrors = <String, double>{\n")
+out.append("};\n\nconst compassErrors = <String, double>{\n")
 g=GeoMag(coefficients_file='wmm/WMM_2025.COF')
 src=open('lib/src/features/chart/cities.dart').read()
 for n,la,lo in re.findall(r"City\(\s*'((?:[^'\\]|\\.)*)',\s*(-?[\d.]+),\s*(-?[\d.]+)",src):
