@@ -120,6 +120,7 @@ void main() {
     await open(tester);
     expect(find.text('Güneş tutulması'), findsOneWidget);
     expect(find.textContaining('gözlüğü'), findsOneWidget);
+    expect(find.textContaining('yukarı bak'), findsNothing);
     expect(find.text('Gökyüzü anısı yap'), findsNothing);
   });
 
