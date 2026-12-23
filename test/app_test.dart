@@ -17,6 +17,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/sky/sky_light.dart';
+import 'package:astro/src/features/pocket/load_ring.dart';
 import 'package:astro/src/features/pocket/pocket.dart';
 import 'package:astro/src/features/profile/birth_screen.dart';
 import 'package:astro/src/ui/confetti.dart';
@@ -140,6 +141,19 @@ void main() {
     await tap(tester, find.text('Kartımı hazırla'));
     await tap(tester, find.text('Günün konusunu aç'));
     await tap(tester, find.text('Öğüdümü göster'));
+  }
+
+  void comeBack(WidgetTester tester) {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
   }
 
   setUp(() {
@@ -525,6 +539,79 @@ void main() {
     expect(find.text('Bir iş eksildi!'), findsNothing);
   });
 
+  testWidgets('what was done today adds up and Pilo answers to it', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(find.textContaining('puan'), findsNothing); // nothing to judge
+    await tap(tester, find.text('Bugün yaptığımı yaz'));
+    for (final (text, weight) in [
+      ('Fatura ödedim', 'Hafif'),
+      ('Spor', 'Ağır'),
+    ]) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      await tap(tester, find.widgetWithText(PushButton, weight));
+    }
+    expect(find.text('Günün yükü: 4 puan'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.text('Bugün 2 iş bitirdin'), findsOneWidget);
+    expect(find.text('Dolu bir gün'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+
+    // A mistake can be taken back, and undone.
+    await tap(tester, find.text('Bugün yaptığımı yaz'));
+    await tap(tester, find.byTooltip('Sil: Spor'));
+    expect(find.text('Günün yükü: 1 puan'), findsOneWidget);
+    expect(find.text('Eline sağlık!'), findsNothing);
+    await tap(tester, find.text('Geri al'));
+    expect(find.text('Günün yükü: 4 puan'), findsOneWidget);
+
+    // Tomorrow starts from nothing.
+    now = DateTime(2026, 12, 23, 8);
+    await open(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(find.textContaining('Günün yükü'), findsNothing);
+    expect(find.text('Dolu bir gün'), findsNothing);
+  });
+
+  testWidgets('the day\'s points stay while another job is offered', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    await tester.runAsync(() async {
+      await pocketOf(tester).add('Bekleyen', Energy.low);
+      await pocketOf(tester).add('Spor', Energy.high, did: now);
+    });
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Bir iş daha çıkar'));
+    expect(find.text('Bekleyen'), findsOneWidget);
+    expect(find.text('Dolu bir gün'), findsOneWidget);
+  });
+
+  testWidgets('new work is never written on yesterday unnoticed', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bugün yaptığımı yaz'));
+    await tester.enterText(find.byType(TextField), 'Spor');
+    now = DateTime(2026, 12, 23, 8);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('O gün ne yaptın?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '');
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing); // back to the new day
+  });
+
   testWidgets('midnight does not throw away a job being typed', (tester) async {
     await openWithBirth(tester);
     await readCard(tester, Energy.low);
@@ -578,6 +665,16 @@ void main() {
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       }
 
+      // Tall enough to show it all: half a button at the edge of the list is
+      // not a small target.
+      Future<void> checkAll() async {
+        tester.view.physicalSize = const Size(375 * 3, 3000 * 3);
+        await tester.pumpAndSettle();
+        await check();
+        tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+        await tester.pumpAndSettle();
+      }
+
       await open(tester);
       await check();
       await tap(tester, find.text('Başlayalım'));
@@ -614,14 +711,12 @@ void main() {
         await tester.pumpAndSettle();
         await check();
         await tap(tester, find.byTooltip('Geri'));
-        await check();
+        await checkAll();
         if (energy != Energy.low) {
           await tap(tester, find.text('Bir iş daha çıkar'));
         }
         await tap(tester, find.text('Bitti'));
-        await tester.ensureVisible(find.text('Cebe iş at'));
-        await tester.pumpAndSettle();
-        await check();
+        await checkAll();
         await tap(tester, find.text('Seçimimi değiştir'));
       }
       await tap(tester, find.byTooltip('Haritam'));
@@ -1085,19 +1180,6 @@ void main() {
     await open(tester); // the party is over once the app is closed
     expect(pose('party'), findsNothing);
   });
-
-  void comeBack(WidgetTester tester) {
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-  }
 
   group('the hour of opening', () {
     // The phone of someone in İstanbul, wherever these tests run.
@@ -1732,6 +1814,38 @@ void main() {
     check();
     await tap(tester, find.byTooltip('Geri'));
     check();
+    for (var house = 1; house <= 12; house++) {
+      for (final load in [1, 4, 7]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(
+              fontFamily: 'Nunito',
+              textTheme: const TextTheme(bodyMedium: TextStyle(fontSize: 17)),
+              extensions: const [Mood.day],
+            ),
+            home: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(20), // as on the screen
+                child: Panel(
+                  child: LoadRing(
+                    done: [
+                      for (var i = 0; i < load; i++) const Job('x', Energy.low),
+                    ],
+                    energy: Energy.mid,
+                    house: house,
+                    today: DateTime(2026, 12, 23),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        check();
+        tester.takeException(); // taller than the screen here, it scrolls there
+      }
+    }
 
     // Just below the point where Pilo moves above the bubble, on a narrow phone.
     tester.view.physicalSize = const Size(360 * 3, 640 * 3);

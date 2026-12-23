@@ -50,8 +50,11 @@ class PocketNotifier extends Notifier<List<Job>> {
     ];
   }
 
-  Future<void> add(String text, Energy needs) =>
-      _keep([...state, Job(text, needs)]);
+  /// With [did], a job that was already done that day.
+  Future<void> add(String text, Energy needs, {DateTime? did}) => _keep([
+    ...state,
+    Job(text, needs, done: did == null ? null : dayKey(did)),
+  ]);
 
   Future<void> finish(Job job, DateTime day) =>
       _keep([..._without(job), Job(job.text, job.needs, done: dayKey(day))]);

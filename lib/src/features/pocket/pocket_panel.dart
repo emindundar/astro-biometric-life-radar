@@ -5,6 +5,7 @@ import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../daily/daily_card.dart';
 import '../daily/stamp.dart';
+import 'load_ring.dart';
 import 'pocket.dart';
 import 'pocket_screen.dart';
 
@@ -14,11 +15,15 @@ class PocketPanel extends ConsumerStatefulWidget {
     super.key,
     required this.today,
     required this.energy,
+    required this.house,
     required this.onFinished,
   });
 
   final DateTime today;
   final Energy energy;
+
+  /// Where the moon is in the user's chart today.
+  final int house;
   final VoidCallback onFinished;
 
   @override
@@ -45,11 +50,11 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
     widget.onFinished();
   }
 
-  void _openPocket() => Navigator.push(
+  void _openPocket({DateTime? did}) => Navigator.push(
     context,
     MaterialPageRoute<void>(
       settings: const RouteSettings(name: PocketScreen.route),
-      builder: (_) => const PocketScreen(),
+      builder: (_) => PocketScreen(did: did),
     ),
   );
 
@@ -118,11 +123,31 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
             ),
           ),
           ...children,
+          if (done.isNotEmpty)
+            LoadRing(
+              done: done,
+              energy: widget.energy,
+              house: widget.house,
+              today: widget.today,
+            ),
           // The first job is the invitation; later the day's job comes first.
           if (jobs.isEmpty)
-            PushButton.text('Cebe iş at', onPressed: _openPocket)
-          else
-            TextButton(onPressed: _openPocket, child: const Text('Cebe iş at')),
+            PushButton.text('Cebe iş at', onPressed: _openPocket),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              if (jobs.isNotEmpty)
+                TextButton(
+                  onPressed: _openPocket,
+                  child: const Text('Cebe iş at'),
+                ),
+              TextButton(
+                onPressed: () => _openPocket(did: widget.today),
+                child: const Text('Bugün yaptığımı yaz'),
+              ),
+            ],
+          ),
         ],
       ),
     );
