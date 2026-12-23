@@ -150,7 +150,8 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 
 28. **Eşitleme (23 Aralık 2026):** kullanıcı, verinin kişinin kendi bulutunda durmasını onayladı.
    `merge.dart` her günü, işi ve kişiyi ayrı birleştirir; `sync.dart` buluşmayı yönetir,
-   `cloud.dart` Drive'la konuşur. Google'dan ad ve e-posta istenmez. Simülatörde sahte bulutla
+   `cloud.dart` Drive'la konuşur. Google'ın iPhone parçası ad ve
+   e-posta iznini kendiliğinden ekler; uygulama bunları kullanmaz ve saklamaz. Simülatörde sahte bulutla
    görüldü; **gerçek Google hesabıyla denenmedi**. Düğme, uygulama `--dart-define=GOOGLE=true`
    ile derlenmedikçe görünmez: kimlik yokken iPhone'da uygulamayı kapatırdı.
    Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: başka hesap seçilince iki
@@ -171,7 +172,8 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Google girişi çalışmaz.
    İlk gerçek giriş iPhone simülatöründe yapıldı; hesabın Drive'ı dolu çıktı. Bu, iki hata
    gösterdi: tutulmayan "yer açınca denerim" sözü ve dolu Drive'da silinemeyen kopya. İkisi de
-   düzeltildi. Kayıt ve geri getirme gerçek hesapla hâlâ denenmedi.
+   düzeltildi. İkinci bir hesapla kayıt çalıştı ve uygulama yeniden
+   açılınca bağlantı sürdü. Silip kurunca geri getirme ve buluttan silme hâlâ denenmedi.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
