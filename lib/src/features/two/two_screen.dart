@@ -148,12 +148,18 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
       _Step.time => _timeStep(),
       _Step.two => _two(Two(birth, _person!)),
     };
-    return StepScreen(
-      step: _step,
-      title: 'İkiniz',
-      onBack: _back,
-      body: body,
-      actions: actions,
+    final party =
+        _step == _Step.two &&
+        Two(birth, _person!).isRound(ref.read(clockProvider)());
+    return Confetti(
+      burst: party ? 1 : 0,
+      child: StepScreen(
+        step: _step,
+        title: 'İkiniz',
+        onBack: _back,
+        body: body,
+        actions: actions,
+      ),
     );
   }
 
@@ -300,116 +306,110 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     final round = two.nextRound(today);
     final gesture = two.gesture(today);
     return (
-      Stack(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              const Center(child: Pop(child: Art('duo', size: 250))),
-              Text(
-                'Sen ve ${person.name}',
-                textAlign: TextAlign.center,
-                style: text.titleMedium,
-              ),
-              if (title != null) ...[
-                Text(
-                  title.name,
-                  textAlign: TextAlign.center,
-                  style: text.displaySmall,
-                  textScaler: headingScaler(context),
-                ),
-                Text(title.line, textAlign: TextAlign.center),
-              ],
-              for (final (i, trait) in two.traits.indexed)
-                Pop(order: i + 1, child: _trait(trait)),
-              if (_unknown(two) case final words?)
-                Panel(
-                  child: Column(
-                    children: [
-                      Text(words, textAlign: TextAlign.center),
-                      if (two.theirs.sun == null || two.theirs.moon == null)
-                        TextButton(
-                          onPressed: () {
-                            _minutes = person.minutes;
-                            _go(_Step.time);
-                          },
-                          child: const Text('Saatini ekle'),
-                        ),
-                    ],
-                  ),
-                ),
-              Pop(
-                order: 3,
-                child: Panel(
-                  child: Column(
-                    spacing: 4,
-                    children: [
-                      Text(
-                        '${countOf(context, days)} gün',
-                        style: text.headlineSmall,
-                        textScaler: headingScaler(context),
-                      ),
-                      const Text(
-                        'Bugüne kadar aynı göğün altında bu kadar gün geçirdiniz.',
-                        textAlign: TextAlign.center,
-                      ),
-                      if (!two.isRound(today))
-                        Text(
-                          '${countOf(context, round.day)}. gününüz: '
-                          '${dates.formatFullDate(round.date)}',
-                          textAlign: TextAlign.center,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              if (gesture != null)
-                Pop(
-                  order: 4,
-                  child: Panel(
-                    child: Column(
-                      spacing: 4,
-                      children: [
-                        Text(
-                          'Bugün ${person.name} için',
-                          textAlign: TextAlign.center,
-                          style: text.titleLarge,
-                          textScaler: headingScaler(context),
-                        ),
-                        Text(gesture.text, textAlign: TextAlign.center),
-                        Text(
-                          'Konuyu Ay seçti: ${topics[gesture.house - 1]}.',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 15),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              const Text(
-                'Bu bir oyun: astroloji kimseyi ölçmez, notunuz yok.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15),
-              ),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
+          const Center(child: Pop(child: Art('duo', size: 250))),
+          Text(
+            'Sen ve ${person.name}',
+            textAlign: TextAlign.center,
+            style: text.titleMedium,
+          ),
+          if (title != null) ...[
+            Text(
+              title.name,
+              textAlign: TextAlign.center,
+              style: text.displaySmall,
+              textScaler: headingScaler(context),
+            ),
+            Text(title.line, textAlign: TextAlign.center),
+          ],
+          for (final (i, trait) in two.traits.indexed)
+            Pop(order: i + 1, child: _trait(trait)),
+          if (_unknown(two) case final words?)
+            Panel(
+              child: Column(
                 children: [
-                  TextButton(
-                    onPressed: _add,
-                    child: const Text('Başka birini ekle'),
-                  ),
-                  TextButton(
-                    onPressed: () => _remove(person),
-                    child: Text('${person.name} silinsin'),
-                  ),
+                  Text(words, textAlign: TextAlign.center),
+                  if (two.theirs.sun == null || two.theirs.moon == null)
+                    TextButton(
+                      onPressed: () {
+                        _minutes = person.minutes;
+                        _go(_Step.time);
+                      },
+                      child: const Text('Saatini ekle'),
+                    ),
                 ],
+              ),
+            ),
+          Pop(
+            order: 3,
+            child: Panel(
+              child: Column(
+                spacing: 4,
+                children: [
+                  Text(
+                    '${countOf(context, days)} gün',
+                    style: text.headlineSmall,
+                    textScaler: headingScaler(context),
+                  ),
+                  const Text(
+                    'Bugüne kadar aynı göğün altında bu kadar gün geçirdiniz.',
+                    textAlign: TextAlign.center,
+                  ),
+                  if (!two.isRound(today))
+                    Text(
+                      '${countOf(context, round.day)}. gününüz: '
+                      '${dates.formatFullDate(round.date)}',
+                      textAlign: TextAlign.center,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (gesture != null)
+            Pop(
+              order: 4,
+              child: Panel(
+                child: Column(
+                  spacing: 4,
+                  children: [
+                    Text(
+                      'Bugün ${person.name} için',
+                      textAlign: TextAlign.center,
+                      style: text.titleLarge,
+                      textScaler: headingScaler(context),
+                    ),
+                    Text(gesture.text, textAlign: TextAlign.center),
+                    Text(
+                      'Konuyu Ay seçti: ${topics[gesture.house - 1]}.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const Text(
+            'Bu bir oyun: astroloji kimseyi ölçmez, notunuz yok.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 15),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              TextButton(
+                onPressed: _add,
+                child: const Text('Başka birini ekle'),
+              ),
+              TextButton(
+                onPressed: () => _remove(person),
+                child: Text('${person.name} silinsin'),
               ),
             ],
           ),
-          if (two.isRound(today))
-            const Positioned.fill(child: IgnorePointer(child: Confetti())),
         ],
       ),
       [
