@@ -148,6 +148,19 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Karar `docs/design.md` tablosunda: içerik internetten inebilir, kullanıcı bilgisi çıkmaz,
    yapay zekâ yalnızca hazırlıkta kullanılır.
 
+28. **Eşitleme (23 Aralık 2026):** kullanıcı, verinin kişinin kendi bulutunda durmasını onayladı.
+   `merge.dart` her günü, işi ve kişiyi ayrı birleştirir; `sync.dart` buluşmayı yönetir,
+   `cloud.dart` Drive'la konuşur. Google'dan ad ve e-posta istenmez. Simülatörde sahte bulutla
+   görüldü; **gerçek Google hesabıyla denenmedi**. Düğme, uygulama `--dart-define=GOOGLE=true`
+   ile derlenmedikçe görünmez: kimlik yokken iPhone'da uygulamayı kapatırdı.
+   Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: başka hesap seçilince iki
+   kişinin verisinin karışması (artık her kopyanın bir kimliği var, uymuyorsa durup sorar) ve
+   silinen bilgilerin geri gelmesi. Bilinen sınır: iki telefon aynı saniyelerde çalışırken
+   biri her şeyi silerse öteki kopyayı geri yazabilir; Drive bunu önleyecek kilit sunmaz.
+   Android'de hesap değiştirme ve iptal gerçek cihazda denenmeli.
+29. **Yorumsuz kod (23 Aralık 2026):** kullanıcı yayına giden kodda yorum satırı istemiyor.
+   Yeni kod böyle yazılır; eski dosyalar ayrı bir işte temizlenecek.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -164,7 +177,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 220 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 254 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -206,11 +219,10 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 1. **Yedek** Android'de denenmeli: silip yeniden kurunca geri geliyor mu?
 2. **Gökyüzü takvimi:** tutulma, gök taşı yağmuru, gezegen buluşması. Astroloji haberi
    çekilmez: telifli ve çoğu gelecek tahmini. Bunlar gerçek olaylardır ve hesaplanabilir.
-3. **Hesap ve eşitleme (kullanıcı istedi):** Apple ve Google ile giriş, yedek dosyasının
-   içeriği bulutta tek belge. Öneri Firebase, Avrupa bölgesi; proje kullanıcının hesabında
-   açılır, onayı bekleniyor. Gerekenler: iki telefonun verisini birleştiren kural, uygulama
-   içinden hesap silme (Apple şartı), yeni gizlilik metni ve mağaza etiketi, KVKK için
-   yurt dışına aktarım görüşü. Apple ile giriş ücretli geliştirici hesabı ister.
+3. **Eşitleme** (`merge.dart`, `sync.dart`): Google Drive bağlantısı yazılıyor. Karar
+   `docs/design.md` tablosunda. Google Cloud'da proje ve giriş kimlikleri gerekir;
+   girişi kullanıcı yapar. iCloud, Apple geliştirici hesabı açılınca.
+   Yanında: eski dosyalardaki yorum satırlarını sil, nedenini kaybetme.
 4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.

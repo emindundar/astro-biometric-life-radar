@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../core/sync.dart';
 import '../../ui/toy.dart';
 import '../../ui/wheel.dart';
 import '../chart/chart_tiles.dart';
@@ -10,10 +11,10 @@ import '../chart/cities.dart';
 import '../chart/city_list.dart';
 import '../chart/natal_chart.dart';
 import 'backup_panel.dart';
+import 'sync_panel.dart';
 
 enum _Step { hello, date, time, city, chart }
 
-/// First run of the app, and later the way to correct birth data.
 class BirthScreen extends ConsumerStatefulWidget {
   const BirthScreen({super.key});
 
@@ -26,8 +27,6 @@ class BirthScreen extends ConsumerStatefulWidget {
 class _BirthScreenState extends ConsumerState<BirthScreen> {
   late final BirthData? _saved = ref.read(appStateProvider).birth;
 
-  /// Null until the user turns the wheel: a default must never pass as an
-  /// answer.
   late DateTime? _date = _saved?.date;
   late int? _minutes = _saved?.minutes;
   late City? _city = _saved?.city;
@@ -47,6 +46,45 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
     } else {
       _go(_Step.values[_step.index - 1]);
     }
+  }
+
+  Future<void> _bringBack(BuildContext context) async {
+    if (ref.read(accountProvider) == null) return restoreBackup(context, ref);
+    final google = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tekrar hoş geldin!'),
+        content: const Text('Yıldızların nerede duruyor?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Dosyada'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Google Drive\'da'),
+          ),
+        ],
+      ),
+    );
+    if (google == null || !context.mounted) return;
+    if (!google) return restoreBackup(context, ref);
+    final messenger = ScaffoldMessenger.of(context);
+    final connected = await ref
+        .read(syncProvider.notifier)
+        .connect(mayMerge: () => SyncPanel.mayMerge(context));
+    if (!mounted || ref.read(appStateProvider).birth != null) return;
+    final words = switch (ref.read(syncProvider)) {
+      _ when connected =>
+        'Drive\'ında Astro kaydı yok. Baştan başlayalım, bundan sonrası orada '
+            'durur.',
+      SyncState.off => null,
+      SyncState.denied =>
+        'İzin olmadan bakamam. Yeniden dene ve kutuyu işaretle.',
+      SyncState.unreadable => 'Kaydı okuyamadım. Önce Astro\'yu güncelle.',
+      _ => 'Google\'a bağlanamadım. İstersen yeniden dene.',
+    };
+    if (words != null) messenger.showSnackBar(SnackBar(content: Text(words)));
   }
 
   Future<void> _save() async {
@@ -98,16 +136,24 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 15),
       ),
-      TextButton(
-        onPressed: () => restoreBackup(context, ref),
-        child: const Text('Yedeğim var'),
-      ),
+      if (ref.watch(syncProvider) == SyncState.working)
+        Semantics(
+          liveRegion: true,
+          child: const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('Drive\'ına bakıyorum...', textAlign: TextAlign.center),
+          ),
+        )
+      else
+        TextButton(
+          onPressed: () => _bringBack(context),
+          child: const Text('Daha önce kullandım'),
+        ),
     ],
   );
 
   (Widget, List<Widget>) _dateStep(BuildContext context) {
     final now = ref.read(clockProvider)();
-    // Minimum age: see docs/design.md.
     final date = _date;
     final tooYoung =
         date != null &&

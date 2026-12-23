@@ -29,14 +29,31 @@ class PeopleNotifier extends Notifier<List<Person>> {
   ];
 
   /// In place of [old], or at the end.
-  Future<void> save(Person person, {Person? old}) => _keep(
-    old == null
-        ? [...state, person]
-        : [for (final p in state) identical(p, old) ? person : p],
-  );
+  Future<void> save(Person person, {Person? old}) {
+    final place = old == null ? -1 : _placeOf(old);
+    return _keep(
+      place < 0 ? [...state, person] : ([...state]..[place] = person),
+    );
+  }
 
-  Future<void> remove(Person person) =>
-      _keep([...state.where((p) => !identical(p, person))]);
+  Future<void> remove(Person person) => switch (_placeOf(person)) {
+    < 0 => Future.value(),
+    final place => _keep([...state]..removeAt(place)),
+  };
+
+  int _placeOf(Person person) {
+    final same = state.indexOf(person);
+    if (same >= 0) return same;
+    final text = jsonEncode(_write(person));
+    return state.indexWhere((p) => jsonEncode(_write(p)) == text);
+  }
+
+  static Map<String, Object> _write(Person person) => {
+    'name': person.name,
+    'born': dayKey(person.born),
+    'minutes': ?person.minutes,
+    'city': ?person.city?.name,
+  };
 
   Future<void> _keep(List<Person> people) async {
     state = people;
@@ -44,15 +61,7 @@ class PeopleNotifier extends Notifier<List<Person>> {
         .read(prefsProvider)
         .setString(
           _key,
-          jsonEncode([
-            for (final person in people)
-              {
-                'name': person.name,
-                'born': dayKey(person.born),
-                'minutes': ?person.minutes,
-                'city': ?person.city?.name,
-              },
-          ]),
+          jsonEncode([for (final person in people) _write(person)]),
         );
   }
 

@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_state.dart';
+import '../../core/sync.dart';
 import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
-import 'backup_panel.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
 import 'privacy_screen.dart';
 import 'reminder_panel.dart';
+import 'sync_panel.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -19,7 +20,7 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Bütün bilgilerin silinsin mi?'),
         content: const Text(
-          'Doğum bilgin, günlük cevapların, Pilo\'nun cebindeki işler ve İkiniz\'e eklediklerin bu telefondan silinir. '
+          'Doğum bilgin, günlük cevapların, Pilo\'nun cebindeki işler ve İkiniz\'e eklediklerin bu telefondan ve eşitleme açıksa Google Drive\'ından silinir. '
           'Geri alınamaz.',
         ),
         actions: [
@@ -35,8 +36,41 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    if (!await _emptyCloud(context, ref) || !context.mounted) return;
     Navigator.popUntil(context, (route) => route.isFirst);
     await ref.read(appStateProvider.notifier).deleteEverything();
+  }
+
+  Future<bool> _emptyCloud(BuildContext context, WidgetRef ref) async {
+    final sync = ref.read(syncProvider.notifier);
+    try {
+      await sync.erase();
+      return true;
+    } on Exception catch (_) {}
+    if (!context.mounted) return false;
+    final anyway = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Drive\'daki kopya silinemedi'),
+        content: const Text(
+          'Google Drive\'daki kopyana ulaşamadım. Biraz sonra yeniden dene ya da '
+          'yalnızca bu telefondakileri sil; o zaman Drive\'daki kopya kalır.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Sonra denerim'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Yalnızca telefondan sil'),
+          ),
+        ],
+      ),
+    );
+    if (anyway != true) return false;
+    await sync.forget();
+    return true;
   }
 
   @override
@@ -73,7 +107,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               const LookPicker(),
               const SizedBox(height: 12),
-              const BackupPanel(),
+              const SyncPanel(),
               const SizedBox(height: 12),
               Panel(
                 child: Column(

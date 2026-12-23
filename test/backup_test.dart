@@ -56,7 +56,7 @@ void main() {
       expect(phone2.read(pocketProvider).single.text, 'Çamaşır');
       expect(phone2.read(peopleProvider).single.city!.name, 'Berlin');
       expect(phone2.read(placeProvider)!.name, 'İzmir');
-      expect(phone2.read(themeModeProvider), ThemeMode.dark); // of this phone
+      expect(phone2.read(themeModeProvider), ThemeMode.dark);
     },
   );
 
@@ -137,15 +137,15 @@ void main() {
 
     testWidgets('a new phone starts from the backup', (tester) async {
       await open(tester, {});
-      pick = () async => null; // closed the picker
-      await tap(tester, find.text('Yedeğim var'));
+      pick = () async => null;
+      await tap(tester, find.text('Daha önce kullandım'));
       expect(find.text('Merhaba, ben Pilo!'), findsOneWidget);
       pick = () async => utf8.encode('{}');
-      await tap(tester, find.text('Yedeğim var'));
+      await tap(tester, find.text('Daha önce kullandım'));
       expect(find.textContaining('Astro yedeği değil'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 5)); // the words go away
+      await tester.pump(const Duration(seconds: 5));
       pick = () async => file({});
-      await tap(tester, find.text('Yedeğim var'));
+      await tap(tester, find.text('Daha önce kullandım'));
       expect(find.text('Merhaba, ben Pilo!'), findsNothing);
       expect(find.byTooltip('Haritam'), findsOneWidget);
     });
@@ -155,17 +155,17 @@ void main() {
     ) async {
       final prefs = await open(tester, full);
       await tap(tester, find.byTooltip('Haritam'));
-      await tap(tester, find.text('Yedek al'));
+      await tap(tester, find.text('Dosyaya kaydet'));
       expect(saved.single.$1, 'astro-yedek-2026-12-23.json');
       await prefs.setString('place', 'Bursa');
       pick = () async => saved.single.$2;
-      await tap(tester, find.text('Yedekten geri yükle'));
+      await tap(tester, find.text('Dosyadan yükle'));
       await tap(tester, find.text('Vazgeç'));
       expect(prefs.getString('place'), 'Bursa');
-      await tap(tester, find.text('Yedekten geri yükle'));
+      await tap(tester, find.text('Dosyadan yükle'));
       await tap(tester, find.text('Yükle'));
       expect(prefs.getString('place'), 'İzmir');
-      expect(find.text('Yedek al'), findsNothing); // back at the day
+      expect(find.text('Dosyaya kaydet'), findsNothing);
     });
   });
 }

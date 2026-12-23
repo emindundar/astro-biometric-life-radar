@@ -1567,26 +1567,31 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hesap açmazsın'), findsOneWidget);
+    expect(find.textContaining('Bize hiçbir şey gelmez'), findsOneWidget);
     expect(find.text('Kime gönderilir?'), findsOneWidget);
   });
 
-  // The privacy text promises it.
-  test('the released app may not reach the internet', () {
-    final manifest = File('android/app/src/main/AndroidManifest.xml');
-    expect(manifest.readAsStringSync(), isNot(contains('.INTERNET')));
+  test('the user\'s own Google Drive is the only place Astro talks to', () {
     for (final file in Directory('lib').listSync(recursive: true)) {
-      if (file is! File) continue;
+      if (file is! File || file.path.endsWith('.DS_Store')) continue;
       final code = file.readAsStringSync();
-      for (final word in [
-        'HttpClient',
-        'package:http',
-        'Socket',
-        '.network(',
-      ]) {
+      if (!file.path.endsWith('core/cloud.dart') &&
+          !file.path.endsWith('core/google_account.dart')) {
+        expect(code, isNot(contains('package:http')), reason: file.path);
+        expect(code, isNot(contains('googleapis')), reason: file.path);
+      }
+      for (final word in ['HttpClient(', 'Socket', '.network(']) {
         expect(code, isNot(contains(word)), reason: file.path);
       }
     }
+    final cloud = File('lib/src/core/cloud.dart').readAsStringSync();
+    expect(
+      RegExp(r"Uri\.\w+\(\s*'([^']+)'").allMatches(cloud).map((m) => m[1]),
+      everyElement('www.googleapis.com'),
+    );
+    expect(RegExp(r'https?://[^\s\x27"]+').allMatches(cloud).map((m) => m[0]), [
+      'https://www.googleapis.com/auth/drive.appdata',
+    ]);
   });
 
   testWidgets('with less motion the sky stands still at once', (tester) async {

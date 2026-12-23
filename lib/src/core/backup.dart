@@ -10,8 +10,6 @@ import '../features/pocket/pocket.dart';
 import '../features/two/people.dart';
 import 'app_state.dart';
 
-/// Hands the file to the phone's share sheet; the user picks where it goes.
-/// False when the user closed the sheet.
 final saveFileProvider =
     Provider<Future<bool> Function(Uint8List bytes, String name, Rect from)>(
       (_) => (bytes, name, from) async {
@@ -28,11 +26,8 @@ final saveFileProvider =
       },
     );
 
-/// The file the user picks, or null. Larger files than any backup are not read.
 final openFileProvider = Provider<Future<Uint8List?> Function()>(
   (_) => () async {
-    // Every file is offered: phones do not agree on what a JSON file is, and
-    // [Backup.restore] checks what is inside.
     final file = await openFile();
     if (file == null) return null;
     if (await file.length() > 5 * 1024 * 1024) throw const FormatException();
@@ -40,9 +35,9 @@ final openFileProvider = Provider<Future<Uint8List?> Function()>(
   },
 );
 
-/// What a backup holds: what the user wrote and answered. How this phone looks
-/// and when it rings is chosen anew.
 const _kept = ['birth', 'days', 'jobs', 'people', 'place'];
+
+typedef Saved = Map<String, String>;
 
 final backupProvider = Provider((ref) => Backup(ref));
 
@@ -51,46 +46,58 @@ class Backup {
 
   final Ref _ref;
 
-  Uint8List write() {
+  Saved snapshot() {
     final prefs = _ref.read(prefsProvider);
-    return utf8.encode(
-      jsonEncode({
-        'app': 'astro',
-        'version': 1,
-        for (final key in _kept) key: ?prefs.getString(key),
-      }),
-    );
+    return {for (final key in _kept) key: ?prefs.getString(key)};
   }
 
-  /// Puts the backup in place of everything here. Throws a [FormatException],
-  /// and changes nothing, unless all of it can be read.
-  Future<void> restore(Uint8List bytes) async {
-    final Map<String, String?> saved;
+  Uint8List write() =>
+      utf8.encode(jsonEncode({'app': 'astro', 'version': 1, ...snapshot()}));
+
+  Future<void> restore(Uint8List bytes) async => _put(check(bytes));
+
+  Saved check(Uint8List bytes) {
+    final Saved saved;
     try {
       final file = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
       if (file['app'] != 'astro' || file['version'] != 1) {
         throw const FormatException();
       }
-      saved = {for (final key in _kept) key: file[key] as String?};
+      saved = {for (final key in _kept) key: ?file[key] as String?};
       _check(saved);
     } on Object catch (error) {
-      // Somebody else's file can go wrong in any way.
       throw FormatException('$error');
     }
-    final prefs = _ref.read(prefsProvider);
-    for (final MapEntry(:key, :value) in saved.entries) {
-      value == null
-          ? await prefs.remove(key)
-          : await prefs.setString(key, value);
+    return saved;
+  }
+
+  Future<void> put(Saved saved) {
+    try {
+      _check(saved);
+    } on Object catch (error) {
+      throw FormatException('$error');
     }
+    return _put(saved);
+  }
+
+  Future<void> _put(Saved saved) async {
+    final prefs = _ref.read(prefsProvider);
+    final written = [
+      for (final key in _kept)
+        switch (saved[key]) {
+          null => prefs.remove(key),
+          final value => prefs.setString(key, value),
+        },
+    ];
     _ref
       ..invalidate(pocketProvider)
       ..invalidate(peopleProvider)
       ..invalidate(placeProvider)
       ..invalidate(appStateProvider);
+    await Future.wait(written);
   }
 
-  void _check(Map<String, String?> saved) {
+  void _check(Saved saved) {
     final now = _ref.read(clockProvider)();
     void need(bool ok) => ok ? null : throw const FormatException();
     void needBirth(DateTime day, int? minutes) => need(

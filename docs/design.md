@@ -17,9 +17,9 @@ gülümser mi, yarın yine açar mı?"
 | Konu | Karar | Neden | Elenen yollar |
 |---|---|---|---|
 | Metin | Önceden yazılmış, incelenmiş | Hukuki risk, hız, maliyet | Her kartı yapay zekânın yazması; sohbet botu |
-| Hesap | Telefonda, `astro_ephemeris` (MIT) | Sunucu yok, veri çıkmaz, internetsiz çalışır | Sunucuda Swiss Ephemeris (AGPL ya da ücretli lisans) |
-| Kayıt | Telefonda. Sırada: isteğe bağlı "Apple / Google ile devam et" ve otomatik eşitleme | Telefon değişince her şey kendiliğinden gelsin; kimse dosya taşımaz | Kendi şifremiz (sızma riski), ilk ekranda zorunlu hesap (kullanıcı kaybettirir), yalnızca iCloud ya da Google yedeği (iPhone ile Android arasında taşımaz) |
-| İnternet | Serbest, ama tek yönlü: herkese aynı içerik iner, kullanıcı bilgisi çıkmaz | Uygulama internetsiz de çalışır | Her şeyi sunucuya bağlamak |
+| Hesaplama | Telefonda, `astro_ephemeris` (MIT) | Sunucu yok, internetsiz çalışır | Sunucuda Swiss Ephemeris (AGPL ya da ücretli lisans) |
+| Kayıt | Telefonda. İsteyenin kopyası kendi bulutunda: iki platformda Google Drive'ın gizli uygulama klasörü, iPhone'da sonra iCloud | Telefon değişince her şey gelir, veri bize hiç uğramaz, büyüdükçe fatura gelmez | Firebase ve Supabase: doğum bilgisini biz saklarız, KVKK yükü ve kullanıcı arttıkça ücret. Kendi sunucumuz: bakımı ve güvenliği bizde. Üye kaydı ve şifre: sızma riski |
+| İnternet | Herkese aynı içerik iner. Kullanıcı bilgisi yalnızca kendisi isterse kendi Google Drive'ına gider, bize gelmez | Uygulama internetsiz de çalışır | Her şeyi sunucuya bağlamak |
 | Yapay zekâ | Hazırlıkta: taslak yazar, kurallara göre denetlenir, sonra pakete girer | Kötü girdi ona ulaşamaz, yanlış söz kullanıcıya gitmez, kart başına ücret yok | Sohbet botu; kullanıcının yazdığını yapay zekâya göndermek |
 | Yaş | 16+; Apple Health bağlantısı 18+ | İçerik gençlere uygun, veri telefondan çıkmıyor. Sağlık verisinde yetişkin onayı aranır | 18+ (gereksiz daraltır), 13+ (veli onayı yükü) |
 | Platform | iPhone ve Android birlikte | Türkiye'de Android çok yaygın; kullanıcı ikisini de istedi | Önce yalnızca iPhone |
@@ -83,11 +83,15 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
   gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
   uygulamayı her gün hatırlatan odur.
-- **Yedek:** hesap yoktur. "Yedek al" her şeyi tek dosyaya yazar, kullanıcı istediği yere
-  koyar; ilk ekrandaki "Yedeğim var" geri getirir. Bozuk ya da yabancı dosya hiçbir şeyi
+- **Yedek:** hesap yoktur. "Dosyaya kaydet" her şeyi tek dosyaya yazar, kullanıcı istediği yere
+  koyar; ilk ekrandaki "Daha önce kullandım" geri getirir. Bozuk ya da yabancı dosya hiçbir şeyi
   değiştirmez. Android'de telefonun şifreli Google yedeği de kullanılır ve yeniden kurunca
   bilgiler kendiliğinden döner; şifrelenemiyorsa kopya çıkmaz.
-  Bu dosya, hesap ve eşitleme gelene kadar ve hesap istemeyenler içindir.
+  Dosya, buluta bağlanmak istemeyenler içindir.
+- **Eşitleme:** "Google ile devam et" isteğe bağlıdır ve ilk ekranda zorunlu değildir. Aynı
+  kişinin iki telefonu birbirini ezmez: her gün, iş ve kişi ayrı ayrı birleşir, sonra
+  değişen kazanır. Hepsini silmek buluttaki kopyayı da siler. Depo tek bir arayüzün
+  (`Cloud`) arkasındadır; büyürsek yalnızca o parça değişir.
 - **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
