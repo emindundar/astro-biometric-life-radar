@@ -159,7 +159,9 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    biri her şeyi silerse öteki kopyayı geri yazabilir; Drive bunu önleyecek kilit sunmaz.
    Android'de hesap değiştirme ve iptal gerçek cihazda denenmeli.
 29. **Yorumsuz kod (23 Aralık 2026):** kullanıcı yayına giden kodda yorum satırı istemiyor.
-   Yeni kod böyle yazılır; eski dosyalar ayrı bir işte temizlenecek.
+   Hepsi silindi, önemli nedenler `docs/teknik-notlar.md`'de; `comments_test.dart` geri
+   gelmesini önler. Yayınlanmayan `macos`, `linux`, `windows`, `web` ve Xcode'un kendi yazdığı
+   proje dosyaları olduğu gibi duruyor.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -177,7 +179,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 254 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 255 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -222,7 +224,6 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 3. **Eşitleme** (`merge.dart`, `sync.dart`): Google Drive bağlantısı yazılıyor. Karar
    `docs/design.md` tablosunda. Google Cloud'da proje ve giriş kimlikleri gerekir;
    girişi kullanıcı yapar. iCloud, Apple geliştirici hesabı açılınca.
-   Yanında: eski dosyalardaki yorum satırlarını sil, nedenini kaybetme.
 4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.

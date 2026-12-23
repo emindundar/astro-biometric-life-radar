@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Before Android 9 backups are not encrypted by the phone: this names a file
-     that does not exist, so nothing is copied. -->
 <full-backup-content>
     <include domain="sharedpref" path="none.xml"/>
 </full-backup-content>

@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
 
-/// The day's card, face down on an elastic band. Pull it down and let go, or
-/// tap it, and it flies off to open.
 class SlingCard extends StatefulWidget {
   const SlingCard({super.key, required this.onOpen});
 
@@ -20,7 +18,6 @@ class SlingCardState extends State<SlingCard>
   static const _enough = 44.0;
   static const _reach = 96.0;
 
-  /// How far the card is below its rest, in pixels.
   late final _pull = AnimationController.unbounded(vsync: this);
   double _finger = 0;
   bool _launched = false;
@@ -35,7 +32,6 @@ class SlingCardState extends State<SlingCard>
     if (_launched) return;
     final before = _pull.value;
     _finger = (_finger + d.delta.dy).clamp(0, 1000);
-    // The further it goes, the harder it pulls back.
     _pull.value = _reach * _finger / (_finger + _reach);
     if (before < _enough && _pull.value >= _enough) {
       HapticFeedback.selectionClick();
@@ -61,7 +57,6 @@ class SlingCardState extends State<SlingCard>
     }
   }
 
-  /// For a tap, and for the button below: pulls by itself, then flies.
   Future<void> launch() async {
     if (_launched) return;
     if (!MediaQuery.disableAnimationsOf(context)) {
@@ -97,7 +92,6 @@ class SlingCardState extends State<SlingCard>
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    // The button below does the same and is what VoiceOver finds.
     child: SizedBox(
       height: 224,
       width: 280,
@@ -144,7 +138,6 @@ class SlingCardState extends State<SlingCard>
   );
 }
 
-/// Two posts and the band between them, bent by the card's lower edge.
 class _BandPainter extends CustomPainter {
   _BandPainter(this.pull);
 
@@ -155,7 +148,6 @@ class _BandPainter extends CustomPainter {
     const top = 104.0;
     final left = Offset(20, top), right = Offset(size.width - 20, top);
     final low = 128 + pull.clamp(-20.0, 200.0);
-    // Side, face and shine, like the hoop.
     for (final (color, width, shift) in const [
       (Color(0xFF5B3FA3), 20.0, Offset(0, 4)),
       (Color(0xFF8E6BE0), 18.0, Offset.zero),
@@ -180,7 +172,6 @@ class _BandPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        // A stretched band gets thinner.
         ..strokeWidth = 9 - pull.clamp(0, 96) / 24,
     );
   }

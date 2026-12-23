@@ -9,12 +9,17 @@ import 'sky_light.dart';
 import 'sky_now.dart';
 import 'star_data.dart';
 
-/// Degrees of sky from the bottom to the top of the screen.
 const windowAngle = 62.0;
 
 const compassNames = [
-  'Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', //
-  'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı',
+  'Kuzey',
+  'Kuzeydoğu',
+  'Doğu',
+  'Güneydoğu',
+  'Güney',
+  'Güneybatı',
+  'Batı',
+  'Kuzeybatı',
 ];
 
 const _planetLooks = {
@@ -25,7 +30,6 @@ const _planetLooks = {
   'saturn': ('Satürn', Color(0xFFF2D68B), 5.5),
 };
 
-/// The bright stars whose colour the eye can tell.
 const _starColors = {
   'Betelgeuse': Color(0xFFFFB98A),
   'Aldebaran': Color(0xFFFFC08F),
@@ -39,7 +43,6 @@ const _starColors = {
   'Spica': Color(0xFFC9D9FF),
 };
 
-/// Only what really stands there: no star is made up to fill the sky.
 class WindowPainter extends CustomPainter {
   WindowPainter(
     this.sky,
@@ -62,7 +65,6 @@ class WindowPainter extends CustomPainter {
     final middle = Offset(size.width / 2, size.height * 0.4);
     canvas.clipRect(Offset.zero & size);
 
-    /// On the screen, or null behind the back.
     Offset? spot(double azimuth, double altitude) {
       final seen = now.see(azimuth, altitude);
       if (seen.z > -0.1) return null;
@@ -131,7 +133,6 @@ class WindowPainter extends CustomPainter {
       if (sight.body != null) continue;
       var at = place(sight.place);
       if (!shows(at)) continue;
-      // Below the whole figure, not across its lines.
       for (final star in {...?figures[sight.name]?.expand((l) => l)}) {
         final other = place(sky.starPlaces[star]!);
         if (other != null && other.dy > at!.dy) at = Offset(at.dx, other.dy);
@@ -160,12 +161,11 @@ class WindowPainter extends CustomPainter {
         ..translate(-40, -40);
       MoonPainter(
         lit: sky.now.moonLit,
-        litOnRight: true, // turned to where the sun really is
+        litOnRight: true,
       ).paint(canvas, const Size.square(80));
       canvas.restore();
       _label(canvas, 'Ay', moon + const Offset(0, 52));
     }
-    // Over all that has set: nobody can find it there.
     _ground(canvas, size, now, middle, focus);
     for (final (i, name) in compassNames.indexed) {
       final at = spot(i * 45, 0);
@@ -174,17 +174,14 @@ class WindowPainter extends CustomPainter {
     _guide(canvas, size, now, middle, place);
   }
 
-  /// The way from the moon to the sun on the screen, 0 to the right.
   double _towardsSun(Hold now) {
     final (moon, sun) = (sky.bodies['moon']!, sky.sun);
     final m = now.see(moon.azimuth, moon.altitude);
     final s = now.see(sun.azimuth, sun.altitude);
-    // A small step from the moon towards the sun, as the window shows it.
     final (x, y, z) = (m.x + s.x / 100, m.y + s.y / 100, m.z + s.z / 100);
     return atan2(-(y / -z - m.y / -m.z), x / -z - m.x / -m.z);
   }
 
-  /// The horizon keeps a little light, so up and down are felt at once.
   void _glow(Canvas canvas, Size size, Hold now, Offset middle, double focus) {
     final up = now.up;
     final flat = sqrt(up.x * up.x + up.y * up.y);
@@ -208,7 +205,6 @@ class WindowPainter extends CustomPainter {
       ..restore();
   }
 
-  /// Everything below the horizon, however the phone is tilted.
   void _ground(
     Canvas canvas,
     Size size,
@@ -222,8 +218,6 @@ class WindowPainter extends CustomPainter {
       if (up.z > 0) canvas.drawColor(const Color(0xFF232B3D), BlendMode.src);
       return;
     }
-    // Ahead of the phone a ray (x, y, -focus) meets the horizon where it is at
-    // right angles to the way up.
     final distance = up.z * focus / flat;
     final far = size.longestSide * 3;
     canvas
@@ -244,7 +238,6 @@ class WindowPainter extends CustomPainter {
       ..restore();
   }
 
-  /// A ring where to aim, and an arrow on it towards what is looked for.
   void _guide(
     Canvas canvas,
     Size size,

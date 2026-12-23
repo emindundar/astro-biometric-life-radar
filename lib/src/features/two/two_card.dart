@@ -6,9 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../sky/share_card.dart';
 import 'two.dart';
 
-/// Two people as a tall picture for stories: the name the user wrote and what
-/// the pair is called. No birthday, no sign and no count of days, which would
-/// tell the birthday.
 Future<Uint8List> drawTwoCard(Two two) => drawStory((canvas) async {
   final duo = await loadArt('duo');
   writeLine(canvas, 'Ben ve ${two.person.name}', top: 250, size: 64, fit: true);

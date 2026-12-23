@@ -10,11 +10,9 @@ class City {
   final double latitude;
   final double longitude;
 
-  /// IANA time zone name.
   final String zone;
 }
 
-/// The 81 provinces of Türkiye, then cities abroad with many Turkish births.
 const cities = [
   City('Adana', 37.00, 35.32),
   City('Adıyaman', 37.76, 38.28),

@@ -1,12 +1,11 @@
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
     namespace = "app.pilo.ay"
-    compileSdk = 37 // flutter_local_notifications needs it
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -17,19 +16,12 @@ android {
 
     defaultConfig {
         applicationId = "app.pilo.ay"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
-    // A phone only accepts an update signed with the same key as before.
     val keystore = System.getenv("ANDROID_KEYSTORE_FILE")
     if (keystore != null) {
         signingConfigs.create("release") {
@@ -42,7 +34,6 @@ android {
 
     buildTypes {
         release {
-            // Without the key, `flutter run --release` still works.
             signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
         }
     }

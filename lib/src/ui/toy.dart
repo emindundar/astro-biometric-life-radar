@@ -8,20 +8,17 @@ import 'mood.dart';
 
 export 'mood.dart';
 
-/// Headings start big, so they grow less: a long word must fit on one line.
 TextScaler headingScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
 
 String houseArt(int house) => 'h${house.toString().padLeft(2, '0')}';
 
-/// A rendered 3D loop. Stands still when the phone asks for less motion.
 class Art extends StatelessWidget {
   const Art(this.name, {super.key, required this.size, this.tint});
 
   final String name;
   final double size;
 
-  /// Multiplied with the picture, to dim it.
   final Color? tint;
 
   @override
@@ -36,7 +33,6 @@ class Art extends StatelessWidget {
   );
 }
 
-/// The mascot. Touch it and it cheers for a moment.
 class Pilo extends StatefulWidget {
   const Pilo(this.pose, {super.key, required this.size});
 
@@ -71,9 +67,8 @@ class _PiloState extends State<Pilo> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    excludeFromSemantics: true, // play, nothing to miss
+    excludeFromSemantics: true,
     onTap: _cheer,
-    // A moon gives light: at night it glows.
     child: DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
@@ -93,7 +88,6 @@ class _PiloState extends State<Pilo> {
   );
 }
 
-/// Grows into place. [order] staggers neighbours.
 class Pop extends StatelessWidget {
   const Pop({super.key, this.order = 0, required this.child});
 
@@ -117,7 +111,6 @@ class Pop extends StatelessWidget {
   }
 }
 
-/// A short wobble when it first appears. Give it a new key to wobble again.
 class Bounce extends StatelessWidget {
   const Bounce({super.key, required this.child});
 
@@ -139,7 +132,6 @@ class Bounce extends StatelessWidget {
   );
 }
 
-/// A thick button that sinks when pressed.
 class PushButton extends StatefulWidget {
   const PushButton({
     super.key,
@@ -157,7 +149,6 @@ class PushButton extends StatefulWidget {
 
   final VoidCallback? onPressed;
 
-  /// A second choice, or one of several equal ones: not coral.
   final bool second;
   final Widget child;
 
@@ -228,7 +219,6 @@ class _PushButtonState extends State<PushButton> {
   }
 }
 
-/// Rounded, holds text on a coloured screen.
 class Panel extends StatelessWidget {
   const Panel({super.key, required this.child});
 
@@ -242,8 +232,6 @@ class Panel extends StatelessWidget {
   );
 }
 
-/// Pilo on the left, what it says on the right. Large text gets the full width
-/// below Pilo, or long words would be cut in two.
 class PiloSays extends StatelessWidget {
   const PiloSays(this.title, {super.key, this.detail, this.pose = 'mid'});
 
@@ -259,7 +247,6 @@ class PiloSays extends StatelessWidget {
       direction: large ? Axis.vertical : Axis.horizontal,
       mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
       children: [
-        // On a 320 wide phone the words need the room more.
         Pilo(pose, size: MediaQuery.sizeOf(context).width < 350 ? 84 : 116),
         Flexible(
           flex: large ? 0 : 1,
@@ -309,7 +296,6 @@ class PiloSays extends StatelessWidget {
   }
 }
 
-/// The iPhone's swipe from the left edge, for going back one step.
 class BackSwipe extends StatefulWidget {
   const BackSwipe(this.onBack, {super.key});
 
@@ -325,7 +311,7 @@ class _BackSwipeState extends State<BackSwipe> {
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.translucent,
-    excludeFromSemantics: true, // the back arrow is there for VoiceOver
+    excludeFromSemantics: true,
     onHorizontalDragStart: (_) => _way = 0,
     onHorizontalDragUpdate: (d) => _way += d.primaryDelta!,
     onHorizontalDragEnd: (d) {
@@ -334,7 +320,6 @@ class _BackSwipeState extends State<BackSwipe> {
   );
 }
 
-/// One screen, one job: progress on top, the answer at the thumb.
 class StepScreen extends StatelessWidget {
   const StepScreen({
     super.key,
@@ -350,20 +335,16 @@ class StepScreen extends StatelessWidget {
     this.actions = const [],
   });
 
-  /// Changing it slides the new content in.
   final Object step;
 
-  /// Colours the screen; null while nothing is chosen.
   final Energy? energy;
   final double? progress;
   final VoidCallback? onBack;
   final String? title;
   final Widget? trailing;
 
-  /// False when [body] brings its own scrolling.
   final bool scrolls;
 
-  /// Clouds and a star, for scenes with nothing they could cover.
   final bool decor;
   final Widget body;
   final List<Widget> actions;
@@ -387,12 +368,10 @@ class StepScreen extends StatelessWidget {
         child: Theme(
           data: theme.copyWith(extensions: [mood]),
           child: Scaffold(
-            // The keyboard has round corners: the scene must show behind them.
             resizeToAvoidBottomInset: false,
             body: AnimatedContainer(
               duration: Duration(milliseconds: still ? 0 : 450),
               curve: Curves.easeOutCubic,
-              // Deeper overhead, lighter where it meets the hill.
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -411,7 +390,6 @@ class StepScreen extends StatelessWidget {
                       child: CustomPaint(painter: DustPainter(mood.dust)),
                     ),
                   ),
-                  // The hill everyone stands on.
                   Positioned(
                     top: media.size.height * 0.52,
                     left: -media.size.width * 0.35,
@@ -474,7 +452,6 @@ class StepScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  // A step is not a page, so the iPhone's own swipe is off.
                   if (onBack != null && theme.platform == TargetPlatform.iOS)
                     Positioned(
                       left: 0,
@@ -533,7 +510,6 @@ class StepScreen extends StatelessWidget {
     ),
   );
 
-  /// [bottom] is the home indicator: lists run under it, buttons do not.
   Widget _content(double bottom) => Column(
     children: [
       Expanded(

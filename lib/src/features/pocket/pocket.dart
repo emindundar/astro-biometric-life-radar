@@ -5,22 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_state.dart';
 import '../daily/daily_card.dart';
 
-/// Something the user wants to get done, in their own words. The app never
-/// reads or judges the words; it only gives them back.
 class Job {
   const Job(this.text, this.needs, {this.done});
 
   final String text;
 
-  /// The least energy a day must have for it.
   final Energy needs;
 
-  /// The [dayKey] it was finished on.
   final String? done;
 }
 
-/// The open jobs a day with this [energy] can carry: the heaviest first, then
-/// the one that has waited longest.
 List<Job> jobsFor(List<Job> jobs, Energy energy) => [
   for (final needs in Energy.values.reversed)
     if (needs.index <= energy.index)
@@ -31,8 +25,6 @@ final pocketProvider = NotifierProvider<PocketNotifier, List<Job>>(
   PocketNotifier.new,
 );
 
-/// Kept on the phone only. Open jobs stand oldest first, finished ones in the
-/// order they were finished.
 class PocketNotifier extends Notifier<List<Job>> {
   static const _key = 'jobs';
 
@@ -49,7 +41,6 @@ class PocketNotifier extends Notifier<List<Job>> {
         ),
   ];
 
-  /// With [did], a job that was already done that day.
   Future<void> add(String text, Energy needs, {DateTime? did}) => _keep([
     ...state,
     Job(text, needs, done: did == null ? null : dayKey(did)),
@@ -60,7 +51,6 @@ class PocketNotifier extends Notifier<List<Job>> {
     (rest) => [...rest, Job(job.text, job.needs, done: dayKey(day))],
   );
 
-  /// It came out today, so it stays the next one to come out.
   Future<void> reopen(Job job) =>
       _change(job, (rest) => [Job(job.text, job.needs), ...rest]);
 

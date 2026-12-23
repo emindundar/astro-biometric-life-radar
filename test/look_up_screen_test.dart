@@ -19,8 +19,6 @@ import 'package:timezone/timezone.dart' as tz;
 
 final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
 
-/// What a phone feels when its back points there; the magnet pulls north and
-/// into the ground.
 List<double> feel(
   double azimuth,
   double altitude, {
@@ -28,7 +26,6 @@ List<double> feel(
   double trust = 2,
 }) {
   final hold = Hold.towards(azimuth, altitude);
-  // The compass is off by the error of the city, so turn the magnet with it.
   final north = Overhead(DateTime.utc(2026, 12, 23, 18), istanbul).compassError;
   final flat = hold.see(north, 0);
   Vec m = (
@@ -98,7 +95,7 @@ void main() {
 
   Future<void> point(WidgetTester tester, List<double> felt) async {
     for (var i = 0; i < 60; i++) {
-      compass.add(felt); // hands tremble, so the window follows slowly
+      compass.add(felt);
     }
     await tester.pump(const Duration(milliseconds: 100));
   }
@@ -118,7 +115,7 @@ void main() {
     await point(tester, feel(at.azimuth, at.altitude));
     expect(words('İşte ${first.name}!'), findsOneWidget);
     expect(find.text(first.fact), findsOneWidget);
-    await point(tester, feel(at.azimuth + 9, at.altitude)); // a shaky hand
+    await point(tester, feel(at.azimuth + 9, at.altitude));
     expect(words('İşte ${first.name}!'), findsOneWidget);
     await point(tester, feel(at.azimuth + 180, 10));
     expect(words('Arkanda'), findsOneWidget);
@@ -224,7 +221,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    where = () async => (latitude: 40.98, longitude: 29.12); // Kadıköy
+    where = () async => (latitude: 40.98, longitude: 29.12);
     await open(tester);
     await tester.tap(find.text('Konumumdan bul'));
     await tester.pump(const Duration(milliseconds: 500));
@@ -291,7 +288,6 @@ void main() {
     addTearDown(tester.view.reset);
     await open(tester, textScale: 2);
     expect(tester.takeException(), isNull);
-    // The first city is in reach by scrolling.
     await tester.scrollUntilVisible(
       find.text('Ankara'),
       100,
@@ -329,7 +325,6 @@ void main() {
       return bytes.getUint32((80 * 100 + 50) * 4);
     }
 
-    // The middle of the window is on the sun, and shows only ground.
     expect(await colorAt(sky.sun.azimuth, sky.sun.altitude), 0x232B3DFF);
   });
 }

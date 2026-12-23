@@ -30,7 +30,6 @@ import WidgetKit
   private let compass = Compass()
   private let place = Where()
 
-  /// The card of today, or nil. The widget reads it from the shared group.
   private func showOnWidget(_ call: FlutterMethodCall, result: FlutterResult) {
     guard call.method == "show" else { return result(FlutterMethodNotImplemented) }
     guard
@@ -46,15 +45,12 @@ import WidgetKit
   }
 }
 
-/// How the phone is held: the way up and the magnet, both seen from the phone.
-/// Needs no permission.
 private class Compass: NSObject, FlutterStreamHandler {
   private let motion = CMMotionManager()
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
     -> FlutterError?
   {
-    // This frame of reference makes the phone calibrate the magnet.
     let frame = CMAttitudeReferenceFrame.xMagneticNorthZVertical
     guard motion.isDeviceMotionAvailable,
       CMMotionManager.availableAttitudeReferenceFrames().contains(frame)
@@ -67,7 +63,6 @@ private class Compass: NSObject, FlutterStreamHandler {
         return
       }
       let (down, field) = (data.gravity, data.magneticField.field)
-      // 0: not to be trusted, 1: poor, 2: good.
       let trust: Double
       switch data.magneticField.accuracy {
       case .uncalibrated: trust = 0
@@ -76,7 +71,6 @@ private class Compass: NSObject, FlutterStreamHandler {
       }
       events([-down.x, -down.y, -down.z, field.x, field.y, field.z, trust])
     }
-    // Nobody touches the screen while holding it up.
     UIApplication.shared.isIdleTimerDisabled = true
     return nil
   }
@@ -88,7 +82,6 @@ private class Compass: NSObject, FlutterStreamHandler {
   }
 }
 
-/// Where the phone is, roughly and once. Nothing is kept here.
 private class Where: NSObject, CLLocationManagerDelegate {
   private let places = CLLocationManager()
   private var waiting: FlutterResult?
@@ -121,7 +114,6 @@ private class Where: NSObject, CLLocationManagerDelegate {
   }
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-    // Also called once at the start, before anything was asked.
     if manager.authorizationStatus != .notDetermined { look() }
   }
 

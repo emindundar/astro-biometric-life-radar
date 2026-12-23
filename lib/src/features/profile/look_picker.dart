@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 
-/// Three small windows: the phone's choice, day, night.
 class LookPicker extends ConsumerWidget {
   const LookPicker({super.key});
 
@@ -66,7 +65,6 @@ class LookPicker extends ConsumerWidget {
                                 ],
                               ),
                             ),
-                            // Three words side by side have no room to grow.
                             MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.2,
                               child: FittedBox(

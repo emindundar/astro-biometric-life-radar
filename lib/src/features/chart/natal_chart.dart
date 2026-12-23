@@ -5,8 +5,18 @@ import 'package:timezone/timezone.dart' as tz;
 import 'cities.dart';
 
 const signs = [
-  'Koç', 'Boğa', 'İkizler', 'Yengeç', 'Aslan', 'Başak', //
-  'Terazi', 'Akrep', 'Yay', 'Oğlak', 'Kova', 'Balık',
+  'Koç',
+  'Boğa',
+  'İkizler',
+  'Yengeç',
+  'Aslan',
+  'Başak',
+  'Terazi',
+  'Akrep',
+  'Yay',
+  'Oğlak',
+  'Kova',
+  'Balık',
 ];
 
 String signOf(double longitude) => signs[longitude ~/ 30 % 12];
@@ -17,7 +27,6 @@ double sunLongitude(DateTime utc) =>
 double moonLongitude(DateTime utc) =>
     eph.position(eph.Body.moon, eph.julianDayUt(utc)).longitude;
 
-/// The 12 Placidus cusps, index 0 = house 1.
 List<double> houseCusps(DateTime utc, num latitude, num longitude) => eph
     .houses(
       eph.julianDayUt(utc),
@@ -30,15 +39,11 @@ List<double> houseCusps(DateTime utc, num latitude, num longitude) => eph
 class BirthData {
   const BirthData({required this.date, required this.city, this.minutes});
 
-  /// Calendar date of birth; the time part is ignored.
   final DateTime date;
 
-  /// Local clock time as minutes after midnight, null when unknown.
   final int? minutes;
   final City city;
 
-  /// Birth moment in UTC, using the clock rules in force there at the time.
-  /// Noon stands in for an unknown time.
   DateTime get utc {
     if (tz.timeZoneDatabase.locations.isEmpty) tzdata.initializeTimeZones();
     final m = minutes ?? 12 * 60;
@@ -87,11 +92,8 @@ class NatalChart {
   String get sunSign => signOf(_sun);
   String get moonSign => signOf(_moon);
 
-  /// Null when the birth time is unknown.
   String? get risingSign => _cusps == null ? null : signOf(_cusps[0]);
 
-  /// House (1-12) that [longitude] falls in. Without a birth time, whole signs
-  /// counted from the sun sign are used, as newspaper horoscopes do.
   int houseOf(double longitude) {
     final cusps = _cusps;
     if (cusps == null) return (longitude ~/ 30 - _sun ~/ 30) % 12 + 1;

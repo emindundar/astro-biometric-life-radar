@@ -7,7 +7,6 @@ import 'look_up.dart';
 import 'look_up_screen.dart';
 import 'sky_now.dart';
 
-/// Names what stands overhead now and opens the window to it.
 class LookUpPanel extends ConsumerWidget {
   const LookUpPanel({super.key, required this.now});
 

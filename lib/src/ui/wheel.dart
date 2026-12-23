@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'toy.dart';
 
-/// A turning wheel under what Pilo asks.
 class WheelStep extends StatelessWidget {
   const WheelStep({super.key, required this.says, required this.picker});
 

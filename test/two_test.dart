@@ -14,7 +14,6 @@ final me = BirthData(
 
 void main() {
   test('a birth without a time names two signs where the sky changed', () {
-    // The sun entered Aries on 21 March 1995 at 04:14 in Türkiye.
     final day = Signs.of(Person('A', DateTime(1995, 3, 21)));
     expect(day.suns, {'Balık', 'Koç'});
     expect(day.sun, isNull);
@@ -83,7 +82,7 @@ void main() {
     final next = two.nextRound(DateTime(2026, 12, 23));
     expect(next.day, 12000);
     expect(two.daysTogether(next.date), next.day);
-    expect(two.nextRound(next.date), next); // on the day itself, still today
+    expect(two.nextRound(next.date), next);
   });
 
   test('three days in one house, three different gestures', () {
@@ -110,7 +109,6 @@ void main() {
 
   test('a birth abroad is read by the clocks there', () {
     final city = cities.firstWhere((c) => c.zone == 'America/New_York');
-    // 04:14 in Türkiye was the evening before in New York.
     Signs on(int day) =>
         Signs.of(Person('A', DateTime(1995, 3, day), city: city));
     expect(on(20).sun, isNull);

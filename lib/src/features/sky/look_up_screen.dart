@@ -12,8 +12,6 @@ import 'look_up.dart';
 import 'sky_now.dart';
 import 'window_painter.dart';
 
-/// The phone as a window to the real sky: held up, it shows what stands there,
-/// also through clouds and roofs. Without a compass a finger turns it.
 class LookUpScreen extends ConsumerStatefulWidget {
   const LookUpScreen({super.key});
 
@@ -22,23 +20,18 @@ class LookUpScreen extends ConsumerStatefulWidget {
 }
 
 class _LookUpScreenState extends ConsumerState<LookUpScreen> {
-  /// Close enough to call it found, and far enough to have lost it.
   static const _near = 6.0, _far = 14.0;
 
   final _hold = ValueNotifier(Hold.towards(180, 25));
   StreamSubscription<List<double>>? _compass;
   Timer? _clock;
 
-  /// The last seconds of the compass, smoothed: hands tremble.
   Vec? _up, _magnet;
 
-  /// Whether the compass turns the window, and not the finger.
   bool _feels = false;
 
-  /// How far the compass is to be trusted, see [compassProvider].
   int _trust = 2;
 
-  /// Whether the words speak of left and right, or of up and down.
   bool _sideways = true;
   bool _choosing = false;
   Overhead? _sky;
@@ -54,7 +47,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     _look();
 
     _clock = Timer.periodic(const Duration(seconds: 30), (_) => _look());
-    // Without a compass the stream only reports that, and the finger stays.
     _compass = ref
         .read(compassProvider)
         .listen(_feel, onError: (Object _) => setState(() => _feels = false));
@@ -68,7 +60,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     super.dispose();
   }
 
-  /// Reads the sky again; it moves.
   void _look() {
     final city = ref.read(placeProvider);
     final now = ref.read(clockProvider)();
@@ -85,7 +76,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
         _found = false;
       }
     });
-    // Until a compass speaks: near what is looked for, but not on it.
     if (_sight case final sight? when opens && !_feels) {
       _hold.value = Hold.towards(sight.place.azimuth + 40, 25);
     }
@@ -95,7 +85,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   void _feel(List<double> felt) {
     final [ux, uy, uz, mx, my, mz, trust] = felt;
     if (mx == 0 && my == 0 && mz == 0) {
-      _magnet = null; // no reading yet
+      _magnet = null;
       if (_feels) setState(() => _feels = false);
       return;
     }
@@ -111,7 +101,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     if (sky == null) return;
     final hold = Hold.felt(_up!, magnet, sky.compassError);
     if (hold == null) return;
-    // The earth pulls with 25 to 65 microtesla. More or less is something near.
     final pull = sqrt(
       magnet.x * magnet.x + magnet.y * magnet.y + magnet.z * magnet.z,
     );
@@ -142,8 +131,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   Sight? get _sight =>
       _sky?.visible.where((s) => s.name == _target).firstOrNull;
 
-  /// Compares where the phone points with what is looked for. Redraws the words
-  /// only when they change.
   void _judge() {
     final sky = _sky;
     if (sky == null) return;
@@ -153,14 +140,12 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     var where = '';
     if (_sight case final sight?) {
       final off = hold.offFrom(sight.place);
-      // A compass that may be wrong must not say "here it is".
       final sure = !_feels || _trust > 0 && !_disturbed;
       found = sure && off < (_found ? _far : _near);
       if (!found) {
         final seen = hold.see(sight.place.azimuth, sight.place.altitude);
         final turn =
             180 - ((sight.place.azimuth - hold.azimuth) % 360 - 180).abs();
-        // One way must clearly win before the words change: hands tremble.
         final (x, y) = (seen.x.abs(), seen.y.abs());
         _sideways = _sideways ? x * 1.4 > y : x > y * 1.4;
         where = hold.altitude < -20
@@ -233,7 +218,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     final theme = Theme.of(context);
     final dark = Mood.dark.on(null);
     final size = MediaQuery.sizeOf(context);
-    // It is always night up here, whatever the look of the app.
     return Theme(
       data: theme.copyWith(
         brightness: Brightness.dark,
@@ -252,9 +236,8 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
             children: [
               Positioned.fill(
                 child: GestureDetector(
-                  excludeFromSemantics: true, // the words below say it all
+                  excludeFromSemantics: true,
                   onPanUpdate: _drag,
-                  // The words and Pilo need not be drawn again with the sky.
                   child: RepaintBoundary(
                     child: CustomPaint(
                       painter: WindowPainter(
@@ -385,7 +368,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
-                    // A row of names has no height to grow.
                     child: MediaQuery.withClampedTextScaling(
                       maxScaleFactor: 1.5,
                       child: Text(
@@ -405,7 +387,6 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     ),
   );
 
-  /// For those who listen instead of look.
   String _spoken(Place at) =>
       '${compassNames[(at.azimuth / 45).round() % 8].toLowerCase()}, '
       'ufuktan ${at.altitude.round()} derece yukarıda';

@@ -14,7 +14,7 @@ FRAMES = 32
 CREAM, INK = 'FFF6E3', '3B2F5C'
 CORAL, TEAL, SUN, SKY = 'FF5A4E', '19C2B0', 'FFC53D', '4DA8F5'
 PLUM, LEAF, WOOD = '9B6BE8', '4CC27A', 'E0935A'
-FLAT = (math.pi / 2, 0, 0)  # a disc or ring that faces the camera
+FLAT = (math.pi / 2, 0, 0)
 
 
 def star(outer, inner, points=5):
@@ -49,7 +49,7 @@ def heart(k):
 
 
 def crescent(r):
-    d, q = 0.42 * r, 0.74 * r  # centre and radius of the bite
+    d, q = 0.42 * r, 0.74 * r
     x = (r * r - q * q + d * d) / (2 * d)
     a = math.degrees(math.acos(x / r))
     b = math.degrees(math.atan2(math.sqrt(r * r - x * x), x - d))
@@ -58,7 +58,7 @@ def crescent(r):
     return soften(outer + inner[1:-1], passes=30)
 
 
-def h01(o):  # self: a hand mirror
+def h01(o):
     ring(clay(CORAL), (0, 0, 0.45), 0.78, 0.14, o, FLAT)
     rod(clay('CDEBFF', rough=0.08, coat=1), (0, 0, 0.45), 0.76, 0.1, o, FLAT)
     rod(clay(CORAL), (0, 0, -0.85), 0.14, 0.9, o)
@@ -66,7 +66,7 @@ def h01(o):  # self: a hand mirror
     tube(clay('FFFFFF', glow=0.6), arc(0, 0.45, 0.5, 110, 160, y=-0.08), 0.045, o)
 
 
-def h02(o):  # worth: a gem
+def h02(o):
     gem = clay(PLUM, rough=0.12, coat=1)
     rod(gem, (0, 0, -0.42), 0.1, 1.25, o, top=1.1, bevel=0.03, sides=8)
     rod(gem, (0, 0, 0.44), 1.1, 0.45, o, top=0.66, bevel=0.03, sides=8)
@@ -74,13 +74,13 @@ def h02(o):  # worth: a gem
         plate(clay(SUN), star(r, r * 0.42, points=4), 0.06, o, (x, -0.2, z), bevel=0.03)
 
 
-def h03(o):  # talk: a letter
+def h03(o):
     box(clay(CREAM), (0, 0, 0), (2.1, 0.3, 1.45), o, bevel=0.12)
     tube(clay(SKY), [(-0.95, -0.17, 0.62), (0, -0.2, -0.12), (0.95, -0.17, 0.62)], 0.05, o)
     plate(clay(CORAL), heart(0.3), 0.08, o, (0, -0.24, -0.08), bevel=0.04)
 
 
-def h04(o):  # home
+def h04(o):
     box(clay(CREAM), (0, 0, -0.45), (1.6, 1.3, 1.25), o, bevel=0.1)
     plate(clay(CORAL), [(-1.12, 0), (1.12, 0), (0, 0.95)], 1.4, o, (0, 0, 0.18), bevel=0.1).data.splines[0].use_smooth = False
     box(clay(CORAL), (0.55, 0.1, 0.85), (0.28, 0.28, 0.6), o, bevel=0.05)
@@ -89,7 +89,7 @@ def h04(o):  # home
     box(clay(SKY, glow=0.2), (0.4, -0.66, -0.4), (0.42, 0.1, 0.42), o, bevel=0.05)
 
 
-def h05(o):  # joy: a pinwheel, the blades spin
+def h05(o):
     rod(clay(CREAM), (0, 0.15, -0.65), 0.07, 1.7, o)
     fan = empty((0, 0, 0.35), o)
     for i, colour in enumerate((CORAL, SUN, TEAL, PLUM)):
@@ -101,7 +101,7 @@ def h05(o):  # joy: a pinwheel, the blades spin
     return fan
 
 
-def h06(o):  # routine: a checklist
+def h06(o):
     box(clay(WOOD), (0, 0.05, 0), (1.6, 0.18, 2.1), o, bevel=0.1)
     box(clay(CREAM), (0, -0.08, -0.08), (1.32, 0.1, 1.7), o, bevel=0.04)
     box(clay(INK), (0, -0.12, 0.98), (0.7, 0.2, 0.26), o, bevel=0.08)
@@ -114,12 +114,12 @@ def h06(o):  # routine: a checklist
         box(clay('D9CFE8'), (0.2, -0.14, z), (0.68, 0.06, 0.13), o, bevel=0.05)
 
 
-def h07(o):  # pairs: two hearts
+def h07(o):
     plate(clay(CORAL), heart(0.82), 0.3, o, (-0.32, 0.12, 0.18), (0, 0.2, 0), bevel=0.12)
     plate(clay('FFB3C7'), heart(0.58), 0.28, o, (0.62, -0.32, -0.45), (0, -0.25, 0), bevel=0.12)
 
 
-def h08(o):  # depth: a key
+def h08(o):
     gold = clay(SUN, rough=0.28)
     k = empty(parent=o)
     k.rotation_euler = (0, 0.6, 0)
@@ -130,7 +130,7 @@ def h08(o):  # depth: a key
     box(gold, (0.2, 0, -0.6), (0.33, 0.2, 0.2), k, bevel=0.06)
 
 
-def h09(o):  # horizon: a hot-air balloon
+def h09(o):
     for i in range(8):
         a = i * math.pi / 4
         s = ball(clay(CORAL if i % 2 else CREAM), (0.16 * math.cos(a), 0.16 * math.sin(a), 0.42),
@@ -141,14 +141,14 @@ def h09(o):  # horizon: a hot-air balloon
     box(clay(WOOD), (0, 0, -1.1), (0.62, 0.55, 0.42), o, bevel=0.1)
 
 
-def h10(o):  # goals: a flag on a peak
+def h10(o):
     rod(clay(PLUM), (0, 0, -0.55), 1.1, 1.5, o, top=0.12, bevel=0.1, sides=7)
     rod(clay(CREAM), (0, 0, -0.02), 0.42, 0.55, o, top=0.10, bevel=0.06, sides=7)
     rod(clay(INK), (0, 0, 0.7), 0.045, 1.1, o)
     plate(clay(CORAL), [(0, 0.28), (0.85, 0), (0, -0.28)], 0.1, o, (0.04, 0, 0.93), bevel=0.05)
 
 
-def h11(o):  # friends: three little moons
+def h11(o):
     for x, y, z, r, colour in [(-0.68, 0.1, -0.3, 0.6, TEAL), (0.68, 0.1, -0.3, 0.6, CORAL),
                                (0, -0.3, 0.38, 0.66, SUN)]:
         g = empty((x, y, z), o)
@@ -160,7 +160,7 @@ def h11(o):  # friends: three little moons
                          arc(0, r * 0.02, r * 0.14, 205, 335)], r * 0.035, g)
 
 
-def h12(o):  # rest: a moon on a cloud
+def h12(o):
     plate(clay(SUN), crescent(0.72), 0.3, o, (0.1, 0.15, 0.42), (0, 0.35, 0), bevel=0.12)
     for x, z, r in [(-0.75, -0.62, 0.42), (-0.2, -0.45, 0.56), (0.45, -0.55, 0.48), (0.9, -0.72, 0.32)]:
         ball(clay('F4F7FF'), (x, -0.2, z), r, o)
@@ -189,7 +189,7 @@ def rising(o):
                         (0.42, 0), (0, 0.45)], 0.12, o, (0, -0.1, 0.92), bevel=0.05)
 
 
-def cloud(o):  # drifts behind every screen
+def cloud(o):
     for x, z, r in [(-0.85, -0.15, 0.45), (-0.25, 0.15, 0.62), (0.45, 0.05, 0.52), (0.98, -0.2, 0.36)]:
         ball(clay('F4F7FF'), (x, 0, z), r, o)
 
@@ -212,7 +212,7 @@ if __name__ == '__main__':
             t = i / FRAMES
             root.rotation_euler = (0, 0, math.radians(24) * math.sin(2 * math.pi * t))
             root.location.z = 0.07 * math.sin(4 * math.pi * t)
-            if spinner:  # symmetric, so a quarter or fifth of a turn loops
+            if spinner:
                 step = math.pi / 2 if key == 'h05' else math.pi / 5
                 spinner.rotation_euler = (0, step * 2 * t, 0)
             render(f'{out}/{key}_{i:03}.png')

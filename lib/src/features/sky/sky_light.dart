@@ -5,9 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/toy.dart';
 import 'sky_now.dart';
 
-/// The sun or the moon where it stands now, on an arc over Pilo: east on the
-/// left, highest in the middle, west on the right. At night without a moon
-/// there is nothing.
 class SkyLight extends StatelessWidget {
   const SkyLight(this.sky, {super.key});
 
@@ -17,7 +14,6 @@ class SkyLight extends StatelessWidget {
   Widget build(BuildContext context) {
     final at = sky.place(sky.isDay ? 'sun' : 'moon');
     if (at == null || at.altitude < 0) return const SizedBox.shrink();
-    // Square shoulders carry it around Pilo and not behind.
     final turn = (at.hourAngle + 90).clamp(4, 176) * pi / 180;
     final along = -cos(turn).sign * pow(cos(turn).abs(), 0.4);
     final up = pow(sin(turn), 0.4);
@@ -29,7 +25,6 @@ class SkyLight extends StatelessWidget {
           final x = (1 + along) * (box.maxWidth - size) / 2;
           final y = box.maxHeight * (0.7 - 0.7 * up);
           return TweenAnimationBuilder<double>(
-            // It comes up from the ground to its place.
             tween: Tween(begin: 0, end: 1),
             duration: Duration(milliseconds: still ? 0 : 900),
             curve: Curves.easeOutCubic,
@@ -58,7 +53,6 @@ class SkyLight extends StatelessWidget {
   }
 }
 
-/// The moon with its real face.
 class MoonPainter extends CustomPainter {
   const MoonPainter({required this.lit, required this.litOnRight});
 
@@ -80,8 +74,6 @@ class MoonPainter extends CustomPainter {
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.4),
       )
       ..drawCircle(Offset.zero, r, Paint()..color = const Color(0xFF6B6A9C));
-    // The bright half, then the edge of the shadow: half an ellipse that
-    // bulges into the light before the half moon and out of it after.
     final edge = Rect.fromCenter(
       center: Offset.zero,
       width: 2 * r * (1 - 2 * lit).abs(),

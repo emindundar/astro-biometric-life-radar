@@ -12,8 +12,6 @@ const energyLabels = {
   Energy.high: 'Yüksek',
 };
 
-/// The front of Pilo's hoop. Sliding or tapping moves its bead to one of three
-/// stops. Until the user does, the bead is a question: nothing is chosen.
 class HoopPicker extends StatefulWidget {
   const HoopPicker({
     super.key,
@@ -24,7 +22,6 @@ class HoopPicker extends StatefulWidget {
 
   final Energy? value;
 
-  /// What VoiceOver reads for a stop, after its label.
   final String Function(Energy) describe;
   final ValueChanged<Energy> onChanged;
 
@@ -34,14 +31,12 @@ class HoopPicker extends StatefulWidget {
 
 class _HoopPickerState extends State<HoopPicker>
     with SingleTickerProviderStateMixin {
-  /// Where the bead is: 0 is low, 2 is high.
   late final _bead = AnimationController.unbounded(
     vsync: this,
     value: (widget.value?.index ?? 1).toDouble(),
   );
   double _width = 0;
 
-  /// Ahead of [HoopPicker.value] until the next frame.
   late Energy? _chosen = widget.value;
 
   @override
@@ -69,7 +64,6 @@ class _HoopPickerState extends State<HoopPicker>
     widget.onChanged(energy);
   }
 
-  /// Rests on what was chosen, wherever the finger left the bead.
   void _settle() {
     final stop = (_chosen?.index ?? 1).toDouble();
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -140,7 +134,6 @@ class _HoopPickerState extends State<HoopPicker>
                     child: ExcludeSemantics(
                       child: Align(
                         alignment: Alignment.bottomCenter,
-                        // Three labels side by side have no room to grow more.
                         child: MediaQuery.withClampedTextScaling(
                           maxScaleFactor: 1.4,
                           child: Text(
@@ -164,7 +157,6 @@ class _HoopPickerState extends State<HoopPicker>
   );
 }
 
-/// The visible half of an ellipse, seen slightly from above.
 class _Hoop {
   _Hoop(this.width);
 
@@ -180,7 +172,6 @@ class _Hoop {
     return center + Offset(rx * math.cos(a), ry * math.sin(a));
   }
 
-  /// The place on the hoop right above or below a finger at [x].
   double stopAt(double x) {
     final a = math.acos(((x - center.dx) / rx).clamp(-1.0, 1.0));
     return ((150 - a * 180 / math.pi) / 60).clamp(0.0, 2.0);
@@ -212,12 +203,11 @@ class _HoopPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeWidth = width,
     );
-    band(const Color(0x332B2140), 18, 8); // shadow on the ground
+    band(const Color(0x332B2140), 18, 8);
     band(const Color(0xFFB92F22), 18, 2);
     band(const Color(0xFFFF6A5E), 16, 0);
     band(const Color(0x66FFFFFF), 4, -4);
 
-    // Small white beads turn with the big one, so the hoop itself moves.
     for (final offset in const [-1.5, -0.5, 0.5, 1.5]) {
       final stop = bead.value + offset;
       if (stop < -0.45 || stop > 2.45) continue;
@@ -247,7 +237,6 @@ class _HoopPainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: at, radius: 22)),
     );
     if (asking) {
-      // Arrows to both sides: slide me.
       final stroke = Paint()
         ..color = ink
         ..style = PaintingStyle.stroke

@@ -9,7 +9,6 @@ import 'load_ring.dart';
 import 'pocket.dart';
 import 'pocket_screen.dart';
 
-/// The one job of the day: what the user wants done, on a day that can carry it.
 class PocketPanel extends ConsumerStatefulWidget {
   const PocketPanel({
     super.key,
@@ -22,7 +21,6 @@ class PocketPanel extends ConsumerStatefulWidget {
   final DateTime today;
   final Energy energy;
 
-  /// Where the moon is in the user's chart today.
   final int house;
   final VoidCallback onFinished;
 
@@ -31,13 +29,10 @@ class PocketPanel extends ConsumerStatefulWidget {
 }
 
 class _PocketPanelState extends ConsumerState<PocketPanel> {
-  /// How many jobs the user has put aside today.
   int _skipped = 0;
 
-  /// After a finished job the next one waits until it is asked for.
   bool _wantsMore = false;
 
-  /// The stamp falls once, not when the app reopens.
   bool _fresh = false;
 
   void _finish(Job job) {
@@ -130,7 +125,6 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
               house: widget.house,
               today: widget.today,
             ),
-          // The first job is the invitation; later the day's job comes first.
           if (jobs.isEmpty)
             PushButton.text('Cebe iş at', onPressed: _openPocket),
           Wrap(
@@ -171,7 +165,6 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
   }
 }
 
-/// A slip of paper with the user's own words. Paper stays paper at night.
 class Note extends StatelessWidget {
   const Note(this.text, {super.key, this.mark});
 
@@ -196,7 +189,7 @@ class Note extends StatelessWidget {
                 topLeft: Radius.circular(6),
                 topRight: Radius.circular(6),
                 bottomLeft: Radius.circular(6),
-                bottomRight: Radius.circular(28), // a turned corner
+                bottomRight: Radius.circular(28),
               ),
               boxShadow: [
                 BoxShadow(

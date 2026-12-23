@@ -14,7 +14,6 @@ final chart = NatalChart(
   ),
 );
 
-/// Every sentence a card can show.
 final sentences = [
   for (final house in skyTexts) ...house,
   for (final house in adviceTexts)
@@ -24,7 +23,6 @@ final sentences = [
   ...topics,
 ];
 
-// Dart's \b only knows ASCII letters, so word edges are spelled out.
 const _start = '(?<![a-zçğıöşü])';
 const _end = '(?![a-zçğıöşü])';
 final _banned = RegExp(
@@ -114,8 +112,6 @@ void main() {
     },
   );
 
-  // The safety net for docs/content-rules.md. A text that trips this is
-  // rewritten; the list is not shortened.
   test('no text touches health, money, relationships ending, or certainty', () {
     for (final s in sentences) {
       expect(isBanned(s), isFalse, reason: s);
@@ -137,9 +133,16 @@ void main() {
 
   test('the banned list catches bad advice', () {
     for (final bad in [
-      'İlacını bırak', 'Ölüm yaklaşıyor', 'Bugün istifa et', 'Eşinden ayrıl', //
-      'Bu hisseye yatırım yap', 'Kesinlikle zengin olacaksın', 'Büyü var',
-      'Hastalığın geçecek', 'Fal diyor ki', 'Tedaviye gerek yok',
+      'İlacını bırak',
+      'Ölüm yaklaşıyor',
+      'Bugün istifa et',
+      'Eşinden ayrıl',
+      'Bu hisseye yatırım yap',
+      'Kesinlikle zengin olacaksın',
+      'Büyü var',
+      'Hastalığın geçecek',
+      'Fal diyor ki',
+      'Tedaviye gerek yok',
     ]) {
       expect(isBanned(bad), isTrue, reason: bad);
     }

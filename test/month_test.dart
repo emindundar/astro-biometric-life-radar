@@ -25,7 +25,6 @@ void main() {
   });
 
   test('a lively weekday needs two of them and no rival', () {
-    // 4 and 11 December 2026 are Fridays, 5 and 12 are Saturdays.
     expect(december({4: high, 5: mid, 6: low}).livelyWeekday, isNull);
     expect(december({4: high, 11: high, 5: high}).livelyWeekday, 5);
     expect(
@@ -35,7 +34,6 @@ void main() {
   });
 
   test('opening the app every Friday does not make Fridays lively', () {
-    // Fridays high, high, low, low; the one Saturday is too little to compare.
     final days = {4: high, 11: high, 18: low, 25: low, 5: high};
     expect(december(days).livelyWeekday, isNull);
   });

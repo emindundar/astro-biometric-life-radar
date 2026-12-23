@@ -4,25 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/daily/daily_card.dart';
 
-/// Dark lines, and text on anything light in both themes.
 const ink = Color(0xFF2B2140);
 
-/// The one loud colour besides Pilo: what to press next.
 const coral = Color(0xFFD93A2B);
 
-/// The stars' own sky, in both themes.
 const night = Color(0xFF1D1841);
 
-/// Small marks: stars and the days of the week. Always carries [ink].
 const energyAccents = {
   Energy.low: Color(0xFFB2B4F3),
   Energy.mid: Color(0xFF88D7B9),
   Energy.high: Color(0xFFF4C176),
 };
 
-/// Day or night. Within one mood every background has the same lightness and
-/// strength and only the hue moves (OKLCH: day 0.87/0.06, night 0.29/0.06), so
-/// no screen shouts louder than another and Pilo stays the brightest thing.
 class Mood extends ThemeExtension<Mood> {
   const Mood({
     required this.text,
@@ -70,24 +63,19 @@ class Mood extends ThemeExtension<Mood> {
 
   final Color text;
 
-  /// The background while no energy is chosen.
   final Color sky;
   final Color low;
   final Color mid;
   final Color high;
 
-  /// Laid over the background.
   final Color hill;
   final Color panel;
 
-  /// A second choice, next to the coral one.
   final Color button;
 
-  /// Switched off or still empty.
   final Color quiet;
   final Color onQuiet;
 
-  /// How visible the stars in the background are, 0 to 1.
   final double dust;
 
   Color background(Energy? energy) => switch (energy) {
@@ -97,8 +85,6 @@ class Mood extends ThemeExtension<Mood> {
     Energy.high => high,
   };
 
-  /// The same mood on the screen of [energy]. At night panels are the
-  /// background with more light on it; a fixed colour would look foreign.
   Mood on(Energy? energy) {
     final back = background(energy);
     Color lit(Color plain, double light) => Color.lerp(
@@ -144,7 +130,6 @@ class Mood extends ThemeExtension<Mood> {
   }
 }
 
-/// Faint far stars. The same [seed] always gives the same sky.
 void paintDust(
   Canvas canvas,
   Size size, {

@@ -9,7 +9,6 @@ import '../../ui/toy.dart';
 import 'sky.dart';
 import 'sky_painter.dart';
 
-/// Hands a PNG to the phone's own share sheet; the user picks where it goes.
 final shareProvider = Provider<Future<void> Function(Uint8List png, Rect from)>(
   (_) =>
       (png, from) => SharePlus.instance.share(
@@ -23,13 +22,9 @@ final shareProvider = Provider<Future<void> Function(Uint8List png, Rect from)>(
       ),
 );
 
-/// A finished figure as a tall picture for stories. Carries the figure and
-/// nothing about the user: no birth data, no dates, and all stars in one
-/// colour, because their colours would tell the energies.
 Future<Uint8List> drawShareCard(SkyPage page) => drawStory((canvas) async {
   final pilo = await loadArt('gaze');
 
-  // Story apps cover the top 250 and the bottom 250 with their own buttons.
   writeLine(canvas, '${page.figure.name}!', top: 250, size: 118, title: true);
   writeLine(canvas, 'Gökyüzümde bu belirdi.', top: 396, size: 44);
 
@@ -43,7 +38,6 @@ Future<Uint8List> drawShareCard(SkyPage page) => drawStory((canvas) async {
   ).paint(canvas, const Size.square(760));
   canvas.restore();
 
-  // The hill, and Pilo on it looking up.
   canvas.drawOval(
     const Rect.fromLTWH(-360, 1370, 1800, 1200),
     Paint()..color = const Color(0xFF5B3A55),
@@ -69,7 +63,6 @@ Future<Uint8List> drawShareCard(SkyPage page) => drawStory((canvas) async {
   return [pilo];
 });
 
-/// The first frame of a rendered loop.
 Future<ui.Image> loadArt(String name) async {
   final bytes = await rootBundle.load('assets/art/$name.webp');
   final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
@@ -78,8 +71,6 @@ Future<ui.Image> loadArt(String name) async {
   return image;
 }
 
-/// A night sky as tall as a story, with [scene] on it. The scene gives back the
-/// pictures it loaded.
 Future<Uint8List> drawStory(
   Future<List<ui.Image>> Function(Canvas canvas) scene,
 ) async {
@@ -130,7 +121,6 @@ void writeLine(
     textAlign: TextAlign.center,
     textDirection: TextDirection.ltr,
   );
-  // Words of the user can be wide: smaller, but still on one line.
   if (fit) {
     painter.layout();
     if (painter.width > 920) {

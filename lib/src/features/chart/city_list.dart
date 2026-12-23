@@ -9,7 +9,6 @@ import 'cities.dart';
 
 const _bigCities = ['İstanbul', 'Ankara', 'İzmir'];
 
-/// Every city, with a search; one touch chooses.
 class CityList extends ConsumerStatefulWidget {
   const CityList({
     super.key,
@@ -23,10 +22,8 @@ class CityList extends ConsumerStatefulWidget {
   final String question;
   final String? detail;
 
-  /// The likeliest answer, on top.
   final City? first;
 
-  /// Offers to ask the phone where it is. Only for the city of now.
   final bool locates;
   final ValueChanged<City> onChosen;
 
@@ -38,7 +35,6 @@ class _CityListState extends ConsumerState<CityList> {
   String _query = '';
   bool _locating = false;
 
-  /// Why the phone could not tell.
   String? _lost;
 
   Future<void> _locate() async {
@@ -69,7 +65,6 @@ class _CityListState extends ConsumerState<CityList> {
 
   @override
   Widget build(BuildContext context) {
-    // Without a search, the likeliest answers come first.
     final first = widget.first;
     final likely = first == null
         ? _bigCities.map((name) => cities.firstWhere((c) => c.name == name))
@@ -79,7 +74,6 @@ class _CityListState extends ConsumerState<CityList> {
         : cities.where((c) => _fold(c.name).contains(_fold(_query))).toList();
     final head = Column(
       children: [
-        // Leaves with the keyboard, so the list keeps its room.
         if (MediaQuery.viewInsetsOf(context).bottom == 0)
           PiloSays(widget.question, detail: widget.detail),
         if (widget.locates && MediaQuery.viewInsetsOf(context).bottom == 0) ...[
@@ -112,7 +106,6 @@ class _CityListState extends ConsumerState<CityList> {
         const SizedBox(height: 12),
       ],
     );
-    // One scroll for all: large text leaves no room for a list of its own.
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: head),
@@ -143,7 +136,6 @@ class _CityListState extends ConsumerState<CityList> {
   }
 }
 
-/// Lets "istanbul", "Istanbul" and "İstanbul" find the same city.
 String _fold(String text) {
   const from = 'İIıŞşĞğÜüÖöÇç';
   const to = 'iiissgguuoocc';

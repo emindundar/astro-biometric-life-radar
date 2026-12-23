@@ -5,14 +5,12 @@ import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Smallest angle between two longitudes, in degrees.
 double gap(double a, double b) => ((a - b + 540) % 360 - 180).abs();
 
 City city(String name) => cities.firstWhere((c) => c.name == name);
 
 void main() {
   test('matches Swiss Ephemeris within 0.02 degrees', () {
-    // Generated with swisseph 0.5.17 for 120 random moments, 1945-2035.
     final rows =
         jsonDecode(File('test/fixtures/chart_fixtures.json').readAsStringSync())
             as List;
@@ -42,9 +40,9 @@ void main() {
       minutes: 12 * 60,
       city: city('İstanbul'),
     ).utc;
-    expect(utc(1990, 1).hour, 10); // winter, UTC+2
-    expect(utc(1990, 7).hour, 9); // summer time, UTC+3
-    expect(utc(2020, 1).hour, 9); // permanent UTC+3 since 2016
+    expect(utc(1990, 1).hour, 10);
+    expect(utc(1990, 7).hour, 9);
+    expect(utc(2020, 1).hour, 9);
   });
 
   test('gives sun, moon and rising signs', () {
@@ -66,8 +64,8 @@ void main() {
       BirthData(date: DateTime(1990, 1, 15), city: city('İstanbul')),
     );
     expect(chart.risingSign, isNull);
-    expect(chart.houseOf(271), 1); // Capricorn
-    expect(chart.houseOf(269), 12); // Sagittarius
+    expect(chart.houseOf(271), 1);
+    expect(chart.houseOf(269), 12);
   });
 
   test('every city is unique and has a known time zone', () {

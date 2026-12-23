@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/reminder.dart';
 import '../../ui/toy.dart';
 
-/// Turns the reminder on, and says so when the phone does not allow it.
 Future<void> turnReminderOn(
   BuildContext context,
   WidgetRef ref, [
@@ -29,7 +28,6 @@ String _clock(BuildContext context, int minutes) =>
       alwaysUse24HourFormat: true,
     );
 
-/// The setting: on or off, and when.
 class ReminderPanel extends ConsumerStatefulWidget {
   const ReminderPanel({super.key});
 
@@ -38,7 +36,6 @@ class ReminderPanel extends ConsumerStatefulWidget {
 }
 
 class _ReminderPanelState extends ConsumerState<ReminderPanel> {
-  // The user may come back from the phone's settings.
   late final _lifecycle = AppLifecycleListener(
     onResume: () => ref.invalidate(mayRingProvider),
   );
@@ -136,7 +133,6 @@ class _ReminderPanelState extends ConsumerState<ReminderPanel> {
               onPressed: () => _pickTime(minutes),
               child: Text('Her gün ${_clock(context, minutes)}'),
             ),
-            // Ringing on the minute takes a permission meant for alarm clocks.
             if (Theme.of(context).platform == TargetPlatform.android)
               const Text('Android bunu bir saate kadar geciktirebilir.'),
           ],
@@ -146,7 +142,6 @@ class _ReminderPanelState extends ConsumerState<ReminderPanel> {
   }
 }
 
-/// Offered once, when the user has come back for a second day.
 class ReminderOffer extends ConsumerStatefulWidget {
   const ReminderOffer({super.key});
 

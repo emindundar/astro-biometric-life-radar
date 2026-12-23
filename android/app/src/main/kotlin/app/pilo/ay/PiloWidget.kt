@@ -14,9 +14,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-/** The finished card of the day on the home screen; see lib/src/core/home_widget.dart. */
 class PiloWidget : AppWidgetProvider() {
-    /** Another time zone or clock may mean another day. */
     override fun onReceive(context: Context, intent: Intent) {
         val clockMoved = intent.action == Intent.ACTION_TIMEZONE_CHANGED || intent.action == Intent.ACTION_TIME_CHANGED
         super.onReceive(context, if (clockMoved) updateIntent(context) else intent)
@@ -24,8 +22,6 @@ class PiloWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { manager.updateAppWidget(it, views(context, manager.getAppWidgetOptions(it))) }
-        // At midnight a new card waits. Ten minutes is the shortest window Android allows without
-        // the exact alarm permission; a plain set() may come an hour late.
         val midnight = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, 1)
             set(Calendar.HOUR_OF_DAY, 0)
