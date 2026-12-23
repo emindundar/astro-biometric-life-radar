@@ -1,10 +1,10 @@
 Kısaca: Bilgilerin telefonunda durur. Hesap açmazsın, bize hiçbir şey gelmez.
 
 Telefonunda ne saklanır?
-Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın işler, görünüm ve hatırlatma seçimin.
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, görünüm ve hatırlatma seçimin.
 
 Ne için kullanılır?
-Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak için. Yazdığın işi uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
+Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak ve günün yükünü göstermek için. Yazdığın işi uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
 
 Kime gönderilir?
 Kimseye. Astro internete bağlanmaz; reklam, analiz ya da takip aracı içermez.

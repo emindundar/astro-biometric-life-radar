@@ -126,13 +126,19 @@ class _Hoop extends CustomPainter {
       final shown = (points * step * grown - from).clamp(0.0, sweep);
       // A thin gap tells the jobs apart.
       if (shown > 0.06) {
-        canvas.drawArc(
-          box,
-          from - pi / 2,
-          shown - 0.06,
-          false,
-          brush..color = energyAccents[needs]!,
-        );
+        // The ink edge makes the pale colours stand out from the track.
+        canvas
+          ..drawArc(box, from - pi / 2, shown - 0.06, false, brush..color = ink)
+          ..drawArc(
+            box,
+            from - pi / 2 + 0.04,
+            max(0, shown - 0.14),
+            false,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = width - 4
+              ..color = energyAccents[needs]!,
+          );
       }
       from += sweep;
     }
