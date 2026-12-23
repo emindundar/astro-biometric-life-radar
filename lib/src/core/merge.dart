@@ -118,26 +118,37 @@ bool isErased(String source) {
   }
 }
 
-String encodeItems(Items items) => jsonEncode({
+typedef Copy = ({String id, Items items});
+
+String newId() {
+  final random = Random.secure();
+  return [for (var i = 0; i < 4; i++) random.nextInt(1 << 32)].join('-');
+}
+
+String encodeCopy(Copy copy) => jsonEncode({
   'app': 'astro',
   'version': 1,
+  'id': copy.id,
   'items': {
-    for (final MapEntry(:key, :value) in items.entries)
+    for (final MapEntry(:key, :value) in copy.items.entries)
       key: {'time': value.time, 'text': ?value.text},
   },
 });
 
-Items decodeItems(String source) {
+Copy decodeCopy(String source) {
   try {
     final file = jsonDecode(source) as Map<String, dynamic>;
     if (file['app'] != 'astro' || file['version'] != 1) {
       throw const FormatException();
     }
-    return {
-      for (final MapEntry(:key, :value)
-          in (file['items'] as Map<String, dynamic>).entries)
-        key: (time: value['time'] as int, text: value['text'] as String?),
-    };
+    return (
+      id: file['id'] as String,
+      items: {
+        for (final MapEntry(:key, :value)
+            in (file['items'] as Map<String, dynamic>).entries)
+          key: (time: value['time'] as int, text: value['text'] as String?),
+      },
+    );
   } on Object catch (error) {
     throw FormatException('$error');
   }

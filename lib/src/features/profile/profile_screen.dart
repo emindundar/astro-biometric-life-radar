@@ -20,7 +20,7 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Bütün bilgilerin silinsin mi?'),
         content: const Text(
-          'Doğum bilgin, günlük cevapların, Pilo\'nun cebindeki işler ve İkiniz\'e eklediklerin bu telefondan ve bağladıysan Google Drive\'ından silinir. '
+          'Doğum bilgin, günlük cevapların, Pilo\'nun cebindeki işler ve İkiniz\'e eklediklerin bu telefondan ve eşitleme açıksa Google Drive\'ından silinir. '
           'Geri alınamaz.',
         ),
         actions: [
@@ -53,8 +53,8 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Drive\'daki kopya silinemedi'),
         content: const Text(
-          'Google\'a ulaşamadım. İnternet gelince yeniden deneyebilir ya da '
-          'yalnızca bu telefondakileri silebilirsin.',
+          'Google Drive\'daki kopyana ulaşamadım. Biraz sonra yeniden dene ya da '
+          'yalnızca bu telefondakileri sil; o zaman Drive\'daki kopya kalır.',
         ),
         actions: [
           TextButton(
@@ -69,7 +69,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
     if (anyway != true) return false;
-    await sync.leave();
+    await sync.forget();
     return true;
   }
 

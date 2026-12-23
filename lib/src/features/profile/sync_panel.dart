@@ -8,6 +8,31 @@ import 'backup_panel.dart';
 class SyncPanel extends ConsumerWidget {
   const SyncPanel({super.key});
 
+  static Future<bool> mayMerge(BuildContext context) async =>
+      context.mounted &&
+      await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('İkisi birleşsin mi?'),
+              content: const Text(
+                'Bu Google hesabında başka bir Astro kaydı var. Hesap senin '
+                'değilse vazgeç. Birleştirirsen ikisi de kalır, çakışanlarda '
+                'Drive\'daki geçerli olur.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Vazgeç'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Birleştir'),
+                ),
+              ],
+            ),
+          ) ==
+          true;
+
   Future<void> _leave(BuildContext context, WidgetRef ref) async {
     final sure = await showDialog<bool>(
       context: context,
@@ -15,7 +40,8 @@ class SyncPanel extends ConsumerWidget {
         title: const Text('Eşitleme dursun mu?'),
         content: const Text(
           'Bu telefondaki bilgiler ve Google Drive\'ındaki kopya yerinde kalır. '
-          'Yeni cevapların artık oraya gitmez.',
+          'Yeni cevapların artık oraya gitmez. Kopyayı da silmek istersen '
+          'durdurma, "Bütün bilgilerimi sil"e dokun.',
         ),
         actions: [
           TextButton(
@@ -34,6 +60,7 @@ class SyncPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final canConnect = ref.watch(accountProvider) != null;
     final state = ref.watch(syncProvider);
     final connected = ref.read(syncProvider.notifier).isConnected;
     final words = switch (state) {
@@ -44,8 +71,8 @@ class SyncPanel extends ConsumerWidget {
       SyncState.done => 'Yıldızların Google Drive\'ında güvende.',
       SyncState.away =>
         connected
-            ? 'Şu an ulaşamadım. Bağlantı gelince kendim denerim.'
-            : 'Google\'a ulaşamadım. Biraz sonra yeniden dene.',
+            ? 'Şu an ulaşamadım. Astro\'yu yeniden açınca denerim.'
+            : 'Google\'a bağlanamadım. İstersen yeniden dene.',
       SyncState.denied =>
         'Google Drive izni yok. Yeniden bağlanıp kutuyu işaretle.',
       SyncState.full => 'Google Drive\'ında yer kalmamış. Yer açınca denerim.',
@@ -54,6 +81,9 @@ class SyncPanel extends ConsumerWidget {
       SyncState.erased =>
         'Başka telefonunda her şeyi sildin, eşitleme durdu. Bu telefondakiler '
             'duruyor.',
+      SyncState.changed =>
+        'Drive\'daki kopya bu telefonunki değil, eşitleme durdu. Başka bir '
+            'hesap seçilmiş ya da kopya silinmiş olabilir.',
     };
     final ask = !connected || state == SyncState.denied;
     return Panel(
@@ -65,13 +95,15 @@ class SyncPanel extends ConsumerWidget {
             'Yıldızların kaybolmasın',
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          Semantics(liveRegion: true, child: Text(words)),
-          if (ask)
+          if (canConnect) Semantics(liveRegion: true, child: Text(words)),
+          if (canConnect && ask)
             PushButton.text(
               'Google ile devam et',
               onPressed: state == SyncState.working
                   ? null
-                  : () => ref.read(syncProvider.notifier).connect(),
+                  : () => ref
+                        .read(syncProvider.notifier)
+                        .connect(mayMerge: () => mayMerge(context)),
             ),
           if (connected)
             TextButton(

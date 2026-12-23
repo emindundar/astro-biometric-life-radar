@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:astro/src/core/app_state.dart';
@@ -6,6 +7,8 @@ import 'package:astro/src/core/merge.dart';
 import 'package:astro/src/core/sync.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/pocket/pocket.dart';
+import 'package:astro/src/features/two/people.dart';
+import 'package:astro/src/features/two/two.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -16,6 +19,7 @@ class Sky implements Cloud, Account {
   List<String> files = [];
   Exception? weather;
   bool willing = true;
+  Completer<void>? gate;
   int writes = 0;
 
   void Function()? meanwhile;
@@ -24,6 +28,7 @@ class Sky implements Cloud, Account {
   Future<List<String>> read() async {
     if (weather case final e?) throw e;
     final found = [...files];
+    await gate?.future;
     await Future<void>.delayed(Duration.zero);
     meanwhile?.call();
     return found;
@@ -73,6 +78,9 @@ void main() {
 
   Sync of(ProviderContainer phone) => phone.read(syncProvider.notifier);
 
+  Future<bool> join(ProviderContainer phone, {bool merge = true}) =>
+      of(phone).connect(mayMerge: () async => merge);
+
   test('nothing is sent before the user connects', () async {
     final a = await phone({'birth': birth});
     await a
@@ -81,16 +89,16 @@ void main() {
     await of(a).run();
     expect(sky.writes, 0);
     sky.willing = false;
-    expect(await of(a).connect(), isFalse);
+    expect(await join(a), isFalse);
     expect(a.read(syncProvider), SyncState.off);
   });
 
   test('a new phone gets everything, and both go on together', () async {
     final a = await phone({'birth': birth, 'place': 'İzmir'});
     await a.read(pocketProvider.notifier).add('Çamaşır', Energy.low);
-    expect(await of(a).connect(), isTrue);
+    expect(await join(a), isTrue);
     final b = await phone({});
-    expect(await of(b).connect(), isTrue);
+    expect(await join(b), isTrue);
     expect(b.read(appStateProvider).birth!.minutes, 750);
     expect(b.read(placeProvider)!.name, 'İzmir');
 
@@ -109,7 +117,7 @@ void main() {
 
   test('an answer given during the trip is not lost', () async {
     final a = await phone({'birth': birth});
-    await of(a).connect();
+    await join(a);
     sky.meanwhile = () => a
         .read(appStateProvider.notifier)
         .saveDay(now, const DayEntry(Energy.high));
@@ -122,7 +130,7 @@ void main() {
 
   test('without a connection nothing breaks, and it is made good', () async {
     final a = await phone({'birth': birth});
-    await of(a).connect();
+    await join(a);
     sky.weather = CloudAway();
     await a.read(pocketProvider.notifier).add('Su iç', Energy.low);
     await of(a).run();
@@ -140,7 +148,7 @@ void main() {
   test('a file of a newer Astro is never written over', () async {
     sky.files = ['{"app":"astro","version":2,"items":{}}'];
     final a = await phone({'birth': birth});
-    expect(await of(a).connect(), isFalse);
+    expect(await join(a), isFalse);
     expect(a.read(syncProvider), SyncState.unreadable);
     expect(sky.writes, 0);
     expect(a.read(appStateProvider).birth, isNotNull);
@@ -148,8 +156,12 @@ void main() {
 
   test('a file cut off at birth, or made twice, is put right', () async {
     final a = await phone({'birth': birth});
-    sky.files = ['', encodeItems(const {})];
-    expect(await of(a).connect(), isTrue);
+    sky.files = [
+      '',
+      encodeCopy((id: 'b', items: const {})),
+      encodeCopy((id: 'a', items: const {})),
+    ];
+    expect(await join(a), isTrue);
     expect(sky.files, hasLength(1));
     expect(sky.files.single, contains('1990'));
   });
@@ -158,9 +170,9 @@ void main() {
     'what is deleted on one phone does not come back from another',
     () async {
       final a = await phone({'birth': birth});
-      await of(a).connect();
+      await join(a);
       final b = await phone({});
-      await of(b).connect();
+      await join(b);
       await of(a).erase();
       expect(sky.files.single, isNot(contains('1990')));
       expect(of(a).isConnected, isFalse);
@@ -169,14 +181,14 @@ void main() {
       expect(b.read(syncProvider), SyncState.erased);
       expect(b.read(appStateProvider).birth, isNotNull);
       expect(sky.files.single, isNot(contains('1990')));
-      expect(await of(b).connect(), isTrue);
+      expect(await join(b), isTrue);
       expect(sky.files.single, contains('1990'));
     },
   );
 
   test('deleting says so when the cloud cannot be reached', () async {
     final a = await phone({'birth': birth});
-    await of(a).connect();
+    await join(a);
     sky.weather = CloudAway();
     await expectLater(of(a).erase(), throwsA(isA<CloudAway>()));
     expect(of(a).isConnected, isTrue);
@@ -184,12 +196,119 @@ void main() {
 
   test('leaving keeps both copies and sends nothing more', () async {
     final a = await phone({'birth': birth});
-    await of(a).connect();
+    await join(a);
     await of(a).leave();
     await a.read(pocketProvider.notifier).add('Sonra', Energy.low);
     await of(a).run();
     expect(a.read(syncProvider), SyncState.off);
     expect(sky.files.single, isNot(contains('Sonra')));
+  });
+
+  test('the copy of another account is not touched without asking', () async {
+    final a = await phone({'birth': birth});
+    await join(a);
+    sky.files = [
+      encodeCopy((
+        id: 'other',
+        items: {'birth': (time: 5, text: birth.replaceAll('1990', '1985'))},
+      )),
+    ];
+    await of(a).run();
+    expect(a.read(syncProvider), SyncState.changed);
+    expect(of(a).isConnected, isFalse);
+    expect(await join(a, merge: false), isFalse);
+    expect(sky.files.single, isNot(contains('1990')));
+    expect(a.read(appStateProvider).birth!.date.year, 1990);
+  });
+
+  test('a copy that is gone is not quietly made again', () async {
+    final a = await phone({'birth': birth});
+    await join(a);
+    sky.files = [];
+    await of(a).run();
+    expect(a.read(syncProvider), SyncState.changed);
+    expect(sky.files, isEmpty);
+  });
+
+  test('leaving the app does not undo the deletion', () async {
+    final a = await phone({'birth': birth});
+    await join(a);
+    sky.gate = Completer();
+    final erased = of(a).erase();
+    final run = of(a).run();
+    sky.gate!.complete();
+    await erased;
+    await run;
+    expect(sky.files.single, encodeErased());
+  });
+
+  test('deleting during the first trip deletes what it brought', () async {
+    final a = await phone({'birth': birth});
+    sky.gate = Completer();
+    final joined = join(a);
+    await a.pump();
+    final erased = of(a).erase();
+    sky.gate!.complete();
+    await joined;
+    await erased;
+    expect(sky.files.single, encodeErased());
+    expect(of(a).isConnected, isFalse);
+  });
+
+  test('an old phone does not bring the past into a fresh start', () async {
+    final a = await phone({'birth': birth});
+    await a.read(pocketProvider.notifier).add('Eski', Energy.low);
+    await join(a);
+    final old = await phone({});
+    await join(old);
+    await of(a).erase();
+    await a.read(pocketProvider.notifier).forget();
+    await join(a);
+    await of(old).run();
+    expect(old.read(syncProvider), SyncState.changed);
+    expect(sky.files.single, isNot(contains('Eski')));
+  });
+
+  test('changes made while sync was off count when it is back', () async {
+    final a = await phone({'birth': birth});
+    await a.read(pocketProvider.notifier).add('Silinecek', Energy.low);
+    await join(a);
+    await of(a).leave();
+    await a.read(pocketProvider.notifier).remove(a.read(pocketProvider).single);
+    await join(a, merge: false);
+    expect(a.read(pocketProvider), isEmpty);
+    expect(sky.files.single, isNot(contains('Silinecek')));
+  });
+
+  test('something unexpected never leaves it working for ever', () async {
+    final a = await phone({'birth': birth});
+    sky.weather = Exception('?');
+    expect(await join(a), isFalse);
+    expect(a.read(syncProvider), SyncState.away);
+  });
+
+  test('what a screen holds is still found after a trip', () async {
+    final a = await phone({'birth': birth});
+    final jobs = a.read(pocketProvider.notifier);
+    await jobs.add('Su iç', Energy.low);
+    await jobs.add('Su iç', Energy.low);
+    final people = a.read(peopleProvider.notifier);
+    await people.save(Person('Ayse', DateTime(1991)));
+    final job = a.read(pocketProvider).first;
+    final person = a.read(peopleProvider).single;
+    a
+      ..invalidate(pocketProvider)
+      ..invalidate(peopleProvider);
+    await a.read(pocketProvider.notifier).finish(job, now);
+    expect(a.read(pocketProvider).map((j) => j.done), [null, '2026-12-23']);
+    await a
+        .read(peopleProvider.notifier)
+        .save(Person('Ayşe', DateTime(1991)), old: person);
+    expect(a.read(peopleProvider).single.name, 'Ayşe');
+    await a
+        .read(peopleProvider.notifier)
+        .remove(Person('Ayşe', DateTime(1991)));
+    expect(a.read(peopleProvider), isEmpty);
   });
 
   group('Google Drive', () {

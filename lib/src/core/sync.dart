@@ -19,20 +19,33 @@ abstract interface class Account {
   Future<void> leave();
 }
 
-final accountProvider = Provider<Account>((ref) => throw UnimplementedError());
+final accountProvider = Provider<Account?>((ref) => null);
 
-enum SyncState { off, working, done, away, denied, full, unreadable, erased }
+enum SyncState {
+  off,
+  working,
+  done,
+  away,
+  denied,
+  full,
+  unreadable,
+  erased,
+  changed,
+}
 
 final syncProvider = NotifierProvider<Sync, SyncState>(Sync.new);
 
 class Sync extends Notifier<SyncState> {
-  static const _key = 'seen';
+  static const _connectedKey = 'connected';
+  static const _seenKey = 'seen';
 
   Cloud? _cloud;
   Timer? _soon;
-  Future<void>? _running;
+  Future<void> _last = Future.value();
+  Future<void>? _run;
 
-  bool get isConnected => ref.read(prefsProvider).getString(_key) != null;
+  bool get isConnected =>
+      ref.read(prefsProvider).getBool(_connectedKey) ?? false;
 
   @override
   SyncState build() {
@@ -46,7 +59,7 @@ class Sync extends Notifier<SyncState> {
       _soon?.cancel();
       lifecycle.dispose();
     });
-    if (ref.read(prefsProvider).getString(_key) == null) return SyncState.off;
+    if (!isConnected) return SyncState.off;
     scheduleMicrotask(run);
     return SyncState.done;
   }
@@ -57,10 +70,20 @@ class Sync extends Notifier<SyncState> {
     _soon = Timer(const Duration(seconds: 3), run);
   }
 
-  Future<bool> connect() async {
+  Future<T> _alone<T>(Future<T> Function() work) {
+    final result = _last.then((_) => work());
+    _last = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<void> run() => _run ??= _alone(() async {
+    if (isConnected) await _trip();
+  }).whenComplete(() => _run = null);
+
+  Future<bool> connect({required Future<bool> Function() mayMerge}) async {
     final Cloud? cloud;
     try {
-      cloud = await ref.read(accountProvider).connect();
+      cloud = await ref.read(accountProvider)!.connect();
     } on CloudDenied {
       state = SyncState.denied;
       return false;
@@ -69,85 +92,102 @@ class Sync extends Notifier<SyncState> {
       return false;
     }
     if (cloud == null) return false;
-    _cloud = cloud;
-    await _running;
-    await _start(joining: !isConnected);
-    return isConnected;
+    return _alone(() async {
+      _cloud = cloud;
+      await _trip(mayMerge: mayMerge);
+      return isConnected;
+    });
   }
 
-  Future<void> leave() async {
+  Future<void> leave() {
     _soon?.cancel();
-    await _running;
-    await _forget(SyncState.off);
-    await ref.read(accountProvider).leave();
+    return _alone(() => _stop(SyncState.off));
   }
 
-  Future<void> erase() async {
-    if (!isConnected) return;
+  Future<void> forget() => _alone(() async {
+    if (isConnected) await _stop(SyncState.off);
+    await ref.read(prefsProvider).remove(_seenKey);
+  });
+
+  Future<void> erase() {
     _soon?.cancel();
-    await _running;
-    final cloud = _cloud ?? await ref.read(accountProvider).resume();
-    if (cloud == null) throw CloudDenied();
-    await cloud.read();
-    await cloud.write(encodeErased());
-    await _forget(SyncState.off);
-    await ref.read(accountProvider).leave();
+    return _alone(() async {
+      if (isConnected) {
+        final cloud = _cloud ?? await ref.read(accountProvider)?.resume();
+        if (cloud == null) throw CloudDenied();
+        final there = await cloud.read();
+        final seen = _seen;
+        final ours = there
+            .where((text) => text.isNotEmpty && !isErased(text))
+            .every((text) => decodeCopy(text).id == seen?.id);
+        if (!ours) throw CloudDenied();
+        await cloud.write(encodeErased());
+        await _stop(SyncState.off);
+      }
+      await ref.read(prefsProvider).remove(_seenKey);
+    });
   }
 
-  Future<void> run() async {
-    if (!isConnected) return;
-    await (_running ?? _start());
-  }
+  Copy? get _seen => switch (ref.read(prefsProvider).getString(_seenKey)) {
+    final text? => decodeCopy(text),
+    null => null,
+  };
 
-  Future<void> _start({bool joining = false}) =>
-      _running = _once(joining: joining).whenComplete(() => _running = null);
-
-  Future<void> _forget(SyncState next) async {
+  Future<void> _stop(SyncState next) async {
     _cloud = null;
     state = next;
-    await ref.read(prefsProvider).remove(_key);
+    await ref.read(prefsProvider).remove(_connectedKey);
+    await ref.read(accountProvider)?.leave();
   }
 
-  Future<void> _once({required bool joining}) async {
+  Future<void> _trip({Future<bool> Function()? mayMerge}) async {
     state = SyncState.working;
     try {
-      final cloud = _cloud ??= await ref.read(accountProvider).resume();
+      final cloud = _cloud ??= await ref.read(accountProvider)?.resume();
       if (cloud == null) throw CloudDenied();
       final backup = ref.read(backupProvider);
       final prefs = ref.read(prefsProvider);
-      int now() => ref.read(clockProvider)().millisecondsSinceEpoch;
 
       final texts = [
         for (final text in await cloud.read())
           if (text.isNotEmpty) text,
       ];
       final erased = texts.any(isErased);
-      if (erased && !joining) {
-        await _forget(SyncState.erased);
-        await ref.read(accountProvider).leave();
-        return;
-      }
-      final there = texts
-          .where((text) => !isErased(text))
-          .map(decodeItems)
+      if (erased && mayMerge == null) return await _stop(SyncState.erased);
+      final copies = [
+        for (final text in texts)
+          if (!isErased(text)) decodeCopy(text),
+      ];
+      final there = copies
+          .map((copy) => copy.items)
           .fold(<String, Item>{}, merge);
+      final ids = [for (final copy in copies) copy.id]..sort();
 
-      final seen = switch (prefs.getString(_key)) {
-        final text? => decodeItems(text),
-        null => null,
-      };
+      final last = _seen;
+      final known = last != null && ids.contains(last.id);
+      if (!known) {
+        if (mayMerge == null) return await _stop(SyncState.changed);
+        final both =
+            there.values.any((item) => item.text != null) &&
+            backup.snapshot().isNotEmpty;
+        if (both && !await mayMerge()) return await _stop(SyncState.off);
+      }
+
       final here = backup.snapshot();
-      final all = merge(stamp(seen, here, now(), there), there);
+      final now = ref.read(clockProvider)().millisecondsSinceEpoch;
+      final all = merge(
+        stamp(known ? last.items : null, here, now, there),
+        there,
+      );
       final saved = join(all, here);
       if (saved.isNotEmpty && !mapEquals(saved, here)) await backup.put(saved);
-      final text = encodeItems(all);
-      await prefs.setString(_key, text);
+      final text = encodeCopy((id: ids.firstOrNull ?? newId(), items: all));
       if (texts.length != 1 || erased || !mapEquals(all, there)) {
         await cloud.write(text);
       }
+      await prefs.setString(_seenKey, text);
+      await prefs.setBool(_connectedKey, true);
       state = SyncState.done;
-    } on CloudAway {
-      state = SyncState.away;
     } on CloudDenied {
       _cloud = null;
       state = SyncState.denied;
@@ -155,6 +195,8 @@ class Sync extends Notifier<SyncState> {
       state = SyncState.full;
     } on FormatException {
       state = SyncState.unreadable;
+    } on Object {
+      state = SyncState.away;
     }
   }
 }

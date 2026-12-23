@@ -139,16 +139,13 @@ void main() {
       await open(tester, {});
       pick = () async => null;
       await tap(tester, find.text('Daha önce kullandım'));
-      await tap(tester, find.text('Dosyada'));
       expect(find.text('Merhaba, ben Pilo!'), findsOneWidget);
       pick = () async => utf8.encode('{}');
       await tap(tester, find.text('Daha önce kullandım'));
-      await tap(tester, find.text('Dosyada'));
       expect(find.textContaining('Astro yedeği değil'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       pick = () async => file({});
       await tap(tester, find.text('Daha önce kullandım'));
-      await tap(tester, find.text('Dosyada'));
       expect(find.text('Merhaba, ben Pilo!'), findsNothing);
       expect(find.byTooltip('Haritam'), findsOneWidget);
     });

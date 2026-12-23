@@ -151,7 +151,13 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 28. **Eşitleme (23 Aralık 2026):** kullanıcı, verinin kişinin kendi bulutunda durmasını onayladı.
    `merge.dart` her günü, işi ve kişiyi ayrı birleştirir; `sync.dart` buluşmayı yönetir,
    `cloud.dart` Drive'la konuşur. Google'dan ad ve e-posta istenmez. Simülatörde sahte bulutla
-   görüldü; **gerçek Google hesabıyla denenmedi**. Kimlikler olmadan düğme çalışmaz.
+   görüldü; **gerçek Google hesabıyla denenmedi**. Düğme, uygulama `--dart-define=GOOGLE=true`
+   ile derlenmedikçe görünmez: kimlik yokken iPhone'da uygulamayı kapatırdı.
+   Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: başka hesap seçilince iki
+   kişinin verisinin karışması (artık her kopyanın bir kimliği var, uymuyorsa durup sorar) ve
+   silinen bilgilerin geri gelmesi. Bilinen sınır: iki telefon aynı saniyelerde çalışırken
+   biri her şeyi silerse öteki kopyayı geri yazabilir; Drive bunu önleyecek kilit sunmaz.
+   Android'de hesap değiştirme ve iptal gerçek cihazda denenmeli.
 29. **Yorumsuz kod (23 Aralık 2026):** kullanıcı yayına giden kodda yorum satırı istemiyor.
    Yeni kod böyle yazılır; eski dosyalar ayrı bir işte temizlenecek.
 
@@ -171,7 +177,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 244 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 254 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

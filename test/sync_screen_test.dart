@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/backup.dart';
 import 'package:astro/src/core/cloud.dart';
 import 'package:astro/src/core/sync.dart';
 import 'package:flutter/foundation.dart';
@@ -13,7 +16,13 @@ void main() {
   const birth = '{"date":[1990,1,15],"minutes":750,"city":"İstanbul"}';
   late Sky sky;
 
-  setUp(() => sky = Sky());
+  Uint8List? file;
+  var noAccount = false;
+
+  setUp(() {
+    sky = Sky();
+    noAccount = false;
+  });
 
   Future<SharedPreferences> open(
     WidgetTester tester,
@@ -28,7 +37,8 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 23, 9)),
-          accountProvider.overrideWithValue(sky),
+          accountProvider.overrideWithValue(noAccount ? null : sky),
+          openFileProvider.overrideWithValue(() async => file),
         ],
         child: const AstroApp(),
       ),
@@ -82,7 +92,7 @@ void main() {
     await profile(tester);
     sky.weather = CloudAway();
     await tap(tester, 'Google ile devam et');
-    expect(find.textContaining('ulaşamadım'), findsOneWidget);
+    expect(find.textContaining('bağlanamadım'), findsOneWidget);
     sky.weather = null;
     await tap(tester, 'Google ile devam et');
     sky.weather = CloudDenied();
@@ -92,6 +102,33 @@ void main() {
     await tap(tester, 'Eşitlemeyi durdur');
     await tap(tester, 'Durdur');
     expect(find.text('Google ile devam et'), findsOneWidget);
+  });
+
+  testWidgets('a file loaded on one phone leaves the cloud alone', (
+    tester,
+  ) async {
+    file = utf8.encode(
+      '{"app":"astro","version":1,"birth":${jsonEncode(birth)}}',
+    );
+    final prefs = await open(tester, {
+      'birth': birth,
+      'days': '{"2026-12-01":{"energy":"mid","matched":true}}',
+    });
+    await profile(tester);
+    await tap(tester, 'Google ile devam et');
+    await tap(tester, 'Dosyadan yükle');
+    expect(find.textContaining('eşitlemesi de durur'), findsOneWidget);
+    await tap(tester, 'Yükle');
+    expect(prefs.getString('days'), isNull);
+    expect(sky.files.single, contains('2026-12-01'));
+  });
+
+  testWidgets('without Google set up only the file is offered', (tester) async {
+    noAccount = true;
+    await open(tester, {'birth': birth});
+    await profile(tester);
+    expect(find.text('Google ile devam et'), findsNothing);
+    expect(find.text('Dosyaya kaydet'), findsOneWidget);
   });
 
   testWidgets('deleting everything empties the cloud, or asks', (tester) async {

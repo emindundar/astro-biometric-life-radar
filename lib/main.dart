@@ -27,7 +27,9 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         prefsProvider.overrideWithValue(prefs),
-        accountProvider.overrideWithValue(GoogleAccount()),
+        accountProvider.overrideWithValue(
+          GoogleAccount.isSetUp ? GoogleAccount() : null,
+        ),
       ],
       child: const AstroApp(),
     ),

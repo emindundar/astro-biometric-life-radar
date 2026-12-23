@@ -11,6 +11,7 @@ import '../chart/cities.dart';
 import '../chart/city_list.dart';
 import '../chart/natal_chart.dart';
 import 'backup_panel.dart';
+import 'sync_panel.dart';
 
 enum _Step { hello, date, time, city, chart }
 
@@ -48,6 +49,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
   }
 
   Future<void> _bringBack(BuildContext context) async {
+    if (ref.read(accountProvider) == null) return restoreBackup(context, ref);
     final google = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -68,7 +70,9 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
     if (google == null || !context.mounted) return;
     if (!google) return restoreBackup(context, ref);
     final messenger = ScaffoldMessenger.of(context);
-    final connected = await ref.read(syncProvider.notifier).connect();
+    final connected = await ref
+        .read(syncProvider.notifier)
+        .connect(mayMerge: () => SyncPanel.mayMerge(context));
     if (!mounted || ref.read(appStateProvider).birth != null) return;
     final words = switch (ref.read(syncProvider)) {
       _ when connected =>
@@ -78,7 +82,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
       SyncState.denied =>
         'İzin olmadan bakamam. Yeniden dene ve kutuyu işaretle.',
       SyncState.unreadable => 'Kaydı okuyamadım. Önce Astro\'yu güncelle.',
-      _ => 'Google\'a ulaşamadım. Biraz sonra yeniden dene.',
+      _ => 'Google\'a bağlanamadım. İstersen yeniden dene.',
     };
     if (words != null) messenger.showSnackBar(SnackBar(content: Text(words)));
   }
@@ -132,10 +136,19 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 15),
       ),
-      TextButton(
-        onPressed: () => _bringBack(context),
-        child: const Text('Daha önce kullandım'),
-      ),
+      if (ref.watch(syncProvider) == SyncState.working)
+        Semantics(
+          liveRegion: true,
+          child: const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('Drive\'ına bakıyorum...', textAlign: TextAlign.center),
+          ),
+        )
+      else
+        TextButton(
+          onPressed: () => _bringBack(context),
+          child: const Text('Daha önce kullandım'),
+        ),
     ],
   );
 

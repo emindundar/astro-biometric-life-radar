@@ -42,7 +42,7 @@ void main() {
     );
     final items = stamp(null, saved, 5, {});
     expect(join(items, saved), saved);
-    expect(decodeItems(encodeItems(items)), items);
+    expect(decodeCopy(encodeCopy((id: 'x', items: items))).items, items);
   });
 
   test('two phones apart keep the work of both', () {
@@ -83,7 +83,10 @@ void main() {
   test('a removed work leaves no words behind', () {
     final a = Phone(phone(jobs: [job('Gizli iş')]))..meet({}, 1);
     a.saved = {};
-    expect(encodeItems(a.meet(a.seen!, 2)), isNot(contains('Gizli')));
+    expect(
+      encodeCopy((id: 'x', items: a.meet(a.seen!, 2))),
+      isNot(contains('Gizli')),
+    );
   });
 
   test('a clock set back does not hide a change', () {
@@ -127,7 +130,7 @@ void main() {
 
   test('a file of another kind is refused', () {
     for (final text in ['', '[]', '{}', '{"app":"astro","version":2}']) {
-      expect(() => decodeItems(text), throwsFormatException, reason: text);
+      expect(() => decodeCopy(text), throwsFormatException, reason: text);
     }
   });
 }

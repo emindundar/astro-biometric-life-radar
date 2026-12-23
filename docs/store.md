@@ -43,7 +43,8 @@ büyük olasılıkla alınmıştır; App Store Connect'te denenmeden kesinleşme
 > Gelmediğin gün sayılmaz, bozulan seri olmaz. Kartın seni bekler.
 >
 > BİLGİLERİN TELEFONUNDA
-> Hesap açmazsın. Reklam ve takip yoktur, internet gerekmez.
+> Reklam ve takip yoktur, internet olmadan da çalışır. İstersen bir kopya kendi Google
+> Drive'ında durur ve yeni telefonuna gelir. Biz göremeyiz.
 >
 > Astro eğlence ve kendine zaman ayırman içindir. Astroloji bilimsel bir yöntem
 > değildir; kartlar tıbbi, psikolojik, hukuki ya da finansal tavsiye yerine geçmez.
@@ -54,14 +55,17 @@ büyük olasılıkla alınmıştır; App Store Connect'te denenmeden kesinleşme
 
 **Gizlilik etiketi:** "Veri toplanmıyor". Yaklaşık konum yalnızca telefonda okunur,
 saklanmaz ve gönderilmez; Google Play'de izin nedeni sorulursa bu yazılır. Bir ağ isteği ya da analiz eklenirse bu
-cevap ve `assets/gizlilik.txt` aynı gün değişmelidir.
+cevap ve `assets/gizlilik.txt` aynı gün değişmelidir. Drive kopyası kullanıcının kendi
+hesabına gider, bize gelmez; mağaza formlarındaki karşılığı yayından önce avukatla
+doğrulanmalı.
 
 **İnceleme notu (İngilizce, Apple görür):**
 
 > Astro is a daily energy companion. The user picks an energy level; a card with a
 > small, pre-written tip follows. The birth chart is computed on the device and only
 > chooses the card's topic. There are no predictions, no fortune telling, no chat and
-> no account. To test: pick any birth date before 2010, skip the time, choose any
+> no account. Sync is optional and uses only the hidden app folder of the user's own
+> Google Drive. To test: pick any birth date before 2010, skip the time, choose any
 > city. The second day adds a reminder offer; seven answered days finish a figure.
 
 ## Eksik olanlar (kullanıcı)

@@ -55,33 +55,41 @@ class PocketNotifier extends Notifier<List<Job>> {
     Job(text, needs, done: did == null ? null : dayKey(did)),
   ]);
 
-  Future<void> finish(Job job, DateTime day) =>
-      _keep([..._without(job), Job(job.text, job.needs, done: dayKey(day))]);
+  Future<void> finish(Job job, DateTime day) => _change(
+    job,
+    (rest) => [...rest, Job(job.text, job.needs, done: dayKey(day))],
+  );
 
   /// It came out today, so it stays the next one to come out.
   Future<void> reopen(Job job) =>
-      _keep([Job(job.text, job.needs), ..._without(job)]);
+      _change(job, (rest) => [Job(job.text, job.needs), ...rest]);
 
-  Future<void> remove(Job job) => _keep(_without(job));
+  Future<void> remove(Job job) => _change(job, (rest) => rest);
 
   Future<void> putBack(Job job, int place) =>
       _keep([...state]..insert(place.clamp(0, state.length), job));
 
-  List<Job> _without(Job job) => [
-    ...state.where((other) => !identical(other, job)),
-  ];
+  Future<void> _change(Job job, List<Job> Function(List<Job> rest) next) {
+    var place = state.indexOf(job);
+    if (place < 0) {
+      final text = jsonEncode(_write(job));
+      place = state.indexWhere((other) => jsonEncode(_write(other)) == text);
+    }
+    if (place < 0) return Future.value();
+    return _keep(next([...state]..removeAt(place)));
+  }
+
+  static Map<String, Object> _write(Job job) => {
+    'text': job.text,
+    'needs': job.needs.name,
+    'done': ?job.done,
+  };
 
   Future<void> _keep(List<Job> jobs) async {
     state = jobs;
     await ref
         .read(prefsProvider)
-        .setString(
-          _key,
-          jsonEncode([
-            for (final job in jobs)
-              {'text': job.text, 'needs': job.needs.name, 'done': ?job.done},
-          ]),
-        );
+        .setString(_key, jsonEncode([for (final job in jobs) _write(job)]));
   }
 
   Future<void> forget() async {

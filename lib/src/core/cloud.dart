@@ -37,10 +37,12 @@ class DriveCloud implements Cloud {
         'fields': 'files(id)',
       }),
     );
-    _ids = [
-      for (final file in jsonDecode(found)['files'] as List<dynamic>)
-        file['id'] as String,
-    ];
+    _ids = _understand(
+      () => [
+        for (final file in jsonDecode(found)['files'] as List<dynamic>)
+          file['id'] as String,
+      ],
+    );
     return [
       for (final id in _ids) await _send('GET', _file(id, {'alt': 'media'})),
     ];
@@ -57,7 +59,7 @@ class DriveCloud implements Cloud {
           'parents': ['appDataFolder'],
         }),
       );
-      _ids = [jsonDecode(made)['id'] as String];
+      _ids = _understand(() => [jsonDecode(made)['id'] as String]);
     }
     await _send(
       'PATCH',
@@ -69,6 +71,14 @@ class DriveCloud implements Cloud {
     while (_ids.length > 1) {
       await _send('DELETE', _file(_ids.last));
       _ids.removeLast();
+    }
+  }
+
+  List<String> _understand(List<String> Function() parse) {
+    try {
+      return parse();
+    } on Object {
+      throw CloudAway();
     }
   }
 

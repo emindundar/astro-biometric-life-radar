@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/backup.dart';
+import '../../core/sync.dart';
 
 class BackupLinks extends ConsumerWidget {
   const BackupLinks({super.key});
@@ -55,6 +56,7 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
   final backup = ref.read(backupProvider);
+  final sync = ref.read(syncProvider.notifier);
   final hasData = ref.read(appStateProvider).birth != null;
   try {
     final bytes = await ref.read(openFileProvider)();
@@ -64,9 +66,10 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Yedek yüklensin mi?'),
-          content: const Text(
+          content: Text(
             'Bu telefondaki yıldızların, işlerin ve İkiniz\'e eklediklerin '
-            'silinir, yerine yedektekiler gelir. Geri alınamaz.',
+            'silinir, yerine yedektekiler gelir. Geri alınamaz.'
+            '${sync.isConnected ? ' Google Drive eşitlemesi de durur; oradaki kopya değişmez.' : ''}',
           ),
           actions: [
             TextButton(
@@ -82,6 +85,8 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
       );
       if (sure != true || !context.mounted) return;
     }
+    backup.check(bytes);
+    await sync.forget();
     await backup.restore(bytes);
     navigator.popUntil((route) => route.isFirst);
     _say(messenger, 'Hoş geldin! Her şey yerinde.');

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
@@ -5,6 +6,8 @@ import 'cloud.dart';
 import 'sync.dart';
 
 class GoogleAccount implements Account {
+  static const isSetUp = bool.fromEnvironment('GOOGLE');
+
   Future<void>? _ready;
 
   Future<GoogleSignInAuthorizationClient> _client() async {
@@ -14,11 +17,14 @@ class GoogleAccount implements Account {
 
   @override
   Future<Cloud?> connect() async {
+    await leave();
     try {
       await (await _client()).authorizeScopes([DriveCloud.scope]);
       return _drive();
     } on GoogleSignInException catch (error) {
       if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      throw CloudAway();
+    } on PlatformException {
       throw CloudAway();
     }
   }
@@ -32,6 +38,8 @@ class GoogleAccount implements Account {
       await _client();
       await GoogleSignIn.instance.signOut();
     } on GoogleSignInException {
+      return;
+    } on PlatformException {
       return;
     }
   }
@@ -49,6 +57,8 @@ class GoogleAccount implements Account {
         last = found.accessToken;
         return {'authorization': 'Bearer ${found.accessToken}'};
       } on GoogleSignInException {
+        throw CloudAway();
+      } on PlatformException {
         throw CloudAway();
       }
     });

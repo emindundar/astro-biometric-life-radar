@@ -1567,7 +1567,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hesap açmazsın'), findsOneWidget);
+    expect(find.textContaining('Bize hiçbir şey gelmez'), findsOneWidget);
     expect(find.text('Kime gönderilir?'), findsOneWidget);
   });
 

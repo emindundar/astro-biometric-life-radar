@@ -54,7 +54,9 @@ class Backup {
   Uint8List write() =>
       utf8.encode(jsonEncode({'app': 'astro', 'version': 1, ...snapshot()}));
 
-  Future<void> restore(Uint8List bytes) async {
+  Future<void> restore(Uint8List bytes) async => _put(check(bytes));
+
+  Saved check(Uint8List bytes) {
     final Saved saved;
     try {
       final file = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
@@ -66,7 +68,7 @@ class Backup {
     } on Object catch (error) {
       throw FormatException('$error');
     }
-    await _put(saved);
+    return saved;
   }
 
   Future<void> put(Saved saved) {
