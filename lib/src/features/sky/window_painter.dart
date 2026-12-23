@@ -22,7 +22,7 @@ const compassNames = [
   'Kuzeybatı',
 ];
 
-const _planetLooks = {
+const planetLooks = {
   'mercury': ('Merkür', Color(0xFFD9CDBF), 4.0),
   'venus': ('Venüs', Color(0xFFFFF6D8), 8.0),
   'mars': ('Mars', Color(0xFFFF9A6B), 5.5),
@@ -30,7 +30,7 @@ const _planetLooks = {
   'saturn': ('Satürn', Color(0xFFF2D68B), 5.5),
 };
 
-const _starColors = {
+const starColors = {
   'Betelgeuse': Color(0xFFFFB98A),
   'Aldebaran': Color(0xFFFFC08F),
   'Antares': Color(0xFFFFA98A),
@@ -93,7 +93,7 @@ class WindowPainter extends CustomPainter {
       final at = place(sky.starPlaces[key]!);
       if (!shows(at)) continue;
       final radius = (3.6 - magnitude * 0.7).clamp(1.0, 4.6);
-      final color = _starColors[key] ?? Colors.white;
+      final color = starColors[key] ?? Colors.white;
       if (radius > 2.4) {
         canvas.drawCircle(
           at!,
@@ -106,7 +106,7 @@ class WindowPainter extends CustomPainter {
       canvas.drawCircle(at!, radius, Paint()..color = color);
     }
     for (final MapEntry(:key, value: (name, color, radius))
-        in _planetLooks.entries) {
+        in planetLooks.entries) {
       final at = place(sky.bodies[key]!);
       if (!shows(at)) continue;
       canvas

@@ -5,6 +5,7 @@ import '../../core/app_state.dart';
 import '../../core/sync.dart';
 import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
+import '../sky/birth_sky_screen.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
 import 'privacy_screen.dart';
@@ -103,6 +104,8 @@ class ProfileScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ChartTiles(chart),
+              const SizedBox(height: 12),
+              BirthSkyPanel(ref.read(appStateProvider).birth!),
               const SizedBox(height: 24),
               const ReminderPanel(),
               const SizedBox(height: 12),

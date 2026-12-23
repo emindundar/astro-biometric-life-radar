@@ -73,6 +73,10 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   yaklaşık konumdan bulunur: bir kez okunur, yalnızca şehrin adı kalır. Uydurma yıldız
   çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
   telefonda gökyüzü parmakla kaydırılır.
+- **Doğduğun an gökyüzü:** doğum anında, doğulan şehrin üstünde gerçekten duran yıldızlar, gezegenler
+  ve Ay'ın o günkü yüzü yuvarlak bir haritada. Açılınca gökyüzü döne döne o ana gelir; parmakla
+  çevrilir, bırakınca geri döner. Saat bilinmiyorsa 22.00 çizilir ve bu yazılır. Resmi
+  paylaşılır; tarih yazmaz ama hesaplanabileceği ekranda söylenir. Anlam yüklenmez.
 - **Gökyüzü takvimi:** önündeki bir yılın gerçek gökyüzü olayları: Ay ve Güneş tutulması, gök taşı
   yağmuru, gezegenlerin yan yana gelişi. Telefonda, seçilen şehrin gökyüzüne göre hesaplanır; o şehirden
   görünmeyen olay yazılmaz, hiçbir olaya anlam yüklenmez. Hatırlatma açıksa o günün
@@ -140,7 +144,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, İkiniz, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten

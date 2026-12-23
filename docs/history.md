@@ -197,6 +197,10 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    kaydetme seçeneği yoktu: `Keep.kt` eklendi. CI Java 21 kullanır: 17'de `image_picker`'ı
    denetleyen araç çöküyordu.
 
+33. **Doğduğun an gökyüzü (24 Aralık 2026):** `birth_sky.dart`. "Göğe tut"un 97 gerçek yıldızıyla çizilir;
+   yıldız yerleri 2027 içindir, 1920 için bile fark bir buçuk derecedir, haritada görülmez. İlk gün
+   "Haritan hazır!" ekranında ve "Haritam"da açılır.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -213,7 +217,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 281 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 289 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
