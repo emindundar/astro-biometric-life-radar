@@ -500,6 +500,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               key: ValueKey(dayKey(_today)),
               today: _today,
               energy: entry.energy,
+              house: card.house,
               onFinished: () => setState(() => _finishedJob = true),
             ),
           ),

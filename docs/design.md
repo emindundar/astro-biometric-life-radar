@@ -46,7 +46,11 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   "Orta" ya da "Ağır"a dokununca iş cebe uçar. Kart cevaplanınca Pilo o günün enerjisine
   uyan tek işi çıkarır: en ağır olandan, eşitse en eskiden başlar. Yorgun güne ağır iş
   verilmez; bekleyen iş için suçlama, süre ve sayaç yoktur. Biten işe damga iner, ay
-  özetinde görünür. Uygulama yazıyı yorumlamaz. Cep ana ekran aracına gitmez: kilit
+  özetinde görünür. Uygulama yazıyı yorumlamaz.
+  **Günün yükü:** biten işler puan olur (hafif 1, orta 2, ağır 3) ve çemberde toplanır;
+  cepte olmayan iş "Bugün yaptığımı yaz" ile eklenir. Aynı iş yorgun günde daha ağır sayılır.
+  Pilo yüke göre küçük bir öneri söyler, konusunu Ay'ın o günkü evi seçer. Puan başarı
+  notu değildir: dünle karşılaştırılmaz, iş yoksa hiç görünmez. Cep ana ekran aracına gitmez: kilit
   ekranında başkası okuyabilir.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
