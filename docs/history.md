@@ -106,6 +106,11 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 19. **Kenardan geri (23 Aralık 2026):** iPhone'da sol kenardan kaydırmak bir adım geri
    götürür (`BackSwipe`). Sayfa parmağı izlemez; adımlar ayrı sayfa değildir.
 
+20. **Deneme hazırlığı (23 Aralık 2026):** Apple geliştirici hesabı henüz yok, bu yüzden
+   deneme Android'le başlar (`docs/deneme.md`). CI her derlemeyi ayrı anahtarla
+   imzalıyordu: güncelleme kurulamaz, uygulama silinince kullanıcının yıldızları giderdi.
+   Artık `deneme-…` etiketi tek ve kalıcı anahtar ister, sürüm numarası her derlemede artar.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -158,9 +163,10 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. 50-100 kişilik deneme, sonra abonelik.
+1. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gerekenler: imza
+   anahtarı, kalıcı uygulama kimliği, Google Play hesabı.
 2. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
    `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
    geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
-3. Yayın öncesi: `com.example.astro` kimliği, Android yayın imzası (şu an debug
-   anahtarı), avukat görüşü. Tam liste `docs/design.md` sonunda.
+3. Yayın öncesi: `com.example.astro` kimliği, Android imza anahtarı
+   (kod hazır, anahtar yok), avukat görüşü. Tam liste `docs/design.md` sonunda.
