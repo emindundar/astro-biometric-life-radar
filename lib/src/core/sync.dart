@@ -29,6 +29,7 @@ enum SyncState {
   denied,
   full,
   unreadable,
+  erasing,
   erased,
   changed,
 }
@@ -113,23 +114,34 @@ class Sync extends Notifier<SyncState> {
     _soon?.cancel();
     return _alone(() async {
       if (isConnected) {
-        final cloud = _cloud ?? await ref.read(accountProvider)?.resume();
-        if (cloud == null) throw CloudDenied();
-        final there = await cloud.read();
-        final seen = _seen;
-        final ours = there
-            .where((text) => text.isNotEmpty && !isErased(text))
-            .every((text) => decodeCopy(text).id == seen?.id);
-        if (!ours) throw CloudDenied();
+        final before = state;
+        state = SyncState.erasing;
         try {
-          await cloud.write(encodeErased());
-        } on CloudFull {
-          await cloud.clear();
+          await _eraseCloud();
+        } on Object {
+          state = before;
+          rethrow;
         }
         await _stop(SyncState.off);
       }
       await ref.read(prefsProvider).remove(_seenKey);
     });
+  }
+
+  Future<void> _eraseCloud() async {
+    final cloud = _cloud ?? await ref.read(accountProvider)?.resume();
+    if (cloud == null) throw CloudDenied();
+    final there = await cloud.read();
+    final seen = _seen;
+    final ours = there
+        .where((text) => text.isNotEmpty && !isErased(text))
+        .every((text) => decodeCopy(text).id == seen?.id);
+    if (!ours) throw CloudDenied();
+    try {
+      await cloud.write(encodeErased());
+    } on CloudFull {
+      await cloud.clear();
+    }
   }
 
   Copy? get _seen => switch (ref.read(prefsProvider).getString(_seenKey)) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:astro/main.dart';
@@ -8,6 +9,7 @@ import 'package:astro/src/core/sync.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'sync_test.dart' show Sky;
@@ -153,11 +155,28 @@ void main() {
     await tap(tester, 'Sil');
     await tap(tester, 'Sonra denerim');
     expect(prefs.getString('birth'), isNotNull);
+    expect(find.text('Siliniyor...'), findsNothing);
     sky.weather = null;
     await tap(tester, 'Bütün bilgilerimi sil');
     await tap(tester, 'Sil');
     expect(prefs.getKeys(), isEmpty);
     expect(sky.files.single, isNot(contains('1990')));
+    expect(find.text('Merhaba, ben Pilo!'), findsOneWidget);
+  });
+
+  testWidgets('deleting shows that it is under way, and only once', (
+    tester,
+  ) async {
+    await open(tester, {'birth': birth});
+    await profile(tester);
+    await tap(tester, 'Google ile devam et');
+    sky.gate = Completer();
+    await tap(tester, 'Bütün bilgilerimi sil');
+    await tap(tester, 'Sil');
+    final button = find.widgetWithText(TextButton, 'Siliniyor...');
+    expect(tester.widget<TextButton>(button).onPressed, isNull);
+    sky.gate!.complete();
+    await tester.pumpAndSettle();
     expect(find.text('Merhaba, ben Pilo!'), findsOneWidget);
   });
 }

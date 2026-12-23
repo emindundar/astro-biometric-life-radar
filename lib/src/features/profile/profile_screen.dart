@@ -77,6 +77,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final chart = ref.watch(appStateProvider.select((s) => s.chart));
     if (chart == null) return const SizedBox.shrink();
+    final erasing = ref.watch(syncProvider) == SyncState.erasing;
     return Scaffold(
       backgroundColor: Mood.of(context).sky,
       appBar: AppBar(
@@ -141,8 +142,8 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => _delete(context, ref),
-                child: const Text('Bütün bilgilerimi sil'),
+                onPressed: erasing ? null : () => _delete(context, ref),
+                child: Text(erasing ? 'Siliniyor...' : 'Bütün bilgilerimi sil'),
               ),
               const SizedBox(height: 32),
               Text(
