@@ -181,12 +181,27 @@ double apart(Place a, Place b) =>
     Hold.towards(a.azimuth, a.altitude).offFrom(b);
 
 /// Lines between stars, as people have long drawn them.
-const figures = [
-  ['Alkaid', 'Mizar', 'Alioth', 'Megrez', 'Phecda', 'Merak', 'Dubhe', 'Megrez'],
-  ['Betelgeuse', 'Bellatrix', 'Mintaka', 'Alnilam', 'Alnitak', 'Betelgeuse'],
-  ['Mintaka', 'Rigel', 'Saiph', 'Alnitak'],
-  ['Caph', 'Schedar', 'Navi', 'Ruchbah', 'Segin'],
-];
+const figures = {
+  'Büyük Ayı': [
+    [
+      'Alkaid',
+      'Mizar',
+      'Alioth',
+      'Megrez',
+      'Phecda',
+      'Merak',
+      'Dubhe',
+      'Megrez',
+    ],
+  ],
+  'Orion': [
+    ['Betelgeuse', 'Bellatrix', 'Mintaka', 'Alnilam', 'Alnitak', 'Betelgeuse'],
+    ['Mintaka', 'Rigel', 'Saiph', 'Alnitak'],
+  ],
+  'Kasiyopeya': [
+    ['Caph', 'Schedar', 'Navi', 'Ruchbah', 'Segin'],
+  ],
+};
 
 /// What the phone feels, several times a second: up x, y, z, then the magnet
 /// x, y, z in microtesla. An error means it has no compass.

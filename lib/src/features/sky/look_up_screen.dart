@@ -45,6 +45,11 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   void initState() {
     super.initState();
     _look();
+    // Until a compass speaks: near what is looked for, but not on it.
+    if (_sight case final sight?) {
+      _hold.value = Hold.towards(sight.place.azimuth + 40, 25);
+      _judge();
+    }
     _clock = Timer.periodic(const Duration(seconds: 30), (_) => _look());
     // Without a compass the stream only reports that, and the finger stays.
     _compass = ref
@@ -237,18 +242,26 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                           icon: const Icon(Icons.arrow_back_rounded, size: 28),
                           onPressed: () => Navigator.pop(context),
                         ),
-                        const Spacer(),
-                        Flexible(
-                          flex: 4,
-                          child: TextButton(
-                            onPressed: () => setState(() => _choosing = true),
-                            child: Text(
-                              '${sky.city.name} göğü',
-                              style: const TextStyle(color: Colors.white),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                backgroundColor: dark.button,
+                                foregroundColor: Colors.white,
+                                shape: const StadiumBorder(),
+                                minimumSize: const Size(48, 48),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                ),
+                              ),
+                              onPressed: () => setState(() => _choosing = true),
+                              child: Text('${sky.city.name} göğü'),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 16),
                       ],
                     ),
                     const Spacer(),

@@ -25,6 +25,20 @@ const _planetLooks = {
   'saturn': ('Satürn', Color(0xFFF2D68B), 5.5),
 };
 
+/// The bright stars whose colour the eye can tell.
+const _starColors = {
+  'Betelgeuse': Color(0xFFFFB98A),
+  'Aldebaran': Color(0xFFFFC08F),
+  'Antares': Color(0xFFFFA98A),
+  'Arcturus': Color(0xFFFFCB94),
+  'Pollux': Color(0xFFFFDDB0),
+  'Capella': Color(0xFFFFEBC4),
+  'Rigel': Color(0xFFCFDDFF),
+  'Sirius': Color(0xFFDCE6FF),
+  'Vega': Color(0xFFD6E2FF),
+  'Spica': Color(0xFFC9D9FF),
+};
+
 /// Only what really stands there: no star is made up to fill the sky.
 class WindowPainter extends CustomPainter {
   WindowPainter(
@@ -59,10 +73,12 @@ class WindowPainter extends CustomPainter {
     bool shows(Offset? at) =>
         at != null && (Offset.zero & size).inflate(60).contains(at);
 
+    _glow(canvas, size, now, middle, focus);
+
     final line = Paint()
       ..color = Colors.white24
       ..strokeWidth = 1.5;
-    for (final figure in figures) {
+    for (final figure in figures.values.expand((lines) => lines)) {
       for (var i = 1; i < figure.length; i++) {
         final a = place(sky.starPlaces[figure[i - 1]]!);
         final b = place(sky.starPlaces[figure[i]]!);
@@ -75,7 +91,17 @@ class WindowPainter extends CustomPainter {
       final at = place(sky.starPlaces[key]!);
       if (!shows(at)) continue;
       final radius = (3.6 - magnitude * 0.7).clamp(1.0, 4.6);
-      canvas.drawCircle(at!, radius, Paint()..color = Colors.white);
+      final color = _starColors[key] ?? Colors.white;
+      if (radius > 2.4) {
+        canvas.drawCircle(
+          at!,
+          radius * 3,
+          Paint()
+            ..color = color.withValues(alpha: 0.3)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 1.2),
+        );
+      }
+      canvas.drawCircle(at!, radius, Paint()..color = color);
     }
     for (final MapEntry(:key, value: (name, color, radius))
         in _planetLooks.entries) {
@@ -103,8 +129,14 @@ class WindowPainter extends CustomPainter {
     }
     for (final sight in sky.sights) {
       if (sight.body != null) continue;
-      final at = place(sight.place);
-      if (shows(at)) _label(canvas, sight.name, at! + const Offset(0, 8));
+      var at = place(sight.place);
+      if (!shows(at)) continue;
+      // Below the whole figure, not across its lines.
+      for (final star in {...?figures[sight.name]?.expand((l) => l)}) {
+        final other = place(sky.starPlaces[star]!);
+        if (other != null && other.dy > at!.dy) at = Offset(at.dx, other.dy);
+      }
+      _label(canvas, sight.name, at! + const Offset(0, 8));
     }
     final sun = place(sky.sun);
     if (shows(sun)) {
@@ -138,6 +170,30 @@ class WindowPainter extends CustomPainter {
       if (shows(at)) _label(canvas, name, at! + const Offset(0, 6), big: true);
     }
     _guide(canvas, size, now, middle, place);
+  }
+
+  /// The horizon keeps a little light, so up and down are felt at once.
+  void _glow(Canvas canvas, Size size, Hold now, Offset middle, double focus) {
+    final up = now.up;
+    final flat = sqrt(up.x * up.x + up.y * up.y);
+    if (flat < 0.02) return;
+    final distance = up.z * focus / flat;
+    final far = size.longestSide * 3;
+    final band = Rect.fromLTRB(-far, -distance - focus * 0.6, far, -distance);
+    canvas
+      ..save()
+      ..translate(middle.dx, middle.dy)
+      ..rotate(atan2(up.x, up.y))
+      ..drawRect(
+        band,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x006D5BB8), Color(0xAA6D5BB8)],
+          ).createShader(band),
+      )
+      ..restore();
   }
 
   /// Everything below the horizon, however the phone is tilted.

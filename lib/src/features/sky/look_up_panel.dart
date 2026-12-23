@@ -23,40 +23,43 @@ class LookUpPanel extends ConsumerWidget {
     final names = near
         ? Overhead(now, city).visible.take(3).map((s) => s.name).toList()
         : const <String>[];
-    return Material(
-      color: night,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: Mood.of(context).quiet),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const LookUpScreen()),
+    return Semantics(
+      button: true,
+      child: Material(
+        color: night,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: Mood.of(context).quiet),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
-            children: [
-              Text(
-                'Telefonunu göğe tut',
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge!.copyWith(color: Colors.white),
-                textScaler: headingScaler(context),
-              ),
-              Text(
-                names.isEmpty
-                    ? 'Hava kararınca hangi ışık ne, birlikte bulalım.'
-                    : 'Şu an ${city.name} göğünde: ${names.join(', ')}.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70),
-              ),
-            ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const LookUpScreen()),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
+              children: [
+                Text(
+                  'Telefonunu göğe tut',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge!.copyWith(color: Colors.white),
+                  textScaler: headingScaler(context),
+                ),
+                Text(
+                  names.isEmpty
+                      ? 'Hava kararınca hangi ışık ne, birlikte bulalım.'
+                      : 'Şu an ${city.name} göğünde: ${names.join(', ')}.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
           ),
         ),
       ),

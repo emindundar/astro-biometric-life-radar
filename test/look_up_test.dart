@@ -44,7 +44,13 @@ void main() {
   });
 
   test('every line runs between known stars', () {
-    expect(figures.expand((f) => f).where((s) => !stars.containsKey(s)), []);
+    expect(
+      figures.values
+          .expand((f) => f)
+          .expand((l) => l)
+          .where((s) => !stars.containsKey(s)),
+      [],
+    );
   });
 
   // The pull of the earth in Türkiye: north, and steeply into the ground.
