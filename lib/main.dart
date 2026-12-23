@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/core/app_state.dart';
+import 'src/core/google_account.dart';
 import 'src/core/home_widget.dart';
 import 'src/core/reminder.dart';
+import 'src/core/sync.dart';
 import 'src/features/daily/today_screen.dart';
 import 'src/features/profile/birth_screen.dart';
 import 'src/ui/toy.dart';
@@ -23,7 +25,10 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
+      overrides: [
+        prefsProvider.overrideWithValue(prefs),
+        accountProvider.overrideWithValue(GoogleAccount()),
+      ],
       child: const AstroApp(),
     ),
   );
@@ -37,8 +42,9 @@ class AstroApp extends ConsumerWidget {
     final hasBirth = ref.watch(
       appStateProvider.select((state) => state.birth != null),
     );
-    ref.watch(reminderProvider.notifier); // awake, so it hears every answer
+    ref.watch(reminderProvider.notifier);
     ref.watch(widgetSyncProvider);
+    ref.watch(syncProvider.notifier);
     return MaterialApp(
       title: 'Astro',
       debugShowCheckedModeBanner: false,
@@ -51,7 +57,6 @@ class AstroApp extends ConsumerWidget {
       themeAnimationDuration: Duration(
         milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 500,
       ),
-      // Beyond twice the size, long Turkish words no longer fit on a line.
       builder: (_, child) =>
           MediaQuery.withClampedTextScaling(maxScaleFactor: 2, child: child!),
       home: hasBirth ? const TodayScreen() : const BirthScreen(),
