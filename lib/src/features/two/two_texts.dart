@@ -118,6 +118,6 @@ const gestures = [
   [
     'Bugün ona yalnızca "aklımdasın" yaz, cevap bekleme.',
     'Onunla beş dakika hiçbir şey yapmadan otur ya da telefonda sus.',
-    'Ona bugün onu dinlendirecek bir şarkı gönder.',
+    'Ona sakin bir şarkı gönder, dinlerken seni düşünsün.',
   ],
 ];

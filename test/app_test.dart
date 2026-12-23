@@ -673,7 +673,7 @@ void main() {
       // Tall enough to show it all: half a button at the edge of the list is
       // not a small target.
       Future<void> checkAll() async {
-        tester.view.physicalSize = const Size(375 * 3, 3000 * 3);
+        tester.view.physicalSize = const Size(375 * 3, 6000 * 3);
         await tester.pumpAndSettle();
         await check();
         tester.view.physicalSize = const Size(375 * 3, 667 * 3);
@@ -1381,7 +1381,10 @@ void main() {
   );
 
   testWidgets('deleting everything clears the home screen too', (tester) async {
-    SharedPreferences.setMockInitialValues({'place': 'Ankara'});
+    SharedPreferences.setMockInitialValues({
+      'place': 'Ankara',
+      'people': '[{"name":"Ece","born":"1995-06-10"}]',
+    });
     await openWithBirth(tester);
     await readCard(tester, Energy.low);
     await tap(tester, find.text('Bana göre değil'));

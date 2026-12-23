@@ -92,7 +92,7 @@ void main() {
       for (var i = 0; i < 9; i++) DateTime(1995, 6, 5 + i),
     ].firstWhere((d) => Signs.of(Person('', d)).moon != null);
     await write(tester, 'Annem', born);
-    expect(find.text('Sen ve Annem'), findsOneWidget);
+    expect(find.text('Ben ve Annem'), findsOneWidget);
     expect(find.text('Rüzgâr gülü'), findsNothing); // earth and air
     expect(find.text('Uçurtma'), findsOneWidget);
     expect(find.text('Bugün Annem için'), findsOneWidget);
@@ -128,7 +128,7 @@ void main() {
     }
     await tap(tester, find.text('Ece silinsin'));
     await tap(tester, find.text('Vazgeç'));
-    expect(find.text('Sen ve Ece'), findsOneWidget);
+    expect(find.text('Ben ve Ece'), findsOneWidget);
     await tap(tester, find.text('Ece silinsin'));
     await tap(tester, find.text('Sil'));
     final prefs = await SharedPreferences.getInstance();

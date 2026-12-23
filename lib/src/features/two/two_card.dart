@@ -13,7 +13,7 @@ Future<Uint8List> drawTwoCard(Two two) => drawStory((canvas) async {
   final duo = await loadArt('duo');
   writeLine(canvas, 'Ben ve ${two.person.name}', top: 250, size: 64);
   writeLine(canvas, two.title!.name, top: 340, size: 118, title: true);
-  const seat = Rect.fromLTWH(140, 480, 800, 800);
+  const seat = Rect.fromLTWH(-90, 280, 1260, 1260);
   canvas.drawRect(
     seat,
     Paint()
@@ -25,6 +25,7 @@ Future<Uint8List> drawTwoCard(Two two) => drawStory((canvas) async {
     canvas: canvas,
     rect: seat,
     image: duo,
+    fit: BoxFit.contain,
     filterQuality: ui.FilterQuality.high,
   );
   writeLine(canvas, two.title!.line, top: 1230, size: 44);

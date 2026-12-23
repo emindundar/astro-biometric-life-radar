@@ -312,7 +312,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
         children: [
           const Center(child: Pop(child: Art('duo', size: 250))),
           Text(
-            'Sen ve ${person.name}',
+            'Ben ve ${person.name}',
             textAlign: TextAlign.center,
             style: text.titleMedium,
           ),
