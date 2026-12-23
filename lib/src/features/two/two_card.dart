@@ -13,7 +13,7 @@ Future<Uint8List> drawTwoCard(Two two) => drawStory((canvas) async {
   final duo = await loadArt('duo');
   writeLine(canvas, 'Ben ve ${two.person.name}', top: 250, size: 64);
   writeLine(canvas, two.title!.name, top: 340, size: 118, title: true);
-  const seat = Rect.fromLTWH(-90, 280, 1260, 1260);
+  const seat = Rect.fromLTWH(40, 370, 1000, 1000);
   canvas.drawRect(
     seat,
     Paint()
