@@ -63,11 +63,12 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   söyler: güneşin doğuşu ve batışı, Ay'ın aydınlık yüzü, ufkun üstündeki parlak gezegen.
   Güneş ya da Ay, soru ekranında Pilo'nun
   çevresinde durduğu yerde ve gerçek evresiyle görünür. Aynı gün akşam açılınca da
-  yeni bir söz vardır. Konum izni istenmez: doğum şehri adıyla anılır, telefon başka
+  yeni bir söz vardır. Burada konum izni istenmez: göğe tutarken seçilen şehir, yoksa doğum şehri adıyla anılır, telefon başka
   saat dilimindeyse şehir adı ve konum gösterilmez. Hava durumu bilinmez, söylenmez.
 - **Göğe tut:** telefon göğe çevrilince o yönde gerçekten duran gezegen ve yıldızlar
   görünür; Pilo aranan ışığa yön gösterir, bulununca sevinir ve onunla ilgili tek bir doğru
-  bilgi söyler. Kamera ve konum izni yoktur, şehri kullanıcı söyler. Uydurma yıldız
+  bilgi söyler. Kamera yoktur. Şehir listeden seçilir ya da istenirse "Konumumdan bul" ile
+  yaklaşık konumdan bulunur: bir kez okunur, yalnızca şehrin adı kalır. Uydurma yıldız
   çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
   telefonda gök parmakla kaydırılır.
 - **İkiniz:** kullanıcı bir yakınının adını ve doğum gününü yazar; iki haritanın benzer ve

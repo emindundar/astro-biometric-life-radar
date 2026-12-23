@@ -7,6 +7,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val compass by lazy { Compass(this) }
+    private val where by lazy { Where(this) }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/widget")
@@ -20,6 +21,19 @@ class MainActivity : FlutterActivity() {
             }
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/compass")
             .setStreamHandler(compass)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/where")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "once") where.ask(result) else result.notImplemented()
+            }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        where.answered(requestCode, grantResults)
     }
 
     override fun onPause() {
@@ -34,6 +48,7 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         compass.onCancel(null)
+        where.close()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

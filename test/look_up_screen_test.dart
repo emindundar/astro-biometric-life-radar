@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/where.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/sky/look_up.dart';
 import 'package:astro/src/features/sky/look_up_screen.dart';
@@ -51,6 +52,7 @@ void main() {
   final home = tz.getLocation('Europe/Istanbul');
   late DateTime now;
   late StreamController<List<double>> compass;
+  late Future<Spot> Function() where;
 
   setUp(() {
     now = tz.TZDateTime(home, 2026, 12, 23, 21);
@@ -71,6 +73,7 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
+          whereProvider.overrideWithValue(() => where()),
           compassProvider.overrideWithValue(
             hasCompass
                 ? compass.stream
@@ -217,10 +220,53 @@ void main() {
     expect(words('çıplak gözle bakma'), findsOneWidget);
   });
 
+  testWidgets('the phone may tell the city, and only its name is kept', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    where = () async => (latitude: 40.98, longitude: 29.12); // Kadıköy
+    await open(tester);
+    await tester.tap(find.text('Konumumdan bul'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('İstanbul göğü'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), {'place'});
+    expect(prefs.getString('place'), 'İstanbul');
+  });
+
+  testWidgets('without permission or place the list is still there', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await open(tester);
+    for (final (answer, text) in [
+      (() => throw PlatformException(code: 'denied'), 'Konum izni yok'),
+      (() => throw PlatformException(code: 'unknown'), 'bulamadım'),
+      (() async => (latitude: -33.9, longitude: 18.4), 'yakınında bir şehir'),
+    ]) {
+      where = answer;
+      await tester.tap(find.text('Konumumdan bul'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(words(text), findsOneWidget);
+      expect(find.text('Ankara'), findsOneWidget);
+    }
+  });
+
+  test('every city is the nearest to itself, the open sea has none', () {
+    for (final city in cities) {
+      expect(
+        nearestCity((latitude: city.latitude, longitude: city.longitude)),
+        city,
+      );
+    }
+    expect(nearestCity((latitude: 0, longitude: -30)), isNull);
+  });
+
   testWidgets('the city is asked, never guessed, and kept', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await open(tester);
     expect(find.text('Şu an neredesin?'), findsOneWidget);
+    await tester.ensureVisible(find.text('İstanbul'));
     await tester.tap(find.text('İstanbul'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('İstanbul göğü'), findsOneWidget);
@@ -234,6 +280,26 @@ void main() {
     now = tz.TZDateTime(tz.getLocation('Europe/Berlin'), 2026, 12, 23, 21);
     await open(tester);
     expect(find.text('Şu an neredesin?'), findsOneWidget);
+  });
+
+  testWidgets('the city question fits a small phone at large text', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await open(tester, textScale: 2);
+    expect(tester.takeException(), isNull);
+    // The first city is in reach by scrolling.
+    await tester.scrollUntilVisible(
+      find.text('Ankara'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Ankara'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Ankara göğü'), findsOneWidget);
   });
 
   testWidgets('large text fits, and buttons are large enough', (tester) async {

@@ -1,3 +1,4 @@
+import CoreLocation
 import CoreMotion
 import Flutter
 import UIKit
@@ -22,9 +23,12 @@ import WidgetKit
       .setMethodCallHandler(showOnWidget)
     FlutterEventChannel(name: "astro/compass", binaryMessenger: registrar.messenger())
       .setStreamHandler(compass)
+    FlutterMethodChannel(name: "astro/where", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler(place.ask)
   }
 
   private let compass = Compass()
+  private let place = Where()
 
   /// The card of today, or nil. The widget reads it from the shared group.
   private func showOnWidget(_ call: FlutterMethodCall, result: FlutterResult) {
@@ -43,7 +47,7 @@ import WidgetKit
 }
 
 /// How the phone is held: the way up and the magnet, both seen from the phone.
-/// Needs no permission: the place on earth is not asked.
+/// Needs no permission.
 private class Compass: NSObject, FlutterStreamHandler {
   private let motion = CMMotionManager()
 
@@ -81,5 +85,52 @@ private class Compass: NSObject, FlutterStreamHandler {
     motion.stopDeviceMotionUpdates()
     UIApplication.shared.isIdleTimerDisabled = false
     return nil
+  }
+}
+
+/// Where the phone is, roughly and once. Nothing is kept here.
+private class Where: NSObject, CLLocationManagerDelegate {
+  private let places = CLLocationManager()
+  private var waiting: FlutterResult?
+
+  override init() {
+    super.init()
+    places.desiredAccuracy = kCLLocationAccuracyReduced
+    places.delegate = self
+  }
+
+  func ask(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "once" else { return result(FlutterMethodNotImplemented) }
+    guard waiting == nil else { return result(FlutterError(code: "unknown", message: nil, details: nil)) }
+    waiting = result
+    look()
+  }
+
+  private func look() {
+    guard waiting != nil else { return }
+    switch places.authorizationStatus {
+    case .notDetermined: places.requestWhenInUseAuthorization()
+    case .authorizedWhenInUse, .authorizedAlways: places.requestLocation()
+    default: answer(FlutterError(code: "denied", message: nil, details: nil))
+    }
+  }
+
+  private func answer(_ value: Any) {
+    waiting?(value)
+    waiting = nil
+  }
+
+  func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    // Also called once at the start, before anything was asked.
+    if manager.authorizationStatus != .notDetermined { look() }
+  }
+
+  func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    guard let spot = locations.last?.coordinate else { return }
+    answer([spot.latitude, spot.longitude])
+  }
+
+  func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    answer(FlutterError(code: "unknown", message: nil, details: nil))
   }
 }

@@ -19,7 +19,7 @@ Hatırlatma
 Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
 
 Göğe tut
-Gökyüzü penceresi açıkken telefonunun pusulası ve duruşu okunur, saklanmaz. Konumuna bakılmaz: hangi şehirde olduğunu sen söylersin. Kamera kullanılmaz.
+Gökyüzü penceresi açıkken telefonunun pusulası ve duruşu okunur, saklanmaz. Hangi şehirde olduğunu listeden seçebilirsin. "Konumumdan bul"a dokunur ve izin verirsen yaklaşık konumun bir kez okunur, en yakın şehrin adı kalır; konumun saklanmaz ve kimseye gönderilmez. Kamera kullanılmaz.
 
 Ana ekran aracı
 Eklersen o günün başlığı ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Doğum bilgin ve Pilo'nun cebindeki işler orada yer almaz.
