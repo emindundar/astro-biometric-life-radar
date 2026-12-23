@@ -1,7 +1,7 @@
 # Astro: geçmiş ve sıradaki işler
 
 Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
-2026'daki eski hâlinde. Birleştirmek için kullanıcının onayı gerekir.
+2026'daki eski hâlinde. Birleştirme Claude'da; CI yeşilken yapılır.
 
 ## Kullanıcının istedikleri
 - Telefonda her gün açılan bir "uygulama arkadaşı". Akıllı saat varsa veri oradan
@@ -177,6 +177,14 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    birebir geri geldi. "Bütün bilgilerimi sil" hatasız bitti; Drive'daki dosyaya ayrıca
    bakılmadı. Bunların hepsi iPhone simülatöründe; Android'de hiç denenmedi.
 
+31. **Gökyüzü takvimi ve gökyüzü anısı (23 Aralık 2026):** `sky_events.dart` bir yılın tutulma,
+   gök taşı yağmuru ve gezegen buluşmalarını şehrin gökyüzüne göre hesaplar; PyEphem'le dakikası dakikasına
+   uyuştu. 2 Ağustos 2027 öğlen İstanbul'da Güneş'in çapının üçte ikisi örtülecek: tanıtım için
+   iyi bir gün. Kamera kullanıcının fikriydi: canlı görüntüye yıldız çizmek pusula hatası yüzünden
+   yanlış olurdu, onun yerine fotoğraf hatıra kartına dönüşüyor (`image_picker`). Kullanıcı metinlerde
+   "gök/göğü" yerine "gökyüzü" istedi; testi var, yalnızca "gök taşı" kalır.
+   `main`'e birleştirme ve sürüm yönetimi artık Claude'da, yeter ki güvenlik sorunu olmasın.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -193,7 +201,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 260 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 276 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -233,13 +241,12 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 İkisi de yapıldı; denenmeleri kaldı.
 
 1. **Yedek** Android'de denenmeli: silip yeniden kurunca geri geliyor mu?
-2. **Gökyüzü takvimi:** tutulma, gök taşı yağmuru, gezegen buluşması. Astroloji haberi
-   çekilmez: telifli ve çoğu gelecek tahmini. Bunlar gerçek olaylardır ve hesaplanabilir.
+2. **Gökyüzü anısı** gerçek kamerayla denenmeli; simülatörde yalnızca fotoğraf seçme görüldü.
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
    Android'de `deneme-…` derlemesiyle denenmeli. Karar
    `docs/design.md` tablosunda. 50-100 kişilik denemeden önce Google
    projesi yayına alınmalı (gizlilik metninin web adresi gerekir), yoksa herkes elle eklenir. iCloud, Apple geliştirici hesabı açılınca.
-4. **Göğe tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
+4. **Gökyüzüne tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
 6. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).

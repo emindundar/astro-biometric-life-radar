@@ -78,9 +78,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         spacing: 12,
         children: [
           PiloSays(
-            '${next.when(_now)}: ${next.title}',
+            '${next.when(_now)} yukarı bak!',
             detail:
-                'Önündeki bir yılda ${city.name} gökyüzünde görülecekler burada.',
+                '${city.name} gökyüzünde bir yıl boyunca görülecekleri topladım.',
             pose: 'gaze',
           ),
           for (final (index, event) in events.indexed)

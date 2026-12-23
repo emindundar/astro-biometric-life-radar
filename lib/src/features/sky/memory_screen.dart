@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../chart/cities.dart';
+import 'event_picture.dart';
 import 'memory_card.dart';
 import 'share_card.dart';
 import 'sky_events.dart';
@@ -132,15 +133,16 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       body: Column(
         spacing: 16,
         children: [
-          if (card == null)
+          if (card == null) ...[
+            _EmptyFrame(widget.event),
             PiloSays(
               trouble ?? widget.event?.title ?? 'Gökyüzünü yakala',
               detail: trouble == null
                   ? 'Ay, bulutlar ya da gün batımı. Fotoğrafını çek, ben de yanına oturayım.'
                   : null,
               pose: 'gaze',
-            )
-          else ...[
+            ),
+          ] else ...[
             _Developing(card, caption: _captions[_caption]),
             if (trouble != null)
               Semantics(liveRegion: true, child: Text(trouble)),
@@ -149,6 +151,46 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       ),
     );
   }
+}
+
+class _EmptyFrame extends StatelessWidget {
+  const _EmptyFrame(this.event);
+
+  final SkyEvent? event;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Transform.rotate(
+      angle: -0.05,
+      child: Container(
+        width: 200,
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 44),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8EC),
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 16,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: AspectRatio(
+          aspectRatio: 0.9,
+          child: ColoredBox(
+            color: night,
+            child: Center(
+              child: switch (event) {
+                final event? => EventPicture(event, size: 130),
+                null => const Art('moon', size: 110),
+              },
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Developing extends StatelessWidget {

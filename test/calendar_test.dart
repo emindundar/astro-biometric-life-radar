@@ -96,7 +96,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(find.text('Bu gece: Perseid gök taşı yağmuru'), findsOneWidget);
+    expect(find.text('Bu gece yukarı bak!'), findsOneWidget);
     expect(find.textContaining('sabaha karşı'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Orionid gök taşı yağmuru'),
@@ -118,7 +118,7 @@ void main() {
   ) async {
     now = tz.TZDateTime(home, 2027, 8, 2, 11);
     await open(tester);
-    expect(find.text('Bugün: Güneş tutulması'), findsOneWidget);
+    expect(find.text('Güneş tutulması'), findsOneWidget);
     expect(find.textContaining('gözlüğü'), findsOneWidget);
     expect(find.text('Gökyüzü anısı yap'), findsNothing);
   });
