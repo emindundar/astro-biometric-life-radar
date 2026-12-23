@@ -23,7 +23,7 @@ class CalendarScreen extends ConsumerStatefulWidget {
 
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   late final DateTime _now = ref.read(clockProvider)();
-  int _open = 0;
+  int? _open;
   bool _choosing = false;
 
   void _toggle(int index) {
@@ -45,31 +45,32 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             : Navigator.pop(context),
         onChosen: () => setState(() {
           _choosing = false;
-          _open = 0;
+          _open = null;
         }),
       );
     }
     final events = ref.watch(
       skyEventsProvider((day: _start(_now), city: city, days: 365)),
     );
-    final next = events.first;
-    final near = eventNear(events, _now);
+    final first = events.indexWhere((e) => e.isAhead(_now));
+    final next = events[first];
+    final sunToday = events.any(
+      (e) =>
+          e.kind == SkyEventKind.sunEclipse &&
+          e.at.difference(_now).abs() < const Duration(hours: 4),
+    );
     return StepScreen(
       step: 'calendar',
       title: 'Gökyüzü takvimi',
       onBack: () => Navigator.pop(context),
-      trailing: TextButton(
-        onPressed: () => setState(() => _choosing = true),
-        child: Text(city.name),
-      ),
       actions: [
-        if (near?.kind != SkyEventKind.sunEclipse)
+        if (!sunToday)
           PushButton.text(
             'Gökyüzü anısı yap',
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => MemoryScreen(event: near),
+                builder: (_) => MemoryScreen(events: events),
               ),
             ),
           ),
@@ -85,11 +86,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 '${city.name} gökyüzünde bir yıl boyunca görülecekleri topladım.',
             pose: 'gaze',
           ),
+          TextButton(
+            onPressed: () => setState(() => _choosing = true),
+            child: const Text('Şehri değiştir'),
+          ),
           for (final (index, event) in events.indexed)
             _EventCard(
               event,
               when: event.when(_now),
-              isOpen: index == _open,
+              isOpen: index == (_open ?? first),
               onTap: () => _toggle(index),
             ),
           const SizedBox(height: 4),
@@ -183,6 +188,7 @@ class NextEvent extends ConsumerWidget {
       final city? =>
         ref
             .watch(skyEventsProvider((day: _start(now), city: city, days: 45)))
+            .where((e) => e.isAhead(now))
             .firstOrNull,
       null => null,
     };
@@ -209,7 +215,8 @@ class NextEvent extends ConsumerWidget {
               Text(
                 next == null
                     ? 'Tutulmalar, gök taşı yağmurları, yan yana gelen gezegenler.'
-                    : '${next.when(now)}: ${next.title}.',
+                    : '${next.when(now)}: ${next.title}.'
+                          '${next.kind == SkyEventKind.sunEclipse ? ' Güneş\'e gözlüksüz bakma.' : ''}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70),
               ),

@@ -30,38 +30,59 @@ class SkyEvent {
 
   DateTime get local => at.add(offset);
 
-  DateTime get _night {
-    final day = local.subtract(Duration(hours: _isNight ? 6 : 0));
-    return DateTime.utc(day.year, day.month, day.day);
-  }
-
   bool get _isNight => local.hour < 6;
 
+  bool isAhead(DateTime now) => at
+      .add(Duration(hours: kind == SkyEventKind.meeting ? 0 : 2))
+      .isAfter(now);
+
+  bool isOn(DateTime now) {
+    final past = now.difference(at);
+    return switch (kind) {
+      SkyEventKind.meteors =>
+        past >= const Duration(hours: -6) && past.inHours < 2,
+      _ => past.abs() < const Duration(hours: 2),
+    };
+  }
+
   String get date {
-    final night = _night;
-    final clock = clockOf(local);
-    if (!_isNight) return '${local.day} ${_months[local.month - 1]}, $clock';
-    final first = night.month == local.month
-        ? '${night.day}'
-        : '${night.day} ${_months[night.month - 1]} ';
     final last = '${local.day} ${_months[local.month - 1]}';
-    return '$first-${night.month == local.month ? '' : ' '}$last gecesi, $clock';
+    if (!_isNight) return '$last, ${clockOf(local)}';
+    final eve = DateTime.utc(local.year, local.month, local.day - 1);
+    final nights = eve.month == local.month
+        ? '${eve.day}-$last gecesi'
+        : '${eve.day} ${_months[eve.month - 1]} - $last gecesi';
+    return kind == SkyEventKind.meteors ? nights : '$nights, ${clockOf(local)}';
   }
 
   String when(DateTime now) {
     final here = now.toUtc().add(offset);
-    final evening = here.subtract(const Duration(hours: 6));
-    final today = DateTime.utc(evening.year, evening.month, evening.day);
-    final days = _night.difference(today).inDays;
+    var days = DateTime.utc(
+      local.year,
+      local.month,
+      local.day,
+    ).difference(DateTime.utc(here.year, here.month, here.day)).inDays;
+    if (_isNight && days > 0 && here.hour >= 5) days--;
+    final isMorning = !_isNight && local.hour < 11;
     if (days <= 0) {
       return _isNight || local.hour >= 21
           ? 'Bu gece'
           : local.hour >= 17
           ? 'Bu akşam'
+          : isMorning
+          ? 'Bu sabah'
           : 'Bugün';
     }
-    return days == 1 ? 'Yarın' : '$days gün sonra';
+    if (days == 1) return isMorning ? 'Yarın sabah' : 'Yarın';
+    return '$days gün sonra';
   }
+
+  String news(DateTime now) => switch (kind) {
+    SkyEventKind.sunEclipse =>
+      '${when(now)} $title var. Güneş\'e gözlüksüz bakma.',
+    SkyEventKind.meeting => '${when(now)} $title. Kartın da hazır.',
+    _ => '${when(now)} $title var. Kartın da hazır.',
+  };
 }
 
 String clockOf(DateTime at) =>
@@ -87,10 +108,6 @@ typedef Span = ({DateTime day, City city, int days});
 final skyEventsProvider = Provider.autoDispose.family<List<SkyEvent>, Span>(
   (_, span) => skyEvents(span.day, span.city, days: span.days),
 );
-
-SkyEvent? eventNear(List<SkyEvent> events, DateTime now) => events
-    .where((e) => e.at.difference(now).abs() < const Duration(hours: 10))
-    .firstOrNull;
 
 List<SkyEvent> skyEvents(DateTime from, City city, {int days = 365}) {
   final start = from.toUtc();
@@ -258,8 +275,11 @@ Iterable<SkyEvent> _meteors(DateTime start, DateTime end, City city) sync* {
   }
 }
 
-double _sun(DateTime utc) =>
-    eph.position(eph.Body.sun, eph.julianDayUt(utc)).longitude;
+double _sun(DateTime utc) {
+  final jd = eph.julianDayUt(utc);
+  final yearsSince2000 = (jd - 2451545) / 365.25;
+  return eph.position(eph.Body.sun, jd).longitude - yearsSince2000 * 0.01397;
+}
 
 const _pairs = [
   (eph.Body.moon, eph.Body.venus, 5.0),
@@ -293,7 +313,7 @@ Iterable<SkyEvent> _meetings(DateTime start, int days, City city) sync* {
       found.at,
       offset,
       '$one ile $other yan yana',
-      '${pair.$1 == eph.Body.moon ? 'Ay\'ın yakınındaki parlak ışık $other' : 'İki parlak ışık birbirine sokulur'}. '
+      '${pair.$1 == eph.Body.moon ? 'Ay\'ın yakınındaki parlak ışık $other' : 'İki ışık birbirine sokulur'}. '
           'Saat ${clockOf(found.at.add(offset))} sularında $side yönüne bak.',
       amount: found.gap,
     );

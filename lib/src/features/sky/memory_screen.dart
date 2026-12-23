@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
@@ -28,15 +29,33 @@ final photoProvider = Provider<TakePhoto>(
     try {
       return await file.readAsBytes();
     } finally {
-      await File(file.path).delete().catchError((Object _) => File(file.path));
+      await sweepPhotos(File(file.path).parent);
+      await sweepPhotos();
     }
   },
 );
 
-class MemoryScreen extends ConsumerStatefulWidget {
-  const MemoryScreen({super.key, this.event});
+Future<void> sweepPhotos([Directory? folder]) async {
+  final picture = RegExp(
+    r'\.(jpe?g|png|hei[cf]|webp|gif|bmp)$',
+    caseSensitive: false,
+  );
+  Future<void> sweep(Directory folder, {required bool deeper}) async {
+    await for (final found in folder.list(followLinks: false)) {
+      if (found is File && picture.hasMatch(found.path)) await found.delete();
+      if (found is Directory && deeper) await sweep(found, deeper: false);
+    }
+  }
 
-  final SkyEvent? event;
+  try {
+    await sweep(folder ?? await getTemporaryDirectory(), deeper: true);
+  } on Object catch (_) {}
+}
+
+class MemoryScreen extends ConsumerStatefulWidget {
+  const MemoryScreen({super.key, required this.events});
+
+  final List<SkyEvent> events;
 
   @override
   ConsumerState<MemoryScreen> createState() => _MemoryScreenState();
@@ -47,12 +66,27 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
   bool _busy = false;
   int _caption = 0;
   String? _trouble;
+  List<String> _captions = const [''];
 
-  late final List<String> _captions = [
-    ?widget.event?.title,
-    'Ay %${(SkyNow(ref.read(clockProvider)(), cities.first).moonLit * 100).round()} aydınlık',
+  static const _timeless = [
     'Gökyüzünden bir an',
+    'Yukarı bakınca',
+    'Bunu saklamak istedim',
   ];
+
+  SkyEvent? get _event {
+    final now = ref.read(clockProvider)();
+    return widget.events.where((e) => e.isOn(now)).firstOrNull;
+  }
+
+  List<String> get _tonight {
+    final moon = SkyNow(ref.read(clockProvider)(), cities.first).moonLit;
+    return [
+      ?_event?.title,
+      'Ay %${(moon * 100).round()} aydınlık',
+      ..._timeless,
+    ];
+  }
 
   Future<void> _work(Future<void> Function() job, String trouble) async {
     if (_busy) return;
@@ -73,13 +107,14 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     () async {
       final photo = await ref.read(photoProvider)(camera: camera);
       if (photo == null || !mounted) return;
-      final caption = camera ? 0 : _captions.length - 1;
-      final card = await drawMemoryCard(photo, _captions[caption]);
+      final captions = camera ? _tonight : _timeless;
+      final card = await drawMemoryCard(photo, captions.first);
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       _photo = photo;
       _card = card;
-      _caption = caption;
+      _captions = captions;
+      _caption = 0;
     },
     camera
         ? 'Kamera açılamadı. Fotoğraflarından birini seçebilirsin.'
@@ -88,7 +123,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
 
   Future<void> _reword() => _work(() async {
     final next = (_caption + 1) % _captions.length;
-    _card = await drawMemoryCard(_photo!, _captions[next]);
+    final photo = _photo!;
+    final card = await drawMemoryCard(photo, _captions[next]);
+    if (!identical(photo, _photo)) return;
+    _card = card;
     _caption = next;
   }, 'Yazı değişmedi. Yeniden dene.');
 
@@ -134,9 +172,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         spacing: 16,
         children: [
           if (card == null) ...[
-            _EmptyFrame(widget.event),
+            _EmptyFrame(_event),
             PiloSays(
-              trouble ?? widget.event?.title ?? 'Gökyüzünü yakala',
+              trouble ?? _event?.title ?? 'Gökyüzünü yakala',
               detail: trouble == null
                   ? 'Ay, bulutlar ya da gün batımı. Fotoğrafını çek, ben de yanına oturayım.'
                   : null,

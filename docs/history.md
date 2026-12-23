@@ -183,6 +183,11 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    iyi bir gün. Kamera kullanıcının fikriydi: canlı görüntüye yıldız çizmek pusula hatası yüzünden
    yanlış olurdu, onun yerine fotoğraf hatıra kartına dönüşüyor (`image_picker`). Kullanıcı metinlerde
    "gök/göğü" yerine "gökyüzü" istedi; testi var, yalnızca "gök taşı" kalır.
+   Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: Android'de seçilen fotoğrafın bir
+   kopyasının geçici klasörde kalması, Güneş tutulması günü "yukarı bak" denmesi, dolunay sözünün
+   Ay tutulmasını örtmesi ve gök taşı yağmurlarının yarım gün erken hesaplanması (yayımlanan tarihler
+   2000 yılının gökyüzüne göredir). Bilinen sınır: Android, kamera açıkken uygulamayı kapatırsa fotoğraf
+   gelmez, yeniden çekmek gerekir.
    `main`'e birleştirme ve sürüm yönetimi artık Claude'da, yeter ki güvenlik sorunu olmasın.
 
 ## Araştırmadan kalanlar
@@ -201,7 +206,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 275 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 279 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

@@ -50,13 +50,13 @@ void main() {
           '${e.title.split(' gök').first} ${e.date}',
       ],
       [
-        'Quadrantid 3-4 Ocak gecesi, 03.00',
-        'Lirid 22-23 Nisan gecesi, 03.00',
-        'Eta Akuarid 5-6 Mayıs gecesi, 03.00',
-        'Perseid 12-13 Ağustos gecesi, 03.00',
-        'Orionid 21-22 Ekim gecesi, 03.00',
-        'Leonid 17-18 Kasım gecesi, 03.00',
-        'Geminid 13-14 Aralık gecesi, 03.00',
+        'Quadrantid 3-4 Ocak gecesi',
+        'Lirid 22-23 Nisan gecesi',
+        'Eta Akuarid 6-7 Mayıs gecesi',
+        'Perseid 12-13 Ağustos gecesi',
+        'Orionid 21-22 Ekim gecesi',
+        'Leonid 17-18 Kasım gecesi',
+        'Geminid 14-15 Aralık gecesi',
       ],
     );
   });
@@ -86,7 +86,7 @@ void main() {
       '',
     );
     final late = at(DateTime.utc(2027, 9, 1, 3));
-    expect(late.date, '31 Ağustos - 1 Eylül gecesi, 03.00');
+    expect(late.date, '31 Ağustos - 1 Eylül gecesi');
     DateTime now(int day, int hour) => DateTime.utc(2027, 8, day, hour - 3);
     expect(late.when(now(31, 9)), 'Bu gece');
     expect(late.when(now(32, 2)), 'Bu gece');
@@ -94,6 +94,10 @@ void main() {
     expect(late.when(now(21, 9)), '10 gün sonra');
     expect(at(DateTime.utc(2027, 8, 2, 12)).when(now(2, 9)), 'Bugün');
     expect(at(DateTime.utc(2027, 8, 2, 19)).when(now(2, 9)), 'Bu akşam');
+    final dawn = at(DateTime.utc(2027, 8, 3, 6, 20));
+    expect(dawn.when(now(3, 4)), 'Bu sabah');
+    expect(dawn.when(now(2, 9)), 'Yarın sabah');
+    expect(late.when(now(31, 2)), 'Yarın');
   });
 
   test('events only say what the sky does', () {

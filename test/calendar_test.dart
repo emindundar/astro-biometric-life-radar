@@ -33,9 +33,13 @@ void main() {
     SharedPreferences.setMockInitialValues({'place': 'İstanbul'});
   });
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    double width = 375,
+  }) async {
     tester.view
-      ..physicalSize = const Size(375, 812)
+      ..physicalSize = Size(width, 812)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final prefs = await SharedPreferences.getInstance();
@@ -109,8 +113,10 @@ void main() {
   });
 
   testWidgets('everything fits when the text is doubled', (tester) async {
-    await open(tester, textScale: 2);
+    SharedPreferences.setMockInitialValues({'place': 'Kahramanmaraş'});
+    await open(tester, textScale: 2, width: 320);
     expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.byType(PiloSays)).dy, lessThan(200));
   });
 
   testWidgets('no photo is suggested while the sun is being covered', (
@@ -118,6 +124,7 @@ void main() {
   ) async {
     now = tz.TZDateTime(home, 2027, 8, 2, 11);
     await open(tester);
+    expect(find.text('Bugün Güneş tutuluyor'), findsOneWidget);
     expect(find.text('Güneş tutulması'), findsOneWidget);
     expect(find.textContaining('gözlüğü'), findsOneWidget);
     expect(find.textContaining('yukarı bak'), findsNothing);
@@ -157,6 +164,62 @@ void main() {
       find.bySemanticsLabel('Hatıra kartın: Gökyüzünden bir an'),
       findsOneWidget,
     );
+    for (var i = 0; i < 4; i++) {
+      await press(tester, 'Yazıyı değiştir');
+      expect(find.bySemanticsLabel(RegExp('Perseid|Ay %')), findsNothing);
+    }
+  });
+
+  testWidgets('going back while the words change does not bring it back', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Gökyüzü anısı yap'));
+    await tester.pumpAndSettle();
+    final picture = await tester.runAsync(photo);
+    take = ({required camera}) async => picture;
+    await press(tester, 'Fotoğraf çek');
+    await tester.tap(find.text('Yazıyı değiştir'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 1)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Fotoğraf çek'), findsOneWidget);
+  });
+
+  testWidgets('a passed event is not the next one', (tester) async {
+    now = tz.TZDateTime(home, 2027, 8, 2, 15);
+    await open(tester);
+    expect(find.text('10 gün sonra yukarı bak!'), findsOneWidget);
+    expect(find.textContaining('gözlüğü'), findsNothing);
+  });
+
+  test('an event names a photo only while it can be seen', () {
+    final meeting = skyEvents(
+      DateTime.utc(2027, 1, 20),
+      istanbul,
+      days: 10,
+    ).firstWhere((e) => e.kind == SkyEventKind.meeting);
+    expect(meeting.isOn(meeting.at), isTrue);
+    expect(
+      meeting.isOn(meeting.at.subtract(const Duration(hours: 9))),
+      isFalse,
+    );
+  });
+
+  test('no copy of a photo is left behind', () async {
+    final folder = Directory.systemTemp.createTempSync('photos');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final original = File('${folder.path}/1/IMG.HEIC')
+      ..createSync(recursive: true);
+    final small = File('${folder.path}/scaled_IMG.jpg')..createSync();
+    final other = File('${folder.path}/1/notes.db')..createSync();
+    await sweepPhotos(folder);
+    expect(original.existsSync(), isFalse);
+    expect(small.existsSync(), isFalse);
+    expect(other.existsSync(), isTrue);
   });
 
   testWidgets('giving up is silent, a closed camera is told', (tester) async {
@@ -175,24 +238,33 @@ void main() {
   });
 
   test('the morning reminder tells what the sky does that day', () {
-    final from = DateTime.utc(2027, 8, 1);
-    List<Morning> mornings(DateTime at) => morningsFrom(
-      at,
-      minutes: 510,
-      answeredToday: false,
-      bornOn: DateTime(1990, 1, 15),
-      events: skyEvents(from, istanbul, days: 20),
-    );
-    final texts = {
-      for (final m in mornings(DateTime(2027, 8, 2)))
+    Map<String, String> texts(DateTime from, {int minutes = 510}) => {
+      for (final m in morningsFrom(
+        from,
+        minutes: minutes,
+        answeredToday: false,
+        bornOn: DateTime(1990, 1, 15),
+        events: skyEvents(from, istanbul, days: 16),
+      ))
         '${m.at.month}/${m.at.day}': m.text,
     };
-    expect(texts['8/2'], 'Bugün Güneş tutulması var. Kartın da hazır.');
+    final august = texts(DateTime(2027, 8, 2));
+    const sun = 'Bugün Güneş tutulması var. Güneş\'e gözlüksüz bakma.';
+    expect(august['8/2'], sun);
+    expect(texts(DateTime(2027, 8, 2), minutes: 330)['8/2'], sun);
     expect(
-      texts['8/12'],
+      august['8/12'],
       'Bu gece Perseid gök taşı yağmuru var. Kartın da hazır.',
     );
-    expect(texts['8/13'], isIn(reminderTexts));
+    expect(august['8/13'], isIn(reminderTexts));
+    expect(
+      texts(DateTime(2027, 2, 18))['2/19'],
+      'Yarın sabah Ay ile Jüpiter yan yana. Kartın da hazır.',
+    );
+    expect(
+      texts(DateTime(2028, 12, 30))['12/31'],
+      'Bu akşam Tam Ay tutulması var. Kartın da hazır.',
+    );
   });
 
   testWidgets('the card keeps story size', (tester) async {
