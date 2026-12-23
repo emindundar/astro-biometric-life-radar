@@ -21,7 +21,7 @@ class Sky implements Cloud, Account {
   Exception? weather;
   bool full = false;
   bool willing = true;
-  Completer<void>? gate;
+  Completer<void>? gate, asking;
   int writes = 0;
 
   void Function()? meanwhile;
@@ -48,7 +48,11 @@ class Sky implements Cloud, Account {
   Future<void> clear() async => files = [];
 
   @override
-  Future<Cloud?> connect() async => willing ? this : null;
+  Future<Cloud?> connect() async {
+    await asking?.future;
+    return willing ? this : null;
+  }
+
   @override
   Future<Cloud?> resume() async => willing ? this : null;
   @override

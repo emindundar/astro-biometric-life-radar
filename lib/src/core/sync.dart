@@ -83,6 +83,8 @@ class Sync extends Notifier<SyncState> {
 
   Future<bool> connect({required Future<bool> Function() mayMerge}) async {
     final Cloud? cloud;
+    final before = state;
+    state = SyncState.working;
     try {
       cloud = await ref.read(accountProvider)!.connect();
     } on CloudDenied {
@@ -92,7 +94,10 @@ class Sync extends Notifier<SyncState> {
       state = SyncState.away;
       return false;
     }
-    if (cloud == null) return false;
+    if (cloud == null) {
+      state = before;
+      return false;
+    }
     return _alone(() async {
       _cloud = cloud;
       await _trip(mayMerge: mayMerge);

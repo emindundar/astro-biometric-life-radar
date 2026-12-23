@@ -5,6 +5,7 @@ import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/backup.dart';
 import 'package:astro/src/features/pocket/pocket.dart';
 import 'package:astro/src/features/two/people.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,5 +168,26 @@ void main() {
       expect(prefs.getString('place'), 'İzmir');
       expect(find.text('Dosyaya kaydet'), findsNothing);
     });
+  });
+
+  testWidgets('Android saves through its own save window', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    const channel = MethodChannel('astro/keep');
+    Object? asked;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      asked = (call.arguments as Map)['name'];
+      return false;
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final kept = await container.read(saveFileProvider)(
+      Uint8List(1),
+      'astro.json',
+      Rect.zero,
+    );
+    debugDefaultTargetPlatformOverride = null;
+    expect((asked, kept), ('astro.json', false));
   });
 }

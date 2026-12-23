@@ -190,6 +190,13 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    gelmez, yeniden çekmek gerekir.
    `main`'e birleştirme ve sürüm yönetimi artık Claude'da, yeter ki güvenlik sorunu olmasın.
 
+32. **Android denemesi (24 Aralık 2026):** imzalı `deneme-1` emülatörde açıldı. Android'in yedeği
+   çalışıyor: uygulama silinip kurulunca doğum bilgisi geri geldi (Android'in deneme deposuyla;
+   gerçek Google yedeğiyle değil). Google'ın hesap penceresi Astro adıyla açılıyor, vazgeçmek temiz; hesapla giriş
+   denenmedi, emülatörde hesap yok. "Dosyaya kaydet" yalnızca paylaşım menüsü açıyordu, telefona
+   kaydetme seçeneği yoktu: `Keep.kt` eklendi. CI Java 21 kullanır: 17'de `image_picker`'ı
+   denetleyen araç çöküyordu.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -206,7 +213,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 279 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 281 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -245,7 +252,7 @@ mkdir -p /tmp/kare
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 İkisi de yapıldı; denenmeleri kaldı.
 
-1. **Yedek** Android'de denenmeli: silip yeniden kurunca geri geliyor mu?
+1. **Yedek:** `Keep.kt` (Android'in kaydetme penceresi) emülatörde denenmeli.
 2. **Gökyüzü anısı** gerçek kamerayla denenmeli; simülatörde yalnızca fotoğraf seçme görüldü.
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
    Android'de `deneme-…` derlemesiyle denenmeli. Karar
