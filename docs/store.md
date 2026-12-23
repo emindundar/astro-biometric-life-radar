@@ -22,6 +22,10 @@ büyük olasılıkla alınmıştır; App Store Connect'te denenmeden kesinleşme
 > Kartının temposunu sen seçersin. Konusunu, Ay'ın bugün senin doğum haritanda
 > bulunduğu ev belirler.
 >
+> PİLO'NUN CEBİ
+> Aklındaki işleri Pilo'ya at. O da enerjine uyan tek bir işi çıkarsın. Yorgun günde
+> ağır iş yok.
+>
 > HER GÜNE BİR YILDIZ
 > Verdiğin her cevap gökyüzüne bir yıldız ekler. Yedi yıldız sürpriz bir şekil çizer.
 > Beğenirsen paylaş.

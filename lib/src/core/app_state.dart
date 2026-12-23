@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/chart/natal_chart.dart';
 import '../features/daily/daily_card.dart';
+import '../features/pocket/pocket.dart';
 
 /// Overridden in main() and in tests.
 final prefsProvider = Provider<SharedPreferences>(
@@ -130,6 +131,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
+    await ref.read(pocketProvider.notifier).forget();
     await ref.read(themeModeProvider.notifier).forget();
   }
 }

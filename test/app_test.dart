@@ -17,6 +17,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/sky/sky_light.dart';
+import 'package:astro/src/features/pocket/pocket.dart';
 import 'package:astro/src/features/profile/birth_screen.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
@@ -114,6 +115,10 @@ void main() {
   AppState stateOf(WidgetTester tester) => ProviderScope.containerOf(
     tester.element(find.byType(MaterialApp)),
   ).read(appStateProvider);
+
+  PocketNotifier pocketOf(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  ).read(pocketProvider.notifier);
 
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target);
@@ -363,10 +368,182 @@ void main() {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
     await tap(tester, find.text('Gece'));
+    await pocketOf(tester).add('Faturayı öde', Energy.mid);
     await tap(tester, find.text('Bütün bilgilerimi sil'));
     await tap(tester, find.text('Sil'));
     expect(find.text('Başlayalım'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
+  });
+
+  testWidgets('a job thrown into the pocket comes out on a day that fits', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Cebe iş at'));
+    // Nothing to throw yet.
+    await tap(tester, find.text('Ağır'));
+    expect(find.text('Aklındaki işi bana ver'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '  Dolabı boşalt ');
+    await tester.pump();
+    await tap(tester, find.text('Ağır'));
+    expect(find.text('Cebime girdi!'), findsOneWidget);
+    expect(find.text('Cebimde 1 iş var'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+
+    expect(find.text('Cebimdekiler bugüne ağır'), findsOneWidget);
+    expect(find.text('Dolabı boşalt'), findsNothing);
+
+    now = DateTime(2026, 12, 23, 8);
+    await open(tester);
+    await readCard(tester, Energy.high);
+    await tap(tester, find.text('Uygun'));
+    expect(find.text('Dolabı boşalt'), findsOneWidget);
+    await tap(tester, find.text('Bitti'));
+    expect(find.text('Bugün bir iş bitirdin'), findsOneWidget);
+    expect(find.text('Bir iş eksildi!'), findsOneWidget);
+
+    // It stays finished, and the month remembers it.
+    await open(tester);
+    expect(find.text('Bugün bir iş bitirdin'), findsOneWidget);
+    expect(find.text('Bir iş eksildi!'), findsNothing);
+    await tap(tester, find.text('Bu ayın özeti'));
+    await tester.scrollUntilVisible(find.text('Dolabı boşalt'), 200);
+    expect(find.text('Bitirdiğin işler'), findsOneWidget);
+  });
+
+  testWidgets('one job at a time, another only when asked', (tester) async {
+    await openWithBirth(tester);
+    await pocketOf(tester).add('Çiçekleri sula', Energy.low);
+    await pocketOf(tester).add('Faturayı öde', Energy.mid);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(find.text('Faturayı öde'), findsOneWidget);
+    expect(find.text('Çiçekleri sula'), findsNothing);
+    await tap(tester, find.text('Başka bir iş çıkar'));
+    expect(find.text('Çiçekleri sula'), findsOneWidget);
+    await tap(tester, find.text('Bitti'));
+    expect(find.text('Faturayı öde'), findsNothing);
+    await tap(tester, find.text('Bir iş daha çıkar'));
+    expect(find.text('Faturayı öde'), findsOneWidget);
+  });
+
+  testWidgets('a wrong touch in the pocket can be undone', (tester) async {
+    await openWithBirth(tester);
+    await pocketOf(tester).add('Çiçekleri sula', Energy.low);
+    await pocketOf(tester).add('Faturayı öde', Energy.low);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bitti'));
+    await tap(tester, find.text('Cebe iş at'));
+    await tap(tester, find.byTooltip('Cebe geri koy: Çiçekleri sula'));
+    expect(find.text('Cebimde 2 iş var'), findsOneWidget);
+    await tap(tester, find.byTooltip('Cepten çıkar: Çiçekleri sula'));
+    expect(find.text('Çiçekleri sula'), findsNothing);
+    await tap(tester, find.text('Geri al'));
+    expect(find.text('Çiçekleri sula'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.text('Bir iş eksildi!'), findsNothing);
+  });
+
+  testWidgets('undo brings back one job and touches nothing else', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await pocketOf(tester).add('Eski iş', Energy.low);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Cebe iş at'));
+    await tap(tester, find.byTooltip('Cepten çıkar: Eski iş'));
+    await tester.enterText(find.byType(TextField), 'Yeni iş');
+    await tester.pump();
+    await tap(tester, find.text('Hafif'));
+    await tap(tester, find.text('Geri al'));
+    expect(find.text('Eski iş'), findsOneWidget);
+    expect(find.text('Yeni iş'), findsOneWidget);
+    // Once the page is left there is nothing to undo any more.
+    await tap(tester, find.byTooltip('Cepten çıkar: Eski iş'));
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.text('Geri al'), findsNothing);
+  });
+
+  testWidgets('every throw is confirmed with less motion too', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Cebe iş at'));
+    for (final job in ['Bir', 'İki']) {
+      await tester.enterText(find.byType(TextField), job);
+      await tester.pump();
+      await tap(tester, find.widgetWithText(PushButton, 'Hafif'));
+      expect(find.text('Cebime girdi!'), findsOneWidget, reason: job);
+    }
+  });
+
+  testWidgets('two weights touched together throw one job', (tester) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Cebe iş at'));
+    await tester.enterText(find.byType(TextField), 'Bir');
+    await tester.pump();
+    final one = await tester.startGesture(
+      tester.getCenter(find.text('Hafif')),
+      pointer: 11,
+    );
+    final two = await tester.startGesture(
+      tester.getCenter(find.text('Ağır')),
+      pointer: 12,
+    );
+    await one.up();
+    await two.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Cebimde 1 iş var'), findsOneWidget);
+  });
+
+  testWidgets('the stamp lands on the job finished last', (tester) async {
+    await openWithBirth(tester);
+    await pocketOf(tester).add('Çiçekleri sula', Energy.low);
+    await pocketOf(tester).add('Faturayı öde', Energy.mid);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bitti'));
+    await tap(tester, find.text('Bir iş daha çıkar'));
+    await tap(tester, find.text('Bitti'));
+    expect(find.text('Bugün 2 iş bitirdin'), findsOneWidget);
+    expect(find.text('Çiçekleri sula'), findsOneWidget);
+    // Its joy is over once the energy is picked again.
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    await tap(tester, find.text('Günün konusunu aç'));
+    await tap(tester, find.text('Öğüdümü göster'));
+    await tap(tester, find.text('Bana göre değil'));
+    expect(find.text('Bir iş eksildi!'), findsNothing);
+  });
+
+  testWidgets('midnight does not throw away a job being typed', (tester) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Cebe iş at'));
+    await tester.enterText(find.byType(TextField), 'Annemi ara');
+    now = DateTime(2026, 12, 23, 8);
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Annemi ara'), findsOneWidget);
   });
 
   test('every picture a screen can ask for is in the app', () {
@@ -424,6 +601,26 @@ void main() {
         await tap(tester, find.text('Öğüdümü göster'));
         await check();
         await tap(tester, find.text('Uygun'));
+        await check();
+        await tap(tester, find.text('Cebe iş at'));
+        // Half a field at the edge of the list is not a small target.
+        await tester.ensureVisible(find.byType(TextField));
+        await tester.pumpAndSettle();
+        await check();
+        await tester.enterText(find.byType(TextField), 'Faturayı öde');
+        await tester.pump();
+        await tap(tester, find.text('Hafif'));
+        await tester.ensureVisible(find.byType(TextField));
+        await tester.pumpAndSettle();
+        await check();
+        await tap(tester, find.byTooltip('Geri'));
+        await check();
+        if (energy != Energy.low) {
+          await tap(tester, find.text('Bir iş daha çıkar'));
+        }
+        await tap(tester, find.text('Bitti'));
+        await tester.ensureVisible(find.text('Cebe iş at'));
+        await tester.pumpAndSettle();
         await check();
         await tap(tester, find.text('Seçimimi değiştir'));
       }
@@ -1527,6 +1724,14 @@ void main() {
       await tap(tester, find.text('Uygun'));
       check();
     }
+    await tap(tester, find.text('Cebe iş at'));
+    check();
+    await tester.enterText(find.byType(TextField), 'Faturayı öde');
+    await tester.pump();
+    await tap(tester, find.text('Orta'));
+    check();
+    await tap(tester, find.byTooltip('Geri'));
+    check();
 
     // Just below the point where Pilo moves above the bubble, on a narrow phone.
     tester.view.physicalSize = const Size(360 * 3, 640 * 3);

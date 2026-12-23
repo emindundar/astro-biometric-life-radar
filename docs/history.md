@@ -117,6 +117,13 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Telefonda görünen ad "Astro" olarak kaldı. Eski kimlikle kurulu kopyalar ayrı uygulama
    sayılır, verileri taşınmaz.
 
+22. **Pilo'nun cebi (23 Aralık 2026):** kullanıcı "benim ne işime yaradı bu?" dedi: öğütler
+   genel kalıyordu ve hiçbir şey onu şaşırtmamıştı. Yayın hazırlığı durdu, önce işe yarayan
+   özellikler geliyor. İlki, kullanıcının kendi işini o günün enerjisine göre veren cep.
+   İçerik kuralı 1 bunun için değişti: serbest metin yalnızca burada var ve yorumlanmaz.
+   Bağımsız inceleme sekiz kusur buldu, hepsi düzeltildi; en önemlisi "Geri al"ın
+   arada eklenen işi silmesi ve silinen bilgileri geri yazabilmesiydi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -133,7 +140,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 151 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 164 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -169,9 +176,16 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-1. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
+Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
+Önce ilk iki madde, sonra deneme.
+
+1. **İkiniz:** bir yakınının doğum bilgisini ekle, iki haritanın ortak ve ayrı yanlarını
+   gör, resmini paylaş. Bilgi telefonda kalır; "uyumsuzsunuz" gibi yargı ve tahmin yok.
+2. **Göğe tut:** telefonu göğe çevirince Pilo o yönde gerçekten duran gezegeni gösterir.
+   Pusula gerekir; gerçek telefonda denenmeden bitti sayılmaz.
+3. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
-2. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
+4. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
    `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
    geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
-3. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
+5. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
