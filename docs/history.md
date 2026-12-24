@@ -271,7 +271,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 42. **Hava her yerde (24 Aralık 2026):** `Forecast` tahmini saat saat tutar. Bildirim ve ana ekran aracı önceden hazırlandığı için
    uygulama açılınca en çok 36 saatlik hava yazılır, sonrası boş kalır. `umbrella` pozu; araçtaki yağmur `falls` anahtarından
    saat saat çizilir. Bağımsız inceleme, şehir seçmeyene doğum şehrinin havasının adsız söylendiğini ve aracın tahmin bittikten
-   sonra da yağmur çizdiğini buldu; düzeltildi, testleri var. Fırtınada şemsiye açılmaz. Kar taneleri Türkçe harflerin noktasına benzediği için yazının üstüne düşmez.
+   sonra da yağmur çizdiğini buldu; düzeltildi, testleri var. Şehir artık yorumdaki "Başka şehirdeyim" ile de değişir. Fırtınada şemsiye açılmaz. Kar taneleri Türkçe harflerin noktasına benzediği için yazının üstüne düşmez.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -289,7 +289,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 411 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 412 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -342,5 +342,4 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
    Google Play hesabı.
 6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
    beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
-7. **Şehir seçmek kolaylaşsın:** havanın şehri yalnızca "Gökyüzüne tut" ve takvimden değişiyor; hava satırına dokununca da değişmeli.
-8. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
+7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
