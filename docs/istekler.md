@@ -18,7 +18,8 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Her sabah bildirim: günaydın, bugün nasılsın, nasıl uyudun | Var; o günün yorumunu söylüyor. Dokununca enerji ve "Nasıl uyudun?" sorusu açılır |
 | Dokununca oyuncak sesi, boncukta titreşim | Yazıldı. Gerçek telefonda denenmedi |
 | (Claude) 12 burca Blender ile oyuncak görsel, yorumun paylaşılan resmi | Yazıldı (24 Aralık) |
-| Pilo'nun yeni tepkileri: okşama, sallayınca baş dönmesi, esneme, mevsim aksesuarı | Planlandı |
+| Pilo'nun yeni tepkileri: okşama, sallayınca baş dönmesi, esneme | Yazıldı (24 Aralık). Sallama gerçek telefonda denenmedi |
+| Pilo'ya mevsim aksesuarı (atkı, güneş gözlüğü) | Bekliyor: her poza ayrı dosya gerekir, uygulamayı çok büyütür |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
 ## Hava nasıl gelecek

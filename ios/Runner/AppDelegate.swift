@@ -23,6 +23,11 @@ import WidgetKit
     }
     FlutterMethodChannel(name: "astro/widget", binaryMessenger: registrar.messenger())
       .setMethodCallHandler(showOnWidget)
+    let shake = FlutterMethodChannel(
+      name: "astro/shake", binaryMessenger: registrar.messenger())
+    NotificationCenter.default.addObserver(forName: .shook, object: nil, queue: .main) { _ in
+      shake.invokeMethod("shook", arguments: nil)
+    }
     FlutterEventChannel(name: "astro/compass", binaryMessenger: registrar.messenger())
       .setStreamHandler(compass)
     FlutterMethodChannel(name: "astro/where", binaryMessenger: registrar.messenger())
@@ -204,5 +209,16 @@ private class Voice {
     guard let player = loaded[name] else { return false }
     player.currentTime = 0
     return player.play()
+  }
+}
+
+extension Notification.Name {
+  fileprivate static let shook = Notification.Name("shook")
+}
+
+extension UIWindow {
+  open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+    super.motionEnded(motion, with: event)
+    if motion == .motionShake { NotificationCenter.default.post(name: .shook, object: nil) }
   }
 }

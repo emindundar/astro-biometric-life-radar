@@ -813,6 +813,9 @@ void main() {
       'rising',
       'cloud',
       'star',
+      'pet',
+      'dizzy',
+      'yawn',
       ...signArt.values,
     ]) {
       expect(File('assets/art/$name.webp').existsSync(), isTrue, reason: name);
