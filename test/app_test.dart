@@ -23,9 +23,11 @@ import 'package:astro/src/features/pocket/load_ring.dart';
 import 'package:astro/src/features/pocket/pocket.dart';
 import 'package:astro/src/features/profile/birth_screen.dart';
 import 'package:astro/src/features/sleep/bedtime.dart';
+import 'package:astro/src/features/sleep/swing.dart';
 import 'package:astro/src/features/watch/night.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
+import 'package:astro/src/ui/voice.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +36,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+
+import 'heard.dart';
 
 class FakeBell implements PhoneBell {
   bool allowed = true;
@@ -115,6 +119,14 @@ void main() {
         );
     await tester.pumpAndSettle();
   }
+
+  Finder switchOf(String title) => find.descendant(
+    of: find.ancestor(
+      of: find.text(title),
+      matching: find.byType(MergeSemantics),
+    ),
+    matching: find.byType(Switch),
+  );
 
   Future<void> loadFonts(WidgetTester tester) async {
     for (final (family, files) in [
@@ -402,6 +414,8 @@ void main() {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
     await tap(tester, find.text('Gece'));
+    await tester.ensureVisible(switchOf('Pilo\'nun sesi'));
+    await tap(tester, switchOf('Pilo\'nun sesi'));
     await pocketOf(tester).add('Faturayı öde', Energy.mid);
     await tap(tester, find.text('Bütün bilgilerimi sil'));
     await tap(tester, find.text('Sil'));
@@ -902,16 +916,7 @@ void main() {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
     await tester.ensureVisible(find.text('Uykum saatten gelsin'));
-    await tap(
-      tester,
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Uykum saatten gelsin'),
-          matching: find.byType(MergeSemantics),
-        ),
-        matching: find.byType(Switch),
-      ),
-    );
+    await tap(tester, switchOf('Uykum saatten gelsin'));
     await tap(tester, find.text('Kabul ediyorum'));
     expect(find.textContaining('Son uykun: $hours saat'), findsOneWidget);
     await tap(tester, find.byTooltip('Geri'));
@@ -1011,6 +1016,125 @@ void main() {
     await tap(tester, find.text('Kartımı hazırla'));
     expect(stateOf(tester).days, isEmpty);
     expect(find.text('Enerjini seç'), findsOneWidget);
+  });
+
+  testWidgets('Pilo speaks when touched, never by itself', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    expect(heard, isEmpty);
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveTo(hoop.centerRight - const Offset(10, 0));
+    await tester.pump();
+    expect(heard, isEmpty);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(heard, ['high']);
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(heard, ['high']);
+  });
+
+  testWidgets('the bead ticks under the finger all along the hoop', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    final ticks = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') ticks.add(call.arguments);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    for (var i = 0; i < 60; i++) {
+      await finger.moveBy(Offset(hoop.width / 130, 0));
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(ticks.length, inInclusiveRange(5, 12));
+  });
+
+  testWidgets('a trembling finger does not make the bead buzz', (tester) async {
+    await openWithBirth(tester);
+    final buzzes = <Object?>[];
+    final phone = tester.binding.defaultBinaryMessenger;
+    phone.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') buzzes.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => phone.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveTo(hoop.center);
+    buzzes.clear();
+    for (var i = 0; i < 60; i++) {
+      await finger.moveBy(Offset(i.isEven ? 1 : -1, 0));
+    }
+    expect(buzzes.length, lessThan(2));
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a job written later brings no second stamp', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    await pocketOf(tester).add('Faturayı öde', Energy.mid);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bitti'));
+    expect(heard.last, 'thud');
+    heard.clear();
+    await pocketOf(tester).add('Çiçekleri sula', Energy.low, did: now);
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün 2 iş bitirdin'), findsOneWidget);
+    expect(heard, isEmpty);
+  });
+
+  testWidgets('a fourth touch in a row tickles Pilo', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.byType(Pilo));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(heard.toSet(), {'squeak0', 'squeak1', 'squeak2', 'giggle'});
+    expect(heard.last, 'giggle');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byType(Pilo));
+    expect(heard.last, isNot('giggle'));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
+  testWidgets('a voice turned off stays off', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tester.ensureVisible(find.text('Pilo\'nun sesi'));
+    await tap(tester, switchOf('Pilo\'nun sesi'));
+    await open(tester);
+    await tester.tap(find.byType(Pilo));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+    expect(heard, isEmpty);
+  });
+
+  test('every sound is in the package', () {
+    for (final sound in Sound.values) {
+      final file = File('assets/sounds/${sound.name}.wav');
+      expect(file.existsSync(), isTrue, reason: sound.name);
+    }
+    expect(Sound.lullaby, hasLength(Swing.asleep - 1));
   });
 
   testWidgets('no energy is chosen until the bead moves', (tester) async {
@@ -1325,7 +1449,7 @@ void main() {
 
     await tap(tester, find.byTooltip('Haritam'));
     expect(find.text('Her gün 08:30'), findsOneWidget);
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     expect(bell.planned, isEmpty);
     expect(find.text('Her gün 08:30'), findsNothing);
   });
@@ -1335,7 +1459,7 @@ void main() {
     addTearDown(() => now = DateTime(2026, 12, 22, 8));
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     expect(bell.planned.first.at.day, 22);
     await tap(tester, find.byTooltip('Geri'));
     await readCard(tester, Energy.mid);
@@ -1370,7 +1494,7 @@ void main() {
     bell.allowed = false;
     addTearDown(() => bell.allowed = true);
     await tap(tester, find.byTooltip('Haritam'));
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<Switch>(switchOf('Hatırlatma')).value, isFalse);
     expect(find.textContaining('izin vermiyor'), findsOneWidget);
   });
 
@@ -1414,15 +1538,15 @@ void main() {
     addTearDown(() => bell.allowed = true);
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    await tap(tester, switchOf('Hatırlatma'));
+    expect(tester.widget<Switch>(switchOf('Hatırlatma')).value, isFalse);
     expect(find.textContaining('izin vermiyor'), findsOneWidget);
   });
 
   testWidgets('deleting everything also silences the reminder', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     expect(bell.planned, isNotEmpty);
     await tap(tester, find.text('Bütün bilgilerimi sil'));
     await tap(tester, find.text('Sil'));
@@ -1685,7 +1809,7 @@ void main() {
   ) async {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     await tap(tester, find.textContaining('Her gün'));
     now = DateTime(2026, 12, 23, 0, 2);
     comeBack(tester);
@@ -1758,7 +1882,7 @@ void main() {
     (tester) async {
       await openWithBirth(tester);
       await tap(tester, find.byTooltip('Haritam'));
-      await tap(tester, find.byType(Switch));
+      await tap(tester, switchOf('Hatırlatma'));
       final note = find.textContaining('bir saate kadar geciktirebilir');
       expect(
         note,

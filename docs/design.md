@@ -54,6 +54,13 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Pilo yüke göre küçük bir öneri söyler, konusunu Ay'ın o günkü evi seçer. Puan başarı
   notu değildir: dünle karşılaştırılmaz, iş yoksa hiç görünmez. Cep ana ekran aracına gitmez: kilit
   ekranında başkası okuyabilir.
+- **Ses ve titreşim:** Pilo dokununca oyuncak gibi ses verir; üst üste dört dokunuşta gıdıklanıp güler. Boncuk
+  kaydıkça tık tık titrer, bırakınca Pilo o enerjinin sesini çıkarır: "Düşük"te esner gibi iner, "Yüksek"te sevinçle
+  tırmanır. Sapan gerildikçe titrer, damga "tok" iner, iş cebe "hop" düşer, gökyüzüne inen yıldız çınlar, uyutma
+  sallanışları bir ninni çalar. Kurallar: ses yalnızca kullanıcının yaptığına cevaptır, uygulama açılınca kendiliğinden ses
+  çıkmaz; gökyüzüne tutulan telefon aranan ışığı bulunca bir kez çınlar; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Haritam"dan kapanır. Düz butonlar ses
+  çıkarmaz, yoksa tatlı olan sıradanlaşır. Pilo kullanıcı yüzünden üzülmez: "Bana göre değil" denince merakla "hmm?"
+  der, gelinmeyen gün için hiç üzülmez. Sesler `tool/art/sounds.py` ile üretilir, dışarıdan alınmaz.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.

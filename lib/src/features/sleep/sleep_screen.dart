@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import 'bedtime.dart';
 import 'swing.dart';
 
@@ -74,13 +75,17 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
     }
     HapticFeedback.selectionClick();
     setState(() => _hasty = rock == Rock.hasty);
+    if (!_hasty && !_swing.isAsleep) _sing();
     _settle();
   }
+
+  void _sing() => say(Sound.lullaby[_swing.drowsy - 1]);
 
   void _settle() {
     if (!_swing.isAsleep) return;
     _dimming = Timer(const Duration(milliseconds: 1500), () {});
     HapticFeedback.mediumImpact();
+    say(Sound.asleep);
     ref.read(sleptProvider.notifier).sleep(ref.read(clockProvider)());
   }
 
@@ -100,6 +105,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
     _touched = true;
     if (_still) {
       setState(_swing.soothe);
+      if (!_swing.isAsleep) _sing();
       _settle();
     } else {
       _swing.push();

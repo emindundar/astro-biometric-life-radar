@@ -5,6 +5,7 @@ import '../../core/app_state.dart';
 import '../../core/reminder.dart';
 import '../../ui/confetti.dart';
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import '../chart/natal_chart.dart';
 import '../mail/letter.dart';
 import '../mail/mail_panel.dart';
@@ -389,6 +390,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     void answer(bool matched) {
       if (!_dayChanged) _today = ref.read(clockProvider)();
       _answeredAt = _today;
+      say(matched ? Sound.yes : Sound.hmm);
       _save(DayEntry(energy, matched, matched ? card.advice : null));
     }
 

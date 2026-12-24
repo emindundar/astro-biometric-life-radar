@@ -12,6 +12,7 @@ import 'look_picker.dart';
 import 'privacy_screen.dart';
 import 'reminder_panel.dart';
 import 'sync_panel.dart';
+import 'voice_panel.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -111,6 +112,8 @@ class ProfileScreen extends ConsumerWidget {
               const ReminderPanel(),
               const SizedBox(height: 12),
               const NightPanel(),
+              const VoicePanel(),
+              const SizedBox(height: 12),
               const LookPicker(),
               const SizedBox(height: 12),
               const SyncPanel(),

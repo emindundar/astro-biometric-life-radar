@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'src/ui/voice.dart';
 import 'src/core/app_state.dart';
 import 'src/core/google_account.dart';
 import 'src/core/home_widget.dart';
@@ -50,6 +51,7 @@ class AstroApp extends ConsumerWidget {
     );
     ref.watch(reminderProvider.notifier);
     ref.watch(widgetSyncProvider);
+    ref.watch(voiceProvider);
     ref.watch(syncProvider.notifier);
     return MaterialApp(
       title: 'Astro',

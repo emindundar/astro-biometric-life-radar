@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import '../daily/daily_card.dart';
 import 'load.dart';
 import 'pocket.dart';
@@ -70,6 +71,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
 
   void _catch() {
     HapticFeedback.mediumImpact();
+    say(Sound.gulp);
     setState(() {
       _caught = true;
       _catches++;
