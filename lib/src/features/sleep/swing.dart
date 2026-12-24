@@ -4,10 +4,11 @@ enum Rock { gentle, hasty }
 
 class Swing {
   static const asleep = 14;
-  static const widest = 0.42;
+  static const widest = 0.36;
 
   static const _pull = 5.8;
   static const _drag = 0.6;
+  static const _grip = 30.0;
   static const _tooFast = 2.4;
   static const _barely = 0.12;
 
@@ -25,7 +26,7 @@ class Swing {
 
   void letGo() {
     _hand = null;
-    speed = speed.clamp(-1.4, 1.4);
+    speed = speed.clamp(-0.7, 0.7);
   }
 
   void push([double by = 0.8]) => speed += speed < 0 ? -by : by;
@@ -35,13 +36,12 @@ class Swing {
     if (step <= 0) return null;
     final before = angle;
     if (_hand case final hand?) {
-      speed += ((hand - angle) / step - speed) * 0.4;
-      angle = hand;
+      speed += ((hand - angle) * _grip * _grip / 4 - speed * _grip) * step;
     } else {
       speed -= (_pull * sin(angle) + _drag * speed) * step;
-      angle += speed * step;
-      if (isAtRest) angle = speed = 0;
     }
+    angle += speed * step;
+    if (isAtRest) angle = speed = 0;
     if (before == 0 || before.sign == angle.sign) return null;
     return _rock(speed.abs());
   }

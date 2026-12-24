@@ -96,6 +96,11 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   geri gelir (en az bir hafta sonra). O güne kadar okunmaz, istenirse silinir. Ekranda Ay o gecenin gerçek
   evresiyle durur. Hatırlatma açıksa mektubun geldiği haber verilir, içinden tek kelime yazmaz. Aynı anda tek
   mektup yazılır (iki telefon eşitlenirse iki mektup yolda olabilir); okunanlar saklanır. Uygulama mektubu yorumlamaz. Paylaşım düğmesi yoktur: özeldir.
+- **Pilo'yu uyut:** akşam sekizden sonra Pilo'nun uykusu gelir. Çemberi bir yıldıza asılı salıncak olur;
+  kullanıcı parmağıyla yavaşça sallar, Pilo'nun gözleri kapanır, her sallanışta bir ışık yanar, sonunda ekran
+  loşlaşır. Hızlı sallanırsa gözlerini açar. Yarım dakika sürer, "Salla" düğmesiyle de olur. O gece Pilo uyur
+  görünür, sabah "Dün gece beni ne güzel uyuttun!" der. Uyutulmayan gece hiç söylenmez, sayılmaz. Kullanıcının
+  uykusu hakkında hiçbir şey söylenmez. Yalnızca son gecenin tarihi telefonda durur.
 - **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
   başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
   gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
@@ -148,7 +153,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten

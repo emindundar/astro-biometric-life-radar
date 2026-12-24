@@ -50,14 +50,28 @@ void main() {
     expect(swing.drowsy, lessThan(8));
   });
 
+  test('a slow hand is gentle even when the screen reports it in jumps', () {
+    final swing = Swing();
+    final rocks = <Rock>[];
+    for (final at in [
+      for (var i = 0; i < 4; i++) ...[0.1, 0.2, 0.3, 0.2, 0.1, 0.0, -0.1],
+      for (var i = 0; i < 4; i++) ...[-0.2, -0.3, -0.2, -0.1, 0.0, 0.1, 0.2],
+    ]) {
+      swing.hold(at);
+      rocks.addAll(run(swing, 0.2));
+    }
+    expect(rocks, isNotEmpty);
+    expect(rocks, isNot(contains(Rock.hasty)));
+  });
+
   test('the hand cannot turn the swing over', () {
     final swing = Swing()..hold(9);
-    run(swing, 0.5);
-    expect(swing.angle, Swing.widest);
+    run(swing, 1);
+    expect(swing.angle, closeTo(Swing.widest, 0.01));
     swing.letGo();
     for (var i = 0; i < 600; i++) {
       swing.tick(frame);
-      expect(swing.angle.abs(), lessThan(0.75));
+      expect(swing.angle.abs(), lessThan(0.5));
     }
   });
 
@@ -149,8 +163,9 @@ void main() {
     final hand = await tester.startGesture(tester.getCenter(pilo));
     await hand.moveBy(const Offset(30, 0));
     await hand.moveBy(const Offset(30, 0));
-    await tester.pump(const Duration(milliseconds: 16));
-    await tester.pump(const Duration(milliseconds: 16));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
     expect(tester.getCenter(pilo).dx, greaterThan(before + 10));
     await hand.up();
     await tester.pumpAndSettle();
