@@ -252,7 +252,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    sahne; iPhone'da SwiftUI, Android'de tek resim olarak çizilir (`Scenery.kt`, uygulamanın kendi yazı tipiyle).
    iPhone'un başlık yazı tipi `tool/widget_font.py` ile üretilir: Baloo 2'nin satır aralığı orada kısılamıyordu.
    Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İş, GitHub'da
-   `WEATHER_CONTACT` değişkeni yazılana kadar çalışmaz ve zamanlanmış işler yalnızca `main`'den çalışır; o güne kadar uygulama havadan söz etmez.
+   `WEATHER_CONTACT` gizli ayarı yazılana kadar çalışmaz ve zamanlanmış işler yalnızca `main`'den çalışır; o güne kadar uygulama havadan söz etmez.
    Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
    retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
 
