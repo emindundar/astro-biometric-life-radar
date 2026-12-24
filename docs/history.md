@@ -251,8 +251,10 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 39. **Yeni ana ekran aracı ve hava (24 Aralık 2026):** kullanıcı aracı büyük ve acemi buldu. Artık dört uygulamalık bir
    sahne; iPhone'da SwiftUI, Android'de tek resim olarak çizilir (`Scenery.kt`, uygulamanın kendi yazı tipiyle).
    iPhone'un başlık yazı tipi `tool/widget_font.py` ile üretilir: Baloo 2'nin satır aralığı orada kısılamıyordu.
-   Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İş, GitHub'da
-   `WEATHER_CONTACT` gizli ayarı yazılana kadar çalışmaz ve zamanlanmış işler yalnızca `main`'den çalışır; o güne kadar uygulama havadan söz etmez.
+   Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İletişim
+   adresi `WEATHER_CONTACT` gizli ayarındadır; zamanlanmış iş yalnızca `main`'den, üç saatte bir çalışır. Dosya `hava` dalındadır.
+   İlk gerçek dosya 97 şehrin hepsini getirdi, simülatörde görüldü. GitHub'ın dosya adresi çok kullanıcı için değildir:
+   lansmandan önce GitHub Pages gibi dağıtıma uygun bir yere taşınmalı. GitHub, 60 gün hareketsiz depoda zamanlanmış işi durdurur.
    Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
    retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
 
