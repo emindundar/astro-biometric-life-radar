@@ -12,6 +12,7 @@ class MainActivity : FlutterActivity() {
     private val keep by lazy { Keep(this) }
     private val sleep by lazy { Sleep(this) }
     private val voice by lazy { Voice(this) }
+    private var shake: Shake? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -26,6 +27,8 @@ class MainActivity : FlutterActivity() {
             }
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/compass")
             .setStreamHandler(compass)
+        val shaken = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/shake")
+        shake = Shake(this) { shaken.invokeMethod("shook", null) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/where")
             .setMethodCallHandler { call, result ->
                 if (call.method == "once") where.ask(result) else result.notImplemented()
@@ -58,16 +61,19 @@ class MainActivity : FlutterActivity() {
 
     override fun onPause() {
         compass.pause()
+        shake?.pause()
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
         compass.resume()
+        shake?.resume()
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         compass.onCancel(null)
+        shake?.pause()
         where.close()
         sleep.close()
         voice.close()

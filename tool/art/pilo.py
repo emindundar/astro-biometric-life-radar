@@ -1,6 +1,6 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|doze|sleep|duo> [frame ...]
+python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|doze|sleep|pet|dizzy|yawn|duo> [frame ...]
 """
 import math
 import sys
@@ -38,7 +38,7 @@ class Pilo:
         sub = moon.modifiers.new('s', 'SUBSURF')
         sub.render_levels = 2
 
-        self.eyes, self.lids, self.happy, self.shut = [], [], [], []
+        self.eyes, self.lids, self.happy, self.shut, self.swirls = [], [], [], [], []
         for side in (-1, 1):
             x = side * 0.36
             eye = empty((x, -0.93, 0.16), self.body)
@@ -55,6 +55,9 @@ class Pilo:
             self.lids.append(lid)
             self.happy.append(tube(ink, arc(x, 0.10, 0.15, 20, 160, y=-1.0), 0.038, self.body))
             self.shut.append(tube(ink, arc(x, 0.20, 0.15, 205, 335, y=-1.0), 0.036, self.body))
+            coil = [(x + side * r * math.cos(a), -1.0 + 0.1 * r, 0.16 + r * math.sin(a))
+                    for r, a in [(0.02 + 0.17 * k / 60, 4.4 * math.pi * k / 60) for k in range(61)]]
+            self.swirls.append(tube(ink, coil, 0.026, self.body))
             ball(clay(BLUSH), (side * 0.63, -0.80, -0.10), (0.13, 0.045, 0.085), self.body)
 
         self.smile = tube(ink, arc(0, 0.06, 0.13, 205, 335, y=-1.03), 0.028, self.body)
@@ -62,6 +65,12 @@ class Pilo:
         self.open = empty((0, -0.985, -0.08), self.body)
         ball(ink, scale=(0.17, 0.06, 0.15), parent=self.open)
         ball(clay('FF7A73'), (0, -0.03, -0.075), (0.10, 0.045, 0.06), self.open)
+
+        self.stars = empty((0, 0, 1.06), self.body)
+        for i in range(3):
+            a = math.radians(120 * i)
+            ball(clay('FFC93C', rough=0.3, coat=0.6, glow=0.2),
+                 (0.78 * math.cos(a), 0.78 * math.sin(a), 0), 0.13, self.stars)
 
         self.arms = []
         for side in (-1, 1):
@@ -100,18 +109,24 @@ class Pilo:
     def pose(self, *, squash=1.0, lift=0.0, sway=0.0, turn=0.0, blink=0.0, lids=0.0,
              happy=False, mouth='smile', arms=(20, 20), spin=0.0, hoop=0.95,
              tilt=16.0, roll=0.0, card=None, back=0.0,
-             hat=False, shut=False, front=0.0):
+             hat=False, shut=False, front=0.0, dizzy=None, gape=1.0):
         """Angles in degrees. [squash] > 1 stretches; volume is kept."""
         self.root.location.z = lift
         wide = 1 / math.sqrt(squash)
         self.body.scale = (wide, wide, squash)
         self.body.location.z = 0.22 + 1.03 * squash
         self.body.rotation_euler = (math.radians(-back), math.radians(sway), math.radians(turn))
+        for swirl in self.swirls:
+            swirl.hide_render = dizzy is None
+        for part in self.stars.children:
+            part.hide_render = dizzy is None
+        self.stars.rotation_euler = (math.radians(10), 0, math.radians(dizzy or 0))
+        self.open.scale = (0.7 + 0.3 * gape, 1, gape)
         for eye, lid, curve, line in zip(self.eyes, self.lids, self.happy, self.shut):
             eye.scale.z = max(0.08, 1 - blink)
             for part in [eye, *eye.children]:
-                part.hide_render = happy or shut
-            lid.hide_render = happy or shut or lids <= 0
+                part.hide_render = happy or shut or dizzy is not None
+            lid.hide_render = happy or shut or dizzy is not None or lids <= 0
             lid.location.z = 0.16 + 0.17 * (1 - lids)
             curve.hide_render = not happy
             line.hide_render = not shut
@@ -176,6 +191,19 @@ def frame_pose(name, t):
         return dict(squash=0.93 + 0.02 * wave, back=29 + 2 * wave, turn=7 * wave,
                     sway=2.5 * wave, blink=blink_at(t, 0.35, 0.42), arms=(-42, -42),
                     hoop=0.11, tilt=0, spin=28)
+    if name == 'pet':
+        return dict(squash=0.95 + 0.03 * math.sin(4 * math.pi * t), sway=9 * wave, turn=-6 * wave,
+                    happy=True, arms=(-34 + 6 * wave, -34 - 6 * wave), spin=360 * t, roll=-5 * wave)
+    if name == 'dizzy':
+        round_ = math.cos(2 * math.pi * t)
+        return dict(squash=0.96, sway=13 * wave, back=7 * round_, dizzy=-360 * t, mouth='flat',
+                    arms=(22 + 26 * wave, 22 - 26 * wave), spin=-720 * t, hoop=0.8,
+                    tilt=16 + 8 * round_, roll=14 * math.sin(2 * math.pi * t + 1))
+    if name == 'yawn':
+        k = max(0, math.sin(math.pi * min(1, max(0, (t - 0.12) / 0.7)))) ** 0.7
+        return dict(squash=1 + 0.07 * k, back=12 * k, sway=3 * wave, shut=k > 0.35, blink=min(1, k * 2.5),
+                    mouth='open' if k > 0.2 else 'smile', gape=0.3 + 1.3 * k,
+                    arms=(-14 + 78 * k, -14 + 62 * k), spin=360 * t)
     if name == 'doze':
         lids = [0, 0.30, 0.45, 0.58, 0.70, 0.82, 0.94, 1][round(t * FRAMES)]
         k = min(1, lids)

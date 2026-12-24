@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/daily/daily_card.dart';
+import '../core/shake.dart';
 import 'mood.dart';
 import 'voice.dart';
 
@@ -45,12 +47,94 @@ class Pilo extends StatefulWidget {
 }
 
 class _PiloState extends State<Pilo> {
-  Timer? _calm;
+  Timer? _calm, _idle, _purr;
+  String? _mood;
   int _touches = 0;
   int _row = 0;
 
+  bool get _isPilo => widget.happy == 'cheer';
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_isPilo) return;
+    shakes.addListener(_spin);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_touched);
+    _wait();
+  }
+
+  @override
+  void didUpdateWidget(Pilo old) {
+    super.didUpdateWidget(old);
+    if (old.pose == widget.pose) return;
+    _calm?.cancel();
+    _mood = null;
+    _wait();
+  }
+
+  void _touched(PointerEvent event) {
+    if (event is PointerDownEvent && _mood == null) _wait();
+  }
+
+  @override
+  void dispose() {
+    if (_isPilo) {
+      shakes.removeListener(_spin);
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_touched);
+    }
+    _purr?.cancel();
+    _calm?.cancel();
+    _idle?.cancel();
+    super.dispose();
+  }
+
+  void _wait() {
+    _idle?.cancel();
+    if (_isPilo) _idle = Timer(const Duration(seconds: 25), _yawn);
+  }
+
+  void _feel(String mood, {int? millis}) {
+    _calm?.cancel();
+    _idle?.cancel();
+    setState(() => _mood = mood);
+    if (millis != null) _calmIn(millis);
+  }
+
+  void _calmIn(int millis) {
+    _calm?.cancel();
+    _calm = Timer(Duration(milliseconds: millis), () {
+      if (_mood != 'yawn') _wait();
+      setState(() => _mood = null);
+    });
+  }
+
+  void _yawn() {
+    if (MediaQuery.disableAnimationsOf(context) ||
+        !const {'hello', 'mid'}.contains(widget.pose)) {
+      return;
+    }
+    _feel('yawn', millis: 3200);
+  }
+
+  void _spin() {
+    if (_mood == 'dizzy') return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    HapticFeedback.mediumImpact();
+    say(Sound.dizzy);
+    _feel('dizzy', millis: 3000);
+  }
+
+  void _pet(DragUpdateDetails _) {
+    if (!(_purr?.isActive ?? false)) {
+      _purr = Timer(const Duration(milliseconds: 900), () {});
+      HapticFeedback.selectionClick();
+      say(Sound.purr);
+    }
+    if (_mood != 'pet') _feel('pet');
+  }
+
   void _cheer() {
-    _row = _calm == null ? 1 : _row + 1;
+    _row = _mood == widget.happy ? _row + 1 : 1;
     if (_row % 4 == 0) {
       HapticFeedback.mediumImpact();
       say(Sound.giggle);
@@ -58,26 +142,16 @@ class _PiloState extends State<Pilo> {
       HapticFeedback.lightImpact();
       say(Sound.squeaks[_touches % Sound.squeaks.length]);
     }
-    _calm?.cancel();
-    setState(() {
-      _touches++;
-      _calm = Timer(
-        const Duration(seconds: 2),
-        () => setState(() => _calm = null),
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    _calm?.cancel();
-    super.dispose();
+    _touches++;
+    _feel(widget.happy, millis: 2000);
   }
 
   @override
   Widget build(BuildContext context) => GestureDetector(
     excludeFromSemantics: true,
     onTap: _cheer,
+    onHorizontalDragUpdate: _isPilo ? _pet : null,
+    onHorizontalDragEnd: _isPilo ? (_) => _calmIn(1200) : null,
     child: DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
@@ -91,10 +165,7 @@ class _PiloState extends State<Pilo> {
       ),
       child: Bounce(
         key: ValueKey(_touches),
-        child: Art(
-          _calm == null ? widget.pose : widget.happy,
-          size: widget.size,
-        ),
+        child: Art(_mood ?? widget.pose, size: widget.size),
       ),
     ),
   );

@@ -33,6 +33,9 @@ Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
 Gökyüzüne tut
 Gökyüzü penceresi açıkken telefonunun pusulası ve duruşu okunur, saklanmaz. Hangi şehirde olduğunu listeden seçebilirsin. "Konumumdan bul"a dokunur ve izin verirsen yaklaşık konumun bir kez okunur, en yakın şehrin adı kalır; konumun saklanmaz ve kimseye gönderilmez. Kamera kullanılmaz.
 
+Telefonu sallamak
+Uygulama açıkken telefonu salladığını anlar, Pilo'nun başı dönsün diye. Bu hiçbir yere yazılmaz ve gönderilmez.
+
 Gökyüzü anısı
 Fotoğraf çekersen ya da seçersen o fotoğraf yalnızca telefonunda bir hatıra kartına dönüşür. Astro fotoğrafı saklamaz: kart hazır olunca geçici kopya silinir, paylaştığın kartın geçici kopyası da uygulama yeniden açılınca silinir. Astro öteki fotoğraflarına bakamaz. Kart, sen paylaşırsan senin seçtiğin yere gider; içinde konum bilgisi olmaz.
 

@@ -264,6 +264,10 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    inceleme, Güneş'in doğumdaki Güneş'le açı yaptığı günlerde burç ve yorumun birlikte doğum gününü ele verdiğini buldu: o
    günlerde resme burç yazılmaz (`shownSign`). iPhone simülatöründe paylaşım menüsü açıldı; Android'de denenmedi.
 
+41. **Pilo'nun tepkileri (24 Aralık 2026):** `pet`, `dizzy` ve `yawn` pozları, `purr` ve `dizzy` sesleri. Sallamayı iPhone'da
+   sistem haber verir (`UIWindow.motionEnded`; simülatörde denendi), Android'de `Shake.kt` ivmeyi yalnızca uygulama açıkken okur; ikisi de `astro/shake`
+   kanalından gelir. Eşik (`JOLT`) gerçek Android telefonda ayarlanmalı.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -280,12 +284,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 396 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 407 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 14 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 15 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -309,7 +313,7 @@ Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, duo
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, pet, dizzy, yawn, duo
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
 /tmp/art/bin/python tool/art/signs.py /tmp/kare aries   # ya da: all (on dakika)
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
@@ -317,7 +321,7 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-Önce `docs/istekler.md`: Pilo'nun yeni tepkileri.
+Önce `docs/istekler.md`.
 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.

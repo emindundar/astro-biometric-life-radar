@@ -62,6 +62,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   çıkmaz; gökyüzüne tutulan telefon aranan ışığı bulunca bir kez çınlar; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Haritam"dan kapanır. Düz butonlar ses
   çıkarmaz, yoksa tatlı olan sıradanlaşır. Pilo kullanıcı yüzünden üzülmez: "Bana göre değil" denince merakla "hmm?"
   der, gelinmeyen gün için hiç üzülmez. Sesler `tool/art/sounds.py` ile üretilir, dışarıdan alınmaz.
+- **Pilo'nun tepkileri:** üstünde parmak gezdirilince gözlerini kısar ve mırlar; telefon sallanınca başı döner, tepesinde
+  yıldızlar döner; yarım dakika dokunulmayınca sessizce esner. Esnemek sitem değildir: söz söylemez, ses çıkarmaz, enerjik
+  günde ve "Hareketi azalt" açıkken hiç olmaz. Pilo zıplayan, kart uzatan ya da uyuyan hâlindeyken esnemez.
 - **Burç yorumu:** uygulamanın kalbidir. Telefon, o gün gökyüzünde gerçekten duran gezegenlerin kişinin doğduğu
   andaki gezegenleriyle yaptığı açıları hesaplar ve en belirginini anlatır; aynı burçtan iki kişi aynı yorumu
   görmez. Hangi gezegenin neyle açı yaptığı her zaman yazar. Altında Ay'ın burcu, "aşk", "iş" ve "enerji" için

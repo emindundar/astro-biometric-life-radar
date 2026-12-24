@@ -23,7 +23,9 @@ enum Sound {
   note2,
   note3,
   note4,
-  asleep;
+  asleep,
+  purr,
+  dizzy;
 
   static const squeaks = [squeak0, squeak1, squeak2];
 
