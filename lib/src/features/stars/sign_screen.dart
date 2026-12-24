@@ -24,15 +24,26 @@ class SignScreen extends ConsumerWidget {
     return StarsPage(
       title: 'Burcun',
       children: [
-        PiloSays(
-          sign == null ? 'İki burcun sınırındasın' : '$sign burcusun',
-          pose: 'gaze',
-          detail:
-              mine?.core ??
-              'Doğduğun gün Güneş burç değiştirmiş. Hangisinde olduğunu bilmek '
-                  'için doğum saatin gerekiyor.',
-        ),
-        if (mine != null) ...[
+        if (sign == null || mine == null)
+          const PiloSays(
+            'İki burcun sınırındasın',
+            pose: 'gaze',
+            detail:
+                'Doğduğun gün Güneş burç değiştirmiş. Hangisinde olduğunu '
+                'bilmek için doğum saatin gerekiyor.',
+          )
+        else ...[
+          Center(child: Pop(child: SignToy(sign, size: 220))),
+          Semantics(
+            header: true,
+            child: Text(
+              '$sign burcusun',
+              textAlign: TextAlign.center,
+              style: text.headlineMedium,
+              textScaler: headingScaler(context),
+            ),
+          ),
+          Text(mine.core, textAlign: TextAlign.center, style: text.titleMedium),
           _Trait('En güzel yanın', mine.gift),
           _Trait('Seni zorlayan', mine.knot),
         ],
@@ -66,10 +77,18 @@ class _Trait extends StatelessWidget {
           children: [
             Text(title, style: sign == null ? text.titleLarge : null),
             if (sign != null)
-              Text(
-                sign!,
-                style: text.headlineSmall,
-                textScaler: headingScaler(context),
+              Row(
+                spacing: 8,
+                children: [
+                  Art(signArt[sign]!, size: 64),
+                  Flexible(
+                    child: Text(
+                      sign!,
+                      style: text.headlineSmall,
+                      textScaler: headingScaler(context),
+                    ),
+                  ),
+                ],
               ),
             Text(words),
           ],

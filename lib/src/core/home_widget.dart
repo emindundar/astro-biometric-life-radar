@@ -3,11 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/stars/reading.dart';
 import '../features/stars/reading_texts.dart';
+import '../features/weather/weather.dart';
 import 'app_state.dart';
 
 const widgetDays = 14;
 
-Map<String, String>? widgetCard(AppState state, DateTime now) {
+Map<String, String>? widgetCard(
+  AppState state,
+  DateTime now, [
+  Forecast? forecast,
+]) {
   final birth = state.birth;
   if (birth == null) return null;
   final entry = state.days[dayKey(now)];
@@ -27,6 +32,7 @@ Map<String, String>? widgetCard(AppState state, DateTime now) {
           for (final place in reading.now.values) place.round(),
         ].join(','),
       },
+    if (forecast != null) ...{'city': forecast.city, 'falls': forecast.falls},
   };
 }
 
@@ -40,5 +46,8 @@ final widgetProvider = Provider<Future<void> Function(Map<String, String>?)>((
 final widgetSyncProvider = Provider<void>((ref) {
   final state = ref.watch(appStateProvider);
   final show = ref.watch(widgetProvider);
-  show(widgetCard(state, ref.read(clockProvider)())).catchError((Object _) {});
+  final forecast = ref.watch(forecastProvider.select((f) => f.value));
+  show(
+    widgetCard(state, ref.read(clockProvider)(), forecast),
+  ).catchError((Object _) {});
 });

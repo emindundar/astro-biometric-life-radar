@@ -7,10 +7,24 @@ struct Card {
   let moon: String
   let sky: [Double]
   let energy: String?
+  var falls: String?
 
   static let waiting = Card(
     title: "Burç yorumun hazır", text: "Gökyüzü bugün sana ne diyor? Dokun, bakalım.",
     moon: "Bugün", sky: [], energy: nil)
+
+  static func falling(_ saved: [String: String], at time: Date) -> String? {
+    let parts = (saved["falls"] ?? "").split(separator: ":")
+    guard parts.count == 2, let start = Double(parts[0]) else { return nil }
+    let hour = Int(((time.timeIntervalSince1970 - start) / 3600).rounded(.down))
+    guard parts[1].indices.count > hour, hour >= 0 else { return nil }
+    switch Array(parts[1])[hour] {
+    case "r": return "rain"
+    case "s": return "snow"
+    case "t": return "storm"
+    default: return nil
+    }
+  }
 
   static func of(_ day: Date) -> Card {
     let format = DateFormatter()
@@ -23,10 +37,14 @@ struct Card {
       let saved = UserDefaults(suiteName: group)?.dictionary(forKey: "card") as? [String: String],
       let title = saved["title \(key)"], let text = saved["text \(key)"]
     else { return waiting }
+    let falls = falling(saved, at: day)
+    let words = ["rain": "yağmurlu", "snow": "karlı", "storm": "fırtınalı"]
+    let weather = falls.flatMap { words[$0] }.map { "\(saved["city"] ?? "") \($0)" }
     return Card(
-      title: title, text: text, moon: saved["moon \(key)"] ?? "Bugün",
+      title: title, text: text, moon: weather ?? saved["moon \(key)"] ?? "Bugün",
       sky: (saved["sky \(key)"] ?? "").split(separator: ",").compactMap { Double($0) },
-      energy: saved["day"] == key ? saved["energy"] : nil)
+      energy: saved["day"] == key ? saved["energy"] : nil,
+      falls: falls)
   }
 }
 
@@ -87,9 +105,11 @@ struct Moments: TimelineProvider {
         }
       }
     }
+    let nextHour = calendar.dateInterval(of: .hour, for: now)?.end ?? now
+    let hours = (0..<36).map { nextHour.addingTimeInterval(Double($0) * 3600) }
     completion(
       Timeline(
-        entries: ([now] + changes.filter { $0 > now }).map { Moment(date: $0, card: Card.of($0)) },
+        entries: Set([now] + hours + changes.filter { $0 > now }).sorted().map { Moment(date: $0, card: Card.of($0)) },
         policy: .atEnd))
   }
 }
@@ -111,6 +131,7 @@ struct Scenery: View {
     let hour = Hour.of(moment.date)
     let colors = hour.colors(dark: dark)
     let shines = dark || hour == .evening || hour == .night
+    let falls = moment.card.falls
     Canvas { canvas, size in
       let (w, h) = (size.width, size.height)
       canvas.fill(
@@ -118,7 +139,7 @@ struct Scenery: View {
         with: .linearGradient(
           Gradient(colors: [colors.top, colors.bottom]), startPoint: .zero,
           endPoint: CGPoint(x: w * 0.35, y: h)))
-      if shines {
+      if shines, falls == nil {
         for (x, y, r) in Self.dust {
           canvas.fill(
             Path(ellipseIn: CGRect(x: x * w - r, y: y * h - r, width: r * 2, height: r * 2)),
@@ -150,7 +171,28 @@ struct Scenery: View {
             endRadius: size * 1.3))
       }
       let hill = CGRect(x: -w * 0.35, y: h * 0.83, width: w * 1.9, height: h * 0.9)
-      canvas.fill(Path(ellipseIn: hill), with: .color(colors.hill))
+      canvas.fill(Path(ellipseIn: hill), with: .color(falls == "snow" ? .white : colors.hill))
+      guard let falls else { return }
+      let color = shines || falls == "snow" ? Color.white : Color(hex: 0x3F7FBF)
+      for drop in 0..<(wide ? 44 : 22) {
+        let x = CGFloat(drop * 61 % 97) / 97 * w
+        let y = CGFloat(drop * 37 % 89) / 89 * h
+        let onWords = wide ? x < w * 0.6 : y < h * 0.6 && x < w * 0.88
+        if falls == "snow" {
+          guard !onWords else { continue }
+          let r = 1.2 + CGFloat(drop % 3) * 0.6
+          canvas.fill(
+            Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+            with: .color(color.opacity(0.85)))
+        } else {
+          let long = 7 + CGFloat(drop % 3) * 2
+          canvas.stroke(
+            Path { line in
+              line.move(to: CGPoint(x: x, y: y))
+              line.addLine(to: CGPoint(x: x - long * 0.25, y: y + long))
+            }, with: .color(color.opacity(onWords ? 0.16 : 0.45)), style: StrokeStyle(lineWidth: 1.3, lineCap: .round))
+        }
+      }
     }
   }
 
@@ -169,7 +211,18 @@ struct PiloView: View {
   private var wide: Bool { family != .systemSmall }
 
   private var pose: String {
-    Hour.of(moment.date) == .night ? "sleep" : moment.card.energy ?? "hello"
+    if Hour.of(moment.date) == .night { return "sleep" }
+    let opens = moment.card.falls == "rain" || moment.card.falls == "snow"
+    return opens ? "umbrella" : moment.card.energy ?? "hello"
+  }
+
+  private var icon: String {
+    switch moment.card.falls {
+    case "rain": return "cloud.rain.fill"
+    case "snow": return "cloud.snow.fill"
+    case "storm": return "cloud.bolt.rain.fill"
+    default: return "moon.stars.fill"
+    }
   }
 
   var body: some View {
@@ -177,14 +230,15 @@ struct PiloView: View {
       let (w, h) = (space.size.width, space.size.height)
       ZStack(alignment: .topLeading) {
         Image(pose).resizable().keepsFace().scaledToFit()
-          .frame(width: (wide ? h * 0.72 : w * 0.62) * (pose == "sleep" ? 0.74 : 1))
-          .position(x: wide ? w * 0.8 : w * 0.73, y: wide ? h * 0.62 : h * 0.74)
+          .frame(width: (wide ? h * 0.72 : w * 0.62) * (pose == "sleep" ? 0.74 : pose == "umbrella" ? 0.94 : 1))
+          .position(x: wide ? w * 0.8 : w * (pose == "umbrella" ? 0.7 : 0.73), y: wide ? h * 0.62 : h * 0.74)
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 3) {
           HStack(spacing: 4) {
-            Image(systemName: "moon.stars.fill").font(.system(size: 9, weight: .bold))
+            Image(systemName: icon).font(.system(size: 9, weight: .bold))
               .accessibilityHidden(true)
             Text(moment.card.moon).font(.custom("Nunito-ExtraLight", fixedSize: 12)).lineLimit(1)
+              .minimumScaleFactor(0.75)
           }
           .opacity(0.85)
           Text(moment.card.title)

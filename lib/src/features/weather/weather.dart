@@ -19,26 +19,37 @@ const _letters = {
   't': Sky.storm,
 };
 
-class Weather {
-  const Weather(this.city, this.sky, this.degrees);
+const _fallLetters = {Sky.rain: 'r', Sky.snow: 's', Sky.storm: 't'};
 
-  final String city;
-  final Sky sky;
-  final int degrees;
+class Forecast {
+  const Forecast(this.city, this.from, this.kinds, this.degrees);
+
+  static Forecast? of(Map<String, dynamic> file, City city) {
+    final hours = (file['cities'] as Map<String, dynamic>)[city.name] as List?;
+    if (hours == null) return null;
+    return Forecast(city.name, DateTime.parse(file['from'] as String), [
+      for (final kind in (hours[0] as String).split('')) _letters[kind],
+    ], List<int>.from(hours[1] as List));
+  }
 
   static const _bedtime = 22;
 
-  static Weather? of(Map<String, dynamic> file, City city, DateTime now) {
-    final from = DateTime.parse(file['from'] as String);
-    final hours = (file['cities'] as Map<String, dynamic>)[city.name] as List?;
-    if (hours == null) return null;
-    final kinds = hours[0] as String;
-    final degrees = (hours[1] as List).cast<int>();
-    final first = now.toUtc().difference(from).inHours;
-    if (now.toUtc().isBefore(from) || first >= kinds.length) return null;
+  final String city;
+  final DateTime from;
+  final List<Sky?> kinds;
+  final List<int> degrees;
+
+  int? _hourAt(DateTime time) {
+    final hour = time.toUtc().difference(from).inHours;
+    return time.toUtc().isBefore(from) || hour >= kinds.length ? null : hour;
+  }
+
+  Weather? at(DateTime now) {
+    final first = _hourAt(now);
+    if (first == null) return null;
     final left = now.hour < _bedtime ? _bedtime - now.hour : 1;
     final last = first + left > kinds.length ? kinds.length : first + left;
-    final ahead = [for (var i = first; i < last; i++) ?_letters[kinds[i]]];
+    final ahead = kinds.sublist(first, last).nonNulls.toList();
     if (ahead.length < last - first) return null;
     final warmest = degrees
         .sublist(first, last)
@@ -54,10 +65,43 @@ class Weather {
             : ahead.where((sky) => sky == Sky.clear).length * 2 > ahead.length
             ? Sky.clear
             : Sky.cloudy);
-    return Weather(city.name, sky, degrees[first]);
+    return Weather(city, sky, degrees[first]);
   }
 
+  Sky? fallingAt(DateTime time) {
+    final hour = _hourAt(time);
+    return hour == null ? null : _falling(kinds[hour]);
+  }
+
+  String get falls =>
+      '${from.millisecondsSinceEpoch ~/ 1000}:'
+      '${[for (final kind in kinds) _fallLetters[_falling(kind)] ?? '-'].join()}';
+
+  static Sky? _falling(Sky? kind) => switch (kind) {
+    Sky.rain || Sky.snow || Sky.storm => kind,
+    _ => null,
+  };
+}
+
+class Weather {
+  const Weather(this.city, this.sky, this.degrees);
+
+  final String city;
+  final Sky sky;
+  final int degrees;
+
+  static Weather? of(Map<String, dynamic> file, City city, DateTime now) =>
+      Forecast.of(file, city)?.at(now);
+
   String get words => '$city: şu an $degrees derece. ${skyWords[sky]!}';
+
+  String? get warning => switch (sky) {
+    Sky.rain ||
+    Sky.snow ||
+    Sky.storm ||
+    Sky.hot => '$city: ${skyWords[sky]!.replaceFirst('Bugün', 'bugün')}',
+    _ => null,
+  };
 
   String? forSign(String? sign) => switch (sky) {
     Sky.storm || Sky.fog => null,
@@ -81,20 +125,25 @@ final downloadProvider = Provider<Download>(
   },
 );
 
-final weatherProvider = FutureProvider<Weather?>((ref) async {
+final forecastProvider = FutureProvider<Forecast?>((ref) async {
   final birth = ref.watch(appStateProvider.select((s) => s.birth));
   if (birth == null) return null;
   final place = ref.watch(placeProvider);
-  final now = ref.read(clockProvider)();
-  final city = cityOverhead(place, birth.city, now);
+  final city = cityOverhead(place, birth.city, ref.read(clockProvider)());
   if (city == null) return null;
   try {
     final file = jsonDecode(await ref.watch(_fileProvider.future));
-    return Weather.of(file as Map<String, dynamic>, city, now);
+    return Forecast.of(file as Map<String, dynamic>, city);
   } catch (_) {
     return null;
   }
 }, retry: (_, _) => null);
+
+final weatherProvider = FutureProvider<Weather?>(
+  (ref) async =>
+      (await ref.watch(forecastProvider.future))?.at(ref.read(clockProvider)()),
+  retry: (_, _) => null,
+);
 
 final _fileProvider = FutureProvider<String>((ref) async {
   const key = 'weather';
@@ -125,4 +174,5 @@ bool _isFresh(String file, DateTime now) {
 
 void refreshWeather(WidgetRef ref) => ref
   ..invalidate(_fileProvider)
+  ..invalidate(forecastProvider)
   ..invalidate(weatherProvider);

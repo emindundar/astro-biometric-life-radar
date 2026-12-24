@@ -800,6 +800,21 @@ const retroText =
     'değiştirmez. Astrolojide bu günler eski mesajlara dönme, yeniden okuma ve '
     'yarım kalanı tamamlama zamanı sayılır.';
 
+const signArt = {
+  'Koç': 'aries',
+  'Boğa': 'taurus',
+  'İkizler': 'gemini',
+  'Yengeç': 'cancer',
+  'Aslan': 'leo',
+  'Başak': 'virgo',
+  'Terazi': 'libra',
+  'Akrep': 'scorpio',
+  'Yay': 'sagittarius',
+  'Oğlak': 'capricorn',
+  'Kova': 'aquarius',
+  'Balık': 'pisces',
+};
+
 const signPlaces = {
   'Koç': 'Koç\'ta',
   'Boğa': 'Boğa\'da',

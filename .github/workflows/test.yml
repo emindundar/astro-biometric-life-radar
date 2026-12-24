@@ -20,6 +20,8 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+        env:
+          TZ: Europe/Istanbul
   android:
     runs-on: ubuntu-latest
     steps:

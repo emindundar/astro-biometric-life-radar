@@ -25,6 +25,8 @@ import 'package:astro/src/features/profile/birth_screen.dart';
 import 'package:astro/src/features/sleep/bedtime.dart';
 import 'package:astro/src/features/sleep/swing.dart';
 import 'package:astro/src/features/watch/night.dart';
+import 'package:astro/src/features/stars/reading_texts.dart';
+import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:astro/src/ui/voice.dart';
@@ -79,6 +81,7 @@ void main() {
   final shared = <int>[];
   var shareFails = false;
   final bell = FakeBell();
+  Forecast? forecast;
   Map<String, String>? onHomeScreen;
 
   Future<void> open(WidgetTester tester) async {
@@ -89,6 +92,7 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
+          forecastProvider.overrideWith((_) async => forecast),
           bellProvider.overrideWithValue(bell),
           healthProvider.overrideWithValue(health),
           widgetProvider.overrideWithValue((card) async => onHomeScreen = card),
@@ -812,6 +816,11 @@ void main() {
       'rising',
       'cloud',
       'star',
+      'pet',
+      'dizzy',
+      'yawn',
+      'umbrella',
+      ...signArt.values,
     ]) {
       expect(File('assets/art/$name.webp').existsSync(), isTrue, reason: name);
     }
@@ -1143,6 +1152,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bugün 2 iş bitirdin'), findsOneWidget);
     expect(heard, isEmpty);
+  });
+
+  testWidgets('Pilo opens an umbrella only while rain is forecast', (
+    tester,
+  ) async {
+    now = DateTime(now.year, now.month, now.day, 14);
+    forecast = Forecast(
+      'İstanbul',
+      now.toUtc(),
+      const [Sky.clear, Sky.clear, Sky.rain],
+      const [9, 9, 9],
+    );
+    addTearDown(() => forecast = null);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    now = now.add(const Duration(hours: 2));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Pilo>(find.byType(Pilo).first).pose, 'umbrella');
+    now = now.add(const Duration(hours: 2));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Pilo>(find.byType(Pilo).first).pose, 'mid');
+  });
+
+  testWidgets('a wet forecast reaches the morning notice and the widget', (
+    tester,
+  ) async {
+    forecast = Forecast(
+      'İstanbul',
+      now.toUtc(),
+      List.filled(36, Sky.rain),
+      List.filled(36, 9),
+    );
+    addTearDown(() => forecast = null);
+    await openWithBirth(tester);
+    await ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(reminderProvider.notifier).turnOn();
+    await tester.pumpAndSettle();
+    expect(bell.planned.first.text, contains('İstanbul: bugün yağmur'));
+    expect(onHomeScreen!['falls'], endsWith('r' * 36));
+    expect(onHomeScreen!['city'], 'İstanbul');
   });
 
   testWidgets('a fourth touch in a row tickles Pilo', (tester) async {

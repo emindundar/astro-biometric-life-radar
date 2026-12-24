@@ -1,10 +1,15 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:astro/src/features/chart/cities.dart';
+import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/sky/figures.dart';
 import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/sky/sky.dart';
+import 'package:astro/src/features/stars/reading.dart';
+import 'package:astro/src/features/stars/reading_card.dart';
+import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,6 +58,18 @@ void main() {
     }
     for (final (i, figure) in figures.indexed) {
       File('$out/$i.png').writeAsBytesSync(await draw(tester, figure));
+    }
+    for (final (i, sign) in signTexts.keys.indexed) {
+      final natal = Natal(
+        BirthData(date: DateTime(1995, 4 + i, 5), city: cities.first),
+      );
+      expect(natal.sun, sign);
+      final wordy = [
+        for (var day = 0; day < 400; day++)
+          Reading(natal, DateTime(2027, 1, 1 + day)),
+      ].reduce((a, b) => a.text.length > b.text.length ? a : b);
+      final png = await tester.runAsync(() => drawReadingCard(wordy));
+      File('$out/burc$i.png').writeAsBytesSync(png!);
     }
   });
 }

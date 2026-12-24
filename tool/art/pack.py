@@ -27,7 +27,7 @@ for name in names:
         for i, f in enumerate(frames):
             f.save(f'{dst}/doze{i}.webp', quality=85, method=6)
         continue
-    ms = {'low': 80, 'sleep': 100}.get(name, 50)
+    ms = {'low': 80, 'sleep': 100, 'yawn': 80, 'pet': 60}.get(name, 50)
     frames[0].save(f'{dst}/{name}.webp', save_all=True, append_images=frames[1:],
                    duration=ms, loop=0, quality=80, method=4, minimize_size=False)
     print(name, len(frames), os.path.getsize(f'{dst}/{name}.webp') // 1024, 'KB')

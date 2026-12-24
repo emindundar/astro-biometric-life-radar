@@ -120,6 +120,12 @@ def gulp():
     return joined((0, fade(pop, 0.003, 0.03)), (0.15, yum * 0.7))
 
 
+def purr():
+    t = clock(0.9)
+    hum = voice(0.9, [(0, 430), (0.4, 520), (1, 450)], "mmm", [(0, 0.3), (0.35, 1), (1, 0.1)], 0.006, 0.06)
+    return fade(hum * (0.62 + 0.38 * np.sin(2 * np.pi * 21 * t)), 0.05, 0.2)
+
+
 C5, D5, E5, G5, A5, C6 = 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5
 
 SOUNDS = {
@@ -145,6 +151,8 @@ SOUNDS = {
     "shape": (chime([C5, E5, G5, C6, E5 * 2], 0.1, 1.1), 0.32),
     "asleep": (chime([G5, E5, C5], 0.34, 1.4), 0.2),
     **{f"note{i}": (chime([f], 0, 1.0), 0.2) for i, f in enumerate([C5, D5, E5, G5, A5])},
+    "purr": (purr(), 0.3),
+    "dizzy": (voice(0.95, [(0, 820), (0.2, 560), (0.4, 760), (0.6, 480), (0.8, 640), (1, 380)], "uououo", [(0, 0.8), (0.5, 1), (1, 0.15)], 0.03), 0.27),
 }
 
 OUT.mkdir(parents=True, exist_ok=True)

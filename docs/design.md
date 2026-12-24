@@ -62,6 +62,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   çıkmaz; gökyüzüne tutulan telefon aranan ışığı bulunca bir kez çınlar; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Haritam"dan kapanır. Düz butonlar ses
   çıkarmaz, yoksa tatlı olan sıradanlaşır. Pilo kullanıcı yüzünden üzülmez: "Bana göre değil" denince merakla "hmm?"
   der, gelinmeyen gün için hiç üzülmez. Sesler `tool/art/sounds.py` ile üretilir, dışarıdan alınmaz.
+- **Pilo'nun tepkileri:** üstünde parmak gezdirilince gözlerini kısar ve mırlar; telefon sallanınca başı döner, tepesinde
+  yıldızlar döner; yarım dakika dokunulmayınca sessizce esner. Esnemek sitem değildir: söz söylemez, ses çıkarmaz, enerjik
+  günde ve "Hareketi azalt" açıkken hiç olmaz. Pilo zıplayan, kart uzatan ya da uyuyan hâlindeyken esnemez.
 - **Burç yorumu:** uygulamanın kalbidir. Telefon, o gün gökyüzünde gerçekten duran gezegenlerin kişinin doğduğu
   andaki gezegenleriyle yaptığı açıları hesaplar ve en belirginini anlatır; aynı burçtan iki kişi aynı yorumu
   görmez. Hangi gezegenin neyle açı yaptığı her zaman yazar. Altında Ay'ın burcu, "aşk", "iş" ve "enerji" için
@@ -70,9 +73,14 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   "bugün şu öne çıkıyor" denir, "şu olacak" denmez. Kartı cevaplamadan da okunur; bildirim onun başlığını söyler.
 - **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl
   seversin, nasıl harekete geçersin. Kötüleyen söz yoktur, zorlanılan yan sevgiyle söylenir.
+- **Burç oyuncakları:** on iki burcun her biri Pilo'nun akrabası gibi yuvarlak, yüzü olan bir oyuncaktır (Başak bir buğday
+  başağıdır). Yorumda ve "Burcun" ekranında kişinin burcu, Ay'ı, yükseleni ve gezegenleri onunla görünür; dokununca zıplar.
+  Günün yorumu burç oyuncağıyla hikâye boyunda bir resim olarak paylaşılır: burç yazar; tarih, doğum günü ve gezegen açısı yazmaz.
 - **Hava:** herkes bütün şehirlerin havasını içeren aynı dosyayı indirir, şehrini telefon seçer; konum kimseye
   gitmez. Söz burcun karakterine göre değişir (yağmur Yengeç'e ev, Yay'a macera). Dosya yoksa ya da eskiyse hava hiç
-  söylenmez. Fırtına ve siste şaka yapılmaz, yalnızca uyarı yazılır. Kaynak MET Norway, ekranda yazar.
+  söylenmez. Sabah bildirimi yalnızca yağmur, kar, fırtına ve aşırı sıcağı, yalnızca elindeki 36 saatlik tahmin o sabaha yetiyorsa
+  söyler. Tahmin sürdükçe ana ekran aracında saati gelince yağmur ya da kar yağar, Pilo şemsiyesini açar; tahmin bitince ikisi de susar. Hangi şehrin
+  havası olduğu bildirimde ve araçta da yazar: şehir seçilmemişse bu doğum şehridir ve kişi başka yerde yaşıyor olabilir. Fırtına ve siste şaka yapılmaz, yalnızca uyarı yazılır. Kaynak MET Norway, ekranda yazar.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
@@ -124,7 +132,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   uygulama kadardır; isteyene geniş boy, orada yorumun kendisi ve gezegenlerin o günkü gerçek yönleri de durur.
   Araç bir kutu değil bir sahnedir: Pilo tepede durur, gökyüzü sabah, öğle, akşam ve gece değişir, gece Pilo uyur.
   Üstte Ay'ın burcu yazar. Kart cevaplanınca Pilo o günün enerjisine girer. İki haftalık yorum önceden hazırlanır.
-  Kullanıcının burcu, doğum bilgisi ve cepteki işler araca yazılmaz. Ücretsizdir: uygulamayı her gün hatırlatan odur.
+  Kullanıcının burcu, doğum tarihi, saati ve cepteki işler araca yazılmaz; yağışta şehrin adı yazar. Ücretsizdir: uygulamayı her gün hatırlatan odur.
 - **Yedek:** hesap yoktur. "Dosyaya kaydet" her şeyi tek dosyaya yazar, kullanıcı istediği yere
   koyar; ilk ekrandaki "Daha önce kullandım" geri getirir. Bozuk ya da yabancı dosya hiçbir şeyi
   değiştirmez. Android'de telefonun şifreli Google yedeği de kullanılır ve yeniden kurunca
@@ -145,7 +153,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
   bağırmaz. Canlı renk yalnızca Pilo'da, onun eşyalarında ve ana butondadır. Gece
   kutular zeminin aydınlanmış hâlidir ve Pilo ışık verir.
-- **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`,
+- **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`, `signs.py`,
   `pack.py`, `icon.py`) ve hazır animasyon olarak pakete girer. Telefonda 3B motor
   yoktur: hızlı açılır, pil yemez. Hepsi bizim; dışarıdan görsel alınmaz.
 - **Kod:** renkler ve ortak parçalar `lib/src/ui/mood.dart` ve `toy.dart` içinde;

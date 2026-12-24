@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../sky/place_step.dart';
+import '../sky/share_card.dart';
 import '../weather/weather.dart';
 import 'reading.dart';
+import 'reading_card.dart';
 import 'reading_texts.dart';
 import 'sign_screen.dart';
 import 'wheel.dart';
@@ -99,6 +102,19 @@ class StarsScreen extends ConsumerWidget {
           _Words(
             sign == null ? 'Bugün hava' : '$sign burcu ve bugünkü hava',
             [weather.words, ?weather.forSign(sign)].join(' '),
+            action: TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => PlaceStep(
+                    onBack: () => Navigator.pop(context),
+                    onChosen: () => Navigator.pop(context),
+                  ),
+                ),
+              ),
+              child: const Text('Başka şehirdeyim'),
+            ),
           ),
         _Words('Ay bugün nerede?', reading.moon),
         if (retro != null)
@@ -131,6 +147,16 @@ class StarsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        ShareButton('Yorumumu paylaş', draw: () => drawReadingCard(reading)),
+        Text(
+          reading.pointsAtBirthday
+              ? 'Bugünkü yorum doğum gününe bağlı. Tarihi kolay bulunmasın '
+                    'diye resim burcunu yazmıyor.'
+              : 'Resimde ${reading.shownSign == null ? '' : 'burcun ve '}'
+                    'bugünkü yorumun yazar, doğum günün yazmaz.',
+          textAlign: TextAlign.center,
+          style: text.bodySmall,
+        ),
         PushButton.text(
           'Burcumu yakından tanı',
           second: true,
@@ -149,9 +175,10 @@ class StarsScreen extends ConsumerWidget {
 }
 
 class _Words extends StatelessWidget {
-  const _Words(this.title, this.words);
+  const _Words(this.title, this.words, {this.action});
 
   final String title, words;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Panel(
@@ -165,9 +192,21 @@ class _Words extends StatelessWidget {
           textScaler: headingScaler(context),
         ),
         Text(words),
+        ?action,
       ],
     ),
   );
+}
+
+class SignToy extends StatelessWidget {
+  const SignToy(this.sign, {super.key, required this.size});
+
+  final String sign;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      Pilo(signArt[sign]!, happy: signArt[sign]!, size: size);
 }
 
 class StarsPanel extends ConsumerWidget {
@@ -186,6 +225,8 @@ class StarsPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
+          if (natal.sun case final sign?)
+            Center(child: SignToy(sign, size: 112)),
           Text(
             natal.sun == null ? 'Bugünkü yorumun' : '${natal.sun}, bugün',
             textAlign: TextAlign.center,

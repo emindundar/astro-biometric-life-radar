@@ -99,7 +99,7 @@ Future<Uint8List> drawStory(
   return png!.buffer.asUint8List();
 }
 
-void writeLine(
+double writeLine(
   Canvas canvas,
   String text, {
   required double top,
@@ -131,7 +131,44 @@ void writeLine(
     }
   }
   painter.layout(minWidth: width, maxWidth: width);
-  painter
-    ..paint(canvas, Offset(left, top))
-    ..dispose();
+  painter.paint(canvas, Offset(left, top));
+  final bottom = top + painter.height;
+  painter.dispose();
+  return bottom;
+}
+
+class ShareButton extends ConsumerStatefulWidget {
+  const ShareButton(this.label, {super.key, required this.draw});
+
+  final String label;
+  final Future<Uint8List> Function() draw;
+
+  @override
+  ConsumerState<ShareButton> createState() => _ShareButtonState();
+}
+
+class _ShareButtonState extends ConsumerState<ShareButton> {
+  bool _busy = false;
+
+  Future<void> _share() async {
+    final box = context.findRenderObject()! as RenderBox;
+    final from = box.localToGlobal(Offset.zero) & box.size;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final picture = await widget.draw();
+      if (!mounted) return;
+      await ref.read(shareProvider)(picture, from);
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Paylaşılamadı. Yeniden dene.')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      PushButton.text(widget.label, onPressed: _busy ? null : _share);
 }

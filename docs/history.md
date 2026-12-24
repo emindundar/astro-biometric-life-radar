@@ -251,10 +251,27 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 39. **Yeni ana ekran aracı ve hava (24 Aralık 2026):** kullanıcı aracı büyük ve acemi buldu. Artık dört uygulamalık bir
    sahne; iPhone'da SwiftUI, Android'de tek resim olarak çizilir (`Scenery.kt`, uygulamanın kendi yazı tipiyle).
    iPhone'un başlık yazı tipi `tool/widget_font.py` ile üretilir: Baloo 2'nin satır aralığı orada kısılamıyordu.
-   Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İş, GitHub'da
-   `WEATHER_CONTACT` gizli ayarı yazılana kadar çalışmaz ve zamanlanmış işler yalnızca `main`'den çalışır; o güne kadar uygulama havadan söz etmez.
+   Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İletişim
+   adresi `WEATHER_CONTACT` gizli ayarındadır; zamanlanmış iş yalnızca `main`'den, üç saatte bir çalışır. Dosya `hava` dalındadır.
+   İlk gerçek dosya 97 şehrin hepsini getirdi, simülatörde görüldü. GitHub'ın dosya adresi çok kullanıcı için değildir:
+   lansmandan önce GitHub Pages gibi dağıtıma uygun bir yere taşınmalı. GitHub, 60 gün hareketsiz depoda zamanlanmış işi durdurur.
    Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
    retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
+
+40. **Burç oyuncakları ve paylaşılan yorum (24 Aralık 2026):** on iki burç için Pilo ailesinden oyuncaklar (`tool/art/signs.py`),
+   günün yorumunu hikâye boyunda resim yapan `reading_card.dart` ve ortak `ShareButton`. Burç adı kullanıcının kendi
+   seçimiyle paylaşılır; tarih, doğum günü ve gezegen açısı resme girmez. Bağımsız
+   inceleme, Güneş'in doğumdaki Güneş'le açı yaptığı günlerde burç ve yorumun birlikte doğum gününü ele verdiğini buldu: o
+   günlerde resme burç yazılmaz (`shownSign`). iPhone simülatöründe paylaşım menüsü açıldı; Android'de denenmedi.
+
+41. **Pilo'nun tepkileri (24 Aralık 2026):** `pet`, `dizzy` ve `yawn` pozları, `purr` ve `dizzy` sesleri. Sallamayı iPhone'da
+   sistem haber verir (`UIWindow.motionEnded`; simülatörde denendi), Android'de `Shake.kt` ivmeyi yalnızca uygulama açıkken okur; ikisi de `astro/shake`
+   kanalından gelir. Eşik (`JOLT`) gerçek Android telefonda ayarlanmalı.
+
+42. **Hava her yerde (24 Aralık 2026):** `Forecast` tahmini saat saat tutar. Bildirim ve ana ekran aracı önceden hazırlandığı için
+   uygulama açılınca en çok 36 saatlik hava yazılır, sonrası boş kalır. `umbrella` pozu; araçtaki yağmur `falls` anahtarından
+   saat saat çizilir. Bağımsız inceleme, şehir seçmeyene doğum şehrinin havasının adsız söylendiğini ve aracın tahmin bittikten
+   sonra da yağmur çizdiğini buldu; düzeltildi, testleri var. Şehir artık yorumdaki "Başka şehirdeyim" ile de değişir. Fırtınada şemsiye açılmaz. Kar taneleri Türkçe harflerin noktasına benzediği için yazının üstüne düşmez.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -272,12 +289,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 389 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 412 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 11 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 16 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -301,14 +318,15 @@ Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, duo
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, pet, dizzy, yawn, umbrella, duo
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
+/tmp/art/bin/python tool/art/signs.py /tmp/kare aries   # ya da: all (on dakika)
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
 /tmp/art/bin/python tool/art/icon.py .
 ```
 
 ## Sıradaki işler
-Önce `docs/istekler.md`: 12 burca oyuncak görsel, yorumu paylaşma.
+Önce `docs/istekler.md`.
 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
