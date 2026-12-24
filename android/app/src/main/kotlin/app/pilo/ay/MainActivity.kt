@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
     private val where by lazy { Where(this) }
     private val keep by lazy { Keep(this) }
     private val sleep by lazy { Sleep(this) }
+    private val voice by lazy { Voice(this) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -31,6 +32,8 @@ class MainActivity : FlutterActivity() {
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/sleep")
             .setMethodCallHandler(sleep::answer)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/voice")
+            .setMethodCallHandler(voice::answer)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/keep")
             .setMethodCallHandler { call, result ->
                 if (call.method == "file") keep.ask(call, result) else result.notImplemented()
@@ -67,6 +70,7 @@ class MainActivity : FlutterActivity() {
         compass.onCancel(null)
         where.close()
         sleep.close()
+        voice.close()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

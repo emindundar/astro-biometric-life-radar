@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import 'daily_card.dart';
 
 const energyLabels = {
@@ -64,15 +65,28 @@ class _HoopPickerState extends State<HoopPicker>
   }
 
   void _follow(double x) {
+    final before = (_bead.value * 6).floor();
     _bead.value = _Hoop(_width).stopAt(x);
+    if ((_bead.value * 6).floor() != before) HapticFeedback.selectionClick();
     _choose(Energy.values[_bead.value.round()]);
   }
 
   void _choose(Energy energy) {
     if (energy == _chosen) return;
     _chosen = energy;
-    HapticFeedback.selectionClick();
+    HapticFeedback.lightImpact();
     widget.onChanged(energy);
+  }
+
+  void _letGo() {
+    if (_chosen case final energy?) {
+      say(switch (energy) {
+        Energy.low => Sound.low,
+        Energy.mid => Sound.mid,
+        Energy.high => Sound.high,
+      });
+    }
+    _settle();
   }
 
   void _settle() {
@@ -90,7 +104,7 @@ class _HoopPickerState extends State<HoopPicker>
 
   void _tap(double x) {
     _choose(Energy.values[_Hoop(_width).stopAt(x).round()]);
-    _settle();
+    _letGo();
   }
 
   @override
@@ -103,7 +117,7 @@ class _HoopPickerState extends State<HoopPicker>
         excludeFromSemantics: true,
         onTapUp: (d) => _tap(d.localPosition.dx),
         onHorizontalDragUpdate: (d) => _follow(d.localPosition.dx),
-        onHorizontalDragEnd: (_) => _settle(),
+        onHorizontalDragEnd: (_) => _letGo(),
         onHorizontalDragCancel: _settle,
         child: SizedBox(
           height: 172,
@@ -140,7 +154,7 @@ class _HoopPickerState extends State<HoopPicker>
                         '${widget.describe(energy)}',
                     onTap: () {
                       _choose(energy);
-                      _settle();
+                      _letGo();
                     },
                     child: ExcludeSemantics(
                       child: Align(

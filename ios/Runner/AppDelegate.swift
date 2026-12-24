@@ -1,3 +1,4 @@
+import AudioToolbox
 import CoreLocation
 import CoreMotion
 import Flutter
@@ -28,11 +29,21 @@ import WidgetKit
       .setMethodCallHandler(place.ask)
     FlutterMethodChannel(name: "astro/sleep", binaryMessenger: registrar.messenger())
       .setMethodCallHandler(sleep.answer)
+    FlutterMethodChannel(name: "astro/voice", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler { [voice] call, result in
+        guard call.method == "play", let name = call.arguments as? String else {
+          return result(FlutterMethodNotImplemented)
+        }
+        let played = voice.play(
+          name, at: registrar.lookupKey(forAsset: "assets/sounds/\(name).wav"))
+        result(played ? nil : FlutterError(code: "no-sound", message: nil, details: nil))
+      }
   }
 
   private let compass = Compass()
   private let place = Where()
   private let sleep = Sleep()
+  private let voice = Voice()
 
   private func showOnWidget(_ call: FlutterMethodCall, result: FlutterResult) {
     guard call.method == "show" else { return result(FlutterMethodNotImplemented) }
@@ -169,5 +180,21 @@ private class Sleep {
       }
     }
     store.execute(query)
+  }
+}
+
+private class Voice {
+  private var loaded: [String: SystemSoundID] = [:]
+
+  func play(_ name: String, at key: String) -> Bool {
+    if loaded[name] == nil, let url = Bundle.main.url(forResource: key, withExtension: nil) {
+      var id: SystemSoundID = 0
+      if AudioServicesCreateSystemSoundID(url as CFURL, &id) == kAudioServicesNoError {
+        loaded[name] = id
+      }
+    }
+    guard let id = loaded[name] else { return false }
+    AudioServicesPlaySystemSound(id)
+    return true
   }
 }

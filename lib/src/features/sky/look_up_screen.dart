@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import 'look_up.dart';
 import 'place_step.dart';
 import 'sky_now.dart';
@@ -157,7 +158,10 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
             : (seen.y > 0 ? 'Daha yukarıda.' : 'Daha aşağıda.');
       }
     }
-    if (found && !_found) HapticFeedback.heavyImpact();
+    if (found && !_found) {
+      HapticFeedback.heavyImpact();
+      say(Sound.star);
+    }
     if (found != _found || where != _where || atSun != _atSun) {
       setState(() {
         _found = found;

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 
 class Stamp extends StatefulWidget {
   const Stamp({super.key, required this.child});
@@ -25,6 +26,7 @@ class _StampState extends State<Stamp> with SingleTickerProviderStateMixin {
     if (_landed || _time.value < _lands) return;
     _landed = true;
     HapticFeedback.heavyImpact();
+    say(Sound.thud);
   }
 
   @override

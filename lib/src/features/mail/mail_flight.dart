@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import '../sky/sky_light.dart';
 
 enum Trip { going, there, back }
@@ -43,7 +44,9 @@ class _MailFlightState extends State<MailFlight>
       _way.value = 1;
     } else {
       _way.forward().whenCompleteOrCancel(() {
-        if (mounted && _way.isCompleted) HapticFeedback.mediumImpact();
+        if (!mounted || !_way.isCompleted) return;
+        HapticFeedback.mediumImpact();
+        say(Sound.star);
       });
     }
   }

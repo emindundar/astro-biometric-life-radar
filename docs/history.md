@@ -227,6 +227,13 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    görünmedi. Ücretsiz Apple hesabı uygulama grubunu imzalamıyor, ana ekran aracı o imzayla kartı gösteremez.
    Testler nedensiz takılırsa önce diskteki boş yere bakılmalı: dolu diskte `flutter test` hata vermeden bekler.
 
+37. **Pilo'nun sesi (24 Aralık 2026):** kullanıcının fikri: dokunuşlar oyuncak gibi ses versin, boncuk titresin.
+   `lib/src/ui/voice.dart`, 21 küçük ses, hepsi bizim. Sesler bilgisayarda çizime ve ölçüme bakılarak ayarlandı;
+   gerçek kulakla ve gerçek titreşimle kullanıcı denemeli. Kurallar `docs/design.md`'de.
+   Sonraya yazılan fikirler: Pilo'yu okşamak (parmağı üstünde gezdirince gözlerini kısması), uzun basınca
+   çemberini kapıp kaçması, telefonu sallayınca başının dönmesi, uzun süre dokunulmayınca esnemesi, mevsime göre
+   küçük aksesuar (atkı, güneş gözlüğü).
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -243,7 +250,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 349 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 354 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

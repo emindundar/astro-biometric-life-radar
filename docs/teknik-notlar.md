@@ -76,6 +76,11 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
 - Saat ve telefon aynı uykuyu yazabilir: üst üste gelen süreler bir kez sayılır. 90 dakikadan uzun ara yeni uykudur.
 - Android'de `PrivacyActivity` olmadan sistem sağlık iznini sormadan reddeder.
 
+## Ses
+- Paket yok. iPhone'da sistem sesi (`AudioServices`), Android'de `SoundPool` ve `ASSISTANCE_SONIFICATION` kullanılır:
+  ikisi de telefonun sessiz ayarına uyar ve müziği kesmez.
+- Yeniden üretmek için: `/tmp/art/bin/pip install numpy && /tmp/art/bin/python tool/art/sounds.py`.
+
 ## Test
 - Dart'ta `\b` yalnızca ASCII harfleri tanır; yasak kelime testi harfleri açıkça yazar.
   Teste takılan metin yeniden yazılır, liste kısaltılmaz.

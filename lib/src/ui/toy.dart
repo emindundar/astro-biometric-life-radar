@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/daily/daily_card.dart';
 import 'mood.dart';
+import 'voice.dart';
 
 export 'mood.dart';
 
@@ -46,9 +47,17 @@ class Pilo extends StatefulWidget {
 class _PiloState extends State<Pilo> {
   Timer? _calm;
   int _touches = 0;
+  int _row = 0;
 
   void _cheer() {
-    HapticFeedback.lightImpact();
+    _row = _calm == null ? 1 : _row + 1;
+    if (_row % 4 == 0) {
+      HapticFeedback.mediumImpact();
+      say(Sound.giggle);
+    } else {
+      HapticFeedback.lightImpact();
+      say(Sound.squeaks[_touches % Sound.squeaks.length]);
+    }
     _calm?.cancel();
     setState(() {
       _touches++;
