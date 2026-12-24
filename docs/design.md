@@ -1,0 +1,170 @@
+# Astro: ürün tasarımı
+
+## Ne ve kimin için
+Telefonda her sabah açılan, 20 saniyelik günlük kart. İlk hedef: Türkiye'de
+25-40 yaş, çalışan, çoğu kadın kullanıcı. Amaç: abonelikle gelir.
+
+**Ana kural: beden karar verir, gökyüzü anlatır.** Enerji başlığı ve öğüdü seçer;
+Ay'ın kullanıcının haritasında bulunduğu ev konuyu seçer.
+
+**Asıl hedef: keyif.** Bu bir ihtiyaç uygulaması değil; insan canı istediği için
+açar, sevdiği için öder. Kolaylık, işe yararlık ve güzellik özellik sayısından önce
+gelir. Her ekran bir oyun gibi düşünülür: Pilo canlıdır, dokunulan şey karşılık
+verir, animasyon ustaca ve kısadır. Yeni iş şu soruyu geçmeli: "Bunu görünce
+gülümser mi, yarın yine açar mı?"
+
+## Kararlar
+| Konu | Karar | Neden | Elenen yollar |
+|---|---|---|---|
+| Metin | Önceden yazılmış, incelenmiş | Hukuki risk, hız, maliyet | Her kartı yapay zekânın yazması; sohbet botu |
+| Hesaplama | Telefonda, `astro_ephemeris` (MIT) | Sunucu yok, internetsiz çalışır | Sunucuda Swiss Ephemeris (AGPL ya da ücretli lisans) |
+| Kayıt | Telefonda. İsteyenin kopyası kendi bulutunda: iki platformda Google Drive'ın gizli uygulama klasörü, iPhone'da sonra iCloud | Telefon değişince her şey gelir, veri bize hiç uğramaz, büyüdükçe fatura gelmez | Firebase ve Supabase: doğum bilgisini biz saklarız, KVKK yükü ve kullanıcı arttıkça ücret. Kendi sunucumuz: bakımı ve güvenliği bizde. Üye kaydı ve şifre: sızma riski |
+| İnternet | Herkese aynı içerik iner. Kullanıcı bilgisi yalnızca kendisi isterse kendi Google Drive'ına gider, bize gelmez | Uygulama internetsiz de çalışır | Her şeyi sunucuya bağlamak |
+| Yapay zekâ | Hazırlıkta: taslak yazar, kurallara göre denetlenir, sonra pakete girer | Kötü girdi ona ulaşamaz, yanlış söz kullanıcıya gitmez, kart başına ücret yok | Sohbet botu; kullanıcının yazdığını yapay zekâya göndermek |
+| Yaş | 16+; Apple Health bağlantısı 18+ | İçerik gençlere uygun, veri telefondan çıkmıyor. Sağlık verisinde yetişkin onayı aranır | 18+ (gereksiz daraltır), 13+ (veli onayı yükü) |
+| Platform | iPhone ve Android birlikte | Türkiye'de Android çok yaygın; kullanıcı ikisini de istedi | Önce yalnızca iPhone |
+| Gelir | Abonelik | Sağlık verisi reklamda kullanılamaz | Reklam, jeton |
+
+`astro_ephemeris` yeni ve az kullanılan bir paket. Bu yüzden sürümü sabittir ve
+Swiss Ephemeris ile üretilmiş 120 haritaya karşı test edilir.
+
+`astro_backend` ilk sürümde kullanılmaz. Eşitleme gibi sunucu isteyen bir özellik
+gelirse geri döneriz.
+
+## Görünüm ve akış
+**Pilo**, küçük bir ay, uygulamanın yüzüdür. Belindeki çember enerjisini gösterir:
+yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü kartla uzatır.
+
+- **Tek ekran, tek iş.** Üstte ilerleme, ortada sahne, altta tek kırmızı buton.
+  Beyaz buton ikinci seçenektir; öğüt sorusunda iki cevap da
+  beyazdır, çünkü yönlendirme cevabı bozar. Buton ne yapacağını yazar.
+- **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özette, cepte
+  uygun bir iş varsa o gösterilir; uygulama "yarın görüşürüz" der; bir saat sonra yeniden açılırsa saate göre selam verir.
+- **Varsayılan değer cevap sayılmaz:** tarih ve saat seçilmeden devam edilemez.
+- **Dokunulan şey tepki verir.** Enerji, Pilo'nun çemberindeki boncuk kaydırılarak
+  seçilir; günün kartı sapan gibi çekilip bırakılır; cevap verilince haftaya damga
+  iner. Hepsi düz dokunuşla, VoiceOver ile ve "Hareketi azalt" açıkken de çalışır.
+- **Pilo'nun cebi:** kullanıcı aklındaki gerçek işi kendi kelimeleriyle yazar, "Hafif",
+  "Orta" ya da "Ağır"a dokununca iş cebe uçar. Kart cevaplanınca Pilo o günün enerjisine
+  uyan tek işi çıkarır: en ağır olandan, eşitse en eskiden başlar. Yorgun güne ağır iş
+  verilmez; bekleyen iş için suçlama, süre ve sayaç yoktur. Biten işe damga iner, ay
+  özetinde görünür. Uygulama yazıyı yorumlamaz.
+  **Günün yükü:** biten işler puan olur (hafif 1, orta 2, ağır 3) ve çemberde toplanır;
+  cepte olmayan iş "Bugün yaptığımı yaz" ile eklenir. Aynı iş yorgun günde daha ağır sayılır.
+  Pilo yüke göre küçük bir öneri söyler, konusunu Ay'ın o günkü evi seçer. Puan başarı
+  notu değildir: dünle karşılaştırılmaz, iş yoksa hiç görünmez. Cep ana ekran aracına gitmez: kilit
+  ekranında başkası okuyabilir.
+- **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
+- **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
+  çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
+- **Paylaşım:** biten şekil hikâye boyunda bir resim olur ve telefonun kendi paylaşım
+  menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
+- **Hatırlatma:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
+  denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar; tek istisna, kullanıcının kendi yazdığı mektubun döndüğü gündür.
+- **Açılış saati:** Pilo saate göre selam verir ve o anın gerçek gökyüzünden tek bir şey
+  söyler: güneşin doğuşu ve batışı, Ay'ın aydınlık yüzü, ufkun üstündeki parlak gezegen.
+  Güneş ya da Ay, soru ekranında Pilo'nun
+  çevresinde durduğu yerde ve gerçek evresiyle görünür. Aynı gün akşam açılınca da
+  yeni bir söz vardır. Burada konum izni istenmez: gökyüzüne tutarken seçilen şehir, yoksa doğum şehri adıyla anılır, telefon başka
+  saat dilimindeyse şehir adı ve konum gösterilmez. Hava durumu bilinmez, söylenmez.
+- **Gökyüzüne tut:** telefon gökyüzüne çevrilince o yönde gerçekten duran gezegen ve yıldızlar
+  görünür; Pilo aranan ışığa yön gösterir, bulununca sevinir ve onunla ilgili tek bir doğru
+  bilgi söyler. Kamera yoktur. Şehir listeden seçilir ya da istenirse "Konumumdan bul" ile
+  yaklaşık konumdan bulunur: bir kez okunur, yalnızca şehrin adı kalır. Uydurma yıldız
+  çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
+  telefonda gökyüzü parmakla kaydırılır.
+- **Doğduğun an gökyüzü:** doğum anında, doğulan şehrin üstünde gerçekten duran yıldızlar, gezegenler
+  ve Ay'ın o günkü yüzü yuvarlak bir haritada. Açılınca gökyüzü döne döne o ana gelir; parmakla
+  çevrilir, bırakınca geri döner. Saat bilinmiyorsa 22.00 çizilir ve bu yazılır. Resmi
+  paylaşılır; tarih yazmaz ama tarihin, saatin ve yaklaşık yerin hesaplanabileceği ekranda söylenir. Anlam yüklenmez.
+- **Gökyüzü takvimi:** önündeki bir yılın gerçek gökyüzü olayları: Ay ve Güneş tutulması, gök taşı
+  yağmuru, gezegenlerin yan yana gelişi. Telefonda, seçilen şehrin gökyüzüne göre hesaplanır; o şehirden
+  görünmeyen olay yazılmaz, hiçbir olaya anlam yüklenmez. Hatırlatma açıksa o günün
+  bildirimi olayı haber verir. Güneş tutulmasında koruyucu gözlük hep yazılır.
+- **Gökyüzü anısı:** kullanıcı gökyüzünün fotoğrafını çeker ya da seçer; fotoğraf yavaşça beliren, Pilo'lu
+  bir hatıra kartına dönüşür ve paylaşılır. Fotoğraf saklanmaz, telefondan yalnızca kullanıcı
+  paylaşırsa çıkar; karttaki resimde konum bilgisi kalmaz. Yazı, seçilen fotoğrafta "bu gece" demez: ne zaman
+  çekildiğini bilmeyiz. Kameranın üstüne canlı yıldız çizilmez: pusula 10-15 derece şaşar ve
+  gece görüntüsü kararır, yani yanlış yeri doğru gibi gösterirdi.
+- **İkiniz:** kullanıcı bir yakınının adını ve doğum gününü yazar; iki haritanın benzer ve
+  farklı yanları yan yana gelir, ikiliye bir ad düşer ("Demli çay") ve resmi paylaşılır.
+  Saat yalnızca sonucu değiştiriyorsa sorulur; bilinmeyen burç yazılmaz. Birlikte geçen
+  günler sayılır, bininci günlerde konfeti yağar. Ana ekranda her gün o kişi için küçük bir
+  öneri vardır. Puan, yüzde ve "uyumsuzsunuz" yoktur. Resimde doğum günü, burç ve gün
+  sayısı yazmaz.
+- **Ay'a mektup:** kullanıcı kendine bir mektup yazar, zarf Ay'a uçar ve bir sonraki gerçek dolunayda
+  geri gelir (en az bir hafta sonra). O güne kadar okunmaz, istenirse silinir. Ekranda Ay o gecenin gerçek
+  evresiyle durur. Hatırlatma açıksa mektubun geldiği haber verilir, içinden tek kelime yazmaz. Aynı anda tek
+  mektup yazılır (iki telefon eşitlenirse iki mektup yolda olabilir); okunanlar saklanır. Uygulama mektubu yorumlamaz. Paylaşım düğmesi yoktur: özeldir.
+- **Pilo'yu uyut:** akşam sekizden sonra Pilo'nun uykusu gelir. Çemberi bir yıldıza asılı salıncak olur;
+  kullanıcı parmağıyla yavaşça sallar, Pilo'nun gözleri kapanır, her sallanışta bir ışık yanar, sonunda ekran
+  loşlaşır. Hızlı sallanırsa gözlerini açar. Yarım dakika sürer, "Salla" düğmesiyle de olur. O gece Pilo uyur
+  görünür, sabah "Dün gece beni ne güzel uyuttun!" der (doğum günü gibi özel günlerde o günün sözü öne geçer). Uyutulmayan gece hiç söylenmez, sayılmaz. Kullanıcının
+  uykusu hakkında hiçbir şey söylenmez. Yalnızca son gecenin tarihi telefonda durur.
+- **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
+  başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
+  gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
+  uygulamayı her gün hatırlatan odur.
+- **Yedek:** hesap yoktur. "Dosyaya kaydet" her şeyi tek dosyaya yazar, kullanıcı istediği yere
+  koyar; ilk ekrandaki "Daha önce kullandım" geri getirir. Bozuk ya da yabancı dosya hiçbir şeyi
+  değiştirmez. Android'de telefonun şifreli Google yedeği de kullanılır ve yeniden kurunca
+  bilgiler kendiliğinden döner; şifrelenemiyorsa kopya çıkmaz.
+  Dosya, buluta bağlanmak istemeyenler içindir.
+- **Eşitleme:** "Google ile devam et" isteğe bağlıdır ve ilk ekranda zorunlu değildir. Aynı
+  kişinin iki telefonu birbirini ezmez: her gün, iş ve kişi ayrı ayrı birleşir, sonra
+  değişen kazanır. Hepsini silmek buluttaki kopyayı da siler. Depo tek bir arayüzün
+  (`Cloud`) arkasındadır; büyürsek yalnızca o parça değişir.
+- **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
+  Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
+  yoktur. Kaçan gün sayılmaz.
+- **Özel günler:** doğum gününde ve yılın ilk günü Pilo parti şapkası takar, konfeti
+  yağar; dolunay gecesi gökyüzüne bakar. Hepsi takvimden ve gerçek gökyüzünden,
+  telefonda hesaplanır.
+- **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
+  seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
+  canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
+  bağırmaz. Canlı renk yalnızca Pilo'da, onun eşyalarında ve ana butondadır. Gece
+  kutular zeminin aydınlanmış hâlidir ve Pilo ışık verir.
+- **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`,
+  `pack.py`, `icon.py`) ve hazır animasyon olarak pakete girer. Telefonda 3B motor
+  yoktur: hızlı açılır, pil yemez. Hepsi bizim; dışarıdan görsel alınmaz.
+- **Kod:** renkler ve ortak parçalar `lib/src/ui/mood.dart` ve `toy.dart` içinde;
+  ekranda sabit renk yerine `Mood.of(context)` kullanılır. Yeni ekran
+  `StepScreen`, `PushButton`, `PiloSays` ve `Art` ile kurulur.
+- **Yazı:** başlık Baloo 2, metin Nunito (ikisi de OFL lisanslı, pakette).
+- "Hareketi azalt" açıksa animasyonlar durur. Yazı en çok iki
+  kat, büyük başlıklar 1,5 kat büyür; hiçbir kelime ortadan bölünmez.
+
+Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri alındı.
+
+## Kullanıcı ne yaşar?
+- **İlk gün:** Pilo karşılar, doğum bilgisi alınır, hemen ilk kart açılır.
+- **Her sabah (20 saniye):** boncuğu kaydır, kartı fırlat, öğüdü oku, cevap ver,
+  damga insin. Seçimler her gün aynı yerde, isimler ve konu değişir.
+- **Aynı gün yeniden açınca:** özet durur; damga yeniden inmez, iş çıkmaz.
+- **Birkaç gün gelmeyince:** hiçbir şey sorulmaz, suçlanmaz; o günün kartı bekler.
+- **Bir ay sonra:** gökyüzünde birkaç şekil birikir. Aynı enerji hep seçilse bile
+  bir öğüt genellikle 54 gün sonra geri gelir; ölçülen en kısa ara 24 gün.
+
+## Aşamalar
+1. **Günlük kart (bitti):** doğum bilgisi, enerji kartı, günlük kart, geri bildirim.
+2. **İki platform ve deneme (paylaşım, hatırlatma, ay özeti, ana ekran aracı bitti):** uygulama iPhone ve
+   Android'de aynı çalışır. Sonunda 50-100 kişilik deneme. Soru: 7 gün sonra hâlâ
+   açıyorlar mı?
+3. **Mağaza ve lansman.** İki mağaza birlikte.
+4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
+   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   kullanılmaz.
+5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
+   - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten
+     okunur. Çoğu saat markası bu ikisine yazar, bu yüzden marka marka bağlantı gerekmez.
+     Boncuk önerilen yerde başlar, son sözü kullanıcı söyler.
+   - *Saatte Pilo:* bilekten enerji seçmek ve günün öğüdünü görmek. Flutter Apple Watch'ta
+     çalışmaz; saat uygulaması ayrıca (Swift ve Kotlin) yazılır. Önce ilk adım sınanır.
+
+## Yapmayacaklarımız
+Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı.
+
+## Yayından önce kullanıcıya düşenler
+Apple geliştirici hesabı, gizlilik metnine yazılacak iletişim adresi ve metnin web adresi, uygulama kimliğinin (`app.pilo.ay`) ve iPhone'daki uygulama grubunun (`group.app.pilo.ay`) hesaba kaydı,
+avukat görüşü (KVKK, 16+ yaş sınırı, 18 yaş altına abonelik, aydınlatma metni, "fal" mevzuatı, İkiniz'de üçüncü kişinin bilgisi), fiyat onayı.

@@ -1,0 +1,288 @@
+# Astro: geçmiş ve sıradaki işler
+
+Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
+2026'daki eski hâlinde. Birleştirme Claude'da; CI yeşilken yapılır.
+
+## Kullanıcının istedikleri
+- Telefonda her gün açılan bir "uygulama arkadaşı". Akıllı saat varsa veri oradan
+  gelir. Hızlı olur, yormaz, veri toplaması çok kolay olur.
+- Pazarlama her kararda düşünülür: "insanlar bunu nasıl kullanır, neden paylaşır?"
+- Proje Claude Code ile sürekli gelişir: kendi hatasını arar, kendini eleştirir,
+  hep test eder.
+- Çok soru sorulmasın. Kullanıcı yalnızca gerçekten gerektiğinde devreye girer.
+- Hukuki risk düşük kalsın. Yapay zekânın kötü öğüt vermesi, kandırılması ya da
+  gerçek olmayanı gerçek gibi sunması istenmiyor.
+- Görünüm: ilk sade arayüz "berbat, çocuk projesi gibi" bulundu. Çok sayıda 3B
+  görsel ve animasyon, Duolingo gibi basit ve yönlendiren bir akış istendi.
+- Beğendiği tarz (kopyalanmayacak): dokunulan şeyin fiziksel tepki vermesi. Örnek:
+  yanlış kodda domino gibi devrilen kutular, sapan gibi gerilen şifre alanı.
+
+- Pilo ve bugünkü görünüm çok beğenildi (22 Aralık 2026). Asıl hedef keyif: görsel ve
+  animasyonda usta bir 3B sanatçısı ve oyun tasarımcısı gibi çalışılması istendi.
+
+## Neler oldu
+1. **Başlangıç (Ocak 2026):** iki ayrı temel vardı. Bu depo boş ekranlı bir Flutter
+   uygulamasıydı ve sahte uyku verisi (hep 7,25 saat) dönüyordu. `astro_backend`
+   ise doğum haritası hesaplayan bir Node.js sunucusuydu. Aralarında bağ yoktu.
+2. **Ev hatası:** `astro_backend` 1. evi atlıyor, bütün evleri bir kaydırıyordu.
+   Oradaki aynı adlı dalda düzeltildi (`9848d72`, 3 test); `main`'e alınmadı.
+3. **Yön seçimi:** kullanıcı "önce Türkiye" ve "beden karar versin" dedi.
+4. **Günlük kart:** sunucusuz, telefonda hesaplayan sürüm yazıldı. Sahte veri
+   dönen kod silindi (git geçmişinde duruyor).
+5. **Yaş:** 18+ kullanıcı kaybettirdiği için 16+ yapıldı; Apple Health 18+ kaldı.
+6. **"Seçimimi değiştir"** eklendi.
+7. **Pilo ve 3B arayüz:** bütün ekranlar adım adım akışa çevrildi. Bağımsız denetim
+   saati bilinmeyen doğuma 12:00 yazıldığını buldu; düzeltildi, testi var.
+8. **iPhone simülatörü (22 Aralık 2026):** bütün ekranlar iPhone 17'de (iOS 26.5)
+   gezildi. Düzeltilenler, hepsinin testi var: Pilo'nun çevresindeki soluk kutu,
+   büyük yazıda bölünen kelimeler ve yapışan gün adları, klavyenin köşelerinde
+   görünen krem zemin, şehir aramasında otomatik düzeltme, İstanbul'un ilk sırada
+   olmaması, alt kenarda kesilen listeler, kaydırınca grileşen "Haritam" başlığı,
+   VoiceOver'ın üç harita kutusunu tek parça okuması. Flutter, iOS projesini
+   kendisi güncelledi: en düşük sürüm artık iOS 15.
+9. **Dokunma (22 Aralık 2026):** enerji çemberdeki boncukla seçiliyor, günün kartı
+   sapanla açılıyor, cevaptan sonra haftaya damga iniyor. Var olan görsellerle
+   Flutter'da çizildi; yeni 3B görsel gerekmedi. Üç kart düğmesinin yerini aldı:
+   seçim artık butona basınca kaydediliyor, boncuk oynamadan buton açılmıyor.
+10. **Pilo canlandı (22 Aralık 2026):** öğütte kartı uzatıyor, cevaptan sonra ve
+   dokununca çemberi başının üstünde çeviriyor (`give`, `cheer`). Bağımsız inceleme
+   gece yarısı dünkü seçimin yeni güne yazılabildiğini ve boncuk hızlı gidip
+   gelince yanlış enerjinin kaydedildiğini buldu; ikisi de düzeltildi, testi var.
+
+11. **Gökyüzü ve içerik (22 Aralık 2026):** her cevap bir yıldız, yedi yıldız bir
+   şekil (12 şekil). Amaç, suçlamadan "yarın ne çıkacak?" dedirtmek. Pilo'ya göğe
+   bakan `gaze` pozu eklendi. Öğüt 72'den 216'ya, gökyüzü metni 24'ten 48'e çıktı.
+12. **Gündüz ve gece (22 Aralık 2026):** kullanıcı renkleri "çarpık" buldu, koyu tema
+   istedi. Ekranı kaplayan doygun turuncu ve yeşil kalktı; zeminler aynı açıklıkta
+   seçildi, gece görünümü yıldızlı gökyüzünden türetildi. Pilo ve kart renkleri
+   beğenildiği için değişmedi. Simülatör, kapalı butonun rengi iki kez bindiği için
+   yazısının solduğunu gösterdi; düzeltildi, testi var.
+   Bağımsız inceleme, "Seçimimi değiştir"in o günün yıldızını sildiğini buldu: artık
+   eski cevap, yenisi verilene kadar saklanır. Açılış ekranı telefonun ayarına uyar,
+   uygulamadaki seçime değil; bunu işletim sistemi çizdiği için kabul edildi.
+
+13. **Paylaşım, hatırlatma ve yayın hazırlığı (22 Aralık 2026):** biten şekil resim
+   olarak paylaşılıyor (`share_plus`), sabah hatırlatması telefonda kuruluyor
+   (`flutter_local_notifications`); ikisi de simülatörde denendi, bildirim gerçekten geldi.
+   Uygulamaya gizlilik metni (`assets/gizlilik.txt`), Apple gizlilik bildirimi ve Türkçe
+   sistem menüleri eklendi. iPad'de hiç denenmediği için uygulama yalnızca iPhone için.
+
+   Bağımsız inceleme 10 bulgu verdi, hepsi düzeltildi: elle kurulan saatin teklifle
+   sıfırlanması, izni kapatılınca açık görünen anahtar, tek hatada susan plan gibi.
+14. **Ay özeti (23 Aralık 2026):** haftaya dokununca açılır. Öğüt, "Uygun" denince
+   kelimesi kelimesine saklanır; önceki günlerin öğüdü bu yüzden listede yoktur.
+
+15. **İki platform (23 Aralık 2026):** kullanıcı Android'i de baştan istedi, akıllı saati
+   sonraki aşamaya koydu. Android'e uyarlanan simge eklendi (`icon.py` üretir). CI,
+   APK'yı üç gün saklar; Java olmayan bilgisayarda emülatöre oradan kurulur.
+   Emülatörde (Android 16) baştan sona gezildi: açılış, akış, geri tuşu, koyu tema,
+   izin ve gerçek bildirim çalışıyor. Bulunan hata: dünden açık kalan sayfa yeni günün
+   kartını örtüyordu; iki platformda da düzeltildi. Android hatırlatmayı bir saate kadar
+   geciktirebilir; kesin saat izni alarm uygulamalarına özgü olduğu için istenmedi.
+16. **Özel günler (23 Aralık 2026):** `party` pozu, konfeti, dolunay (`occasion.dart`).
+   Bağımsız inceleme, gece yarısından sonra dönünce yarım kalan doğum bilgisi
+   düzeltmesinin silindiğini ve doğum gününün kilit ekranında göründüğünü buldu;
+   ikisi de düzeltildi, testi var. Dolunay on altı yıl boyunca başka bir hesapla
+   karşılaştırıldı, fark yok.
+
+17. **Açılış saati (23 Aralık 2026):** kullanıcı istedi. `sky_now.dart` güneşi, Ay'ı ve
+   gezegenleri doğum şehrinin ufkuna göre hesaplar; İstanbul'un yayımlanmış gün doğumu ve
+   batımıyla 5 dakika içinde uyuşur. İlk kartta çemberi anlatan söz kalır. Test,
+   söz uzayınca çemberin parmağın altından kaydığını buldu; en uzun söz kadar yer ayrıldı.
+   İki bağımsız inceleme yapıldı. Hesap doğru çıktı: 97 şehirde başka bir hesapla fark en
+   çok 4 saniye. Kusurlar sözde ve yerleşimdeydi, testleri var: küçük ekranda başlığın
+   arkasına giren Güneş, başka şehirde yanlış kalan "Ay gökyüzünde", 15 dakika yuvarlanan
+   süre, Venüs'ün yanında karışan Jüpiter, güneş battıktan sonra "İyi günler".
+
+18. **Ana ekran aracı (23 Aralık 2026):** paket kullanılmadı; `home_widget.dart` günün
+   biten kartını yerli koda verir (`ios/PiloWidget/`, `PiloWidget.kt`). iPhone'da
+   uygulama grubu `project.pbxproj` içindeki `APP_GROUP` ayarından gelir. Yazı tipi
+   dosyalarının içindeki ad farklıdır: Swift'te "Baloo2-Regular" ve "Nunito-ExtraLight"
+   yazılır. Android araçlarında kendi yazı tipimiz kullanılamaz, telefonunki kullanılır.
+   Emülatörde gerçek gece yarısı ve saat dilimi değişimi denendi: Android kartı en geç on
+   dakikada çevirir. Bağımsız inceleme altı kusur buldu, hepsi düzeltildi; en önemlisi
+   "renkli" iPhone ana ekranında Pilo'nun yüzünün kaybolmasıydı.
+
+19. **Kenardan geri (23 Aralık 2026):** iPhone'da sol kenardan kaydırmak bir adım geri
+   götürür (`BackSwipe`). Sayfa parmağı izlemez; adımlar ayrı sayfa değildir.
+
+20. **Deneme hazırlığı (23 Aralık 2026):** Apple geliştirici hesabı henüz yok, bu yüzden
+   deneme Android'le başlar (`docs/deneme.md`). CI her derlemeyi ayrı anahtarla
+   imzalıyordu: güncelleme kurulamaz, uygulama silinince kullanıcının yıldızları giderdi.
+   Artık `deneme-…` etiketi tek ve kalıcı anahtar ister, sürüm numarası her derlemede artar.
+   Anahtar kullanıcının onayıyla oluşturuldu: aslı kullanıcının bilgisayarında, depo
+   dışında; kopyası GitHub gizli ayarlarında. `deneme-0` derlemesi bu anahtarla imzalandı.
+
+21. **Kalıcı kimlik (23 Aralık 2026):** kullanıcı `app.pilo.ay` seçti; iki platformda aynı.
+   Telefonda görünen ad "Astro" olarak kaldı. Eski kimlikle kurulu kopyalar ayrı uygulama
+   sayılır, verileri taşınmaz.
+
+22. **Pilo'nun cebi (23 Aralık 2026):** kullanıcı "benim ne işime yaradı bu?" dedi: öğütler
+   genel kalıyordu ve hiçbir şey onu şaşırtmamıştı. Yayın hazırlığı durdu, önce işe yarayan
+   özellikler geliyor. İlki, kullanıcının kendi işini o günün enerjisine göre veren cep.
+   İçerik kuralı 1 bunun için değişti: serbest metin yalnızca burada var ve yorumlanmaz.
+   Bağımsız inceleme sekiz kusur buldu, hepsi düzeltildi; en önemlisi "Geri al"ın
+   arada eklenen işi silmesi ve silinen bilgileri geri yazabilmesiydi.
+
+23. **Günün yükü (23 Aralık 2026):** kullanıcı istedi: yapılan iş puan olsun, Pilo ağır günde
+   "rahatla", hafif günde "kitap oku" desin, ama astrolojiden kopmasın. 12 ev, 3 yük, 72 söz
+   (`load.dart`).
+
+24. **Göğe tut (23 Aralık 2026):** paket kullanılmadı; iPhone'da CoreMotion, Android'de iki
+   algılayıcı okunur (`look_up.dart`, `Compass`). Yerler ve şehirlerin pusula sapması
+   `tool/sky_data.py` ile üretilir; PyEphem ile karşılaştırılan testi var. Yıldız yerleri 2027
+   içindir, on yıl sonra bile fark gözle görülmez.
+   **Gerçek telefonda denenmedi:** simülatörde pusula yok, yalnızca parmakla kaydırma görüldü.
+
+25. **İkiniz (23 Aralık 2026):** `lib/src/features/two/`. Pilo'ya lavanta renkli bir arkadaş
+   çizildi (`duo`). 10 ikili adı, 16 karşılaştırma ve 36 günlük öneri var. Gün sayısı resme
+   konmadı: ondan doğum günü hesaplanabilirdi.
+
+26. **Konumumdan bul (23 Aralık 2026):** kullanıcı önerdi, hata payı azalsın diye. İsteğe
+   bağlıdır ve yalnızca "Göğe tut"ta sorulur; paket yok (`Where`). Yalnızca yaklaşık konum
+   istenir: gök için şehir düzeyi yeter, asıl hata payı pusuladadır.
+
+27. **Yedek (23 Aralık 2026):** kullanıcı "uygulama silinince her şey gidiyor" dedi. İlk
+   adım olarak dosya yedeği yapıldı; kullanıcı bunu yetersiz buldu, asıl çözüm hesaptır (`backup.dart`, `file_selector` paketi). Aynı gün internet ve yapay
+   zekâ yasağının kendi isteği olmadığını söyledi; sohbet botunu yine tehlikeli buluyor.
+   Karar `docs/design.md` tablosunda: içerik internetten inebilir, kullanıcı bilgisi çıkmaz,
+   yapay zekâ yalnızca hazırlıkta kullanılır.
+
+28. **Eşitleme (23 Aralık 2026):** kullanıcı, verinin kişinin kendi bulutunda durmasını onayladı.
+   `merge.dart` her günü, işi ve kişiyi ayrı birleştirir; `sync.dart` buluşmayı yönetir,
+   `cloud.dart` Drive'la konuşur. Google'ın iPhone parçası ad ve
+   e-posta iznini kendiliğinden ekler; uygulama bunları kullanmaz ve saklamaz. Simülatörde sahte bulutla
+   görüldü, gerçek hesapla deneme 30. maddede. Düğme, uygulama `--dart-define=GOOGLE=true`
+   ile derlenmedikçe görünmez: kimlik yokken iPhone'da uygulamayı kapatırdı.
+   Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: başka hesap seçilince iki
+   kişinin verisinin karışması (artık her kopyanın bir kimliği var, uymuyorsa durup sorar) ve
+   silinen bilgilerin geri gelmesi. Bilinen sınır: iki telefon aynı saniyelerde çalışırken
+   biri her şeyi silerse öteki kopyayı geri yazabilir; Drive bunu önleyecek kilit sunmaz.
+   Android'de hesap değiştirme ve iptal gerçek cihazda denenmeli.
+29. **Yorumsuz kod (23 Aralık 2026):** kullanıcı yayına giden kodda yorum satırı istemiyor.
+   Hepsi silindi, önemli nedenler `docs/teknik-notlar.md`'de; `comments_test.dart` geri
+   gelmesini önler. Yayınlanmayan `macos`, `linux`, `windows`, `web` ve Xcode'un kendi yazdığı
+   proje dosyaları olduğu gibi duruyor.
+
+30. **Google kimlikleri (23 Aralık 2026):** kullanıcının hesabında "Astro" projesi açıldı; Drive
+   erişimi, iPhone ve Android kimlikleri hazır. Kimlikler gizli değildir, depoda durabilir.
+   Google bu izni "hassas olmayan" sayıyor. Giriş ekranı simülatörde açıldı. Proje "deneme"
+   durumunda: yalnızca listeye eklenen hesaplar girebilir. Düğme bu yüzden yalnızca `deneme-…`
+   derlemelerinde görünür. Android kimliği asıl imza anahtarına bağlıdır, PR derlemelerinde
+   Google girişi çalışmaz.
+   İlk gerçek giriş iPhone simülatöründe yapıldı; hesabın Drive'ı dolu çıktı. Bu, iki hata
+   gösterdi: tutulmayan "yer açınca denerim" sözü ve dolu Drive'da silinemeyen kopya. İkisi de
+   düzeltildi. İkinci bir hesapla kayıt çalıştı ve uygulama yeniden
+   açılınca bağlantı sürdü. Uygulama silinip kurulunca doğum bilgisi ve günler
+   birebir geri geldi. "Bütün bilgilerimi sil" hatasız bitti; Drive'daki dosyaya ayrıca
+   bakılmadı. Bunların hepsi iPhone simülatöründe; Android'de hiç denenmedi.
+
+31. **Gökyüzü takvimi ve gökyüzü anısı (23 Aralık 2026):** `sky_events.dart` bir yılın tutulma,
+   gök taşı yağmuru ve gezegen buluşmalarını şehrin gökyüzüne göre hesaplar; PyEphem'le dakikası dakikasına
+   uyuştu. 2 Ağustos 2027 öğlen İstanbul'da Güneş'in çapının üçte ikisi örtülecek: tanıtım için
+   iyi bir gün. Kamera kullanıcının fikriydi: canlı görüntüye yıldız çizmek pusula hatası yüzünden
+   yanlış olurdu, onun yerine fotoğraf hatıra kartına dönüşüyor (`image_picker`). Kullanıcı metinlerde
+   "gök/göğü" yerine "gökyüzü" istedi; testi var, yalnızca "gök taşı" kalır.
+   Bağımsız inceleme on iki kusur buldu, düzeltildi. En önemlileri: Android'de seçilen fotoğrafın bir
+   kopyasının geçici klasörde kalması, Güneş tutulması günü "yukarı bak" denmesi, dolunay sözünün
+   Ay tutulmasını örtmesi ve gök taşı yağmurlarının yarım gün erken hesaplanması (yayımlanan tarihler
+   2000 yılının gökyüzüne göredir). Bilinen sınır: Android, kamera açıkken uygulamayı kapatırsa fotoğraf
+   gelmez, yeniden çekmek gerekir.
+   `main`'e birleştirme ve sürüm yönetimi artık Claude'da, yeter ki güvenlik sorunu olmasın.
+
+32. **Android denemesi (24 Aralık 2026):** imzalı `deneme-1` emülatörde açıldı. Android'in yedeği
+   çalışıyor: uygulama silinip kurulunca doğum bilgisi geri geldi (Android'in deneme deposuyla;
+   gerçek Google yedeğiyle değil). Google'ın hesap penceresi Astro adıyla açılıyor, vazgeçmek temiz; hesapla giriş
+   denenmedi, emülatörde hesap yok. "Dosyaya kaydet" yalnızca paylaşım menüsü açıyordu, telefona
+   kaydetme seçeneği yoktu: `Keep.kt` eklendi. CI Java 21 kullanır: 17'de `image_picker`'ı
+   denetleyen araç çöküyordu.
+
+33. **Doğduğun an gökyüzü (24 Aralık 2026):** `birth_sky.dart`. "Göğe tut"un 97 gerçek yıldızıyla çizilir;
+   yıldız yerleri 2027 içindir, 1920 için bile fark bir buçuk derecedir, haritada görülmez. İlk gün
+   "Haritan hazır!" ekranında ve "Haritam"da açılır.
+   Bağımsız inceleme dokuz kusur buldu, düzeltildi. En önemlileri: Ay'ın aydınlık yüzünün Güneş'e değil
+   haritadaki düz çizgiye bakması, saat bilinmezken resmin yine de "ben doğduğumda" demesi ve haritaların
+   yarısında bir gezegenin adsız kalması. Resimden tarih, saat ve yaklaşık yer hesaplanabilir; ekranda yazar.
+
+34. **Ay'a mektup (24 Aralık 2026):** `lib/src/features/mail/`. Kullanıcının uygulamaya yarın değil, bir ay sonra da
+   dönmesi için gerçek bir neden: kendi yazdığı mektup dolunayda geri gelir. Zarf, var olan `h03` görselidir.
+   Aynı gün Android emülatöründe PR 22'nin derlemesiyle denendi: "Dosyaya kaydet" telefonun kaydetme penceresini
+   açıyor, dosyadan geri yükleme, fotoğraf seçme, kamera ve resim paylaşma çalışıyor; çekilen fotoğraf galeride
+   kalmıyor. Emülatör 2 GB bellekle dosya penceresini çizemiyor: `-memory 4096` ile açılmalı, internet kapatılmalı.
+   Bağımsız inceleme on bir kusur buldu, onu düzeltildi (on birincisi bilerek kaldı). En önemlileri: eşitlemede eski sürümün mektubu
+   buluttan silmesi, iki haftadan uzak mektubun haberinin hiç kurulmaması ve çift dokunuşun mektubu iki kez göndermesi.
+
+35. **Pilo'yu uyut (24 Aralık 2026):** `lib/src/features/sleep/`. Uygulamaya akşam için de tatlı bir neden: sabah kart,
+   akşam salıncak. Sallanma gerçek bir sarkaç gibi hesaplanır (`swing.dart`), el yay gibi izlenir ki ekranın
+   sıçramalı bildirdiği dokunuş hızlı sanılmasın. Gözlerin sekiz hâli tek karelik resimdir (`doze0`-`doze7`), uyuyan Pilo
+   nefes alır (`sleep`). Bağımsız inceleme on kusur buldu, düzeltildi; en önemlisi düğmeye hızlı basınca Pilo'nun
+   yıldızın üstünden aşıp dönmesiydi.
+
+## Araştırmadan kalanlar
+- "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
+  güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
+  gelirlilerde %37; en güçlü grup 18-49 yaş kadınlar, %43. Hedef bu yüzden 25-40
+  yaş, çalışan, çoğu kadın kullanıcı.
+- Doğum haritasını saat verisiyle birleştiren başka uygulama bulunamadı. Fark bu.
+- Apple falı doymuş kategori sayıyor (4.3(b)). Uygulama "burç" değil, astroloji
+  diliyle konuşan günlük enerji arkadaşı olarak tanıtılacak.
+- Apple sağlık verisini reklamda kullandırmıyor (5.1.3). Gelir bu yüzden abonelik.
+- Yıllık abonelerin yaklaşık %72'si ilk yıl iptal ediyor (RevenueCat 2026). Asıl
+  iş satmak değil, her gün açtırmak.
+- Paylaşım kartı abonelikten önce gelmeli: kullanıcı getiren o. Uyku bilgisi
+  paylaşıma varsayılan olarak girmez.
+- Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
+
+## Bilinen durum
+- 333 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
+  denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
+  okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
+- 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
+- Görseller yaklaşık 11 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+  düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
+- `.github/workflows/test.yml` her PR'da çalışıyor.
+- Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
+  gezildi, gerçek telefonda denenmedi.
+- Hatırlatma sabit anlara kurulur: başka saat dilimine giden, uygulamayı açana kadar
+  eski saatle uyarılır.
+- `cfprefsd` yeniden başlatılınca simülatör açık/koyu ayarını uygulamalara iletmiyor;
+  bu uygulamanın hatası değil.
+- Dart'ta `\b` Türkçe harfleri tanımaz; yasak kelime testi bu yüzden harfleri
+  açıkça yazar.
+- `timezone` paketinde `latest.dart` bir saat dilimini içermiyor; `latest_all.dart`
+  kullanılır.
+- `astro_backend` ilk sürümde yok. Dönülürse: bulunamayan eve sessizce "1. ev"
+  diyor, kutup bölgelerinde hata veriyor, Swiss Ephemeris'in AGPL/ücretli lisansı
+  çözülmeli.
+
+## 3B görselleri yeniden üretmek
+Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
+30 dakika sürer; 40 karelik bir poz M4 işlemcide birkaç dakikadır.
+
+```bash
+python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
+mkdir -p /tmp/kare
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, duo
+/tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
+/tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
+/tmp/art/bin/python tool/art/icon.py .
+```
+
+## Sıradaki işler
+Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
+Yapıldılar; gerçek telefonda denenmeleri kaldı.
+
+1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
+2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?
+3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
+   Android'de `deneme-…` derlemesiyle denenmeli. Karar
+   `docs/design.md` tablosunda. 50-100 kişilik denemeden önce Google
+   projesi yayına alınmalı (gizlilik metninin web adresi gerekir), yoksa herkes elle eklenir. iCloud, Apple geliştirici hesabı açılınca.
+4. **Gökyüzüne tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
+5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
+   Google Play hesabı.
+6. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
+   `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
+   geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
+7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

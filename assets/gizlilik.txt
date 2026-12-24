@@ -1,0 +1,40 @@
+Kısaca: Bilgilerin telefonunda durur. İstersen bir kopyası kendi Google Drive'ında durur. Bize hiçbir şey gelmez.
+
+Telefonunda ne saklanır?
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, gökyüzüne bakarken seçtiğin şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, Ay'a gönderdiğin mektuplar, Pilo'yu en son uyuttuğun gecenin tarihi, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm ve hatırlatma seçimin.
+
+Ne için kullanılır?
+Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak, günün yükünü göstermek, İkiniz'e eklediğin kişiyle haritalarınızı yan yana koymak, ortak günlerinizi saymak ve ona küçük bir öneri göstermek ve Ay'a gönderdiğin mektubu dolunayda sana geri vermek için. Yazdığın işi ve mektubu uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
+
+Kime gönderilir?
+Bize gelmez. Yalnızca sen "Google ile devam et" dersen bir kopya kendi Google Drive'ına gider; bunun dışında Astro internete bağlanmaz. Reklam, analiz ya da takip aracı içermez.
+
+Google Drive'ındaki kopya
+Bağlanırsan doğum bilgin, cevapların, işlerin, mektupların, seçtiğin şehir ve İkiniz'e eklediğin kişilerin bilgileri, Drive'ında yalnızca Astro'nun açabildiği gizli bir klasöre yazılır ve telefonların arasında eşitlenir. Başka dosyalarını göremeyiz. Google'ın giriş penceresi adını ve e-postanı telefonundaki uygulamaya verebilir; Astro bunları kullanmaz, saklamaz, kimseye göndermez. Kopyayı Google saklar; bilgisayarları yurt dışında olabilir. "Eşitlemeyi durdur" dersen ya da uygulamayı kaldırırsan kopya Drive'ında kalır. Drive ayarlarındaki "Uygulamaları yönet" bölümünden kendin de silebilirsin.
+
+Telefonunun yedeği
+iPhone'da iCloud ya da bilgisayar yedeğin açıksa bu bilgiler telefonunun yedeğinde de bulunabilir. Android'de telefonunun Google yedeği açıksa bir kopya, telefonunda şifrelenerek kendi Google hesabına konur; şifrelenemiyorsa konmaz. Bu yedekleri telefonun yönetir, biz göremeyiz. Bilgilerini Astro'dan silersen bu kopyalar telefonun bir sonraki yedeğine kadar kalabilir.
+
+Yedek dosyan
+"Dosyaya kaydet"e dokunursan doğum bilgin, cevapların, işlerin, İkiniz'e eklediklerin ve şehrin tek bir dosyaya yazılır ve senin seçtiğin yere gider. Dosya şifreli değildir: açan okuyabilir. Onu nereye koyduğunu biz bilmeyiz.
+
+Paylaşırsan
+Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Resimde doğum bilgin, tarih ve enerjin yazmaz. Doğduğun an gökyüzü resminde de tarih yazmaz, ama gökyüzünü iyi bilen biri yıldızların yerinden doğum tarihini, saatini ve yaklaşık yerini hesaplayabilir. İkiniz resminde, eklediğin kişi için yazdığın ad görünür; doğum günü ve burcu yazmaz.
+
+Hatırlatma
+Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
+
+Gökyüzüne tut
+Gökyüzü penceresi açıkken telefonunun pusulası ve duruşu okunur, saklanmaz. Hangi şehirde olduğunu listeden seçebilirsin. "Konumumdan bul"a dokunur ve izin verirsen yaklaşık konumun bir kez okunur, en yakın şehrin adı kalır; konumun saklanmaz ve kimseye gönderilmez. Kamera kullanılmaz.
+
+Gökyüzü anısı
+Fotoğraf çekersen ya da seçersen o fotoğraf yalnızca telefonunda bir hatıra kartına dönüşür. Astro fotoğrafı saklamaz: kart hazır olunca geçici kopya silinir, paylaştığın kartın geçici kopyası da uygulama yeniden açılınca silinir. Astro öteki fotoğraflarına bakamaz. Kart, sen paylaşırsan senin seçtiğin yere gider; içinde konum bilgisi olmaz.
+
+Ana ekran aracı
+Eklersen o günün başlığı ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Doğum bilgin ve Pilo'nun cebindeki işler orada yer almaz.
+
+Nasıl silinir?
+"Haritam" ekranında "Bütün bilgilerimi sil"e dokun. İkiniz'e eklediğin birini kendi sayfasından tek başına silebilirsin. Eşitleme açıksa Drive'ındaki kopya da boşaltılır. Uygulamayı kaldırmak yalnızca telefonundaki kayıtları siler.
+
+Yaş
+Astro 16 yaş ve üzeri içindir.

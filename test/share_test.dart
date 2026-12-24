@@ -1,0 +1,58 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:astro/src/features/daily/daily_card.dart';
+import 'package:astro/src/features/sky/figures.dart';
+import 'package:astro/src/features/sky/share_card.dart';
+import 'package:astro/src/features/sky/sky.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+SkyPage page(SkyFigure figure, Energy energy, DateTime first) =>
+    SkyPage(figure, [
+      for (var i = 0; i < starsPerFigure; i++)
+        (day: first.add(Duration(days: i)), energy: energy),
+    ]);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<Uint8List> draw(
+    WidgetTester tester,
+    SkyFigure figure, [
+    Energy energy = Energy.mid,
+    int month = 1,
+  ]) async => (await tester.runAsync(
+    () => drawShareCard(page(figure, energy, DateTime(2026, month))),
+  ))!;
+
+  testWidgets('the shared picture is a story-sized PNG', (tester) async {
+    final png = await draw(tester, figures.first);
+    final image = (await tester.runAsync(
+      () async =>
+          (await (await ui.instantiateImageCodec(png)).getNextFrame()).image,
+    ))!;
+    expect((image.width, image.height), (1080, 1920));
+  });
+
+  testWidgets('it tells neither energies nor dates', (tester) async {
+    final one = await draw(tester, figures[1], Energy.low, 1);
+    final other = await draw(tester, figures[1], Energy.high, 6);
+    expect(one, other);
+  });
+
+  final out = Platform.environment['SHARE_OUT'];
+  testWidgets('pictures for the eye', skip: out == null, (tester) async {
+    for (final (family, file) in [
+      ('Baloo2', 'Baloo2-ExtraBold'),
+      ('Nunito', 'Nunito-Bold'),
+    ]) {
+      final loader = FontLoader(family)
+        ..addFont(rootBundle.load('assets/fonts/$file.ttf'));
+      await tester.runAsync(loader.load);
+    }
+    for (final (i, figure) in figures.indexed) {
+      File('$out/$i.png').writeAsBytesSync(await draw(tester, figure));
+    }
+  });
+}
