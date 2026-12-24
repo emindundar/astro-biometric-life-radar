@@ -24,6 +24,8 @@ const _bodies = {
   Mover.saturn: eph.Body.saturn,
 };
 
+const _slow = {Mover.jupiter, Mover.saturn};
+
 eph.BodyPosition _spot(Mover mover, DateTime utc) =>
     eph.position(_bodies[mover]!, eph.julianDayUt(utc));
 
@@ -35,15 +37,15 @@ class Natal {
   final BirthData birth;
   final NatalChart chart;
 
-  bool get _timed => birth.minutes != null;
+  bool get isTimed => birth.minutes != null;
 
   late final Map<Point, double> points = {
     Point.sun: _place(Mover.sun, birth.utc),
-    if (_timed) Point.moon: _place(Mover.moon, birth.utc),
+    if (isTimed) Point.moon: _place(Mover.moon, birth.utc),
     Point.mercury: _place(Mover.mercury, birth.utc),
     Point.venus: _place(Mover.venus, birth.utc),
     Point.mars: _place(Mover.mars, birth.utc),
-    if (_timed)
+    if (isTimed)
       Point.rising: houseCusps(
         birth.utc,
         birth.city.latitude,
@@ -52,7 +54,7 @@ class Natal {
   };
 
   String? signAt(Point point) {
-    if (_timed) return signOf(points[point]!);
+    if (isTimed) return signOf(points[point]!);
     final mover = Mover.values.asNameMap()[point.name];
     if (mover == null) return null;
     final signs = {
@@ -93,6 +95,7 @@ class Reading {
     Meeting? best;
     var strength = 0.0;
     for (final mover in Mover.values) {
+      if (!natal.isTimed && _slow.contains(mover)) continue;
       final halfDay = _spot(mover, _noon).speedLongitude.abs() / 2;
       for (final MapEntry(key: point, value: place) in natal.points.entries) {
         final apart = 180 - ((now[mover]! - place) % 360 - 180).abs();
@@ -138,11 +141,16 @@ class Reading {
   String get why => switch (meeting) {
     final m? =>
       '${moverNames[m.mover]} bugün, doğduğun andaki ${pointNames[m.point]} '
-          '${angleWords[m.angle]}.',
+          '${angleWords[m.angle]}.'
+          '${natal.isTimed ? '' : ' Doğum saatin olmadığı için gün biraz '
+                    'kayabilir.'}',
     null =>
-      'Bugün hiçbir gezegen haritana tam bir açı yapmıyor; söz, haritanın '
-          '$_moonHouse. evinden geçen Ay\'da.',
+      'Bugün öne çıkan bir açı yok. Söz, ${_house(_moonHouse)} duran Ay\'da.',
   };
+
+  String _house(int house) => natal.isTimed
+      ? 'haritanın $house. evinde'
+      : 'Güneş burcundan sayınca $house. evde';
 
   String get text => switch (meeting) {
     final m? when m.mover == Mover.moon => _turn(
@@ -152,7 +160,14 @@ class Reading {
     null => _quiet.text,
   };
 
-  String get moon => 'Ay bugün $moonSign burcunda. ${moonDays[moonSign]!}';
+  String get moon {
+    String signIn(int hours) => signOf(
+      _place(Mover.moon, DateTime(day.year, day.month, day.day, hours).toUtc()),
+    );
+    final (from, to) = (signIn(0), signIn(24));
+    return '${from == to ? 'Ay bugün $from burcunda.' : 'Ay bugün $from burcundan $to burcuna geçiyor.'} '
+        '${moonDays[moonSign]!}';
+  }
 
   List<Area> get areas => [
     for (final (title, mover, texts) in const [
@@ -163,7 +178,7 @@ class Reading {
       if (natal.chart.houseOf(now[mover]!) case final house)
         (
           title: title,
-          why: '${moverNames[mover]} haritanın $house. evinde',
+          why: '${moverNames[mover]}, ${_house(house)}',
           text: texts[house - 1],
         ),
   ];
@@ -180,7 +195,7 @@ class Reading {
         .position(
           eph.Body.mercury,
           eph.julianDayUt(
-            DateTime(day.year, day.month, day.day + days, 12).toUtc(),
+            DateTime(day.year, day.month, day.day + days + 1).toUtc(),
           ),
         )
         .isRetrograde;

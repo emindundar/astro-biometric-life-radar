@@ -1759,10 +1759,8 @@ void main() {
     await tap(tester, find.text('Uygun'));
     expect(onHomeScreen, containsPair('day', '2026-12-22'));
     expect(onHomeScreen, containsPair('energy', 'high'));
-    expect(
-      onHomeScreen,
-      containsPair('advice', stateOf(tester).days.values.single.advice),
-    );
+    expect(onHomeScreen!['moon 2026-12-22'], startsWith('Ay '));
+    expect(onHomeScreen!['sky 2026-12-22']!.split(','), hasLength(7));
     expect(onHomeScreen, contains('text 2027-01-04'));
     now = DateTime(2026, 12, 23, 8);
     await open(tester);
@@ -1956,10 +1954,22 @@ void main() {
     expect(find.text('Kime gönderilir?'), findsOneWidget);
   });
 
-  test('the user\'s own Google Drive is the only place Astro talks to', () {
+  test('Astro talks only to the user\'s own Drive and to one weather file', () {
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || file.path.endsWith('.DS_Store')) continue;
       final code = file.readAsStringSync();
+      if (file.path.endsWith('weather/weather.dart')) {
+        expect(
+          code,
+          contains(
+            "'https://raw.githubusercontent.com/emindundar/'\n"
+            "    'astro-biometric-life-radar/hava/hava.json';",
+          ),
+        );
+        expect('Uri.'.allMatches(code), hasLength(1));
+        expect(code, contains('.get(Uri.parse(_url))'));
+        continue;
+      }
       if (!file.path.endsWith('core/cloud.dart') &&
           !file.path.endsWith('core/google_account.dart')) {
         expect(code, isNot(contains('package:http')), reason: file.path);

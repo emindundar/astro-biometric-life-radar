@@ -94,7 +94,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    arkasına giren Güneş, başka şehirde yanlış kalan "Ay gökyüzünde", 15 dakika yuvarlanan
    süre, Venüs'ün yanında karışan Jüpiter, güneş battıktan sonra "İyi günler".
 
-18. **Ana ekran aracı (23 Aralık 2026):** paket kullanılmadı; `home_widget.dart` günün
+18. **Ana ekran aracı (23 Aralık 2026, görünümü 39. maddede değişti):** paket kullanılmadı; `home_widget.dart` günün
    biten kartını yerli koda verir (`ios/PiloWidget/`, `PiloWidget.kt`). iPhone'da
    uygulama grubu `project.pbxproj` içindeki `APP_GROUP` ayarından gelir. Yazı tipi
    dosyalarının içindeki ad farklıdır: Swift'te "Baloo2-Regular" ve "Nunito-ExtraLight"
@@ -248,6 +248,14 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Yasak kelime listesindeki "hisse" artık "hissetmek" fiiline takılmaz.
    İstekler bundan sonra `docs/istekler.md`'de izlenir: kullanıcı konuşulanların unutulduğunu hissetti.
 
+39. **Yeni ana ekran aracı ve hava (24 Aralık 2026):** kullanıcı aracı büyük ve acemi buldu. Artık dört uygulamalık bir
+   sahne; iPhone'da SwiftUI, Android'de tek resim olarak çizilir (`Scenery.kt`, uygulamanın kendi yazı tipiyle).
+   iPhone'un başlık yazı tipi `tool/widget_font.py` ile üretilir: Baloo 2'nin satır aralığı orada kısılamıyordu.
+   Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İş, GitHub'da
+   `WEATHER_CONTACT` değişkeni yazılana kadar çalışmaz ve zamanlanmış işler yalnızca `main`'den çalışır; o güne kadar uygulama havadan söz etmez.
+   Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
+   retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -300,7 +308,7 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-Önce `docs/istekler.md`: hava, elle uyku, 12 burca oyuncak görsel, yorumu paylaşma.
+Önce `docs/istekler.md`: elle uyku, 12 burca oyuncak görsel, yorumu paylaşma.
 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.

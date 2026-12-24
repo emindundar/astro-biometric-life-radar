@@ -111,7 +111,7 @@ class ProfileScreen extends ConsumerWidget {
               ChartTiles(chart),
               const SizedBox(height: 12),
               PushButton.text(
-                'Haritamdaki beni tanı',
+                'Burcumu yakından tanı',
                 second: true,
                 onPressed: () => openSign(context),
               ),

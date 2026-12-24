@@ -65,9 +65,12 @@ List<Morning> morningsFrom(
   ];
 }
 
-String? _starNews(Natal? natal, DateTime at) => natal == null
-    ? null
-    : 'Günaydın! ${Reading(natal, at).title}. Yorumun hazır.';
+String? _starNews(Natal? natal, DateTime at) {
+  if (natal == null) return null;
+  final title = Reading(natal, at).title;
+  return '${at.hour < 12 ? 'Günaydın! ' : ''}$title'
+      '${title.endsWith('?') ? '' : '.'} Yorumun hazır.';
+}
 
 String? _news(List<SkyEvent> events, DateTime at) => events
     .where(

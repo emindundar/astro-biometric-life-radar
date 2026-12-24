@@ -22,7 +22,7 @@ class SignScreen extends ConsumerWidget {
     final sign = natal.sun;
     final mine = signTexts[sign];
     return StarsPage(
-      title: 'Haritandaki sen',
+      title: 'Burcun',
       children: [
         PiloSays(
           sign == null ? 'İki burcun sınırındasın' : '$sign burcusun',

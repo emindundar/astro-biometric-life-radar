@@ -86,8 +86,14 @@ void main() {
 
   test('Mercury runs backwards on the published days', () {
     expect(Reading(timed, DateTime(2027, 2, 8)).retroUntil, isNull);
-    final until = Reading(timed, DateTime(2027, 2, 15)).retroUntil!;
-    expect(until.difference(DateTime(2027, 3, 3)).inDays.abs(), lessThan(3));
+    expect(
+      Reading(timed, DateTime(2027, 2, 15)).retroUntil,
+      DateTime(2027, 3, 3),
+    );
+    expect(
+      Reading(timed, DateTime(2027, 6, 20)).retroUntil,
+      DateTime(2027, 7, 4),
+    );
   });
 
   test('without a birth hour the Moon and rising sign stay out', () {
@@ -97,6 +103,28 @@ void main() {
     expect(untimed.sun, 'Koç');
     expect(born(1995, 4, 20).sun, isNull);
     expect(traitsOf(untimed), hasLength(5));
+  });
+
+  test('without a birth hour slow planets and houses are not overstated', () {
+    for (var i = 0; i < 365; i++) {
+      final reading = Reading(untimed, DateTime(2027, 1, 1 + i));
+      expect(reading.meeting?.mover, isNot(Mover.saturn));
+      expect(reading.meeting?.mover, isNot(Mover.jupiter));
+      expect(reading.why, isNot(contains('haritanın')));
+    }
+    expect(born(1995, 4, 20).chart.sunIsSure, isFalse);
+    expect(untimed.chart.sunIsSure, isTrue);
+  });
+
+  test('a Moon on the move is told as moving', () {
+    final words = [
+      for (var i = 0; i < 28; i++)
+        Reading(timed, DateTime(2027, 1, 1 + i)).moon,
+    ];
+    expect(
+      words.where((w) => w.contains('burcuna geçiyor')).length,
+      inInclusiveRange(10, 14),
+    );
   });
 
   test('two people of the same sign rarely read the same words', () {

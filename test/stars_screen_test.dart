@@ -123,5 +123,20 @@ void main() {
     final first = mornings.first;
     expect(first.text, contains(Reading(natal, first.at).title));
     expect(mornings.map((m) => m.text).toSet().length, greaterThan(9));
+    expect(first.text, startsWith('Günaydın!'));
+    final evenings = [
+      for (var i = 0; i < 365; i += 14)
+        ...morningsFrom(
+          DateTime(2027, 1, 1 + i),
+          minutes: 21 * 60,
+          answeredToday: false,
+          bornOn: koc.date,
+          natal: natal,
+        ),
+    ];
+    for (final evening in evenings) {
+      expect(evening.text, isNot(contains('?.')));
+      expect(evening.text, isNot(contains('Günaydın')));
+    }
   });
 }

@@ -31,7 +31,7 @@ const quietDays = [
   (
     title: 'Bugün sıra sende',
     text:
-        'Kendinle baş başa bir gün. Ne giyeceğinden ne yiyeceğine kadar bugün önce sana sorulsun.',
+        'Kendinle baş başa bir gün. Ne giyeceğine de ne yiyeceğine de bugün önce sen karar ver.',
   ),
   (
     title: 'Bugün elindekinin tadını çıkar',
@@ -44,9 +44,9 @@ const quietDays = [
         'Kısa mesajlar, kısa yollar, küçük meraklar günü. Aklına gelen kişiye bir selam gönder.',
   ),
   (
-    title: 'Bugün ev güzel kokuyor',
+    title: 'Bugün evin tadını çıkar',
     text:
-        'Yuvana dönmek iyi geliyor. Bir köşeyi sevdiğin hâle getir, orada otur.',
+        'Yuvana dönmek iyi geliyor. Bir köşeyi gönlüne göre düzenle, orada otur.',
   ),
   (
     title: 'Bugün biraz oyna',
@@ -54,7 +54,7 @@ const quietDays = [
         'Ciddi olman gerekmiyor. Bir şarkı aç, bir şey çiz, gülmek için bahane bul.',
   ),
   (
-    title: 'Bugün küçük düzenler günü',
+    title: 'Bugün küçük düzenlemeler günü',
     text:
         'Bir çekmece, bir liste, bir alışkanlık. Küçük bir düzen bütün güne nefes aldırır.',
   ),
@@ -66,15 +66,15 @@ const quietDays = [
   (
     title: 'Bugün derin sular sakin',
     text:
-        'Güvendiğin biriyle gerçek bir sohbet ya da kendinle dürüst beş dakika.',
+        'Güvendiğin biriyle gerçek bir sohbet ya da kendinle dürüst beş dakika iyi gelir.',
   ),
   (
     title: 'Bugün pencereyi aç',
     text:
-        'Başka bir semt, başka bir müzik, başka bir fikir. Alışkanlığını küçük bir yerinden değiştir.',
+        'Başka bir semt, başka bir müzik, başka bir fikir. Bir alışkanlığını ucundan değiştir.',
   ),
   (
-    title: 'Bugün hedefin sana bakıyor',
+    title: 'Bugün hedefine bir adım',
     text: 'Uzak bir hedefin en küçük basamağını bul. Bugün yalnızca ona bas.',
   ),
   (
@@ -83,7 +83,7 @@ const quietDays = [
         'Arkadaş, ekip, komşu: birinin yanında olmak fikrini de keyfini de büyütür.',
   ),
   (
-    title: 'Bugün perdeyi yarım kapat',
+    title: 'Bugün biraz kabuğuna çekil',
     text:
         'Sessizlik de bir plandır. Bir saatini kimseye söz vermeden kendine sakla.',
   ),
@@ -111,16 +111,8 @@ const titles = {
     ],
   ],
   Mover.venus: [
-    [
-      'Bugün gönlün tatlı tarafta',
-      'Güzel olan seni buluyor',
-      'Bugün sevilmek kolay',
-    ],
-    [
-      'Bugün ilgi beklentin yüksek',
-      'Gönlün biraz nazlı',
-      'Sevgi dilinde küçük bir karışıklık',
-    ],
+    ['Bugün gönlün hoş', 'Güzel şeylere gözün açık', 'Bugün sevilmek kolay'],
+    ['Bugün gönlün kararsız', 'Gönlün biraz nazlı', 'Keyfine biraz yer aç'],
   ],
   Mover.mars: [
     [
@@ -179,7 +171,7 @@ const moonTitles = {
       'Bugün kalpten kalbe konuş',
     ],
     [
-      'Bugün tenin ince',
+      'Bugün biraz alıngansın',
       'Kalabalıktan küçük bir kaçış',
       'Eski bir duygu selam verebilir',
       'Bugün dinlenmek de iş sayılır',
@@ -203,13 +195,13 @@ const moonTitles = {
     [
       'Güzele gözün açık',
       'Küçük bir jest günü',
-      'Gülümsediğin kişiye yaklaş',
+      'Yüzünü güldürene vakit ayır',
       'Zevkin bugün yerinde',
     ],
     [
-      'İlgiyi ölçme, iste',
+      'İlgi istediğini söyle',
       'Sepet bir gece beklesin',
-      'Küçükken söyle, büyümesin',
+      'Küçük kırgınlığı küçükken söyle',
       'Bugün kıyas yok',
     ],
   ],
@@ -221,7 +213,7 @@ const moonTitles = {
       'Bugün bir el uzat',
     ],
     [
-      'Önce on nefes',
+      'Önce ona kadar say',
       'Aslında ne istiyorsun?',
       'Yarışa girmeden de olur',
       'Çık, biraz yürü',
@@ -249,7 +241,7 @@ const moonMeetings = {
       'İstediğin şeyle hissettiğin şey aynı tarafa bakıyor. Kararsız kaldığın küçük bir konu varsa bugün kolay çözülür.',
       'Kendinle aran iyi. Bugün seni sen yapan bir şeye yarım saat ayır.',
       'İçinden geleni yapmak bugün daha doğal. Kimseye açıklama yapman gerekmiyor.',
-      'Bugün yanında rahat ettiğin insanlar seni daha da açar.',
+      'Yanında rahat ettiğin insanlarla bugün daha da açılırsın.',
     ],
     [
       'Aklın bir şey istiyor, kalbin başka bir şey. İkisini de dinle, seçmeyi akşama bırakabilirsin.',
@@ -277,53 +269,53 @@ const moonMeetings = {
       'Hissettiğini kelimeye dökmek bugün kolay. Ertelediğin o mesajı yazmak için iyi bir gün.',
       'Aklın da kalbin de aynı masada. Bugün bir fikrini birine anlat, büyüsün.',
       'Merakın uyanık. Uzun zamandır "bir ara bakarım" dediğin şeye bugün bak.',
-      'Bugün iyi dinliyorsun; biri sana bunun için teşekkür edebilir.',
+      'Bugün iyi dinliyorsun. Birine gününün nasıl geçtiğini sor.',
     ],
     [
       'Bugün duyduğunla söylenen aynı olmayabilir. "Şunu mu demek istedin?" cümlesi işini kolaylaştırır.',
       'Aklın aynı düşüncenin etrafında dönebilir. Kâğıda yazınca küçülür.',
       'Hemen cevap vermek zorunda değilsin. "Akşama yazarım" da bir cevaptır.',
-      'Bugün konuşmaların tonuna dikkat et; içerik kadar o da duyulur.',
+      'Bugün ses tonuna dikkat et; ne söylediğin kadar nasıl söylediğin de duyulur.',
     ],
   ],
   Point.venus: [
     [
-      'Güzel olana gözün daha açık. Kendine çiçek, kokulu bir çay ya da sevdiğin tabağı ayır.',
-      'Bugün sevgini göstermek kolay. Küçük bir jest uzun bir konuşmadan iyi gelir.',
-      'Yanında gülümsediğin biri varsa bugün ona yaklaş.',
+      'Güzel olana gözün daha açık. Kendine bir çiçek al ya da çayını en sevdiğin fincandan iç.',
+      'Bugün sevgini göstermek kolay. Küçük bir jest uzun bir konuşmadan daha iyi gelir.',
+      'Yanında yüzünün güldüğü biri varsa bugün ona biraz vakit ayır.',
       'Zevkin bugün yerinde: bir köşeyi düzenle, bir kıyafeti yeniden dene.',
     ],
     [
-      'Bugün ilgiyi ölçmeye başlayabilirsin. Ölçmek yerine istemek daha tatlı sonuç verir.',
+      'Bugün kimin ne kadar ilgi gösterdiğini tartabilirsin. İlgi istediğini söylemek daha tatlı bir yol.',
       'Canın bir şey almak isteyebilir. Sepette bir gece beklesin.',
-      'Kırgınlığın küçükse küçükken söyle; büyüyünce anlatması zorlaşıyor.',
-      'Bugün kendini başkasıyla kıyaslama; onların da nazlı günü var.',
+      'Küçük bir kırgınlığı küçükken söyle; büyüyünce anlatması zorlaşıyor.',
+      'Bugün kendini kimseyle kıyaslama; herkesin nazlı bir günü olur.',
     ],
   ],
   Point.mars: [
     [
       'Canın istediği anda başlıyorsun. Bugün o hızı sevdiğin bir işe ver.',
-      'Bugün cesaretin duygundan geliyor. Küçük bir ilk adım için güzel zaman.',
+      'Bugün cesaretini duygularından alıyorsun. Küçük bir ilk adım için güzel bir gün.',
       'Bedenin hareket istiyor; yürürken gelen fikirler masadakilerden iyi olabilir.',
       'Bugün "ben yaparım" demek içinden geliyor. Birine el uzat.',
     ],
     [
-      'Bugün çabuk parlayabilirsin. Yazdığın mesajı göndermeden önce on nefes say.',
+      'Bugün çabuk parlayabilirsin. Yazdığın mesajı göndermeden önce ona kadar say.',
       'Sabırsızlığın aslında bir isteği gösteriyor. Ne istediğini bulursan öfke küçülür.',
       'Bugün yarışa girmeden de kazanabilirsin. Bazı tartışmaları kapıda bırak.',
-      'Enerjin sıkıştıysa çık yürü; oda değişince konu da değişir.',
+      'İçin sıkıştıysa çık, biraz yürü; ortam değişince konu da değişir.',
     ],
   ],
   Point.rising: [
     [
       'Bugün insanlara daha yakın görünüyorsun. Yeni biriyle konuşmak kolay.',
-      'Yüzünde ne varsa içinde de o var; bu seni bugün çekici yapıyor.',
+      'Yüzünde ne varsa içinde de o var; bu doğallık sana yakışıyor.',
       'Bugün girdiğin ortam sana çabuk ısınır. İlk selamı sen ver.',
-      'Kendine küçük bir özen göster; bugün yansıması çabuk görünür.',
+      'Kendine küçük bir özen göster; bugün hemen belli oluyor.',
     ],
     [
       'Bugün olduğundan sert ya da dalgın görünebilirsin. Ufak bir gülümseme yanlış anlamayı önler.',
-      'İçin başka, yüzün başka diyebilir. Yakın olduğun birine doğrusunu söyle.',
+      'İçin başka, yüzün başka söyleyebilir. Yakın olduğun birine doğrusunu anlat.',
       'Bugün herkesin seni anlamasını bekleme; bir kişi yeter.',
       'Aynadaki hâline takılma, ışık bugün kötü olabilir.',
     ],
@@ -333,7 +325,7 @@ const moonMeetings = {
 const meetings = {
   Mover.sun: [
     [
-      'Yılın sana göz kırptığı günlerden. Seni anlatan bir işi bugün öne al, ışık üstüne düşüyor.',
+      'Yılın sana göz kırptığı günlerden biri. Seni anlatan bir işi bugün öne al.',
       'Bir yanın görünmek, bir yanın saklanmak istiyor. İkisine de yer aç: önce işini göster, sonra kabuğuna çekil.',
     ],
     [
@@ -346,14 +338,14 @@ const meetings = {
     ],
     [
       'Zarafetin bugün göz alıyor. Bir davete evet demek ya da birini davet etmek için güzel gün.',
-      'Beğenilme isteğin biraz yüksek. Önce sen beğen: aynaya bir iltifat et.',
+      'Beğenilme isteğin biraz yüksek. Önce sen beğen: aynadakine bir iltifat et.',
     ],
     [
       'İraden ve gücün aynı yöne bakıyor. Zor sandığın işin ilk on dakikasını bugün yap.',
       'Bugün her şey yarış gibi gelebilir. Hızını seç, rakibini değil.',
     ],
     [
-      'İlk izlenimin bugün güçlü. Yeni bir yer, yeni bir yüz için uygun gün.',
+      'İlk izlenimin bugün güçlü. Yeni bir yer, yeni bir yüz için uygun bir gün.',
       'Başkalarının bakışı bugün ağır gelebilir. Kendi gözünle bakmayı unutma.',
     ],
   ],
@@ -372,21 +364,21 @@ const meetings = {
     ],
     [
       'Tatlı dilin bugün kapı açar. Teşekkür etmeyi ertelediğin biri varsa tam zamanı.',
-      'Söylediğin şaka başka yere gidebilir. Sevgini açık cümleyle söyle.',
+      'Şakan yanlış anlaşılabilir. Sevgini açık açık söyle.',
     ],
     [
       'Düşünmekle yapmak arasındaki mesafe kısaldı. Karar verip hemen küçük bir adım at.',
-      'Sözlerin bugün keskin çıkabilir. Doğruyu söyle ama yumuşak kenarından tut.',
+      'Sözlerin bugün keskin çıkabilir. Doğruyu söyle ama yumuşak bir dille.',
     ],
     [
-      'Sohbetin aranıyor. Bugün tanıştığın biri ilginç bir şey anlatabilir, kulağın açık olsun.',
-      'Yanlış anlaşılmaya açık bir gün. Önemli konuyu yazıyla değil, sesle konuş.',
+      'Sohbetin aranıyor. Bugün birine merak ettiğin bir şeyi sor.',
+      'Yanlış anlaşılmaya açık bir gün. Önemli konuyu yazışarak değil, konuşarak çöz.',
     ],
   ],
   Mover.venus: [
     [
       'Kendini sevdirmek için çaba harcamıyorsun, oluyor. Sevdiğin bir şeyi bugün kendine çok görme.',
-      'Rahat etmekle işini yapmak çekişiyor. Önce kısa iş, sonra uzun keyif.',
+      'Keyifle iş arasında kalabilirsin. Önce kısa bir iş, sonra uzun bir keyif.',
     ],
     [
       'Yumuşak bir gün. Sevdiklerinle sofraya oturmak, eski fotoğraflara bakmak iyi gelir.',
@@ -397,7 +389,7 @@ const meetings = {
       'Hoş olsun diye sustuğun bir konu var mı? Nazikçe söylenebilir.',
     ],
     [
-      'Zevkin ve gönlün kendi evinde. Bir şeyi güzelleştir: masanı, saçını, akşamını.',
+      'Ne sevdiğini iyi biliyorsun. Bir şeyi güzelleştir: masanı, saçını, akşamını.',
       'Neyi sevdiğin değişiyor olabilir. Eski zevklerine veda etmek zorunda değilsin, yenisine yer aç.',
     ],
     [
@@ -416,28 +408,28 @@ const meetings = {
     ],
     [
       'Hislerin seni harekete geçiriyor. Sevdiğin biri için bir şey yap, sana da iyi gelir.',
-      'Kırılınca saldırıya geçebilirsin. Önce kırıldığını söyle, sesin kendiliğinden alçalır.',
+      'Kırılınca sesin yükselebilir. Önce kırıldığını söyle, gerisi yumuşar.',
     ],
     [
       'Aklın hızlı, cevabın hazır. Pazarlık, sunum, zor konuşma için cesaretin yerinde.',
-      'Lafı ağızdan kapabilirsin. Bugün üç saniye beklemek süper güçtür.',
+      'Bugün söze erken girebilirsin. Üç saniye beklemek süper güçtür.',
     ],
     [
       'Kalbin cesur. İlk mesajı atan sen olabilirsin.',
-      'Tutku ve sabır çekişiyor. Bugün bastırmadan da ilgi gösterebilirsin.',
+      'Tutkunla sabrın çekişiyor. İlgini, üstüne gitmeden de gösterebilirsin.',
     ],
     [
-      'Kendi ateşin kendi gününde. Terleten bir hareket sana bugün çok yakışır.',
-      'Her engele kafa atmak gelebilir içinden. Yanından dolaşmak daha çabuk.',
+      'Ateşin bugün tam kıvamında. Dans, koşu, tempolu yürüyüş: birini seç.',
+      'Her engelin üstüne gitmek isteyebilirsin. Yanından dolaşmak daha çabuk.',
     ],
     [
-      'Kararlı görünüyorsun, insanlar bugün senin peşinden gelebilir.',
-      'Duruşun olduğundan sert okunabilir. Omuzlarını indir, sesini bir ton düşür.',
+      'Kararlı görünüyorsun. Bir planı başlatmak için ilk sözü sen al.',
+      'Duruşun olduğundan sert görünebilir. Omuzlarını indir, sesini biraz yumuşat.',
     ],
   ],
   Mover.jupiter: [
     [
-      'Kendine güvenin genişliyor. "Bana göre değil" dediğin bir şeye bir kez daha bak.',
+      'Özgüvenin büyüyor. "Bana göre değil" dediğin bir şeye bir kez daha bak.',
       'Kendini her işe yetişir sanabilirsin. Büyük sözden önce takvime bak.',
     ],
     [
@@ -449,7 +441,7 @@ const meetings = {
       'Ayrıntı gözden kaçabilir. Büyük resme bak ama tarihi iki kez kontrol et.',
     ],
     [
-      'Gönlün cömert. Bir iltifat, bir davet, bir sürpriz bugün iki kat döner.',
+      'Gönlün cömert. Bir iltifat, bir davet, küçük bir sürpriz: bugün birini yap.',
       'Güzel olan her şeyi istemek serbest, hepsini bugün almak gerekmiyor.',
     ],
     [
@@ -464,7 +456,7 @@ const meetings = {
   Mover.saturn: [
     [
       'Emeğin görünür bir şekle giriyor. Bugün küçük ama kalıcı bir adım at.',
-      'Kendine karnenle bakıyorsun. Bugün eksikleri değil, bitirdiklerini say.',
+      'Kendine karne veriyorsun. Bugün eksikleri değil, bitirdiklerini say.',
     ],
     [
       'Duyguların sakin ve sağlam. Zor bir konuyu konuşmak için olgun bir gün.',
@@ -480,7 +472,7 @@ const meetings = {
     ],
     [
       'Gücünü ölçülü kullanıyorsun. Uzun işin zor parçası bugün için uygun.',
-      'Gaz ve fren aynı anda basılı. Birini bırakmak için kısa bir mola ver.',
+      'Gaza ve frene aynı anda basıyorsun. Birini bırakmak için kısa bir mola ver.',
     ],
     [
       'İnsanlar bugün sana güveniyor. Söz verirken tutabileceğini seç.',
@@ -498,37 +490,38 @@ const moonDays = {
   'Başak': 'Gün düzen sever; küçük bir çekmeceyi toplamak bile ferahlatır.',
   'Terazi': 'Gün denge arar; gönül almak ve güzel giyinmek kolaylaşır.',
   'Akrep': 'Gün derine iner; yüzeysel sohbet az, gerçek konuşma çok.',
-  'Yay': 'Gün kapıyı gösterir; yeni yol, yeni fikir, bolca kahkaha.',
+  'Yay': 'Gün uzakları çağırır; yeni bir yol, yeni bir fikir, bolca kahkaha.',
   'Oğlak': 'Gün ciddidir; yapılacaklar listesi bugün bir başka keyifli.',
-  'Kova': 'Gün alışılmadık; tuhaf fikirler ve eski arkadaşlar öne çıkar.',
+  'Kova':
+      'Gün alışılmışın dışında; tuhaf fikirler ve eski arkadaşlar öne çıkar.',
   'Balık': 'Gün hayal kurar; müzik, su sesi ve biraz dalgınlık.',
 };
 
 const loveTexts = [
   'Çekim sende. Kendin gibi olduğun hâlin en hoş hâlin.',
-  'Sevgi bugünlerde dokunulur şeylerde: birlikte yemek, el emeği, güven.',
+  'Sevgi bugünlerde elle tutulur şeylerde: birlikte yemek, el emeği, güven.',
   'Aşk sohbetle büyüyor. Uzun mesajlar, kısa yürüyüşler.',
   'Gönlün evde. Tanıdık bir kapıdan giren sevgi daha sıcak geliyor.',
   'Flört havası var. Oyun, müzik ve gülmek yakınlaştırıyor.',
   'Sevgi ayrıntıda saklı: çayını nasıl içtiğini hatırlayan biri gibi.',
-  'İkili konular öne çıkıyor. Birlikte karar vermek bağınızı besler.',
+  'İkili ilişkiler öne çıkıyor. Bir kararı birlikte vermek yakınlaştırır.',
   'Yüzeyden derine iniyorsun. Güvendiğin kişiye bir sırrını açabilirsin.',
   'Farklı bir dünyadan biri ya da birlikte görülecek yeni bir yer ilgini çekiyor.',
-  'Sevgide emek ve saygı ön planda. Yanında durulan insan olmak istiyorsun.',
-  'Arkadaşlıktan doğan yakınlık öne çıkıyor. Kalabalıkta bir göz seni arayabilir.',
+  'Sevgide emek ve saygı ön planda. Güvenilen kişi olmak istiyorsun.',
+  'Arkadaşlıktan doğan yakınlık öne çıkıyor. İyi anlaştığın birine biraz daha vakit ayır.',
   'Sessiz sevgi zamanı. Söylemeden yapılan küçük iyilikler çok şey anlatır.',
 ];
 
 const workTexts = [
   'Fikirlerini kendi ağzınla anlat; bugünlerde sunumun en iyi sayfası sensin.',
-  'Aklın değer hesabında. Emeğinin karşılığını düşünmek ve yazmak için uygun.',
+  'Aklın emeğinin değerinde. Neleri başardığını yazmak için uygun bir zaman.',
   'Yazışma, toplantı, öğrenme zamanı. Kısa notlar sana çok iş kazandırır.',
   'Evden ya da sessiz bir köşeden daha iyi düşünüyorsun.',
   'Yaratıcı fikirler geliyor. Sıkıcı işe bile bir oyun katabilirsin.',
   'Liste yapma zamanı. Küçük düzeltmeler büyük ferahlık veriyor.',
   'İkinci bir göz iyi geliyor. İşini birine okut, birlikte düşünün.',
   'Araştırma zamanı. Kimsenin bakmadığı dosyada iyi bir ipucu olabilir.',
-  'Ufkun geniş. Bir kurs, bir kitap, başka bir şehirden bir haber ilgini çeker.',
+  'Ufkun geniş. Bir kurs, bir kitap ya da başka bir şehir ilgini çekebilir.',
   'Sözün iş yerinde daha çok duyuluyor. Hedefini bir cümleyle anlat.',
   'Ekip işi zamanı. Fikrin tek başına iyi, kalabalıkta harika olabilir.',
   'Perde arkasında çalışmak iyi geliyor. Göstermeden önce demlensin.',
@@ -536,17 +529,17 @@ const workTexts = [
 
 const driveTexts = [
   'Gücün kendini gösteriyor. Başlatan sen oluyorsun.',
-  'Gücün birikime gidiyor. Yavaş yavaş, elinle tuttuğun bir şey yap.',
+  'Gücün birikime gidiyor. Yavaş yavaş, elle tutulur bir şey ortaya çıkar.',
   'Enerjin dilinde ve ayaklarında. Kısa yollar, hızlı cevaplar.',
   'Enerjin evin içinde. Eşya yeri değiştirmek bile iyi gelir.',
-  'Oyun enerjisi. Yarış, dans, hobi; terin de gülmen de bol olsun.',
+  'Oyun havası var. Yarış, dans, hobi: keyif aldığın birini seç.',
   'Gücün günlük işlere akıyor. Küçük bir düzen kurarsan uzun sürer.',
   'Enerjin başkalarıyla yükseliyor. Yürüyüşe yanında biriyle çık.',
   'Derinden gelen bir güç var. Yarım kalmış bir şeyi kökünden çöz.',
   'Yerinde duramıyorsun. Yeni bir rota, yeni bir semt dene.',
-  'Hırsın tatlı tarafta. Basamakları birer birer çık.',
+  'Hırsın tatlı dozda. Basamakları birer birer çık.',
   'Kalabalıkla hareket iyi geliyor. Bir ekibe katıl ya da ekip kur.',
-  'Gücün içeride toplanıyor. Mola vermek bu dönem hazırlıktır.',
+  'Gücün içeride toplanıyor. Bu dönemde mola vermek de hazırlığın parçası.',
 ];
 
 typedef SignTexts = ({
@@ -569,7 +562,7 @@ const signTexts = <String, SignTexts>{
     knot: 'Başladığın her şeyi bitirmek. Hevesin en çok ortada azalır.',
     energy: [
       'Koç durmayı sevmez ama bugün kıvılcımını sakla. Tek küçük iş, sonra mola.',
-      'Koç hızın var ama gaza sonuna kadar basman gerekmiyor. Bir işi bitirip öyle başla.',
+      'Koç hızın yerinde ama gaza sonuna kadar basman gerekmiyor. Bir işi bitir, ötekine sonra geç.',
       'Koç ateşi tam yanmış. Kısa bir koşu, zor bir ilk adım, cesur bir mesaj: seç birini.',
     ],
     moon:
@@ -590,7 +583,7 @@ const signTexts = <String, SignTexts>{
     energy: [
       'Boğa dinlenmeyi en iyi bilen burçtur. Yumuşak bir köşe ve sevdiğin tat bugün yeter.',
       'Boğa adımıyla git: yavaş, düzgün, keyifli. Bir işi güzelce bitir.',
-      'Boğa gücü uzun yol içindir. Bugün elinle yaptığın, gözünle gördüğün bir işe giriş.',
+      'Boğa gücü uzun yol içindir. Bugün elinle yapacağın, sonucunu göreceğin bir işe giriş.',
     ],
     moon:
         'Huzuru tanıdık şeylerde bulursun. Güzel bir koku, sakin bir ev duygunu toparlar.',
@@ -603,7 +596,7 @@ const signTexts = <String, SignTexts>{
   ),
   'İkizler': (
     core:
-        'Merakın hiç kapanmaz. Bir günde üç kişi olur, üçünü de severek yaşarsın.',
+        'Merakın hiç bitmez. Bir günde üç ayrı konuya dalar, üçünden de keyif alırsın.',
     gift: 'Bağ kurmak. Herkesle konuşacak bir konu bulursun.',
     knot: 'Tek şeyde kalmak. Yeni bir sekme açmak sana hep cazip gelir.',
     energy: [
@@ -667,7 +660,8 @@ const signTexts = <String, SignTexts>{
     core:
         'Ayrıntıyı görürsün. Dünyayı küçük düzeltmelerle güzelleştiren kişisin.',
     gift: 'Özen. Dokunduğun iş senden sonra daha iyi çalışır.',
-    knot: 'Kendini beğenmek. Yüzde doksan beşi görmez, kalan beşe takılırsın.',
+    knot:
+        'Kendine "oldu" demek. Yüzde doksan beşi görmez, kalan beşe takılırsın.',
     energy: [
       'Başak yorgunken bile düzeltir. Bugün "bu hâliyle güzel" de ve bırak.',
       'Başak düzeni bugün tatlı. Tek bir çekmece, tek bir liste, sonra çay.',
@@ -699,7 +693,7 @@ const signTexts = <String, SignTexts>{
     mercury:
         'Her konunun iki yüzünü görürsün. Fikrini sorarak ve tartarak bulursun.',
     venus:
-        'Venüs burada evindedir: romantik, ince, adil. Birlikte olmak sana yakışır.',
+        'Venüs burada evindedir: romantik, ince, adil. Paylaşılan bir hayat sana yakışır.',
     mars:
         'Kavga etmez, ikna edersin. Yanında biri olunca daha kolay başlarsın.',
   ),
@@ -725,7 +719,7 @@ const signTexts = <String, SignTexts>{
         'Ufuk çizgisine bakarsın. Yeni yerler, yeni fikirler ve gülmek sana hava gibi gerekir.',
     gift: 'Umut. En sıkıcı günde bile bir macera bulursun.',
     knot:
-        'Sözün ölçüsü. Doğruyu öyle bir söylersin ki sonradan "keşke" dersin.',
+        'Lafını tartmak. Doğruyu öyle bir söylersin ki sonradan "keşke" dersin.',
     energy: [
       'Yay yorulunca uzaklara dalar. Bugün yolculuğu bir belgesel ya da kitapla yap.',
       'Yay merakı bugün sakin. Yeni bir sokak, yeni bir tat güne yeter.',
@@ -744,14 +738,14 @@ const signTexts = <String, SignTexts>{
   'Oğlak': (
     core: 'Dağa bakıp yolu planlayan kişisin. Söz verdiysen yaparsın.',
     gift: 'Dayanıklılık. Zaman geçtikçe güzelleşen işler kurarsın.',
-    knot: 'Dinlenmeyi hak etmek. Bitirmeden durmayı kaytarmak sanırsın.',
+    knot: 'Dinlenmek. İş bitmeden durmayı kaytarmak sanırsın.',
     energy: [
-      'Oğlak molayı da plana yazar. Bugün en az bir saat hiçbir işe yarama.',
+      'Oğlak molayı da plana yazar. Bugün bir saatini hiçbir iş yapmadan geçir.',
       'Oğlak adımı bugün sakin ve düzgün. Bir basamak yeter, zirve kaçmıyor.',
-      'Oğlak zirveye bakıyor. En önemli işi sabah yap, günün kalanı bonus.',
+      'Oğlak zirveye bakıyor. En önemli işi öne al, günün kalanı bonus.',
     ],
     moon:
-        'Duygunu kontrol altında tutarsın. Güçlü durmak zorunda olmadığın birini yanında tut.',
+        'Duygunu kontrol altında tutarsın. Yanında güçlü durmak zorunda olmadığın insanlar sana iyi gelir.',
     rising:
         'İnsanlar seni ilk gördüğünde ciddi, olgun ve güvenilir bulur. Şakan sonra çıkar.',
     mercury: 'Gerçekçi düşünür, az ve öz konuşursun. Söylediğin şey işe yarar.',
@@ -762,7 +756,7 @@ const signTexts = <String, SignTexts>{
   'Kova': (
     core:
         'Herkesin baktığı yere başka açıdan bakarsın. Kendin olmak senin için pazarlık konusu değil.',
-    gift: 'Özgünlük. Bugün tuhaf bulunan fikrin yarın herkesin fikri olur.',
+    gift: 'Özgünlük. Başkasının aklına gelmeyen fikir sana sıradan gelir.',
     knot: 'Duygunu göstermek. Uzaktan bakınca soğuk sanılırsın, değilsin.',
     energy: [
       'Kova aklı uçarken bedeni unutur. Bugün telefonu bırak, pencereyi aç.',
@@ -770,7 +764,7 @@ const signTexts = <String, SignTexts>{
       'Kova fikirleri akıyor. Kuralı tersine çevir, arkadaşlarını topla, dene.',
     ],
     moon:
-        'Hissettiğine önce uzaktan bakarsın. Biraz alan bulunca kalbin kendi gelir.',
+        'Hissettiğine önce uzaktan bakarsın. Biraz alan bulunca kalbin kendiliğinden açılır.',
     rising:
         'İnsanlar seni ilk gördüğünde farklı, arkadaş canlısı ve biraz mesafeli bulur.',
     mercury:
@@ -805,3 +799,18 @@ const retroText =
     'Merkür dünyadan bakınca geri gidiyormuş gibi görünür; aslında yönünü '
     'değiştirmez. Astrolojide bu günler eski mesajlara dönme, yeniden okuma ve '
     'yarım kalanı tamamlama zamanı sayılır.';
+
+const signPlaces = {
+  'Koç': 'Koç\'ta',
+  'Boğa': 'Boğa\'da',
+  'İkizler': 'İkizler\'de',
+  'Yengeç': 'Yengeç\'te',
+  'Aslan': 'Aslan\'da',
+  'Başak': 'Başak\'ta',
+  'Terazi': 'Terazi\'de',
+  'Akrep': 'Akrep\'te',
+  'Yay': 'Yay\'da',
+  'Oğlak': 'Oğlak\'ta',
+  'Kova': 'Kova\'da',
+  'Balık': 'Balık\'ta',
+};

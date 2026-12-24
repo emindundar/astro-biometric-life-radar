@@ -25,6 +25,7 @@ import '../stars/stars_screen.dart';
 import '../two/two_panel.dart';
 import '../two/two_screen.dart';
 import '../watch/night.dart';
+import '../weather/weather.dart';
 import '../sky/look_up_panel.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
@@ -73,6 +74,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         });
       }
       ref.invalidate(nightProvider);
+      refreshWeather(ref);
       ref.read(reminderProvider.notifier).plan();
     },
   );

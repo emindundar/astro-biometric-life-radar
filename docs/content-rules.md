@@ -1,7 +1,8 @@
 # İçerik kuralları
 
 Uygulamadaki her cümle bu kurallara uyar. `test/daily_card_test.dart` yasak
-kelimeleri tarar; test bir metne takılırsa metin değişir, liste kısaltılmaz.
+kelimeleri tarar; test bir metne takılırsa metin değişir, liste kısaltılmaz. Tek ayrım: "hisse"
+yasaktır, "hissetmek" fiili serbesttir.
 
 1. **Canlı yapay zekâ ve sohbet yok.** Uygulama çalışırken metin üretmez.
    Metinler önceden yazılır ve incelenir. Kullanıcı yalnızca "Pilo'nun cebi"ne kendi işini, "İkiniz"e bir yakınının adını, "Ay'a mektup"a kendine bir mektup yazabilir; uygulama bu yazıyı okumaz, yorumlamaz, kelimesi kelimesine geri verir.

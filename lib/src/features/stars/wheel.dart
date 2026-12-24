@@ -120,24 +120,28 @@ class WheelPainter extends CustomPainter {
       Paint()..color = mood.panel.withValues(alpha: 0.35),
     );
     final meeting = reading.meeting;
-    for (final MapEntry(key: point, value: place)
-        in reading.natal.points.entries) {
-      _ball(
-        canvas,
-        at(place, 0.42),
-        r * (meeting?.point == point ? 0.06 : 0.032),
-        moverColors[Mover.values.asNameMap()[point.name]] ?? _elements.first,
-        meeting == null || meeting.point == point,
-      );
-    }
-    for (final MapEntry(key: mover, value: place) in reading.now.entries) {
-      _ball(
-        canvas,
-        at(place, 0.67),
-        r * (meeting?.mover == mover ? 0.075 : 0.04),
-        moverColors[mover]!,
-        meeting == null || meeting.mover == mover,
-      );
+    for (final lit in [false, true]) {
+      for (final MapEntry(key: point, value: place)
+          in reading.natal.points.entries) {
+        if (lit != (meeting == null || meeting.point == point)) continue;
+        _ball(
+          canvas,
+          at(place, 0.42),
+          r * (meeting?.point == point ? 0.06 : 0.032),
+          moverColors[Mover.values.asNameMap()[point.name]] ?? _elements.first,
+          lit,
+        );
+      }
+      for (final MapEntry(key: mover, value: place) in reading.now.entries) {
+        if (lit != (meeting == null || meeting.mover == mover)) continue;
+        _ball(
+          canvas,
+          at(place, 0.67),
+          r * (meeting?.mover == mover ? 0.075 : 0.04),
+          moverColors[mover]!,
+          lit,
+        );
+      }
     }
     if (meeting != null) {
       final from = at(reading.now[meeting.mover]!, 0.67);

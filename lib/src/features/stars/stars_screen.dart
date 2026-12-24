@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../weather/weather.dart';
 import 'reading.dart';
 import 'reading_texts.dart';
 import 'sign_screen.dart';
@@ -71,6 +72,7 @@ class StarsScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final sign = natal.sun;
     final retro = reading.retroUntil;
+    final weather = ref.watch(weatherProvider).value;
     final forEnergy = energy == null ? null : reading.forEnergy(energy);
     return StarsPage(
       title: 'Bugünkü yorumun',
@@ -93,12 +95,17 @@ class StarsScreen extends ConsumerWidget {
         _Words('Neden böyle?', '${reading.why} ${wheelLegend(reading)}'),
         if (forEnergy != null)
           _Words('$sign burcu ve bugünkü enerjin', forEnergy),
+        if (weather != null)
+          _Words(
+            sign == null ? 'Bugün hava' : '$sign burcu ve bugünkü hava',
+            [weather.words, ?weather.forSign(sign)].join(' '),
+          ),
         _Words('Ay bugün nerede?', reading.moon),
         if (retro != null)
           _Words(
             'Merkür retrosu',
-            '${MaterialLocalizations.of(context).formatMediumDate(retro)} gününe '
-                'kadar sürüyor. $retroText',
+            '${MaterialLocalizations.of(context).formatShortMonthDay(retro)} '
+                'tarihine kadar sürüyor. $retroText',
           ),
         Panel(
           child: Column(
@@ -125,13 +132,14 @@ class StarsScreen extends ConsumerWidget {
           ),
         ),
         PushButton.text(
-          'Haritamdaki beni tanı',
+          'Burcumu yakından tanı',
           second: true,
           onPressed: () => openSign(context),
         ),
         Text(
           'Gezegenlerin yeri gerçek, anlamları astroloji geleneğinden. '
-          'Eğlenmek ve kendine bakmak için.',
+          'Eğlenmek ve kendine bakmak için.'
+          '${weather == null ? '' : ' Hava bilgisi: MET Norway.'}',
           textAlign: TextAlign.center,
           style: text.bodySmall,
         ),
@@ -192,6 +200,8 @@ class StarsPanel extends ConsumerWidget {
             ),
           ),
           Text(reading.text, textAlign: TextAlign.center),
+          if (ref.watch(weatherProvider).value case final weather?)
+            Text(weather.words, textAlign: TextAlign.center),
           const SizedBox(height: 4),
           PushButton.text(
             'Burç yorumumu oku',

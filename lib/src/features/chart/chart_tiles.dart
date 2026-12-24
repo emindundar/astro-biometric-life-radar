@@ -16,7 +16,11 @@ class ChartTiles extends StatelessWidget {
       spacing: 12,
       children: [
         for (final (i, (art, label, value)) in [
-          ('sun', 'Güneş', chart.sunSign),
+          (
+            'sun',
+            'Güneş',
+            chart.sunIsSure ? chart.sunSign : 'Doğum saati gerekli',
+          ),
           (
             'moon',
             'Ay',
@@ -40,7 +44,7 @@ class ChartTiles extends StatelessWidget {
                           Text(
                             value,
                             textScaler: headingScaler(context),
-                            style: rising == null && art == 'rising'
+                            style: value == 'Doğum saati gerekli'
                                 ? text.titleMedium
                                 : text.headlineSmall,
                           ),
