@@ -22,7 +22,7 @@ class PlaceStep extends ConsumerWidget {
       onBack: onBack,
       body: CityList(
         question: 'Şu an neredesin?',
-        detail: 'Gökyüzü şehirden şehre değişir.',
+        detail: 'Gökyüzü ve hava ona göre gelir.',
         first: cityOverhead(ref.read(placeProvider), born, now()) ?? born,
         locates: true,
         onChosen: (city) {

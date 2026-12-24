@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../sky/place_step.dart';
 import '../sky/share_card.dart';
 import '../weather/weather.dart';
 import 'reading.dart';
@@ -101,6 +102,19 @@ class StarsScreen extends ConsumerWidget {
           _Words(
             sign == null ? 'Bugün hava' : '$sign burcu ve bugünkü hava',
             [weather.words, ?weather.forSign(sign)].join(' '),
+            action: TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => PlaceStep(
+                    onBack: () => Navigator.pop(context),
+                    onChosen: () => Navigator.pop(context),
+                  ),
+                ),
+              ),
+              child: const Text('Başka şehirdeyim'),
+            ),
           ),
         _Words('Ay bugün nerede?', reading.moon),
         if (retro != null)
@@ -161,9 +175,10 @@ class StarsScreen extends ConsumerWidget {
 }
 
 class _Words extends StatelessWidget {
-  const _Words(this.title, this.words);
+  const _Words(this.title, this.words, {this.action});
 
   final String title, words;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Panel(
@@ -177,6 +192,7 @@ class _Words extends StatelessWidget {
           textScaler: headingScaler(context),
         ),
         Text(words),
+        ?action,
       ],
     ),
   );
