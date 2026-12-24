@@ -968,6 +968,49 @@ void main() {
     expect(stateOf(tester).days.values.single.energy, Energy.low);
   });
 
+  Future<void> openLater(WidgetTester tester) async {
+    await openWithBirth(tester);
+    await ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+        .read(appStateProvider.notifier)
+        .saveDay(DateTime(2026, 12, 20), const DayEntry(Energy.mid, true));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('without a watch one tap tells how the night was', (
+    tester,
+  ) async {
+    await openLater(tester);
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byType(ChoiceChip).last).bottom,
+      lessThan(tester.getRect(find.byType(PushButton)).top),
+    );
+    Offset hoop() =>
+        tester.getTopLeft(find.byType(HoopPicker)) -
+        tester.getTopLeft(find.text('Bugün enerjin nasıl?'));
+    final before = hoop();
+    await tap(tester, find.text('Az'));
+    expect(find.textContaining('Az uyudun'), findsOneWidget);
+    expect(beadOf(tester), 0);
+    expect(hoop(), before);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys().where((k) => k.contains('leep')), isEmpty);
+    await tap(tester, find.text('Uzun'));
+    expect(beadOf(tester), 2);
+    await tap(tester, find.text('Düşük'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days['2026-12-22']!.energy, Energy.low);
+  });
+
+  testWidgets('the night is asked only in the morning', (tester) async {
+    now = DateTime(2026, 12, 22, 14);
+    await openLater(tester);
+    expect(find.text('Nasıl uyudun?'), findsNothing);
+  });
+
   testWidgets('before five the night is not over yet', (tester) async {
     now = DateTime(2026, 12, 22, 4, 30);
     await sleepFor(tester, 5);
@@ -1752,19 +1795,20 @@ void main() {
     tester,
   ) async {
     await openWithBirth(tester);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, contains('title 2026-12-22'));
+    expect(onHomeScreen, isNot(contains('energy')));
     await readCard(tester, Energy.high);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, isNot(contains('energy')));
     await tap(tester, find.text('Uygun'));
-    expect(onHomeScreen, {
-      'day': '2026-12-22',
-      'energy': 'high',
-      'title': 'Harekete geç',
-      'text': stateOf(tester).days.values.single.advice,
-    });
+    expect(onHomeScreen, containsPair('day', '2026-12-22'));
+    expect(onHomeScreen, containsPair('energy', 'high'));
+    expect(onHomeScreen!['moon 2026-12-22'], startsWith('Ay '));
+    expect(onHomeScreen!['sky 2026-12-22']!.split(','), hasLength(7));
+    expect(onHomeScreen, contains('text 2027-01-04'));
     now = DateTime(2026, 12, 23, 8);
     await open(tester);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, isNot(contains('energy')));
+    expect(onHomeScreen, contains('title 2026-12-23'));
   });
 
   testWidgets(
@@ -1953,10 +1997,22 @@ void main() {
     expect(find.text('Kime gönderilir?'), findsOneWidget);
   });
 
-  test('the user\'s own Google Drive is the only place Astro talks to', () {
+  test('Astro talks only to the user\'s own Drive and to one weather file', () {
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || file.path.endsWith('.DS_Store')) continue;
       final code = file.readAsStringSync();
+      if (file.path.endsWith('weather/weather.dart')) {
+        expect(
+          code,
+          contains(
+            "'https://raw.githubusercontent.com/emindundar/'\n"
+            "    'astro-biometric-life-radar/hava/hava.json';",
+          ),
+        );
+        expect('Uri.'.allMatches(code), hasLength(1));
+        expect(code, contains('.get(Uri.parse(_url))'));
+        continue;
+      }
       if (!file.path.endsWith('core/cloud.dart') &&
           !file.path.endsWith('core/google_account.dart')) {
         expect(code, isNot(contains('package:http')), reason: file.path);

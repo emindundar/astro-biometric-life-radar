@@ -1,0 +1,29 @@
+name: weather
+on:
+  schedule:
+    - cron: '23 2,5,8,11,14,17,20,23 * * *'
+  workflow_dispatch:
+concurrency: weather
+permissions:
+  contents: write
+jobs:
+  publish:
+    env:
+      WEATHER_CONTACT: ${{ secrets.WEATHER_CONTACT }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir "$RUNNER_TEMP/hava" && python3 tool/weather.py "$RUNNER_TEMP/hava/hava.json"
+        if: env.WEATHER_CONTACT != ''
+      - if: env.WEATHER_CONTACT != ''
+        run: |
+          echo 'Based on data from MET Norway (https://api.met.no), CC BY 4.0, changed by us.' > README.md
+          git init -q -b hava
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm 'Weather of the hour'
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" hava:hava
+        working-directory: ${{ runner.temp }}/hava
+        env:
+          TOKEN: ${{ github.token }}

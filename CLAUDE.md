@@ -5,6 +5,8 @@ para kazanmak. Metin değiştirmeden önce `docs/content-rules.md` oku.
 
 Ürün, görünüm ve aşamalar: @docs/design.md
 
+Kullanıcının istekleri ve durumları: @docs/istekler.md
+
 Geçmiş, nedenler ve sıradaki işler: @docs/history.md
 
 ## Kurallar
@@ -25,6 +27,7 @@ Geçmiş, nedenler ve sıradaki işler: @docs/history.md
 - `main` yayındaki sürüm, `develop` geliştirme dalıdır. Her iş `develop`'tan açılan
   `feature/...` dalında yapılır, PR ile ve CI yeşilken `develop`'a girer.
 - İş bitince commit ve push sorulmadan yapılır; GitHub her zaman günceldir.
+- Kullanıcının söylediği her fikir aynı gün `docs/istekler.md`'ye yazılır, durumu güncel tutulur.
 - Kullanıcı az yönlendirir: sıradaki işi `docs/history.md` listesinden kendin al,
   eksik gördüğünü listeye ekle. Mühendis, tasarımcı ve pazarlamacı gibi düşün:
   "kullanıcı yarın neden yeniden açar?"

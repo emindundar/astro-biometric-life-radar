@@ -1,0 +1,42 @@
+# İstekler
+
+Kullanıcının istediği her şey ve durumu. Yeni istek geldiği gün buraya yazılır;
+bitince silinmez, durumu değişir. Her oturum buradan başlar.
+
+**Asıl söz:** insanlar bu uygulamayı burçları ve astrolojiyi sevdikleri için indirir.
+Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
+
+| İstek | Durum |
+|---|---|
+| Burç ve astroloji uygulamanın kalbi olsun: her gün kişiye özel yorum, burcun karakteri | Yapılıyor (yorum, "Burcun" ekranı, Merkür retrosu) |
+| Her şey iç içe olsun: burç, hava, uyku ve enerji tek bir günün hikâyesini kursun | Burç, enerji, uyku ve hava aynı güne bağlandı |
+| Bulunulan yerin havası: yağmurda şemsiye, güzel havada burcun karakterine uygun öneri | Yazıldı; hava dosyasını hazırlayan iş kapalı, iletişim adresi bekliyor |
+| Yapay zekâ bütün bilgilerle öneri versin | Hazırlıkta kullanılıyor, uygulamada canlı çalışmıyor; nedeni aşağıda |
+| Uyku saatten ya da telefonun sağlık uygulamasından, izinle gelsin | Yazıldı (Apple Sağlık, Health Connect). Gerçek telefonda denenmedi |
+| Saati olmayan uykusunu elle, tek dokunuşla söylesin | Yazıldı: sabahları "Nasıl uyudun?", saklanmaz |
+| Ana ekran aracı yalnızca 4 uygulama kadar yer kaplasın, basit ve acemi durmasın, profesyonel olsun | Baştan tasarlandı (24 Aralık): Pilo bir gökyüzü sahnesinde, sabah, öğle, akşam ve gece değişir; büyük boy kalktı, geniş boy isteyene |
+| Her sabah bildirim: günaydın, bugün nasılsın, nasıl uyudun | Var; o günün yorumunu söylüyor. Dokununca enerji ve "Nasıl uyudun?" sorusu açılır |
+| Dokununca oyuncak sesi, boncukta titreşim | Yazıldı. Gerçek telefonda denenmedi |
+| (Claude) 12 burca Blender ile oyuncak görsel, yorumun paylaşılan resmi | Planlandı |
+| Pilo'nun yeni tepkileri: okşama, sallayınca baş dönmesi, esneme, mevsim aksesuarı | Planlandı |
+| Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
+
+## Hava nasıl gelecek
+Ücretsiz hava servisleri çok kullanıcılı uygulamalarda telefonun doğrudan bağlanmasına izin
+vermiyor (MET Norway) ya da abonelikli uygulamadan ücret istiyor (Open-Meteo). Bu yüzden:
+
+1. GitHub'da çalışan bir iş, günde birkaç kez listedeki bütün şehirlerin havasını MET Norway'den
+   alıp tek bir dosyada yayınlar.
+2. Her telefon aynı dosyayı indirir ve kendi şehrini içinden seçer. Hangi şehirde olduğu
+   kimseye gitmez, sunucu ve fatura yoktur.
+3. İnternet ya da taze bilgi yoksa hava hiç söylenmez, uydurulmaz.
+4. Söz burca göre değişir: aynı yağmur Koç'a ve Yengeç'e başka şey önerir.
+
+Açmadan önce kullanıcıdan gereken: servise yazılacak iletişim adresi.
+
+## Yapay zekâ neden canlı değil
+Canlı yazan yapay zekâ doğum bilgisini, uykuyu ve yeri bir şirkete göndermek, kart başına ücret
+ve denetlenmemiş söz demektir. Onun yerine yapay zekâ metinleri önceden yazar, kurallara göre
+denetlenir; telefondaki motor gerçek gezegen yerlerine, burca, enerjiye, havaya ve uykuya göre
+doğru parçaları birleştirir. İleride telefonun kendi içinde çalışan yapay zekâ (veri çıkmadan)
+yeterince iyi Türkçe yazarsa yeniden bakılır.
