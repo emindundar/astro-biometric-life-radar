@@ -68,6 +68,14 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
 - `disconnect()` kullanılmaz: kullanıcının öteki telefonlarının iznini de kaldırırdı.
 - `GIDClientID` ve ters yazılmış hâli `Info.plist` içindedir; ikisi uymazsa giriş uygulamaya dönmez.
 
+## Saatten uyku
+- Paket kullanılmadı: iPhone'da HealthKit, Android'de sistemin kendi Health Connect'i (Android 14 ve sonrası) okunur.
+  Daha eski Android'de anahtar görünmez.
+- iPhone, okuma izninin reddedildiğini uygulamaya söylemez; yalnızca boş liste döner. Bu yüzden "izin yok" değil
+  "kayıt göremiyorum" denir.
+- Saat ve telefon aynı uykuyu yazabilir: üst üste gelen süreler bir kez sayılır. 90 dakikadan uzun ara yeni uykudur.
+- Android'de `PrivacyActivity` olmadan sistem sağlık iznini sormadan reddeder.
+
 ## Test
 - Dart'ta `\b` yalnızca ASCII harfleri tanır; yasak kelime testi harfleri açıkça yazar.
   Teste takılan metin yeniden yazılır, liste kısaltılmaz.

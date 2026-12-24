@@ -37,13 +37,24 @@ class _HoopPickerState extends State<HoopPicker>
   );
   double _width = 0;
 
-  late Energy? _chosen = widget.value;
+  Energy? _chosen;
+
+  @override
+  void initState() {
+    super.initState();
+    _chosen = widget.value;
+  }
 
   @override
   void didUpdateWidget(HoopPicker old) {
     super.didUpdateWidget(old);
+    final moved = widget.value != _chosen;
     _chosen = widget.value;
-    if (widget.value == null && old.value != null) _bead.value = 1;
+    if (widget.value == null && old.value != null) {
+      _bead.value = 1;
+    } else if (moved && widget.value != null) {
+      _settle();
+    }
   }
 
   @override
@@ -77,8 +88,9 @@ class _HoopPickerState extends State<HoopPicker>
     }
   }
 
-  void _tap(double x) {
-    _choose(Energy.values[_Hoop(_width).stopAt(x).round()]);
+  void _tap(Energy energy) {
+    if (energy == _chosen) widget.onChanged(energy);
+    _choose(energy);
     _settle();
   }
 
@@ -90,7 +102,9 @@ class _HoopPickerState extends State<HoopPicker>
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        onTapUp: (d) => _tap(d.localPosition.dx),
+        onTapUp: (d) => _tap(
+          Energy.values[_Hoop(_width).stopAt(d.localPosition.dx).round()],
+        ),
         onHorizontalDragUpdate: (d) => _follow(d.localPosition.dx),
         onHorizontalDragEnd: (_) => _settle(),
         onHorizontalDragCancel: _settle,
@@ -127,10 +141,7 @@ class _HoopPickerState extends State<HoopPicker>
                     label:
                         '${energyLabels[energy]} enerji. '
                         '${widget.describe(energy)}',
-                    onTap: () {
-                      _choose(energy);
-                      _settle();
-                    },
+                    onTap: () => _tap(energy),
                     child: ExcludeSemantics(
                       child: Align(
                         alignment: Alignment.bottomCenter,

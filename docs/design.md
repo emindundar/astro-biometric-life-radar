@@ -156,9 +156,14 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
-   - *Saatten veri:* uyku, iPhone'da Apple Health'ten, Android'de Health Connect'ten
+   - *Saatten veri (yazıldı):* uyku, iPhone'da Apple Sağlık'tan, Android 14 ve sonrasında Health Connect'ten
      okunur. Çoğu saat markası bu ikisine yazar, bu yüzden marka marka bağlantı gerekmez.
-     Boncuk önerilen yerde başlar, son sözü kullanıcı söyler.
+     Dün gece, kişinin kendi son iki haftasıyla karşılaştırılır: 45 dakika kısaysa boncuk "Düşük"te,
+     uzunsa "Yüksek"te, değilse "Orta"da başlar. Beş gecelik kayıt yoksa yalnızca süre söylenir, boncuk
+     yerinden oynamaz. Bölünen gece toplanır; saat ve telefon farklı yazarsa yalnızca kaydı en çok
+     olan sayılır. Sabah beşten önce ve doğum günü, yılbaşı, dolunay gibi günlerde boncuğa dokunulmaz: o günün sözü önde gelir.
+     Son sözü kullanıcı söyler. "Haritam"da açılır, onay ayrıca sorulur. Uyku süresi hiçbir yere
+     yazılmaz, yedeğe, Drive'a ve paylaşıma girmez; uykunun iyi ya da kötü olduğu söylenmez.
    - *Saatte Pilo:* bilekten enerji seçmek ve günün öğüdünü görmek. Flutter Apple Watch'ta
      çalışmaz; saat uygulaması ayrıca (Swift ve Kotlin) yazılır. Önce ilk adım sınanır.
 
