@@ -215,7 +215,8 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 35. **Pilo'yu uyut (24 Aralık 2026):** `lib/src/features/sleep/`. Uygulamaya akşam için de tatlı bir neden: sabah kart,
    akşam salıncak. Sallanma gerçek bir sarkaç gibi hesaplanır (`swing.dart`), el yay gibi izlenir ki ekranın
    sıçramalı bildirdiği dokunuş hızlı sanılmasın. Gözlerin sekiz hâli tek karelik resimdir (`doze0`-`doze7`), uyuyan Pilo
-   nefes alır (`sleep`).
+   nefes alır (`sleep`). Bağımsız inceleme on kusur buldu, düzeltildi; en önemlisi düğmeye hızlı basınca Pilo'nun
+   yıldızın üstünden aşıp dönmesiydi.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -233,7 +234,7 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 326 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 333 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

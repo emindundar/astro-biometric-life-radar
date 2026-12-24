@@ -10,6 +10,7 @@ class Swing {
   static const _drag = 0.6;
   static const _grip = 30.0;
   static const _tooFast = 2.4;
+  static const _pushed = 1.5;
   static const _barely = 0.12;
 
   double angle = 0;
@@ -29,7 +30,11 @@ class Swing {
     speed = speed.clamp(-0.7, 0.7);
   }
 
-  void push([double by = 0.8]) => speed += speed < 0 ? -by : by;
+  void push([double by = 0.8]) {
+    final climb = 2 * _pull * (1 - cos(angle));
+    final most = sqrt(max(0, _pushed * _pushed - climb));
+    speed = (speed + (speed < 0 ? -by : by)).clamp(-most, most);
+  }
 
   Rock? tick(double seconds) {
     final step = min(seconds, 1 / 30);

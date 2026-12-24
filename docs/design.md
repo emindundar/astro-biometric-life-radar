@@ -99,7 +99,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Pilo'yu uyut:** akşam sekizden sonra Pilo'nun uykusu gelir. Çemberi bir yıldıza asılı salıncak olur;
   kullanıcı parmağıyla yavaşça sallar, Pilo'nun gözleri kapanır, her sallanışta bir ışık yanar, sonunda ekran
   loşlaşır. Hızlı sallanırsa gözlerini açar. Yarım dakika sürer, "Salla" düğmesiyle de olur. O gece Pilo uyur
-  görünür, sabah "Dün gece beni ne güzel uyuttun!" der. Uyutulmayan gece hiç söylenmez, sayılmaz. Kullanıcının
+  görünür, sabah "Dün gece beni ne güzel uyuttun!" der (doğum günü gibi özel günlerde o günün sözü öne geçer). Uyutulmayan gece hiç söylenmez, sayılmaz. Kullanıcının
   uykusu hakkında hiçbir şey söylenmez. Yalnızca son gecenin tarihi telefonda durur.
 - **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
   başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve

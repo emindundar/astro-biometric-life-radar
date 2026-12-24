@@ -75,6 +75,35 @@ void main() {
     }
   });
 
+  test('mashing the button never throws Pilo over the star', () {
+    for (final every in [0.05, 0.144, 0.176, 0.24, 0.3]) {
+      final swing = Swing();
+      for (var i = 0; i < 40; i++) {
+        swing.push();
+        for (var t = 0.0; t < every; t += frame) {
+          expect(swing.tick(frame), isNot(Rock.hasty));
+          expect(swing.angle.abs(), lessThan(0.7), reason: '$every');
+        }
+      }
+      run(swing, 40);
+      expect(swing.isAtRest, isTrue);
+      expect(swing.angle, 0);
+    }
+  });
+
+  test('any calm rhythm on the button works', () {
+    for (final every in [0.5, 0.8, 1.0, 1.3, 1.6, 2.0, 2.6, 4.0]) {
+      final swing = Swing();
+      var seconds = 0.0;
+      while (!swing.isAsleep && seconds < 60) {
+        swing.push();
+        run(swing, every);
+        seconds += every;
+      }
+      expect(seconds, inInclusiveRange(10, 45), reason: '$every');
+    }
+  });
+
   test('a phone that stalls for a second does not throw Pilo off', () {
     final swing = Swing()..push();
     swing.tick(5);
@@ -170,6 +199,33 @@ void main() {
     await hand.up();
     await tester.pumpAndSettle();
     expect(tester.getCenter(pilo).dx, closeTo(before, 1));
+  });
+
+  testWidgets('a tap that comes just after sleep does not close the screen', (
+    tester,
+  ) async {
+    await show(tester, still: true);
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.text('Salla'));
+      await tester.pump();
+    }
+    await tester.tap(find.byType(PushButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Pilo uyudu'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('without motion a finger does not start the swing', (
+    tester,
+  ) async {
+    await show(tester, still: true);
+    final pilo = find.byWidgetPredicate((w) => w is Art && w.name != 'star');
+    final before = tester.getCenter(pilo).dx;
+    await tester.drag(pilo, const Offset(80, 0));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.getCenter(pilo).dx, before);
+    expect(find.textContaining('Parmağınla'), findsNothing);
   });
 
   testWidgets('without motion every tap closes the eyes a little', (

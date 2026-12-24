@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/scheduler.dart';
@@ -30,6 +31,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
   double _finger = 0;
   bool _touched = false;
   bool _hasty = false;
+  Timer? _dimming;
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
 
@@ -48,6 +50,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
 
   @override
   void dispose() {
+    _dimming?.cancel();
     _ticker.dispose();
     _angle.dispose();
     super.dispose();
@@ -76,6 +79,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
 
   void _settle() {
     if (!_swing.isAsleep) return;
+    _dimming = Timer(const Duration(milliseconds: 1500), () {});
     HapticFeedback.mediumImpact();
     ref.read(sleptProvider.notifier).sleep(ref.read(clockProvider)());
   }
@@ -117,7 +121,10 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
         ? ('Yavaş, yavaş!', 'Gözleri açıldı.')
         : _swing.drowsy >= Swing.asleep / 2
         ? ('Gözleri kapanıyor...', 'Böyle devam et.')
-        : ('Pilo\'nun uykusu geldi', 'Parmağınla yavaşça salla.');
+        : (
+            'Pilo\'nun uykusu geldi',
+            _still ? 'Düğmeyle yavaşça salla.' : 'Parmağınla yavaşça salla.',
+          );
     return Stack(
       children: [
         StepScreen(
@@ -150,7 +157,10 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
                 ? PushButton.text(
                     'İyi geceler',
                     second: true,
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      if (_dimming?.isActive ?? false) return;
+                      Navigator.pop(context);
+                    },
                   )
                 : PushButton.text('Salla', onPressed: _rock),
           ],
@@ -168,15 +178,19 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
   }
 
   Widget _cradle(BuildContext context, bool asleep) {
-    final height = min(MediaQuery.sizeOf(context).height * 0.52, 460.0);
+    final largeText = MediaQuery.textScalerOf(context).scale(10) >= 13;
+    final height = min(
+      MediaQuery.sizeOf(context).height * (largeText ? 0.36 : 0.52),
+      460.0,
+    );
     final side = height * 0.68;
     final reach = height - side / 2 - _pivot;
     final frame = (_swing.drowsy * 7 / Swing.asleep).floor();
     return GestureDetector(
       excludeFromSemantics: true,
       behavior: HitTestBehavior.opaque,
-      onHorizontalDragStart: (_) => _hold(reach),
-      onHorizontalDragUpdate: (d) => _drag(d.delta.dx, reach),
+      onHorizontalDragStart: _still ? null : (_) => _hold(reach),
+      onHorizontalDragUpdate: _still ? null : (d) => _drag(d.delta.dx, reach),
       onHorizontalDragEnd: (_) => _swing.letGo(),
       onHorizontalDragCancel: _swing.letGo,
       child: SizedBox(
