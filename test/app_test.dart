@@ -22,6 +22,7 @@ import 'package:astro/src/features/mail/mail_screen.dart';
 import 'package:astro/src/features/pocket/load_ring.dart';
 import 'package:astro/src/features/pocket/pocket.dart';
 import 'package:astro/src/features/profile/birth_screen.dart';
+import 'package:astro/src/features/sleep/bedtime.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter/foundation.dart';
@@ -664,6 +665,87 @@ void main() {
     await open(tester);
     await tap(tester, find.text('Ay\'dan mektubun var!'));
     expect(find.text('Mektubu aç'), findsOneWidget);
+  });
+
+  testWidgets('in the evening Pilo asks for sleep, and remembers it', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 15, 21);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(find.text('Uyutmak için dokun.'), findsOneWidget);
+    await ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(sleptProvider.notifier).sleep(now);
+    await tester.pumpAndSettle();
+    expect(find.text('Uyutmak için dokun.'), findsNothing);
+    expect(find.text('Pilo uyuyor'), findsOneWidget);
+
+    now = DateTime(2026, 12, 16, 8);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Dün gece beni ne güzel uyuttun!'), findsOneWidget);
+    now = DateTime(2026, 12, 16, 13);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Dün gece beni ne güzel uyuttun!'), findsNothing);
+  });
+
+  Future<SleptNotifier> eveningWithCard(WidgetTester tester) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    return ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(sleptProvider.notifier);
+  }
+
+  testWidgets('Pilo stays asleep after midnight and over a finished job', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 15, 21);
+    final slept = await eveningWithCard(tester);
+    await pocketOf(tester).add('Çöpü çıkar', Energy.low);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Bitti'));
+    expect(find.text('Bir iş eksildi!'), findsOneWidget);
+    await slept.sleep(now);
+    await tester.pumpAndSettle();
+    expect(find.text('Pilo uyuyor'), findsOneWidget);
+
+    now = DateTime(2026, 12, 16, 0, 30);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+    expect(find.text('Pilo uyuyor'), findsOneWidget);
+  });
+
+  testWidgets('a card answered after midnight still gets the morning thanks', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 16, 0, 30);
+    final slept = await eveningWithCard(tester);
+    await slept.sleep(now);
+    now = DateTime(2026, 12, 16, 8);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Dün gece beni ne güzel uyuttun!'), findsOneWidget);
+  });
+
+  testWidgets('the swing outlives midnight but not the night', (tester) async {
+    now = DateTime(2026, 12, 15, 23, 58);
+    await eveningWithCard(tester);
+    await tap(tester, find.text('Uyutmak için dokun.'));
+    now = DateTime(2026, 12, 16, 0, 1);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Salla'), findsOneWidget);
+    now = DateTime(2026, 12, 16, 13);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Salla'), findsNothing);
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
   });
 
   testWidgets('midnight does not throw away a job being typed', (tester) async {

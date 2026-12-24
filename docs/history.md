@@ -212,6 +212,12 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Bağımsız inceleme on bir kusur buldu, onu düzeltildi (on birincisi bilerek kaldı). En önemlileri: eşitlemede eski sürümün mektubu
    buluttan silmesi, iki haftadan uzak mektubun haberinin hiç kurulmaması ve çift dokunuşun mektubu iki kez göndermesi.
 
+35. **Pilo'yu uyut (24 Aralık 2026):** `lib/src/features/sleep/`. Uygulamaya akşam için de tatlı bir neden: sabah kart,
+   akşam salıncak. Sallanma gerçek bir sarkaç gibi hesaplanır (`swing.dart`), el yay gibi izlenir ki ekranın
+   sıçramalı bildirdiği dokunuş hızlı sanılmasın. Gözlerin sekiz hâli tek karelik resimdir (`doze0`-`doze7`), uyuyan Pilo
+   nefes alır (`sleep`). Bağımsız inceleme on kusur buldu, düzeltildi; en önemlisi düğmeye hızlı basınca Pilo'nun
+   yıldızın üstünden aşıp dönmesiydi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -228,12 +234,12 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 315 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 333 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 9,1 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 11 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -257,7 +263,7 @@ Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, duo
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, duo
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
 /tmp/art/bin/python tool/art/icon.py .

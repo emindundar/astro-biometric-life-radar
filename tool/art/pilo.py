@@ -1,6 +1,6 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|duo> [frame ...]
+python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|doze|sleep|duo> [frame ...]
 """
 import math
 import sys
@@ -38,7 +38,7 @@ class Pilo:
         sub = moon.modifiers.new('s', 'SUBSURF')
         sub.render_levels = 2
 
-        self.eyes, self.lids, self.happy = [], [], []
+        self.eyes, self.lids, self.happy, self.shut = [], [], [], []
         for side in (-1, 1):
             x = side * 0.36
             eye = empty((x, -0.93, 0.16), self.body)
@@ -54,6 +54,7 @@ class Pilo:
             cut.object, cut.operation = knife, 'DIFFERENCE'
             self.lids.append(lid)
             self.happy.append(tube(ink, arc(x, 0.10, 0.15, 20, 160, y=-1.0), 0.038, self.body))
+            self.shut.append(tube(ink, arc(x, 0.20, 0.15, 205, 335, y=-1.0), 0.036, self.body))
             ball(clay(BLUSH), (side * 0.63, -0.80, -0.10), (0.13, 0.045, 0.085), self.body)
 
         self.smile = tube(ink, arc(0, 0.06, 0.13, 205, 335, y=-1.03), 0.028, self.body)
@@ -99,20 +100,21 @@ class Pilo:
     def pose(self, *, squash=1.0, lift=0.0, sway=0.0, turn=0.0, blink=0.0, lids=0.0,
              happy=False, mouth='smile', arms=(20, 20), spin=0.0, hoop=0.95,
              tilt=16.0, roll=0.0, card=None, back=0.0,
-             hat=False):
+             hat=False, shut=False, front=0.0):
         """Angles in degrees. [squash] > 1 stretches; volume is kept."""
         self.root.location.z = lift
         wide = 1 / math.sqrt(squash)
         self.body.scale = (wide, wide, squash)
         self.body.location.z = 0.22 + 1.03 * squash
         self.body.rotation_euler = (math.radians(-back), math.radians(sway), math.radians(turn))
-        for eye, lid, curve in zip(self.eyes, self.lids, self.happy):
+        for eye, lid, curve, line in zip(self.eyes, self.lids, self.happy, self.shut):
             eye.scale.z = max(0.08, 1 - blink)
             for part in [eye, *eye.children]:
-                part.hide_render = happy
-            lid.hide_render = happy or lids <= 0
+                part.hide_render = happy or shut
+            lid.hide_render = happy or shut or lids <= 0
             lid.location.z = 0.16 + 0.17 * (1 - lids)
             curve.hide_render = not happy
+            line.hide_render = not shut
         self.smile.hide_render = mouth != 'smile'
         self.flat.hide_render = mouth != 'flat'
         for part in self.open.children:
@@ -125,8 +127,12 @@ class Pilo:
         for part in self.hat.children:
             part.hide_render = not hat
         self.hoop.location.z = hoop
+        self.hoop.location.y = front
         self.hoop.rotation_euler = (math.radians(tilt), math.radians(roll), 0)
         self.spin.rotation_euler.z = math.radians(spin)
+
+
+SWING = dict(hoop=1.36, tilt=90, spin=128, front=0.15)
 
 
 def blink_at(t, *moments):
@@ -170,6 +176,15 @@ def frame_pose(name, t):
         return dict(squash=0.93 + 0.02 * wave, back=29 + 2 * wave, turn=7 * wave,
                     sway=2.5 * wave, blink=blink_at(t, 0.35, 0.42), arms=(-42, -42),
                     hoop=0.11, tilt=0, spin=28)
+    if name == 'doze':
+        lids = [0, 0.30, 0.45, 0.58, 0.70, 0.82, 0.94, 1][round(t * FRAMES)]
+        k = min(1, lids)
+        return dict(SWING, squash=1 - 0.05 * k, sway=11 * k * k, lids=lids, shut=lids == 1,
+                    mouth='open' if lids < 0.3 else 'smile', arms=(48 - 74 * k, 48 - 74 * k))
+    if name == 'sleep':
+        breath = 0.5 - 0.5 * math.cos(2 * math.pi * t)
+        return dict(SWING, squash=0.95 + 0.045 * breath, sway=11 - 1.5 * breath, shut=True,
+                    mouth='smile', arms=(-26 + 5 * breath, -26 + 5 * breath))
     u = (2 * t) % 1
     if u < 0.24:
         k = math.sin(math.pi * u / 0.24)
@@ -205,7 +220,8 @@ if __name__ == '__main__':
     out, name, *only = sys.argv[1:]
     clear()
     two = name == 'duo'
-    stage(480, 6.0 if two else 4.15, look=(0, 0, 1.15 if two else 1.52))
+    stage(480, 6.0 if two else 4.15, look=(0, 0, 1.15 if two else 1.52),
+          shadow=name not in ('doze', 'sleep'))
     pilo = Pilo()
     friend = Pilo(FRIEND, FRIEND_DARK, TEAL) if two else None
     for i in map(int, only) if only else range(FRAMES):

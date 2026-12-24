@@ -9,6 +9,7 @@ import '../features/chart/natal_chart.dart';
 import '../features/daily/daily_card.dart';
 import '../features/mail/letter.dart';
 import '../features/pocket/pocket.dart';
+import '../features/sleep/bedtime.dart';
 import '../features/two/people.dart';
 
 final prefsProvider = Provider<SharedPreferences>(
@@ -153,6 +154,7 @@ class AppStateNotifier extends Notifier<AppState> {
     await ref.read(placeProvider.notifier).forget();
     await ref.read(peopleProvider.notifier).forget();
     await ref.read(lettersProvider.notifier).forget();
+    await ref.read(sleptProvider.notifier).forget();
     await ref.read(themeModeProvider.notifier).forget();
   }
 }
