@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_state.dart';
 import '../daily/daily_card.dart';
 
-typedef Span = ({DateTime from, DateTime to});
+typedef Span = ({DateTime from, DateTime to, String source});
 
 class Health {
   const Health();
@@ -27,6 +27,14 @@ class Health {
     }
   }
 
+  Future<bool> isAllowed() async {
+    try {
+      return await _channel.invokeMethod<bool>('allowed') ?? false;
+    } on Exception {
+      return false;
+    }
+  }
+
   Future<List<Span>> asleepSince(DateTime from) async {
     try {
       final spans = await _channel.invokeListMethod<List<dynamic>>(
@@ -35,7 +43,11 @@ class Health {
       );
       return [
         for (final span in spans ?? const <List<dynamic>>[])
-          (from: _time(span[0] as int), to: _time(span[1] as int)),
+          (
+            from: _time(span[0] as int),
+            to: _time(span[1] as int),
+            source: span[2] as String,
+          ),
       ];
     } on Exception {
       return const [];
@@ -67,13 +79,13 @@ class Night {
   }
 
   String get words => switch (hint) {
-    null => 'Dün geceki uykun $length görünüyor.',
+    null => '$length uyudun.',
     final hint =>
-      'Dün geceki uykun $length, ${switch (hint) {
+      '$length uyudun, ${switch (hint) {
         Energy.low => 'her zamankinden kısa',
         Energy.mid => 'her zamanki gibi',
         Energy.high => 'her zamankinden uzun',
-      }}. Boncuğu ona göre koydum, son söz senin.',
+      }}. Boncuk hazır, son söz senin.',
   };
 }
 
@@ -86,12 +98,12 @@ const _enough = 5;
 Duration? sleptBefore(List<Span> asleep, DateTime day) {
   final begins = DateTime(day.year, day.month, day.day - 1, 18);
   final ends = DateTime(day.year, day.month, day.day, 12);
-  Duration? best;
+  Duration? total;
   for (final sleep in _sleeps(asleep)) {
     if (sleep.from.isBefore(begins) || !sleep.from.isBefore(ends)) continue;
-    if (best == null || sleep.slept > best) best = sleep.slept;
+    total = (total ?? Duration.zero) + sleep.slept;
   }
-  return best == null || best < _shortest || best > _longest ? null : best;
+  return total == null || total < _shortest || total > _longest ? null : total;
 }
 
 List<({DateTime from, Duration slept})> _sleeps(List<Span> asleep) {
@@ -101,7 +113,7 @@ List<({DateTime from, Duration slept})> _sleeps(List<Span> asleep) {
   ]..sort((a, b) => a.from.compareTo(b.from));
   final sleeps = <({DateTime from, Duration slept})>[];
   DateTime? end;
-  for (final (:from, :to) in spans) {
+  for (final (:from, :to, source: _) in spans) {
     if (end == null || from.difference(end) > _pause) {
       sleeps.add((from: from, slept: to.difference(from)));
       end = to;
@@ -116,16 +128,24 @@ List<({DateTime from, Duration slept})> _sleeps(List<Span> asleep) {
 }
 
 Night? nightBefore(List<Span> asleep, DateTime day) {
-  final slept = sleptBefore(asleep, day);
-  if (slept == null) return null;
-  final others = [
-    for (var i = 1; i <= _nights; i++)
-      ?sleptBefore(asleep, DateTime(day.year, day.month, day.day - i)),
-  ]..sort();
-  return Night(
-    slept,
-    others.length < _enough ? null : others[others.length ~/ 2],
-  );
+  Night? best;
+  var known = -1;
+  for (final source in {for (final span in asleep) span.source}) {
+    final own = [
+      for (final span in asleep)
+        if (span.source == source) span,
+    ];
+    final slept = sleptBefore(own, day);
+    if (slept == null) continue;
+    final others = [
+      for (var i = 1; i <= _nights; i++)
+        ?sleptBefore(own, DateTime(day.year, day.month, day.day - i)),
+    ]..sort();
+    if (others.length <= known) continue;
+    known = others.length;
+    best = Night(slept, known < _enough ? null : others[known ~/ 2]);
+  }
+  return best;
 }
 
 bool isAdult(DateTime born, DateTime now) =>
@@ -140,6 +160,10 @@ final mayReadSleepProvider = FutureProvider.autoDispose<bool>((ref) async {
       await ref.read(healthProvider).isThere();
 });
 
+final sleepAllowedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.read(healthProvider).isAllowed(),
+);
+
 final readsSleepProvider = NotifierProvider<ReadsSleepNotifier, bool>(
   ReadsSleepNotifier.new,
 );
@@ -152,6 +176,7 @@ class ReadsSleepNotifier extends Notifier<bool> {
 
   Future<bool> turnOn() async {
     if (!await ref.read(healthProvider).ask()) return false;
+    ref.invalidate(sleepAllowedProvider);
     state = true;
     await ref.read(prefsProvider).setBool(_key, true);
     return true;
@@ -169,6 +194,7 @@ final nightProvider = FutureProvider.autoDispose.family<Night?, String>((
 ) async {
   if (!ref.watch(readsSleepProvider)) return null;
   if (!await ref.watch(mayReadSleepProvider.future)) return null;
+  if (!await ref.watch(sleepAllowedProvider.future)) return null;
   final date = DateTime.parse(day);
   final asleep = await ref
       .read(healthProvider)

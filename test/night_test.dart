@@ -12,14 +12,51 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final today = DateTime(2026, 12, 24);
 
-  Span span(int day, int hour, int minute, int length) {
+  Span span(
+    int day,
+    int hour,
+    int minute,
+    int length, {
+    String source = 'saat',
+  }) {
     final from = DateTime(2026, 12, day, hour, minute);
-    return (from: from, to: from.add(Duration(minutes: length)));
+    return (
+      from: from,
+      to: from.add(Duration(minutes: length)),
+      source: source,
+    );
   }
 
   List<Span> usual(int nights, {int minutes = 420}) => [
     for (var i = 1; i <= nights; i++) span(23 - i, 23, 30, minutes),
   ];
+
+  test('a night broken in pieces is counted whole', () {
+    final night = nightBefore([
+      span(23, 23, 0, 240),
+      span(24, 5, 0, 180),
+      ...usual(14),
+    ], today)!;
+    expect(night.slept, const Duration(hours: 7));
+    expect(night.hint, Energy.mid);
+  });
+
+  test('two sources that disagree are not added together', () {
+    final spans = [
+      span(23, 23, 30, 160),
+      span(24, 3, 30, 180),
+      span(23, 22, 45, 555, source: 'telefon'),
+      ...usual(14),
+    ];
+    expect(nightBefore(spans, today)!.slept.inMinutes, 340);
+    expect(
+      nightBefore([
+        span(23, 23, 0, 400, source: 'yeni saat'),
+        ...usual(14),
+      ], today)!.slept.inMinutes,
+      400,
+    );
+  });
 
   test('watch and phone writing the same sleep count once', () {
     expect(
@@ -71,9 +108,15 @@ void main() {
 
   test('the words say the length and leave the last word to the user', () {
     final night = nightBefore([span(23, 23, 0, 370), ...usual(9)], today)!;
-    expect(night.words, contains('6 saat 10 dakika, her zamankinden kısa'));
+    expect(
+      night.words,
+      contains('6 saat 10 dakika uyudun, her zamankinden kısa'),
+    );
     expect(night.words, contains('son söz senin'));
-    expect(const Night(Duration(hours: 7), null).words, contains('7 saat gör'));
+    expect(
+      const Night(Duration(hours: 7), null).words,
+      contains('7 saat uyudun'),
+    );
     for (final slept in [5, 7, 9]) {
       final words = Night(
         Duration(hours: slept),
@@ -115,9 +158,14 @@ void main() {
             return switch (call.method) {
               'available' => true,
               'ask' => allowed,
+              'allowed' => allowed,
               _ => [
                 for (final s in [span(23, 23, 0, 300), ...usual(8)])
-                  [s.from.millisecondsSinceEpoch, s.to.millisecondsSinceEpoch],
+                  [
+                    s.from.millisecondsSinceEpoch,
+                    s.to.millisecondsSinceEpoch,
+                    s.source,
+                  ],
               ],
             };
           });
@@ -142,6 +190,14 @@ void main() {
       addTearDown(() => allowed = true);
       expect(await box.read(readsSleepProvider.notifier).turnOn(), isFalse);
       expect(box.read(readsSleepProvider), isFalse);
+    });
+
+    test('a switch copied to a phone without permission is off', () async {
+      await start(on: true);
+      allowed = false;
+      addTearDown(() => allowed = true);
+      expect(await read(), isNull);
+      expect(calls, isNot(contains('read')));
     });
 
     test('nobody under eighteen has their sleep read', () async {

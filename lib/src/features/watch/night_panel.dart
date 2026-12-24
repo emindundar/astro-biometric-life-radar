@@ -14,7 +14,9 @@ class NightPanel extends ConsumerStatefulWidget {
 
 class _NightPanelState extends ConsumerState<NightPanel> {
   late final _lifecycle = AppLifecycleListener(
-    onResume: () => ref.invalidate(nightProvider),
+    onResume: () => ref
+      ..invalidate(sleepAllowedProvider)
+      ..invalidate(nightProvider),
   );
 
   @override
@@ -75,7 +77,9 @@ class _NightPanelState extends ConsumerState<NightPanel> {
     if (ref.watch(mayReadSleepProvider).value != true) {
       return const SizedBox.shrink();
     }
-    final on = ref.watch(readsSleepProvider);
+    final on =
+        ref.watch(readsSleepProvider) &&
+        ref.watch(sleepAllowedProvider).value != false;
     final night = on
         ? ref.watch(nightProvider(dayKey(ref.read(clockProvider)())))
         : null;
@@ -115,11 +119,11 @@ class _NightPanelState extends ConsumerState<NightPanel> {
               AsyncValue(isLoading: true) => 'Uykuna bakıyorum...',
               AsyncValue(value: final night?) =>
                 night.hint == null
-                    ? 'Dün gece: ${night.length}. Seni tanımam için birkaç '
+                    ? 'Son uykun: ${night.length}. Seni tanımam için birkaç '
                           'gece daha gerek.'
-                    : 'Dün gece: ${night.length}.',
+                    : 'Son uykun: ${night.length}.',
               _ =>
-                'Dün gece için uyku kaydı göremiyorum. Saatin uykunu '
+                'Dün gece için yeterli uyku kaydı göremiyorum. Saatin uykunu '
                     '$_store içine yazmıyor olabilir ya da izin kapalıdır.',
             }),
           ],
