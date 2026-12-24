@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/confetti.dart';
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import '../../ui/wheel.dart';
 import '../chart/cities.dart';
 import '../chart/city_list.dart';
@@ -122,6 +123,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     );
     ref.read(peopleProvider.notifier).save(person, old: old);
     HapticFeedback.mediumImpact();
+    say(Sound.yes);
     _person = person;
     _go(_Step.two);
   }

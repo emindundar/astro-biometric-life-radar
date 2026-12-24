@@ -18,6 +18,8 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Gökyüzünü göstermek için yaklaşık konumundan şehrini bulur. Konumun saklanmaz ve gönderilmez.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Yalnızca uyku saatlerini okur ve sabah boncuğu yerine koyar. Uykun saklanmaz ve gönderilmez.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Çektiğin gökyüzü fotoğrafı telefonunda bir hatıra kartına dönüşür. Saklanmaz.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

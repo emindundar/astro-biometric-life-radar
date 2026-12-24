@@ -1,7 +1,7 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
-2026'daki eski hâlinde. Birleştirme Claude'da; CI yeşilken yapılır.
+Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
+onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 ## Kullanıcının istedikleri
 - Telefonda her gün açılan bir "uygulama arkadaşı". Akıllı saat varsa veri oradan
@@ -94,7 +94,7 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    arkasına giren Güneş, başka şehirde yanlış kalan "Ay gökyüzünde", 15 dakika yuvarlanan
    süre, Venüs'ün yanında karışan Jüpiter, güneş battıktan sonra "İyi günler".
 
-18. **Ana ekran aracı (23 Aralık 2026):** paket kullanılmadı; `home_widget.dart` günün
+18. **Ana ekran aracı (23 Aralık 2026, görünümü 39. maddede değişti):** paket kullanılmadı; `home_widget.dart` günün
    biten kartını yerli koda verir (`ios/PiloWidget/`, `PiloWidget.kt`). iPhone'da
    uygulama grubu `project.pbxproj` içindeki `APP_GROUP` ayarından gelir. Yazı tipi
    dosyalarının içindeki ad farklıdır: Swift'te "Baloo2-Regular" ve "Nunito-ExtraLight"
@@ -218,6 +218,44 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    nefes alır (`sleep`). Bağımsız inceleme on kusur buldu, düzeltildi; en önemlisi düğmeye hızlı basınca Pilo'nun
    yıldızın üstünden aşıp dönmesiydi.
 
+36. **Saatten uyku (24 Aralık 2026):** `lib/src/features/watch/`. Akıllı saatin ilk adımı: sabah boncuk, dün geceki
+   uykuya göre yerinde hazır durur. Paket yok; iPhone'da HealthKit, Android 14+'ta sistemin Health Connect'i okunur.
+   Kıyas herkese aynı bir sayıyla değil, kişinin kendi iki haftasıyladır. iPhone simülatöründe gerçek Apple Sağlık
+   verisiyle çalıştı ve bir hatayı gösterdi: açılışta yazı "Düşük" derken boncuk ortada kalıyordu; testi var.
+   Bağımsız inceleme dokuz bulgu verdi. En önemlileri: bölünen gecenin yalnızca uzun parçasının sayılması, önerilen
+   enerjiye dokunmanın seçim sayılmaması ve doğum günü şapkasının kaybolması; düzeltildi, testleri var.
+   Mağaza riski: Apple ve Google sağlık verisini "sağlık ve iyi yaşam" için ister, burç uygulamasına hayır diyebilir.
+   Gerçek saatle ve Android'de hiç denenmedi.
+   `main` aynı gün ilk kez bugünkü sürüme getirildi. Telefona kurulum yarım kaldı: iPhone'da Geliştirici Modu menüsü
+   görünmedi. Ücretsiz Apple hesabı uygulama grubunu imzalamıyor, ana ekran aracı o imzayla kartı gösteremez.
+   Testler nedensiz takılırsa önce diskteki boş yere bakılmalı: dolu diskte `flutter test` hata vermeden bekler.
+
+37. **Pilo'nun sesi (24 Aralık 2026):** kullanıcının fikri: dokunuşlar oyuncak gibi ses versin, boncuk titresin.
+   `lib/src/ui/voice.dart`, 20 küçük ses, hepsi bizim. Sesler bilgisayarda çizime ve ölçüme bakılarak ayarlandı;
+   gerçek kulakla ve gerçek titreşimle kullanıcı denemeli. Kurallar `docs/design.md`'de.
+   Bağımsız inceleme dokuz kusur buldu, düzeltildi: pusula titreyince tekrar tekrar çınlama, uygulamaya dönünce
+   kendiliğinden çalan sesler, duran boncuğun titremesi. iPhone'daki ilk yöntem kulaklık takılıyken hoparlörden
+   çalıyordu; değişti, kulaklıkla gerçek telefonda denenmeli.
+   Sonraya yazılan fikirler: Pilo'yu okşamak (parmağı üstünde gezdirince gözlerini kısması), uzun basınca
+   çemberini kapıp kaçması, telefonu sallayınca başının dönmesi, uzun süre dokunulmayınca esnemesi, mevsime göre
+   küçük aksesuar (atkı, güneş gözlüğü).
+
+38. **Burç yorumu (24 Aralık 2026):** kullanıcı astroloji tarafını zayıf buldu: insanlar uygulamayı burçları sevdikleri için
+   indirecek, geri kalanı yan tat. Harita hesaplanıyordu ama kullanıcıya burcu hiç anlatılmıyordu.
+   `lib/src/features/stars/`: günün en belirgin gezegen açısı (yalnızca tam olduğu gün), Ay'ın burcu, aşk, iş ve enerji
+   evleri, 12 burcun karakteri, Merkür retrosu, gerçek yerlerle çizilen çember. Yaklaşık 350 yeni cümle. Bildirim ve
+   ana ekran aracı artık günün yorumunu gösterir; araç iki haftalık yorumu önceden alır, uygulama açılmasa da değişir.
+   Yasak kelime listesindeki "hisse" artık "hissetmek" fiiline takılmaz.
+   İstekler bundan sonra `docs/istekler.md`'de izlenir: kullanıcı konuşulanların unutulduğunu hissetti.
+
+39. **Yeni ana ekran aracı ve hava (24 Aralık 2026):** kullanıcı aracı büyük ve acemi buldu. Artık dört uygulamalık bir
+   sahne; iPhone'da SwiftUI, Android'de tek resim olarak çizilir (`Scenery.kt`, uygulamanın kendi yazı tipiyle).
+   iPhone'un başlık yazı tipi `tool/widget_font.py` ile üretilir: Baloo 2'nin satır aralığı orada kısılamıyordu.
+   Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İş, GitHub'da
+   `WEATHER_CONTACT` gizli ayarı yazılana kadar çalışmaz ve zamanlanmış işler yalnızca `main`'den çalışır; o güne kadar uygulama havadan söz etmez.
+   Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
+   retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -234,7 +272,7 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 333 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 389 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -270,6 +308,8 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
+Önce `docs/istekler.md`: 12 burca oyuncak görsel, yorumu paylaşma.
+
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
@@ -282,7 +322,6 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
 4. **Gökyüzüne tut** gerçek telefonda denenmeli: yön doğru mu, pencere titriyor mu?
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
-6. Akıllı saat (kullanıcı istedi, hemen değil; ayrıntı `docs/design.md`, 5. aşama).
-   `health` paketi (MIT) iki platformu da okuyor. Gerçek saat verisi için ücretli Apple
-   geliştirici hesabı, Google Play'de ayrıca sağlık verisi beyanı gerekebilir.
+6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
+   beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
 7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

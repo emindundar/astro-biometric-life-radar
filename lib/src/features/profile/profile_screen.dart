@@ -6,11 +6,14 @@ import '../../core/sync.dart';
 import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
 import '../sky/birth_sky_screen.dart';
+import '../stars/sign_screen.dart';
+import '../watch/night_panel.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
 import 'privacy_screen.dart';
 import 'reminder_panel.dart';
 import 'sync_panel.dart';
+import 'voice_panel.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -106,8 +109,17 @@ class ProfileScreen extends ConsumerWidget {
               BirthSkyPanel(ref.read(appStateProvider).birth!),
               const SizedBox(height: 12),
               ChartTiles(chart),
+              const SizedBox(height: 12),
+              PushButton.text(
+                'Burcumu yakından tanı',
+                second: true,
+                onPressed: () => openSign(context),
+              ),
               const SizedBox(height: 24),
               const ReminderPanel(),
+              const SizedBox(height: 12),
+              const NightPanel(),
+              const VoicePanel(),
               const SizedBox(height: 12),
               const LookPicker(),
               const SizedBox(height: 12),
@@ -123,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     Text(
-                      'Günün kartı uygulamayı açmadan da görünsün. Ana ekranda '
+                      'Burç yorumun uygulamayı açmadan da görünsün. Ana ekranda '
                       'boş bir yere basılı tut, '
                       '${Theme.of(context).platform == TargetPlatform.iOS ? 'araç takımı ekle' : 'widget\'lara gir'}, '
                       'Astro\'yu seç.',

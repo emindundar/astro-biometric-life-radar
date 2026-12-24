@@ -13,7 +13,7 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		349F6BD8EA506A4FB681397A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8812F48C9823F1EA7A06F507 /* Foundation.framework */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
-		5DD839B3A3E9AE532008FB3B /* Baloo2-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EACD53D332F86D2F9CD47A75 /* Baloo2-ExtraBold.ttf */; };
+		5DD839B3A3E9AE532008FB3B /* PiloTitle.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EACD53D332F86D2F9CD47A75 /* PiloTitle.ttf */; };
 		6A09369EA2C9D29D5702DBAB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A57A0000000000000000F001 /* PrivacyInfo.xcprivacy */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -91,7 +91,7 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A57A0000000000000000F001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BF3FF9C4B1B96D43C7D9D6E4 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
-		EACD53D332F86D2F9CD47A75 /* Baloo2-ExtraBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Baloo2-ExtraBold.ttf"; path = "../../assets/fonts/Baloo2-ExtraBold.ttf"; sourceTree = "<group>"; };
+		EACD53D332F86D2F9CD47A75 /* PiloTitle.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = PiloTitle.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -136,7 +136,7 @@
 				22FF4539CF109857C5518EC0 /* PiloWidget.swift */,
 				563CF6D5E32066BF2ADB68F4 /* Info.plist */,
 				1FAD14997E0B72A211B1994C /* Assets.xcassets */,
-				EACD53D332F86D2F9CD47A75 /* Baloo2-ExtraBold.ttf */,
+				EACD53D332F86D2F9CD47A75 /* PiloTitle.ttf */,
 				017FCF9D2D27ED74F279D8CD /* Nunito-Bold.ttf */,
 			);
 			name = PiloWidget;
@@ -321,7 +321,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FB4C545B9F95D9DBCCAF2AE8 /* Assets.xcassets in Resources */,
-				5DD839B3A3E9AE532008FB3B /* Baloo2-ExtraBold.ttf in Resources */,
+				5DD839B3A3E9AE532008FB3B /* PiloTitle.ttf in Resources */,
 				21C9F6690A5FE90C9154AF24 /* Nunito-Bold.ttf in Resources */,
 				6A09369EA2C9D29D5702DBAB /* PrivacyInfo.xcprivacy in Resources */,
 			);

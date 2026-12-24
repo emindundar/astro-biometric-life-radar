@@ -81,6 +81,7 @@ class NatalChart {
   NatalChart(BirthData birth)
     : _sun = sunLongitude(birth.utc),
       _moon = moonLongitude(birth.utc),
+      sunIsSure = birth.minutes != null || _sameSunAllDay(birth),
       _cusps = birth.minutes == null
           ? null
           : houseCusps(birth.utc, birth.city.latitude, birth.city.longitude);
@@ -88,6 +89,23 @@ class NatalChart {
   final double _sun;
   final double _moon;
   final List<double>? _cusps;
+
+  final bool sunIsSure;
+
+  static bool _sameSunAllDay(BirthData birth) =>
+      {
+        for (final minutes in [0, 24 * 60 - 1])
+          signOf(
+            sunLongitude(
+              BirthData(
+                date: birth.date,
+                minutes: minutes,
+                city: birth.city,
+              ).utc,
+            ),
+          ),
+      }.length ==
+      1;
 
   String get sunSign => signOf(_sun);
   String get moonSign => signOf(_moon);

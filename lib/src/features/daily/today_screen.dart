@@ -5,6 +5,7 @@ import '../../core/app_state.dart';
 import '../../core/reminder.dart';
 import '../../ui/confetti.dart';
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import '../chart/natal_chart.dart';
 import '../mail/letter.dart';
 import '../mail/mail_panel.dart';
@@ -20,8 +21,11 @@ import '../profile/reminder_panel.dart';
 import '../sleep/bedtime.dart';
 import '../sleep/sleep_panel.dart';
 import '../sleep/sleep_screen.dart';
+import '../stars/stars_screen.dart';
 import '../two/two_panel.dart';
 import '../two/two_screen.dart';
+import '../watch/night.dart';
+import '../weather/weather.dart';
 import '../sky/look_up_panel.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
@@ -69,6 +73,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           _finishedJob = false;
         });
       }
+      ref.invalidate(nightProvider);
+      refreshWeather(ref);
       ref.read(reminderProvider.notifier).plan();
     },
   );
@@ -79,6 +85,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _today = ref.read(clockProvider)();
     _changing = false;
     _picked = null;
+    _slept = null;
     _repicked = null;
     _answeredAt = null;
     _finishedJob = false;
@@ -121,6 +128,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Energy? _picked;
 
+  Energy? _slept;
+
   int _step = 0;
 
   DateTime? _answeredAt;
@@ -146,6 +155,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   void _confirm(Energy picked) {
+    if (_dayChanged && _picked == null) return _startDay();
     final old = ref.read(appStateProvider).days[dayKey(_today)];
     if (_dayChanged && picked == (_repicked ?? old?.energy)) {
       return _startDay();
@@ -239,9 +249,22 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Widget _question(BuildContext context, bool answered) {
     final text = Theme.of(context).textTheme;
-    final picked = _picked;
-    final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final special = _occasion;
+    final night = answered || _changing || special != null || _today.hour < 5
+        ? null
+        : ref.watch(nightProvider(dayKey(_today))).value;
+    final asksNight =
+        !answered &&
+        !_changing &&
+        special == null &&
+        night == null &&
+        _today.hour >= 5 &&
+        _today.hour < 12 &&
+        !ref.watch(readsSleepProvider) &&
+        ref.read(appStateProvider).days.isNotEmpty;
+    final slept = asksNight ? _slept : null;
+    final picked = _picked ?? night?.hint ?? slept;
+    final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final sky = _sky;
     final greeted = ref.read(appStateProvider).days.isEmpty ? null : sky;
     final asleep = _asleep;
@@ -260,13 +283,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ),
       ],
     );
+    final title =
+        (bigText ? null : special?.title) ??
+        (greeted != null && asleep ? 'Pilo uyuyor' : null) ??
+        greeted?.greeting ??
+        'Çemberi sen çevir';
     final lines = [
       line(
-        (bigText ? null : special?.title) ??
-            (greeted != null && asleep ? 'Pilo uyuyor' : null) ??
-            greeted?.greeting ??
-            'Çemberi sen çevir',
+        title,
         special?.words ??
+            (night == null
+                ? null
+                : '${_thankful ? '$_thanks ' : ''}${night.words}') ??
             (greeted != null && _thankful ? _thanks : null) ??
             (greeted != null && asleep
                 ? 'Boncuğu kaydır, kartın sessizce gelsin.'
@@ -276,8 +304,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
       for (final energy in Energy.values)
         line(today[energy]!.name, today[energy]!.meaning),
+      if (asksNight)
+        for (final energy in Energy.values) line(title, sleptWords[energy]!),
     ];
-    final shown = picked == null ? 0 : picked.index + 1;
+    final shown = switch ((_picked, slept)) {
+      (final chosen?, _) => chosen.index + 1,
+      (_, final night?) => Energy.values.length + night.index + 1,
+      _ => 0,
+    };
     final words = Semantics(
       liveRegion: true,
       child: bigText
@@ -305,7 +339,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Semantics(
             header: true,
             child: Text(
-              bigText && picked == null && special != null
+              bigText && _picked == null && special != null
                   ? special.title
                   : 'Bugün enerjin nasıl?',
               textAlign: TextAlign.center,
@@ -321,7 +355,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 key: ValueKey(picked),
                 child: Pilo(
                   picked?.name ?? special?.pose ?? (asleep ? 'sleep' : 'hello'),
-                  size: _sceneSize,
+                  size: _sceneSize * (asksNight ? 0.56 : 1),
                 ),
               ),
             ],
@@ -334,6 +368,36 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             onChanged: (energy) => setState(() => _picked = energy),
           ),
           if (bigText) words,
+          if (asksNight) ...[
+            const SizedBox(height: 12),
+            const Text('Nasıl uyudun?', textAlign: TextAlign.center),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              children: [
+                for (final MapEntry(key: energy, value: label)
+                    in sleptLabels.entries)
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _slept == energy,
+                    showCheckmark: false,
+                    backgroundColor: Mood.of(context).panel,
+                    selectedColor: Mood.of(context).text,
+                    labelStyle: TextStyle(
+                      color: _slept == energy
+                          ? Mood.of(context).panel
+                          : Mood.of(context).text,
+                    ),
+                    side: BorderSide.none,
+                    shape: const StadiumBorder(),
+                    onSelected: (_) => setState(() {
+                      _slept = energy;
+                      _picked = null;
+                    }),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
       actions: [
@@ -345,6 +409,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           TextButton(
             onPressed: () => openMail(context),
             child: const Text('Ay\'dan mektubun var!'),
+          )
+        else if (ref.read(appStateProvider).days.isNotEmpty)
+          TextButton(
+            onPressed: () => openStars(context),
+            child: const Text('Önce burç yorumumu oku'),
           ),
       ],
     );
@@ -377,6 +446,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     void answer(bool matched) {
       if (!_dayChanged) _today = ref.read(clockProvider)();
       _answeredAt = _today;
+      say(matched ? Sound.yes : Sound.hmm);
       _save(DayEntry(energy, matched, matched ? card.advice : null));
     }
 
@@ -525,6 +595,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             const Pop(order: 1, child: MailPanel()),
           if (isBedtime(_today) && !slept)
             const Pop(order: 1, child: SleepPanel()),
+          Pop(order: 1, child: StarsPanel(today: _today)),
           Pop(
             order: 1,
             child: PocketPanel(

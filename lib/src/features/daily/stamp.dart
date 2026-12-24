@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 
 class Stamp extends StatefulWidget {
   const Stamp({super.key, required this.child});
@@ -19,12 +20,16 @@ class _StampState extends State<Stamp> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 1300),
   )..addListener(_thud);
+  final _began = DateTime.now();
   bool _landed = false;
 
   void _thud() {
     if (_landed || _time.value < _lands) return;
     _landed = true;
     HapticFeedback.heavyImpact();
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      sayOnLanding(Sound.thud, _began);
+    }
   }
 
   @override

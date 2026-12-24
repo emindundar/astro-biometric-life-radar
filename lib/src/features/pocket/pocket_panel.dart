@@ -33,11 +33,13 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
 
   bool _wantsMore = false;
 
-  bool _fresh = false;
+  int _stamped = 0;
 
   void _finish(Job job) {
+    final today = dayKey(widget.today);
+    final done = ref.read(pocketProvider).where((job) => job.done == today);
     setState(() {
-      _fresh = true;
+      _stamped = done.length + 1;
       _wantsMore = false;
       _skipped = 0;
     });
@@ -70,7 +72,7 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
               Note(
                 done.last.text,
                 key: ValueKey('done ${done.length}'),
-                mark: _fresh
+                mark: _stamped == done.length
                     ? const Stamp(child: _DoneMark())
                     : const _DoneMark(),
               ),

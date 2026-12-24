@@ -22,14 +22,18 @@ class PiloWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { manager.updateAppWidget(it, views(context, manager.getAppWidgetOptions(it))) }
-        val midnight = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 1)
-        }
+        val now = System.currentTimeMillis()
+        val next = (listOf(0) + Hour.begins + 24).map { hour ->
+            Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 1)
+                add(Calendar.DAY_OF_YEAR, hour / 24)
+                set(Calendar.HOUR_OF_DAY, hour % 24)
+            }.timeInMillis
+        }.first { it > now }
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
-            .setWindow(AlarmManager.RTC, midnight.timeInMillis, 10 * 60 * 1000L, PendingIntent.getBroadcast(
+            .setWindow(AlarmManager.RTC, next, 10 * 60 * 1000L, PendingIntent.getBroadcast(
                 context, 0, updateIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             ))
     }
@@ -53,29 +57,21 @@ class PiloWidget : AppWidgetProvider() {
         }
 
         private fun views(context: Context, options: Bundle): RemoteViews {
-            val card = saved(context)
+            val saved = saved(context)
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-            val energy = if (card.getString("day", null) == today) card.getString("energy", null) else null
-            val (pilo, back) = when (energy) {
-                "low" -> R.drawable.pilo_low to R.drawable.widget_low
-                "mid" -> R.drawable.pilo_mid to R.drawable.widget_mid
-                "high" -> R.drawable.pilo_high to R.drawable.widget_high
-                else -> R.drawable.pilo_hello to R.drawable.widget_ready
-            }
-            val wide = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) >= 200
-            val views = RemoteViews(context.packageName, if (wide) R.layout.widget_wide else R.layout.widget_small)
-            views.setInt(R.id.widget, "setBackgroundResource", back)
-            views.setImageViewResource(R.id.pilo, pilo)
-            views.setTextViewText(
-                R.id.title,
-                if (energy == null) context.getString(R.string.widget_title) else card.getString("title", ""),
+            val card = Card(
+                title = saved.getString("title $today", null) ?: context.getString(R.string.widget_title),
+                text = saved.getString("text $today", null) ?: context.getString(R.string.widget_text),
+                moon = saved.getString("moon $today", null) ?: context.getString(R.string.widget_today),
+                sky = saved.getString("sky $today", null)?.split(",")?.mapNotNull { it.toDoubleOrNull() }.orEmpty(),
+                energy = if (saved.getString("day", null) == today) saved.getString("energy", null) else null,
             )
-            if (wide) {
-                views.setTextViewText(
-                    R.id.text,
-                    if (energy == null) context.getString(R.string.widget_text) else card.getString("text", ""),
-                )
-            }
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 158
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 } ?: 158
+            val views = RemoteViews(context.packageName, R.layout.widget)
+            views.setImageViewBitmap(R.id.widget_day, Scenery(context, card, width, height, isDark = false).draw())
+            views.setImageViewBitmap(R.id.widget_night, Scenery(context, card, width, height, isDark = true).draw())
+            views.setContentDescription(R.id.widget, "${card.moon}. ${card.title}. ${card.text}")
             views.setOnClickPendingIntent(
                 R.id.widget,
                 PendingIntent.getActivity(

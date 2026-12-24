@@ -3,10 +3,13 @@ import 'package:astro/src/features/sleep/bedtime.dart';
 import 'package:astro/src/features/sleep/sleep_screen.dart';
 import 'package:astro/src/features/sleep/swing.dart';
 import 'package:astro/src/ui/toy.dart';
+import 'package:astro/src/ui/voice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'heard.dart';
 
 void main() {
   const frame = 1 / 60;
@@ -199,6 +202,41 @@ void main() {
     await hand.up();
     await tester.pumpAndSettle();
     expect(tester.getCenter(pilo).dx, closeTo(before, 1));
+  });
+
+  testWidgets('a rocking finger plays the lullaby note by note', (
+    tester,
+  ) async {
+    final heard = listen(tester);
+    await show(tester);
+    final pilo = find.byWidgetPredicate(
+      (w) => w is Art && w.name.startsWith('doze'),
+    );
+    final hand = await tester.startGesture(tester.getCenter(pilo));
+    await hand.moveBy(const Offset(30, 0));
+    for (var rock = 0; rock < 6; rock++) {
+      for (var i = 0; i < 60; i++) {
+        await hand.moveBy(Offset(rock.isEven ? -1 : 1, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+    expect(heard, isNotEmpty);
+    expect(heard, [
+      for (final note in Sound.lullaby.take(heard.length)) note.name,
+    ]);
+    await hand.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('without motion the lullaby still plays', (tester) async {
+    final heard = listen(tester);
+    await show(tester, still: true);
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.text('Salla'));
+      await tester.pumpAndSettle();
+    }
+    expect(heard, hasLength(7));
+    expect(heard.last, 'asleep');
   });
 
   testWidgets('a tap that comes just after sleep does not close the screen', (

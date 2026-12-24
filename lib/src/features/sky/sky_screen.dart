@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import '../daily/daily_card.dart';
 import 'share_card.dart';
 import 'sky.dart';
@@ -27,6 +28,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     vsync: this,
     duration: const Duration(milliseconds: 2200),
   )..addListener(_thud);
+  final _began = DateTime.now();
   bool _landed = false;
   bool _sharing = false;
 
@@ -36,6 +38,9 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     if (_landed || _arrival.value < SkyPainter.lands) return;
     _landed = true;
     HapticFeedback.mediumImpact();
+    if (_page == _pages.length - 1) {
+      sayOnLanding(_pages.last.isComplete ? Sound.shape : Sound.star, _began);
+    }
   }
 
   @override

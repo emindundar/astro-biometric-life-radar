@@ -23,8 +23,11 @@ import 'package:astro/src/features/pocket/load_ring.dart';
 import 'package:astro/src/features/pocket/pocket.dart';
 import 'package:astro/src/features/profile/birth_screen.dart';
 import 'package:astro/src/features/sleep/bedtime.dart';
+import 'package:astro/src/features/sleep/swing.dart';
+import 'package:astro/src/features/watch/night.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
+import 'package:astro/src/ui/voice.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +36,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+
+import 'heard.dart';
 
 class FakeBell implements PhoneBell {
   bool allowed = true;
@@ -52,7 +57,24 @@ class FakeBell implements PhoneBell {
   }
 }
 
+class FakeHealth extends Health {
+  List<Span> nights = [];
+
+  @override
+  Future<bool> isThere() async => nights.isNotEmpty;
+
+  @override
+  Future<bool> ask() async => true;
+
+  @override
+  Future<bool> isAllowed() async => true;
+
+  @override
+  Future<List<Span>> asleepSince(DateTime from) async => nights;
+}
+
 void main() {
+  final health = FakeHealth();
   var now = DateTime(2026, 12, 22, 8);
   final shared = <int>[];
   var shareFails = false;
@@ -68,6 +90,7 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
           bellProvider.overrideWithValue(bell),
+          healthProvider.overrideWithValue(health),
           widgetProvider.overrideWithValue((card) async => onHomeScreen = card),
           shareProvider.overrideWithValue((png, _) async {
             if (shareFails) throw PlatformException(code: 'no');
@@ -96,6 +119,14 @@ void main() {
         );
     await tester.pumpAndSettle();
   }
+
+  Finder switchOf(String title) => find.descendant(
+    of: find.ancestor(
+      of: find.text(title),
+      matching: find.byType(MergeSemantics),
+    ),
+    matching: find.byType(Switch),
+  );
 
   Future<void> loadFonts(WidgetTester tester) async {
     for (final (family, files) in [
@@ -383,6 +414,8 @@ void main() {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
     await tap(tester, find.text('Gece'));
+    await tester.ensureVisible(switchOf('Pilo\'nun sesi'));
+    await tap(tester, switchOf('Pilo\'nun sesi'));
     await pocketOf(tester).add('Faturayı öde', Energy.mid);
     await tap(tester, find.text('Bütün bilgilerimi sil'));
     await tap(tester, find.text('Sil'));
@@ -858,6 +891,295 @@ void main() {
     });
   }
 
+  double beadOf(WidgetTester tester) {
+    final paint = tester.widget<CustomPaint>(
+      find
+          .descendant(
+            of: find.byType(HoopPicker),
+            matching: find.byType(CustomPaint),
+          )
+          .first,
+    );
+    return ((paint.painter as dynamic).bead as Animation<double>).value;
+  }
+
+  Future<void> sleepFor(WidgetTester tester, int hours) async {
+    addTearDown(() => health.nights = []);
+    health.nights = [
+      for (var i = 0; i < 9; i++)
+        (
+          from: DateTime(2026, 12, 21 - i, 23),
+          to: DateTime(2026, 12, 21 - i, 23 + (i == 0 ? hours : 7)),
+          source: 'saat',
+        ),
+    ];
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tester.ensureVisible(find.text('Uykum saatten gelsin'));
+    await tap(tester, switchOf('Uykum saatten gelsin'));
+    await tap(tester, find.text('Kabul ediyorum'));
+    expect(find.textContaining('Son uykun: $hours saat'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+  }
+
+  testWidgets('a short night puts the bead in place, the button confirms it', (
+    tester,
+  ) async {
+    await sleepFor(tester, 5);
+    expect(find.textContaining('her zamankinden kısa'), findsOneWidget);
+    expect(beadOf(tester), 0);
+    expect(stateOf(tester).days, isEmpty);
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.low);
+  });
+
+  testWidgets('the bead is in place on every later morning too', (
+    tester,
+  ) async {
+    await sleepFor(tester, 5);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    expect(find.textContaining('her zamankinden kısa'), findsOneWidget);
+    expect(beadOf(tester), 0);
+  });
+
+  testWidgets('tapping the suggested energy is a choice', (tester) async {
+    await sleepFor(tester, 5);
+    await tap(tester, find.text('Düşük'));
+    expect(find.textContaining('her zamankinden kısa'), findsNothing);
+    health.nights = [
+      for (final night in health.nights)
+        (
+          from: night.from,
+          to: night.to.add(Duration(hours: night.from.day == 21 ? 4 : 0)),
+          source: night.source,
+        ),
+    ];
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.low);
+  });
+
+  Future<void> openLater(WidgetTester tester) async {
+    await openWithBirth(tester);
+    await ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+        .read(appStateProvider.notifier)
+        .saveDay(DateTime(2026, 12, 20), const DayEntry(Energy.mid, true));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('without a watch one tap tells how the night was', (
+    tester,
+  ) async {
+    await openLater(tester);
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byType(ChoiceChip).last).bottom,
+      lessThan(tester.getRect(find.byType(PushButton)).top),
+    );
+    Offset hoop() =>
+        tester.getTopLeft(find.byType(HoopPicker)) -
+        tester.getTopLeft(find.text('Bugün enerjin nasıl?'));
+    final before = hoop();
+    await tap(tester, find.text('Az'));
+    expect(find.textContaining('Az uyudun'), findsOneWidget);
+    expect(beadOf(tester), 0);
+    expect(hoop(), before);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys().where((k) => k.contains('leep')), isEmpty);
+    await tap(tester, find.text('Uzun'));
+    expect(beadOf(tester), 2);
+    await tap(tester, find.text('Düşük'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days['2026-12-22']!.energy, Energy.low);
+  });
+
+  testWidgets('the night is asked only in the morning', (tester) async {
+    now = DateTime(2026, 12, 22, 14);
+    await openLater(tester);
+    expect(find.text('Nasıl uyudun?'), findsNothing);
+  });
+
+  testWidgets('before five the night is not over yet', (tester) async {
+    now = DateTime(2026, 12, 22, 4, 30);
+    await sleepFor(tester, 5);
+    expect(find.textContaining('uyudun'), findsNothing);
+    expect(find.text('Enerjini seç'), findsOneWidget);
+  });
+
+  testWidgets('a special day keeps its own words and bead', (tester) async {
+    await sleepFor(tester, 5);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await container
+        .read(appStateProvider.notifier)
+        .saveBirth(
+          BirthData(
+            date: DateTime(1990, 12, 22),
+            minutes: 750,
+            city: cities.first,
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('uyudun'), findsNothing);
+    expect(tester.widget<Pilo>(find.byType(Pilo)).pose, 'party');
+  });
+
+  testWidgets('Pilo still says thanks when the watch speaks', (tester) async {
+    SharedPreferences.setMockInitialValues({'slept': '2026-12-21'});
+    await sleepFor(tester, 5);
+    expect(find.textContaining('ne güzel uyuttun'), findsOneWidget);
+    expect(find.textContaining('her zamankinden kısa'), findsOneWidget);
+  });
+
+  testWidgets('the hand has the last word over the watch', (tester) async {
+    await sleepFor(tester, 5);
+    await tap(tester, find.text('Yüksek'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.high);
+  });
+
+  testWidgets('last night\'s sleep is not used for the next day', (
+    tester,
+  ) async {
+    await sleepFor(tester, 5);
+    now = DateTime(2026, 12, 23, 0, 5);
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days, isEmpty);
+    expect(find.text('Enerjini seç'), findsOneWidget);
+  });
+
+  testWidgets('Pilo speaks when touched, never by itself', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    expect(heard, isEmpty);
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveTo(hoop.centerRight - const Offset(10, 0));
+    await tester.pump();
+    expect(heard, isEmpty);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(heard, ['high']);
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(heard, ['high']);
+  });
+
+  testWidgets('the bead ticks under the finger all along the hoop', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    final ticks = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') ticks.add(call.arguments);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    for (var i = 0; i < 60; i++) {
+      await finger.moveBy(Offset(hoop.width / 130, 0));
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(ticks.length, inInclusiveRange(5, 12));
+  });
+
+  testWidgets('a trembling finger does not make the bead buzz', (tester) async {
+    await openWithBirth(tester);
+    final buzzes = <Object?>[];
+    final phone = tester.binding.defaultBinaryMessenger;
+    phone.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') buzzes.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => phone.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveTo(hoop.center);
+    buzzes.clear();
+    for (var i = 0; i < 60; i++) {
+      await finger.moveBy(Offset(i.isEven ? 1 : -1, 0));
+    }
+    expect(buzzes.length, lessThan(2));
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a job written later brings no second stamp', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    await pocketOf(tester).add('Faturayı öde', Energy.mid);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bitti'));
+    expect(heard.last, 'thud');
+    heard.clear();
+    await pocketOf(tester).add('Çiçekleri sula', Energy.low, did: now);
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün 2 iş bitirdin'), findsOneWidget);
+    expect(heard, isEmpty);
+  });
+
+  testWidgets('a fourth touch in a row tickles Pilo', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.byType(Pilo));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(heard.toSet(), {'squeak0', 'squeak1', 'squeak2', 'giggle'});
+    expect(heard.last, 'giggle');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byType(Pilo));
+    expect(heard.last, isNot('giggle'));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
+  testWidgets('a voice turned off stays off', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Haritam'));
+    await tester.ensureVisible(find.text('Pilo\'nun sesi'));
+    await tap(tester, switchOf('Pilo\'nun sesi'));
+    await open(tester);
+    await tester.tap(find.byType(Pilo));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+    expect(heard, isEmpty);
+  });
+
+  test('every sound is in the package', () {
+    for (final sound in Sound.values) {
+      final file = File('assets/sounds/${sound.name}.wav');
+      expect(file.existsSync(), isTrue, reason: sound.name);
+    }
+    expect(Sound.lullaby, hasLength(Swing.asleep - 1));
+  });
+
   testWidgets('no energy is chosen until the bead moves', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.text('Enerjini seç'));
@@ -1170,7 +1492,7 @@ void main() {
 
     await tap(tester, find.byTooltip('Haritam'));
     expect(find.text('Her gün 08:30'), findsOneWidget);
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     expect(bell.planned, isEmpty);
     expect(find.text('Her gün 08:30'), findsNothing);
   });
@@ -1180,7 +1502,7 @@ void main() {
     addTearDown(() => now = DateTime(2026, 12, 22, 8));
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     expect(bell.planned.first.at.day, 22);
     await tap(tester, find.byTooltip('Geri'));
     await readCard(tester, Energy.mid);
@@ -1215,7 +1537,7 @@ void main() {
     bell.allowed = false;
     addTearDown(() => bell.allowed = true);
     await tap(tester, find.byTooltip('Haritam'));
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<Switch>(switchOf('Hatırlatma')).value, isFalse);
     expect(find.textContaining('izin vermiyor'), findsOneWidget);
   });
 
@@ -1259,15 +1581,15 @@ void main() {
     addTearDown(() => bell.allowed = true);
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    await tap(tester, switchOf('Hatırlatma'));
+    expect(tester.widget<Switch>(switchOf('Hatırlatma')).value, isFalse);
     expect(find.textContaining('izin vermiyor'), findsOneWidget);
   });
 
   testWidgets('deleting everything also silences the reminder', (tester) async {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     expect(bell.planned, isNotEmpty);
     await tap(tester, find.text('Bütün bilgilerimi sil'));
     await tap(tester, find.text('Sil'));
@@ -1473,19 +1795,20 @@ void main() {
     tester,
   ) async {
     await openWithBirth(tester);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, contains('title 2026-12-22'));
+    expect(onHomeScreen, isNot(contains('energy')));
     await readCard(tester, Energy.high);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, isNot(contains('energy')));
     await tap(tester, find.text('Uygun'));
-    expect(onHomeScreen, {
-      'day': '2026-12-22',
-      'energy': 'high',
-      'title': 'Harekete geç',
-      'text': stateOf(tester).days.values.single.advice,
-    });
+    expect(onHomeScreen, containsPair('day', '2026-12-22'));
+    expect(onHomeScreen, containsPair('energy', 'high'));
+    expect(onHomeScreen!['moon 2026-12-22'], startsWith('Ay '));
+    expect(onHomeScreen!['sky 2026-12-22']!.split(','), hasLength(7));
+    expect(onHomeScreen, contains('text 2027-01-04'));
     now = DateTime(2026, 12, 23, 8);
     await open(tester);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, isNot(contains('energy')));
+    expect(onHomeScreen, contains('title 2026-12-23'));
   });
 
   testWidgets(
@@ -1530,7 +1853,7 @@ void main() {
   ) async {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
-    await tap(tester, find.byType(Switch));
+    await tap(tester, switchOf('Hatırlatma'));
     await tap(tester, find.textContaining('Her gün'));
     now = DateTime(2026, 12, 23, 0, 2);
     comeBack(tester);
@@ -1603,7 +1926,7 @@ void main() {
     (tester) async {
       await openWithBirth(tester);
       await tap(tester, find.byTooltip('Haritam'));
-      await tap(tester, find.byType(Switch));
+      await tap(tester, switchOf('Hatırlatma'));
       final note = find.textContaining('bir saate kadar geciktirebilir');
       expect(
         note,
@@ -1674,10 +1997,22 @@ void main() {
     expect(find.text('Kime gönderilir?'), findsOneWidget);
   });
 
-  test('the user\'s own Google Drive is the only place Astro talks to', () {
+  test('Astro talks only to the user\'s own Drive and to one weather file', () {
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || file.path.endsWith('.DS_Store')) continue;
       final code = file.readAsStringSync();
+      if (file.path.endsWith('weather/weather.dart')) {
+        expect(
+          code,
+          contains(
+            "'https://raw.githubusercontent.com/emindundar/'\n"
+            "    'astro-biometric-life-radar/hava/hava.json';",
+          ),
+        );
+        expect('Uri.'.allMatches(code), hasLength(1));
+        expect(code, contains('.get(Uri.parse(_url))'));
+        continue;
+      }
       if (!file.path.endsWith('core/cloud.dart') &&
           !file.path.endsWith('core/google_account.dart')) {
         expect(code, isNot(contains('package:http')), reason: file.path);

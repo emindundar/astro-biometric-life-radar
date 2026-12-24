@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 
 class SlingCard extends StatefulWidget {
   const SlingCard({super.key, required this.onOpen});
@@ -20,6 +21,7 @@ class SlingCardState extends State<SlingCard>
 
   late final _pull = AnimationController.unbounded(vsync: this);
   double _finger = 0;
+  double _ticked = 0;
   bool _launched = false;
 
   @override
@@ -34,6 +36,10 @@ class SlingCardState extends State<SlingCard>
     _finger = (_finger + d.delta.dy).clamp(0, 1000);
     _pull.value = _reach * _finger / (_finger + _reach);
     if (before < _enough && _pull.value >= _enough) {
+      HapticFeedback.mediumImpact();
+      _ticked = _pull.value;
+    } else if ((_pull.value - _ticked).abs() >= 10) {
+      _ticked = _pull.value;
       HapticFeedback.selectionClick();
     }
   }
@@ -77,6 +83,7 @@ class SlingCardState extends State<SlingCard>
   Future<void> _fly() async {
     _launched = true;
     HapticFeedback.mediumImpact();
+    say(Sound.whoosh);
     if (!MediaQuery.disableAnimationsOf(context)) {
       await _pull
           .animateTo(

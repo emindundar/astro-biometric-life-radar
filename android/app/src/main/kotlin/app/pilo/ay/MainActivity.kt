@@ -10,6 +10,8 @@ class MainActivity : FlutterActivity() {
     private val compass by lazy { Compass(this) }
     private val where by lazy { Where(this) }
     private val keep by lazy { Keep(this) }
+    private val sleep by lazy { Sleep(this) }
+    private val voice by lazy { Voice(this) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -28,6 +30,10 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "once") where.ask(result) else result.notImplemented()
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/sleep")
+            .setMethodCallHandler(sleep::answer)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/voice")
+            .setMethodCallHandler(voice::answer)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/keep")
             .setMethodCallHandler { call, result ->
                 if (call.method == "file") keep.ask(call, result) else result.notImplemented()
@@ -41,6 +47,7 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         where.answered(requestCode, grantResults)
+        sleep.answered(requestCode, grantResults)
     }
 
     @Deprecated("Deprecated in Java")
@@ -62,6 +69,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         compass.onCancel(null)
         where.close()
+        sleep.close()
+        voice.close()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

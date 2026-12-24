@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'heard.dart';
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/backup.dart';
@@ -282,6 +283,28 @@ void main() {
     await mail.remove(letter);
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('the Moon rings for a letter just sent, not for one that came '
+      'back', (tester) async {
+    final heard = listen(tester);
+    await start();
+    final mail = box.read(lettersProvider.notifier);
+    await mail.open(await mail.send('Eski', DateTime(2026, 11, 1)));
+    await show(tester, const MailScreen());
+    await tester.enterText(find.byType(TextField), 'Merhaba');
+    await tester.pump();
+    await press(tester, 'Ay\'a gönder');
+    expect(heard, ['star']);
+    await press(tester, 'Eski mektupların (1)');
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.pumpAndSettle();
+    expect(heard, ['star']);
+    now = DateTime(2027, 1, 22, 9);
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, const MailScreen());
+    expect(find.text('Ay\'dan mektubun var!'), findsOneWidget);
+    expect(heard, ['star']);
   });
 
   testWidgets('a letter that is too long says so', (tester) async {

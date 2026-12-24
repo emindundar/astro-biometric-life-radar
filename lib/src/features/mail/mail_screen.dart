@@ -81,7 +81,10 @@ class _MailScreenState extends ConsumerState<MailScreen> {
 
   void _go(_Step step) {
     FocusScope.of(context).unfocus();
-    setState(() => _step = step);
+    setState(() {
+      if (_step == _Step.away && step != _Step.away) _sent = null;
+      _step = step;
+    });
   }
 
   void _type(String text) {

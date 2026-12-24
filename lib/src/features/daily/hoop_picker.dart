@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
+import '../../ui/voice.dart';
 import 'daily_card.dart';
 
 const energyLabels = {
@@ -36,14 +37,26 @@ class _HoopPickerState extends State<HoopPicker>
     value: (widget.value?.index ?? 1).toDouble(),
   );
   double _width = 0;
+  double _ticked = 1;
 
-  late Energy? _chosen = widget.value;
+  Energy? _chosen;
+
+  @override
+  void initState() {
+    super.initState();
+    _chosen = widget.value;
+  }
 
   @override
   void didUpdateWidget(HoopPicker old) {
     super.didUpdateWidget(old);
+    final moved = widget.value != _chosen;
     _chosen = widget.value;
-    if (widget.value == null && old.value != null) _bead.value = 1;
+    if (widget.value == null && old.value != null) {
+      _bead.value = 1;
+    } else if (moved && widget.value != null) {
+      _settle();
+    }
   }
 
   @override
@@ -54,14 +67,32 @@ class _HoopPickerState extends State<HoopPicker>
 
   void _follow(double x) {
     _bead.value = _Hoop(_width).stopAt(x);
-    _choose(Energy.values[_bead.value.round()]);
+    final energy = Energy.values[_bead.value.round()];
+    if (energy != _chosen) {
+      _ticked = _bead.value;
+      _choose(energy);
+    } else if ((_bead.value - _ticked).abs() >= 1 / 6) {
+      _ticked = _bead.value;
+      HapticFeedback.selectionClick();
+    }
   }
 
   void _choose(Energy energy) {
     if (energy == _chosen) return;
     _chosen = energy;
-    HapticFeedback.selectionClick();
+    HapticFeedback.lightImpact();
     widget.onChanged(energy);
+  }
+
+  void _letGo() {
+    if (_chosen case final energy?) {
+      say(switch (energy) {
+        Energy.low => Sound.low,
+        Energy.mid => Sound.mid,
+        Energy.high => Sound.high,
+      });
+    }
+    _settle();
   }
 
   void _settle() {
@@ -77,9 +108,10 @@ class _HoopPickerState extends State<HoopPicker>
     }
   }
 
-  void _tap(double x) {
-    _choose(Energy.values[_Hoop(_width).stopAt(x).round()]);
-    _settle();
+  void _tap(Energy energy) {
+    if (energy == _chosen) widget.onChanged(energy);
+    _choose(energy);
+    _letGo();
   }
 
   @override
@@ -90,9 +122,11 @@ class _HoopPickerState extends State<HoopPicker>
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        onTapUp: (d) => _tap(d.localPosition.dx),
+        onTapUp: (d) => _tap(
+          Energy.values[_Hoop(_width).stopAt(d.localPosition.dx).round()],
+        ),
         onHorizontalDragUpdate: (d) => _follow(d.localPosition.dx),
-        onHorizontalDragEnd: (_) => _settle(),
+        onHorizontalDragEnd: (_) => _letGo(),
         onHorizontalDragCancel: _settle,
         child: SizedBox(
           height: 172,
@@ -127,10 +161,7 @@ class _HoopPickerState extends State<HoopPicker>
                     label:
                         '${energyLabels[energy]} enerji. '
                         '${widget.describe(energy)}',
-                    onTap: () {
-                      _choose(energy);
-                      _settle();
-                    },
+                    onTap: () => _tap(energy),
                     child: ExcludeSemantics(
                       child: Align(
                         alignment: Alignment.bottomCenter,
