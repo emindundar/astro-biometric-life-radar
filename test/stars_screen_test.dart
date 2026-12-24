@@ -3,10 +3,13 @@ import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
+import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/stars/reading.dart';
+import 'package:astro/src/features/stars/reading_card.dart';
+import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/sign_screen.dart';
 import 'package:astro/src/features/stars/stars_screen.dart';
-import 'package:astro/src/ui/mood.dart';
+import 'package:astro/src/ui/toy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +23,7 @@ void main() {
     city: istanbul,
   );
   late DateTime now;
+  final shared = <int>[];
 
   Future<void> show(
     WidgetTester tester,
@@ -34,6 +38,9 @@ void main() {
       overrides: [
         prefsProvider.overrideWithValue(prefs),
         clockProvider.overrideWithValue(() => now),
+        shareProvider.overrideWithValue((png, _) async {
+          shared.add(png.length);
+        }),
       ],
     );
     addTearDown(box.dispose);
@@ -91,6 +98,94 @@ void main() {
     expect(find.textContaining('bugünkü enerjin'), findsNothing);
   });
 
+  testWidgets('the reading is shared as a picture', (tester) async {
+    shared.clear();
+    await show(tester, const StarsScreen());
+    final button = find.text('Yorumumu paylaş');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(button);
+      for (var i = 0; i < 100 && shared.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(shared, hasLength(1));
+  });
+
+  testWidgets('the picture does not change with the birth year', (
+    tester,
+  ) async {
+    Future<List<int>> draw(int year) async => (await tester.runAsync(
+      () => drawReadingCard(
+        _Fixed(
+          Natal(BirthData(date: DateTime(year, 4, 10), city: istanbul)),
+          now,
+        ),
+      ),
+    ))!;
+    expect(await draw(1995), await draw(1988));
+  });
+
+  test('a day that points at the birthday hides the sign in the picture', () {
+    final natal = Natal(koc);
+    final days = [
+      for (var i = 0; i < 365; i++) Reading(natal, DateTime(2027, 1, 1 + i)),
+    ];
+    final telling = days.where((r) => r.pointsAtBirthday);
+    expect(telling.length, inInclusiveRange(1, 12));
+    expect(telling.every((r) => r.shownSign == null), isTrue);
+    expect(
+      telling.any((r) => r.day.month == 4 && (r.day.day - 10).abs() <= 1),
+      isTrue,
+    );
+    expect(
+      days.where((r) => !r.pointsAtBirthday).every((r) => r.shownSign == 'Koç'),
+      isTrue,
+    );
+  });
+
+  testWidgets('on such a day the screen says why the sign is missing', (
+    tester,
+  ) async {
+    final natal = Natal(koc);
+    now = [
+      for (var i = 0; i < 365; i++) DateTime(2027, 1, 1 + i, 9),
+    ].firstWhere((day) => Reading(natal, day).pointsAtBirthday);
+    await show(tester, const StarsScreen());
+    expect(find.textContaining('burcunu yazmıyor'), findsOneWidget);
+    expect(find.textContaining('Resimde burcun'), findsNothing);
+  });
+
+  testWidgets('another reading makes another picture', (tester) async {
+    final natal = Natal(koc);
+    final pictures = [
+      for (final day in [DateTime(2027, 2, 15), DateTime(2027, 2, 17)])
+        (await tester.runAsync(() => drawReadingCard(Reading(natal, day))))!,
+    ];
+    expect(pictures.first, isNot(pictures.last));
+  });
+
+  test('every sign has its own toy', () {
+    expect(signArt.keys, signTexts.keys);
+    expect(signArt.values.toSet(), hasLength(12));
+  });
+
+  testWidgets('a tapped sign toy stays itself', (tester) async {
+    await show(tester, const SignScreen());
+    final toy = find.byWidgetPredicate((w) => w is Art && w.name == 'aries');
+    final before = toy.evaluate().length;
+    await tester.tap(toy.first);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(toy.evaluate(), hasLength(before));
+    expect(
+      find.byWidgetPredicate((w) => w is Art && w.name == 'cheer'),
+      findsNothing,
+    );
+    await tester.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('without a birth hour the missing parts say so', (tester) async {
     await show(
       tester,
@@ -139,4 +234,14 @@ void main() {
       expect(evening.text, isNot(contains('Günaydın')));
     }
   });
+}
+
+class _Fixed extends Reading {
+  _Fixed(super.natal, super.day);
+
+  @override
+  String get title => 'Bugün bir el uzat';
+
+  @override
+  String get text => 'Birine el uzat.';
 }

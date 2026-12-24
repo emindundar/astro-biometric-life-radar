@@ -35,9 +35,9 @@ class Art extends StatelessWidget {
 }
 
 class Pilo extends StatefulWidget {
-  const Pilo(this.pose, {super.key, required this.size});
+  const Pilo(this.pose, {super.key, required this.size, this.happy = 'cheer'});
 
-  final String pose;
+  final String pose, happy;
   final double size;
 
   @override
@@ -91,7 +91,10 @@ class _PiloState extends State<Pilo> {
       ),
       child: Bounce(
         key: ValueKey(_touches),
-        child: Art(_calm == null ? widget.pose : 'cheer', size: widget.size),
+        child: Art(
+          _calm == null ? widget.pose : widget.happy,
+          size: widget.size,
+        ),
       ),
     ),
   );

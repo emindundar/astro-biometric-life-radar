@@ -19,7 +19,7 @@ Yedek dosyan
 "Dosyaya kaydet"e dokunursan doğum bilgin, cevapların, işlerin, İkiniz'e eklediklerin ve şehrin tek bir dosyaya yazılır ve senin seçtiğin yere gider. Dosya şifreli değildir: açan okuyabilir. Onu nereye koyduğunu biz bilmeyiz.
 
 Paylaşırsan
-Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Resimde doğum bilgin, tarih ve enerjin yazmaz. Doğduğun an gökyüzü resminde de tarih yazmaz, ama gökyüzünü iyi bilen biri yıldızların yerinden doğum tarihini, saatini ve yaklaşık yerini hesaplayabilir. İkiniz resminde, eklediğin kişi için yazdığın ad görünür; doğum günü ve burcu yazmaz.
+Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Resimde doğum bilgin, tarih ve enerjin yazmaz. Doğduğun an gökyüzü resminde de tarih yazmaz, ama gökyüzünü iyi bilen biri yıldızların yerinden doğum tarihini, saatini ve yaklaşık yerini hesaplayabilir. İkiniz resminde, eklediğin kişi için yazdığın ad görünür; doğum günü ve burcu yazmaz. Günün yorumunu paylaştığında resimde kendi burcun ve yorumun yazar, doğum günün yazmaz. Yorumun doğum gününe bağlı olduğu birkaç gün burcun da yazmaz; yine de astrolojiyi iyi bilen biri o günlerde doğum gününü tahmin edebilir.
 
 Saatinden gelen uyku
 "Haritam"da açarsan ve izin verirsen, son on altı günün uyku saatleri Apple Sağlık'tan ya da Health Connect'ten okunur. Yalnızca sabah boncuğu yerine koymak için kullanılır. Süreler saklanmaz, yedeğe ve Google Drive'a yazılmaz, bize ya da başkasına gönderilmez, reklamda kullanılmaz. Yalnızca açık olup olmadığı telefonunda (ve telefonunun kendi yedeğinde) durur; seçtiğin enerji ise her zamanki gibi cevaplarınla saklanır. Aynı yerden kapatabilir, izni telefonunun ayarlarından geri alabilirsin. Bu özellik 18 yaş ve üzeri içindir.

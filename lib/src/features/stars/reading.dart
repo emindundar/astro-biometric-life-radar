@@ -126,6 +126,13 @@ class Reading {
 
   late final int _moonHouse = natal.chart.houseOf(now[Mover.moon]!);
 
+  bool get pointsAtBirthday => switch (meeting) {
+    final m? => m.mover == Mover.sun && m.point == Point.sun,
+    null => false,
+  };
+
+  String? get shownSign => pointsAtBirthday ? null : natal.sun;
+
   ({String title, String text}) get _quiet => quietDays[_moonHouse - 1];
 
   String get moonSign => signOf(now[Mover.moon]!);

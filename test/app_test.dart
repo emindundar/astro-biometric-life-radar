@@ -25,6 +25,7 @@ import 'package:astro/src/features/profile/birth_screen.dart';
 import 'package:astro/src/features/sleep/bedtime.dart';
 import 'package:astro/src/features/sleep/swing.dart';
 import 'package:astro/src/features/watch/night.dart';
+import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:astro/src/ui/voice.dart';
@@ -812,6 +813,7 @@ void main() {
       'rising',
       'cloud',
       'star',
+      ...signArt.values,
     ]) {
       expect(File('assets/art/$name.webp').existsSync(), isTrue, reason: name);
     }

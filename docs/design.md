@@ -70,6 +70,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   "bugün şu öne çıkıyor" denir, "şu olacak" denmez. Kartı cevaplamadan da okunur; bildirim onun başlığını söyler.
 - **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl
   seversin, nasıl harekete geçersin. Kötüleyen söz yoktur, zorlanılan yan sevgiyle söylenir.
+- **Burç oyuncakları:** on iki burcun her biri Pilo'nun akrabası gibi yuvarlak, yüzü olan bir oyuncaktır (Başak bir buğday
+  başağıdır). Yorumda ve "Burcun" ekranında kişinin burcu, Ay'ı, yükseleni ve gezegenleri onunla görünür; dokununca zıplar.
+  Günün yorumu burç oyuncağıyla hikâye boyunda bir resim olarak paylaşılır: burç yazar; tarih, doğum günü ve gezegen açısı yazmaz.
 - **Hava:** herkes bütün şehirlerin havasını içeren aynı dosyayı indirir, şehrini telefon seçer; konum kimseye
   gitmez. Söz burcun karakterine göre değişir (yağmur Yengeç'e ev, Yay'a macera). Dosya yoksa ya da eskiyse hava hiç
   söylenmez. Fırtına ve siste şaka yapılmaz, yalnızca uyarı yazılır. Kaynak MET Norway, ekranda yazar.
@@ -145,7 +148,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
   bağırmaz. Canlı renk yalnızca Pilo'da, onun eşyalarında ve ana butondadır. Gece
   kutular zeminin aydınlanmış hâlidir ve Pilo ışık verir.
-- **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`,
+- **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`, `signs.py`,
   `pack.py`, `icon.py`) ve hazır animasyon olarak pakete girer. Telefonda 3B motor
   yoktur: hızlı açılır, pil yemez. Hepsi bizim; dışarıdan görsel alınmaz.
 - **Kod:** renkler ve ortak parçalar `lib/src/ui/mood.dart` ve `toy.dart` içinde;
