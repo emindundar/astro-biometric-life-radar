@@ -128,8 +128,20 @@ void main() {
     }
   });
 
+  test('a list this version does not know is left alone', () {
+    const letter = (time: 5, text: '{"text":"Selam"}');
+    final old = Phone(phone(jobs: [job('A')]))..meet({'x/1/1': letter}, 10);
+    expect(old.meet(old.seen!, 20)['x/1/1'], letter);
+  });
+
+  test('a phone that would drop the letters cannot read the copy', () {
+    final copy = encodeCopy((id: 'x', items: const {}));
+    expect(jsonDecode(copy)['version'], 2);
+    expect(decodeCopy(copy.replaceFirst('"version":2', '"version":1')).id, 'x');
+  });
+
   test('a file of another kind is refused', () {
-    for (final text in ['', '[]', '{}', '{"app":"astro","version":2}']) {
+    for (final text in ['', '[]', '{}', '{"app":"astro","version":3}']) {
       expect(() => decodeCopy(text), throwsFormatException, reason: text);
     }
   });

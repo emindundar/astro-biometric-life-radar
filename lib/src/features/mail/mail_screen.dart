@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -17,7 +18,7 @@ const openings = [
   'Unutmak istemediğim an: ',
 ];
 
-const _longest = 1000;
+const _longest = 2000;
 
 String daysLeft(DateTime now, Letter letter) {
   final opens = DateTime.parse(letter.opens);
@@ -34,19 +35,27 @@ enum _Step { write, away, arrived, letter, kept }
 class MailScreen extends ConsumerStatefulWidget {
   const MailScreen({super.key});
 
+  static const route = 'mail';
+
   @override
   ConsumerState<MailScreen> createState() => _MailScreenState();
 }
 
 class _MailScreenState extends ConsumerState<MailScreen> {
-  late final DateTime _now = ref.read(clockProvider)();
+  late DateTime _now = ref.read(clockProvider)();
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () => setState(() => _now = ref.read(clockProvider)()),
+  );
   late final _text = TextEditingController(
     text: ref.read(lettersProvider.notifier).draft,
   );
   final _field = FocusNode();
   late _Step _step = _first();
   Letter? _letter;
-  bool _justSent = false;
+  Letter? _sent;
+  bool _sending = false;
+  bool _fromKept = false;
+  Timer? _landing;
 
   _Step _first() {
     final letters = ref.read(lettersProvider);
@@ -58,10 +67,13 @@ class _MailScreenState extends ConsumerState<MailScreen> {
   void initState() {
     super.initState();
     _text;
+    _lifecycle;
   }
 
   @override
   void dispose() {
+    _landing?.cancel();
+    _lifecycle.dispose();
     _text.dispose();
     _field.dispose();
     super.dispose();
@@ -87,21 +99,30 @@ class _MailScreenState extends ConsumerState<MailScreen> {
   }
 
   Future<void> _send() async {
-    await ref
-        .read(lettersProvider.notifier)
-        .send(_text.text.trim(), ref.read(clockProvider)());
+    if (_sending || _step != _Step.write) return;
+    _sending = true;
+    final Letter sent;
+    try {
+      sent = await ref
+          .read(lettersProvider.notifier)
+          .send(_text.text.trim(), ref.read(clockProvider)());
+    } finally {
+      _sending = false;
+    }
     if (!mounted) return;
     _text.clear();
-    _justSent = true;
+    _sent = sent;
+    _landing = Timer(const Duration(milliseconds: 600), () {});
     _go(_Step.away);
   }
 
   Future<void> _open(Letter letter) async {
     HapticFeedback.mediumImpact();
-    final opened = await ref.read(lettersProvider.notifier).open(letter);
-    if (!mounted) return;
-    _letter = opened;
+    _fromKept = false;
+    _letter = letter;
     _go(_Step.letter);
+    final opened = await ref.read(lettersProvider.notifier).open(letter);
+    if (mounted) setState(() => _letter = opened);
   }
 
   Future<void> _remove(Letter letter) async {
@@ -123,15 +144,15 @@ class _MailScreenState extends ConsumerState<MailScreen> {
       ),
     );
     if (sure != true || !mounted) return;
+    _sent = null;
     await ref.read(lettersProvider.notifier).remove(letter);
     if (!mounted) return;
-    _letter = null;
-    _justSent = false;
     _go(_first());
   }
 
   void _back() => switch (_step) {
     _Step.kept => _go(_first()),
+    _Step.letter when _fromKept => _go(_Step.kept),
     _ => Navigator.pop(context),
   };
 
@@ -141,6 +162,12 @@ class _MailScreenState extends ConsumerState<MailScreen> {
   @override
   Widget build(BuildContext context) {
     final letters = ref.watch(lettersProvider);
+    final gone = switch (_step) {
+      _Step.away => _sent == null && letters.away(_now) == null,
+      _Step.arrived => letters.arrived(_now) == null,
+      _ => false,
+    };
+    if (gone) _step = _first();
     final (body, actions) = switch (_step) {
       _Step.write => _write(letters.kept.length),
       _Step.away => _away(letters),
@@ -164,6 +191,7 @@ class _MailScreenState extends ConsumerState<MailScreen> {
 
   (Widget, List<Widget>) _write(int kept) {
     final words = _text.text.trim();
+    final room = _longest - _text.text.characters.length;
     final ready =
         words.isNotEmpty && !openings.any((opening) => opening.trim() == words);
     return (
@@ -190,6 +218,12 @@ class _MailScreenState extends ConsumerState<MailScreen> {
               onChanged: _type,
             ),
           ),
+          if (room <= 100)
+            Text(
+              room <= 0
+                  ? 'Mektubun doldu, daha uzunu sığmıyor.'
+                  : '$room harflik yer kaldı.',
+            ),
           if (_text.text.isEmpty)
             Column(
               children: [
@@ -248,25 +282,32 @@ class _MailScreenState extends ConsumerState<MailScreen> {
   );
 
   (Widget, List<Widget>) _away(List<Letter> letters) {
-    final letter = letters.away(_now);
-    if (letter == null) return (const SizedBox.shrink(), const []);
+    final letter = _sent ?? letters.away(_now)!;
     final kept = letters.kept.length;
-    final rings = ref.watch(reminderProvider) != null;
+    final rings =
+        ref.watch(reminderProvider) != null &&
+        ref.watch(mayRingProvider).value == true;
     return (
       Column(
         spacing: 16,
         children: [
-          _flight(_justSent ? Trip.going : Trip.there),
+          _flight(_sent != null ? Trip.going : Trip.there),
           _words(
-            _justSent ? 'Mektubun yolda!' : 'Mektubun Ay\'da',
-            'Sonraki dolunayda geri gelir: ${_date(letter.opens)}.'
+            _sent != null ? 'Mektubun yolda!' : 'Mektubun Ay\'da',
+            'Dolunayda geri gelir: ${_date(letter.opens)}.'
             '${rings ? ' O gün sana haber veririm.' : ''}',
           ),
           if (kept > 0) _keptLink(kept),
         ],
       ),
       [
-        PushButton.text('Tamam', onPressed: () => Navigator.pop(context)),
+        PushButton.text(
+          'Tamam',
+          onPressed: () {
+            if (_landing?.isActive ?? false) return;
+            Navigator.pop(context);
+          },
+        ),
         TextButton(
           onPressed: () => _remove(letter),
           child: const Text('Mektubu sil'),
@@ -276,8 +317,7 @@ class _MailScreenState extends ConsumerState<MailScreen> {
   }
 
   (Widget, List<Widget>) _arrived(List<Letter> letters) {
-    final letter = letters.arrived(_now);
-    if (letter == null) return (const SizedBox.shrink(), const []);
+    final letter = letters.arrived(_now)!;
     return (
       Column(
         spacing: 16,
@@ -343,6 +383,7 @@ class _MailScreenState extends ConsumerState<MailScreen> {
             second: true,
             onPressed: () {
               _letter = letter;
+              _fromKept = true;
               _go(_Step.letter);
             },
           ),

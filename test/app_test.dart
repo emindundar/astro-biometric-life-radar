@@ -17,6 +17,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/sky/sky_light.dart';
+import 'package:astro/src/features/mail/letter.dart';
+import 'package:astro/src/features/mail/mail_screen.dart';
 import 'package:astro/src/features/pocket/load_ring.dart';
 import 'package:astro/src/features/pocket/pocket.dart';
 import 'package:astro/src/features/profile/birth_screen.dart';
@@ -629,6 +631,40 @@ void main() {
       expect(find.text('Ben ve Ece'), findsNothing);
     },
   );
+
+  testWidgets('midnight does not throw away a letter being written', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 23, 50);
+    await openWithBirth(tester);
+    Navigator.push(
+      tester.element(find.byType(TodayScreen)),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: MailScreen.route),
+        builder: (_) => const MailScreen(),
+      ),
+    ).ignore();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Sevgili ben');
+    now = DateTime(2026, 12, 23, 0, 5);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Sevgili ben'), findsOneWidget);
+  });
+
+  testWidgets('a letter that came back is seen before the card is picked', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 1, 9);
+    await openWithBirth(tester);
+    await ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(lettersProvider.notifier).send('Selam', now);
+    now = DateTime(2026, 12, 24, 9);
+    await open(tester);
+    await tap(tester, find.text('Ay\'dan mektubun var!'));
+    expect(find.text('Mektubu aç'), findsOneWidget);
+  });
 
   testWidgets('midnight does not throw away a job being typed', (tester) async {
     await openWithBirth(tester);

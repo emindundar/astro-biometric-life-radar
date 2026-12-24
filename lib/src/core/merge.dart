@@ -11,6 +11,8 @@ typedef Items = Map<String, Item>;
 
 const _lists = ['jobs', 'people', 'letters'];
 
+const _kinds = ['birth', 'place', 'days', ..._lists];
+
 Items stamp(Items? seen, Saved saved, int now, Items cloud) {
   final here = _split(saved);
   final before = seen ?? cloud;
@@ -27,7 +29,9 @@ Items stamp(Items? seen, Saved saved, int now, Items cloud) {
     for (final MapEntry(:key, value: old)
         in (seen ?? const <String, Item>{}).entries)
       if (!here.containsKey(key))
-        key: old.text == null ? old : changed(key, null),
+        key: old.text == null || !_kinds.contains(key.split('/').first)
+            ? old
+            : changed(key, null),
   };
 }
 
@@ -127,7 +131,7 @@ String newId() {
 
 String encodeCopy(Copy copy) => jsonEncode({
   'app': 'astro',
-  'version': 1,
+  'version': 2,
   'id': copy.id,
   'items': {
     for (final MapEntry(:key, :value) in copy.items.entries)
@@ -138,7 +142,7 @@ String encodeCopy(Copy copy) => jsonEncode({
 Copy decodeCopy(String source) {
   try {
     final file = jsonDecode(source) as Map<String, dynamic>;
-    if (file['app'] != 'astro' || file['version'] != 1) {
+    if (file['app'] != 'astro' || ![1, 2].contains(file['version'])) {
       throw const FormatException();
     }
     return (

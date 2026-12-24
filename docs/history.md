@@ -209,6 +209,8 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    Aynı gün Android emülatöründe PR 22'nin derlemesiyle denendi: "Dosyaya kaydet" telefonun kaydetme penceresini
    açıyor, dosyadan geri yükleme, fotoğraf seçme, kamera ve resim paylaşma çalışıyor; çekilen fotoğraf galeride
    kalmıyor. Emülatör 2 GB bellekle dosya penceresini çizemiyor: `-memory 4096` ile açılmalı, internet kapatılmalı.
+   Bağımsız inceleme on bir kusur buldu, onu düzeltildi (on birincisi bilerek kaldı). En önemlileri: eşitlemede eski sürümün mektubu
+   buluttan silmesi, iki haftadan uzak mektubun haberinin hiç kurulmaması ve çift dokunuşun mektubu iki kez göndermesi.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -226,7 +228,7 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 304 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 315 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

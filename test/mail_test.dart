@@ -118,6 +118,24 @@ void main() {
     expect(mornings.where((m) => m.text == mailReminder), hasLength(1));
   });
 
+  test('a letter far away is announced even if the app stays closed', () {
+    List<Morning> plan(DateTime bornOn, Set<String> mail) => morningsFrom(
+      DateTime(2026, 12, 24, 10),
+      minutes: 510,
+      answeredToday: true,
+      bornOn: bornOn,
+      mail: mail,
+    );
+    final far = plan(DateTime(1995, 6, 10), {'2027-01-22'});
+    expect(far, hasLength(15));
+    expect(far.last.at, DateTime(2027, 1, 22, 8, 30));
+    expect(far.last.text, mailReminder);
+    final birthday = plan(DateTime(1995, 1, 5), {'2027-01-05'});
+    expect(birthday, hasLength(14));
+    expect(birthday.map((m) => m.text), contains(mailReminder));
+    expect(plan(DateTime(1995, 6, 10), {'2026-11-24'}), hasLength(14));
+  });
+
   test('the words keep the rules', () {
     for (final text in [...openings, mailReminder]) {
       expect(isBanned(text), isFalse, reason: text);
@@ -190,6 +208,91 @@ void main() {
     await press(tester, 'Yeni mektup yaz');
     await press(tester, 'Eski mektupların (1)');
     expect(find.byType(PushButton), findsOneWidget);
+  });
+
+  testWidgets('a quick second tap neither sends twice nor closes the screen', (
+    tester,
+  ) async {
+    await start();
+    await show(tester, const MailScreen());
+    await tester.enterText(find.byType(TextField), 'Merhaba');
+    await tester.pump();
+    await tester.ensureVisible(find.text('Ay\'a gönder'));
+    await tester.tap(find.text('Ay\'a gönder'));
+    await tester.tap(find.text('Ay\'a gönder'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    tester
+        .widget<PushButton>(find.widgetWithText(PushButton, 'Tamam').last)
+        .onPressed!();
+    await tester.pumpAndSettle();
+    expect(find.text('Mektubun yolda!'), findsOneWidget);
+    expect(box.read(lettersProvider).single.text, 'Merhaba');
+  });
+
+  testWidgets('the letter just sent is the one shown and deleted', (
+    tester,
+  ) async {
+    await start();
+    now = DateTime(2027, 1, 18, 10);
+    await show(tester, const MailScreen());
+    await tester.enterText(find.byType(TextField), 'Yeni');
+    await tester.pump();
+    final mail = box.read(lettersProvider.notifier);
+    await mail.send('Öteki', DateTime(2026, 12, 24));
+    await press(tester, 'Ay\'a gönder');
+    expect(find.textContaining('February 20, 2027'), findsOneWidget);
+    await press(tester, 'Mektubu sil');
+    await press(tester, 'Sil');
+    expect(box.read(lettersProvider).single.text, 'Öteki');
+  });
+
+  test('of two letters away, the one that comes first is shown', () async {
+    await start();
+    final mail = box.read(lettersProvider.notifier);
+    await mail.send('Geç', DateTime(2027, 1, 20));
+    await mail.send('Erken', now);
+    expect(box.read(lettersProvider).away(now)!.text, 'Erken');
+  });
+
+  testWidgets('back from an old letter returns to the old letters', (
+    tester,
+  ) async {
+    await start();
+    final mail = box.read(lettersProvider.notifier);
+    await mail.open(await mail.send('Selam', DateTime(2026, 11, 1)));
+    await show(tester, const MailScreen());
+    await press(tester, 'Eski mektupların (1)');
+    await tester.tap(find.byType(PushButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Selam'), findsOneWidget);
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Eski mektupların'), findsOneWidget);
+  });
+
+  testWidgets('a letter deleted on the other phone leaves no blank screen', (
+    tester,
+  ) async {
+    await start();
+    final mail = box.read(lettersProvider.notifier);
+    final letter = await mail.send('Selam', now);
+    await show(tester, const MailScreen());
+    await mail.remove(letter);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('a letter that is too long says so', (tester) async {
+    await start();
+    await show(tester, const MailScreen());
+    await tester.enterText(find.byType(TextField), 'a' * 1950);
+    await tester.pump();
+    expect(find.text('50 harflik yer kaldı.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'a' * 2500);
+    await tester.pump();
+    expect(find.text('Mektubun doldu, daha uzunu sığmıyor.'), findsOneWidget);
   });
 
   testWidgets('an unfinished letter waits', (tester) async {

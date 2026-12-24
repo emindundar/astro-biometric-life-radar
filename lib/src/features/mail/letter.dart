@@ -37,8 +37,10 @@ extension Mail on List<Letter> {
   Letter? arrived(DateTime now) =>
       where((letter) => !letter.read && letter.hasArrived(now)).firstOrNull;
 
-  Letter? away(DateTime now) =>
-      where((letter) => !letter.read && !letter.hasArrived(now)).firstOrNull;
+  Letter? away(DateTime now) => ([
+    for (final letter in this)
+      if (!letter.read && !letter.hasArrived(now)) letter,
+  ]..sort((a, b) => a.opens.compareTo(b.opens))).firstOrNull;
 
   List<Letter> get kept => [
     for (final letter in reversed)

@@ -32,6 +32,12 @@ List<Morning> morningsFrom(
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
+  final letters = {
+    for (final day in mail)
+      if (DateTime.parse(day) case final opens)
+        DateTime(opens.year, opens.month, opens.day, 0, minutes),
+  };
+  final end = DateTime(now.year, now.month, now.day + first + 14);
   return [
     for (var i = first; i < first + 14; i++)
       if (DateTime(now.year, now.month, now.day + i, 0, minutes) case final at)
@@ -39,8 +45,8 @@ List<Morning> morningsFrom(
           at: at,
           text:
               switch (occasionOf(at, bornOn)) {
+                _ when letters.contains(at) => mailReminder,
                 final occasion? when occasion.isParty => occasion.reminder,
-                _ when mail.contains(dayKey(at)) => mailReminder,
                 final occasion => _news(events, at) ?? occasion?.reminder,
               } ??
               reminderTexts[DateTime.utc(
@@ -51,6 +57,8 @@ List<Morning> morningsFrom(
                   Duration.millisecondsPerDay %
                   reminderTexts.length],
         ),
+    for (final at in letters)
+      if (at.isAfter(end)) (at: at, text: mailReminder),
   ];
 }
 

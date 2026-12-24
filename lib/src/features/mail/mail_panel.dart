@@ -5,9 +5,12 @@ import '../../ui/toy.dart';
 import 'letter.dart';
 import 'mail_screen.dart';
 
-void _open(BuildContext context) => Navigator.push(
+void openMail(BuildContext context) => Navigator.push(
   context,
-  MaterialPageRoute<void>(builder: (_) => const MailScreen()),
+  MaterialPageRoute<void>(
+    settings: const RouteSettings(name: MailScreen.route),
+    builder: (_) => const MailScreen(),
+  ),
 );
 
 class MailRow extends ConsumerWidget {
@@ -22,7 +25,7 @@ class MailRow extends ConsumerWidget {
     return Semantics(
       button: true,
       child: InkWell(
-        onTap: () => _open(context),
+        onTap: () => openMail(context),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
           child: Column(
@@ -64,7 +67,7 @@ class MailPanel extends StatelessWidget {
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _open(context),
+        onTap: () => openMail(context),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(

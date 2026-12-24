@@ -60,7 +60,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Paylaşım:** biten şekil hikâye boyunda bir resim olur ve telefonun kendi paylaşım
   menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
 - **Hatırlatma:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
-  denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar.
+  denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar; tek istisna, kullanıcının kendi yazdığı mektubun döndüğü gündür.
 - **Açılış saati:** Pilo saate göre selam verir ve o anın gerçek gökyüzünden tek bir şey
   söyler: güneşin doğuşu ve batışı, Ay'ın aydınlık yüzü, ufkun üstündeki parlak gezegen.
   Güneş ya da Ay, soru ekranında Pilo'nun
@@ -95,7 +95,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Ay'a mektup:** kullanıcı kendine bir mektup yazar, zarf Ay'a uçar ve bir sonraki gerçek dolunayda
   geri gelir (en az bir hafta sonra). O güne kadar okunmaz, istenirse silinir. Ekranda Ay o gecenin gerçek
   evresiyle durur. Hatırlatma açıksa mektubun geldiği haber verilir, içinden tek kelime yazmaz. Aynı anda tek
-  mektup yoldadır; okunanlar saklanır. Uygulama mektubu yorumlamaz. Paylaşım düğmesi yoktur: özeldir.
+  mektup yazılır (iki telefon eşitlenirse iki mektup yolda olabilir); okunanlar saklanır. Uygulama mektubu yorumlamaz. Paylaşım düğmesi yoktur: özeldir.
 - **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
   başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
   gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
