@@ -283,17 +283,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ),
       ],
     );
+    final title =
+        (bigText ? null : special?.title) ??
+        (greeted != null && asleep ? 'Pilo uyuyor' : null) ??
+        greeted?.greeting ??
+        'Çemberi sen çevir';
     final lines = [
       line(
-        (bigText ? null : special?.title) ??
-            (greeted != null && asleep ? 'Pilo uyuyor' : null) ??
-            greeted?.greeting ??
-            'Çemberi sen çevir',
+        title,
         special?.words ??
             (night == null
                 ? null
                 : '${_thankful ? '$_thanks ' : ''}${night.words}') ??
-            (slept == null ? null : sleptWords[slept]) ??
             (greeted != null && _thankful ? _thanks : null) ??
             (greeted != null && asleep
                 ? 'Boncuğu kaydır, kartın sessizce gelsin.'
@@ -303,10 +304,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
       for (final energy in Energy.values)
         line(today[energy]!.name, today[energy]!.meaning),
+      if (asksNight)
+        for (final energy in Energy.values) line(title, sleptWords[energy]!),
     ];
-    final shown = switch (_picked) {
-      null => 0,
-      final chosen => chosen.index + 1,
+    final shown = switch ((_picked, slept)) {
+      (final chosen?, _) => chosen.index + 1,
+      (_, final night?) => Energy.values.length + night.index + 1,
+      _ => 0,
     };
     final words = Semantics(
       liveRegion: true,
@@ -351,7 +355,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 key: ValueKey(picked),
                 child: Pilo(
                   picked?.name ?? special?.pose ?? (asleep ? 'sleep' : 'hello'),
-                  size: _sceneSize * (asksNight ? 0.64 : 1),
+                  size: _sceneSize * (asksNight ? 0.56 : 1),
                 ),
               ),
             ],
