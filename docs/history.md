@@ -258,6 +258,10 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
    retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
 
+40. **Burç oyuncakları ve paylaşılan yorum (24 Aralık 2026):** on iki burç için Pilo ailesinden oyuncaklar (`tool/art/signs.py`),
+   günün yorumunu hikâye boyunda resim yapan `reading_card.dart` ve ortak `ShareButton`. Burç adı kullanıcının kendi
+   seçimiyle paylaşılır; tarih, doğum günü ve gezegen açısı resme girmez. iPhone simülatöründe paylaşım menüsü açıldı.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -274,12 +278,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 389 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 393 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 11 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 14 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -305,12 +309,13 @@ python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
 /tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, duo
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
+/tmp/art/bin/python tool/art/signs.py /tmp/kare aries   # ya da: all (on dakika)
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
 /tmp/art/bin/python tool/art/icon.py .
 ```
 
 ## Sıradaki işler
-Önce `docs/istekler.md`: 12 burca oyuncak görsel, yorumu paylaşma.
+Önce `docs/istekler.md`: Pilo'nun yeni tepkileri.
 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.

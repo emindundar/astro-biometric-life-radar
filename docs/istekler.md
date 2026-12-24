@@ -17,7 +17,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Ana ekran aracı yalnızca 4 uygulama kadar yer kaplasın, basit ve acemi durmasın, profesyonel olsun | Baştan tasarlandı (24 Aralık): Pilo bir gökyüzü sahnesinde, sabah, öğle, akşam ve gece değişir; büyük boy kalktı, geniş boy isteyene |
 | Her sabah bildirim: günaydın, bugün nasılsın, nasıl uyudun | Var; o günün yorumunu söylüyor. Dokununca enerji ve "Nasıl uyudun?" sorusu açılır |
 | Dokununca oyuncak sesi, boncukta titreşim | Yazıldı. Gerçek telefonda denenmedi |
-| (Claude) 12 burca Blender ile oyuncak görsel, yorumun paylaşılan resmi | Planlandı |
+| (Claude) 12 burca Blender ile oyuncak görsel, yorumun paylaşılan resmi | Yazıldı (24 Aralık) |
 | Pilo'nun yeni tepkileri: okşama, sallayınca baş dönmesi, esneme, mevsim aksesuarı | Planlandı |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
