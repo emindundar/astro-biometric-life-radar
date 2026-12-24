@@ -69,7 +69,8 @@ class PiloWidget : AppWidgetProvider() {
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 158
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 } ?: 158
             val views = RemoteViews(context.packageName, R.layout.widget)
-            views.setImageViewBitmap(R.id.widget, Scenery(context, card, width, height).draw())
+            views.setImageViewBitmap(R.id.widget_day, Scenery(context, card, width, height, isDark = false).draw())
+            views.setImageViewBitmap(R.id.widget_night, Scenery(context, card, width, height, isDark = true).draw())
             views.setContentDescription(R.id.widget, "${card.moon}. ${card.title}. ${card.text}")
             views.setOnClickPendingIntent(
                 R.id.widget,

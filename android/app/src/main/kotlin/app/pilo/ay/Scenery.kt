@@ -1,7 +1,6 @@
 package app.pilo.ay
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -66,16 +65,14 @@ private val dust = listOf(
     Triple(0.06f, 0.74f, 0.9f), Triple(0.20f, 0.66f, 0.7f),
 )
 
-class Scenery(private val context: Context, private val card: Card, width: Int, height: Int) {
+class Scenery(private val context: Context, private val card: Card, width: Int, height: Int, isDark: Boolean) {
     private val density = min(context.resources.displayMetrics.density, 900f / maxOf(width, height))
     private val w = width * density
     private val h = height * density
     private val isWide = width > height * 1.5
     private val unit = min(w / (if (isWide) 338f else 158f), h / 158f)
     private val hour = Hour.now()
-    private val look = hour.look(
-        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES,
-    )
+    private val look = hour.look(isDark)
     private val bitmap = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888)
     private val canvas = Canvas(bitmap)
     private val heartX = w * (if (isWide) 0.8f else 0.72f)
