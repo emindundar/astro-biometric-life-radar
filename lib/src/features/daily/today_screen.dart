@@ -79,6 +79,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     },
   );
 
+  bool get _falls {
+    final now = ref.read(clockProvider)();
+    final sky = ref.watch(forecastProvider).value?.fallingAt(now);
+    return sky == Sky.rain || sky == Sky.snow;
+  }
+
   bool get _dayChanged => dayKey(ref.read(clockProvider)()) != dayKey(_today);
 
   void _startDay() => setState(() {
@@ -578,6 +584,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                       : 'cheer'
                 : hands
                 ? 'give'
+                : _falls
+                ? 'umbrella'
                 : entry.energy.name,
             detail: asleep
                 ? 'İyi geceler! Sabah görüşürüz.'

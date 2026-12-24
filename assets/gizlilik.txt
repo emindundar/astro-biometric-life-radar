@@ -40,7 +40,7 @@ Gökyüzü anısı
 Fotoğraf çekersen ya da seçersen o fotoğraf yalnızca telefonunda bir hatıra kartına dönüşür. Astro fotoğrafı saklamaz: kart hazır olunca geçici kopya silinir, paylaştığın kartın geçici kopyası da uygulama yeniden açılınca silinir. Astro öteki fotoğraflarına bakamaz. Kart, sen paylaşırsan senin seçtiğin yere gider; içinde konum bilgisi olmaz.
 
 Ana ekran aracı
-Eklersen o günün burç yorumu ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Doğum bilgin ve Pilo'nun cebindeki işler orada yer almaz.
+Eklersen o günün burç yorumu ve öğüdü ana ekranında görünür; telefonuna bakan başkası da okuyabilir. Araçları kilit ekranında da gösteren telefonlarda orada da görünür. Yağmur, kar ya da fırtına görünüyorsa araçta ve sabah bildiriminde şehrin adı da yazar; şehir seçmediysen bu, doğduğun şehirdir. Doğum tarihin, doğum saatin ve Pilo'nun cebindeki işler orada yer almaz.
 
 Nasıl silinir?
 "Haritam" ekranında "Bütün bilgilerimi sil"e dokun. İkiniz'e eklediğin birini kendi sayfasından tek başına silebilirsin. Eşitleme açıksa Drive'ındaki kopya da boşaltılır. Uygulamayı kaldırmak yalnızca telefonundaki kayıtları siler.

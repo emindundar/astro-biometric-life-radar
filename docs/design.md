@@ -78,7 +78,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Günün yorumu burç oyuncağıyla hikâye boyunda bir resim olarak paylaşılır: burç yazar; tarih, doğum günü ve gezegen açısı yazmaz.
 - **Hava:** herkes bütün şehirlerin havasını içeren aynı dosyayı indirir, şehrini telefon seçer; konum kimseye
   gitmez. Söz burcun karakterine göre değişir (yağmur Yengeç'e ev, Yay'a macera). Dosya yoksa ya da eskiyse hava hiç
-  söylenmez. Fırtına ve siste şaka yapılmaz, yalnızca uyarı yazılır. Kaynak MET Norway, ekranda yazar.
+  söylenmez. Sabah bildirimi yalnızca yağmur, kar, fırtına ve aşırı sıcağı, yalnızca elindeki 36 saatlik tahmin o sabaha yetiyorsa
+  söyler. Tahmin sürdükçe ana ekran aracında saati gelince yağmur ya da kar yağar, Pilo şemsiyesini açar; tahmin bitince ikisi de susar. Hangi şehrin
+  havası olduğu bildirimde ve araçta da yazar: şehir seçilmemişse bu doğum şehridir ve kişi başka yerde yaşıyor olabilir. Fırtına ve siste şaka yapılmaz, yalnızca uyarı yazılır. Kaynak MET Norway, ekranda yazar.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
@@ -130,7 +132,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   uygulama kadardır; isteyene geniş boy, orada yorumun kendisi ve gezegenlerin o günkü gerçek yönleri de durur.
   Araç bir kutu değil bir sahnedir: Pilo tepede durur, gökyüzü sabah, öğle, akşam ve gece değişir, gece Pilo uyur.
   Üstte Ay'ın burcu yazar. Kart cevaplanınca Pilo o günün enerjisine girer. İki haftalık yorum önceden hazırlanır.
-  Kullanıcının burcu, doğum bilgisi ve cepteki işler araca yazılmaz. Ücretsizdir: uygulamayı her gün hatırlatan odur.
+  Kullanıcının burcu, doğum tarihi, saati ve cepteki işler araca yazılmaz; yağışta şehrin adı yazar. Ücretsizdir: uygulamayı her gün hatırlatan odur.
 - **Yedek:** hesap yoktur. "Dosyaya kaydet" her şeyi tek dosyaya yazar, kullanıcı istediği yere
   koyar; ilk ekrandaki "Daha önce kullandım" geri getirir. Bozuk ya da yabancı dosya hiçbir şeyi
   değiştirmez. Android'de telefonun şifreli Google yedeği de kullanılır ve yeniden kurunca

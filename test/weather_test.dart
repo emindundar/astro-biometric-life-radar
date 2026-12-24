@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
+import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/features/weather/weather_texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +47,44 @@ void main() {
     expect(skyOf('??'), isNull);
     final paris = cities.firstWhere((c) => c.name != 'İstanbul');
     expect(Weather.of(file('c'), paris, now), isNull);
+  });
+
+  test('the morning notice warns only as far as the forecast reaches', () {
+    List<String> plan(String kinds, [int degrees = 12]) => [
+      for (final morning in morningsFrom(
+        DateTime(2026, 12, 24, 20),
+        minutes: 510,
+        answeredToday: true,
+        bornOn: DateTime(1995, 4, 10),
+        natal: Natal(BirthData(date: DateTime(1995, 4, 10), city: istanbul)),
+        forecast: Forecast.of(file(kinds, degrees), istanbul),
+      ))
+        morning.text,
+    ];
+    final wet = plan('r' * 36);
+    expect(
+      wet.first,
+      endsWith('İstanbul: bugün yağmur görünüyor, şemsiyeni unutma.'),
+    );
+    expect(wet.skip(1).any((text) => text.contains('yağmur')), isFalse);
+    expect(plan('r' * 12).first, endsWith('Yorumun hazır.'));
+    expect(plan('c' * 36).first, endsWith('Yorumun hazır.'));
+    expect(plan('?' * 36).first, endsWith('Yorumun hazır.'));
+  });
+
+  test('the widget gets the forecast hour by hour, never past its end', () {
+    final forecast = Forecast.of(file('crst??'), istanbul)!;
+    Sky? inHours(int hours) =>
+        forecast.fallingAt(now.add(Duration(hours: hours)));
+    expect(inHours(-1), isNull);
+    expect(inHours(0), isNull);
+    expect(inHours(1), Sky.rain);
+    expect(inHours(2), Sky.snow);
+    expect(inHours(3), Sky.storm);
+    expect(inHours(4), isNull);
+    expect(inHours(36), isNull);
+    final start = now.millisecondsSinceEpoch ~/ 1000;
+    expect(forecast.falls, '$start:-rst${'-' * 32}');
   });
 
   test('every sign has a word for every kind sky, storms get no jokes', () {
