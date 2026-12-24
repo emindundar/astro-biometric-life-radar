@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../features/daily/occasion.dart';
+import '../features/mail/letter.dart';
 import '../features/sky/sky_events.dart';
 import '../features/sky/sky_now.dart';
 import 'app_state.dart';
+
+const mailReminder = 'Ay\'dan bir mektubun var.';
 
 typedef Morning = ({DateTime at, String text});
 
@@ -25,9 +28,16 @@ List<Morning> morningsFrom(
   required bool answeredToday,
   required DateTime bornOn,
   List<SkyEvent> events = const [],
+  Set<String> mail = const {},
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
+  final letters = {
+    for (final day in mail)
+      if (DateTime.parse(day) case final opens)
+        DateTime(opens.year, opens.month, opens.day, 0, minutes),
+  };
+  final end = DateTime(now.year, now.month, now.day + first + 14);
   return [
     for (var i = first; i < first + 14; i++)
       if (DateTime(now.year, now.month, now.day + i, 0, minutes) case final at)
@@ -35,6 +45,7 @@ List<Morning> morningsFrom(
           at: at,
           text:
               switch (occasionOf(at, bornOn)) {
+                _ when letters.contains(at) => mailReminder,
                 final occasion? when occasion.isParty => occasion.reminder,
                 final occasion => _news(events, at) ?? occasion?.reminder,
               } ??
@@ -46,6 +57,8 @@ List<Morning> morningsFrom(
                   Duration.millisecondsPerDay %
                   reminderTexts.length],
         ),
+    for (final at in letters)
+      if (at.isAfter(end)) (at: at, text: mailReminder),
   ];
 }
 
@@ -150,7 +163,9 @@ class ReminderNotifier extends Notifier<int?> {
       appStateProvider,
       (_, now) => now.birth == null ? forget() : plan(),
     );
-    ref.listen(placeProvider, (_, _) => plan());
+    ref
+      ..listen(placeProvider, (_, _) => plan())
+      ..listen(lettersProvider, (_, _) => plan());
     return ref.watch(prefsProvider).getInt(_key);
   }
 
@@ -192,6 +207,10 @@ class ReminderNotifier extends Notifier<int?> {
         minutes: minutes,
         answeredToday: today?.matched != null,
         bornOn: birth.date,
+        mail: {
+          for (final letter in ref.read(lettersProvider))
+            if (!letter.read) letter.opens,
+        },
         events: switch (cityOverhead(
           ref.read(placeProvider),
           birth.city,

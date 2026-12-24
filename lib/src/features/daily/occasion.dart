@@ -43,12 +43,14 @@ Occasion? occasionOf(DateTime day, DateTime bornOn) {
     return Occasion.birthday;
   }
   if (day.month == 1 && day.day == 1) return Occasion.newYear;
+  return isFullMoon(day) ? Occasion.fullMoon : null;
+}
+
+bool isFullMoon(DateTime day) {
   final evening = day.hour < 5 ? day.day - 1 : day.day;
   final noon = DateTime(day.year, day.month, evening, 12);
   final next = DateTime(day.year, day.month, evening + 1, 12);
-  return _pastFull(noon) > 180 && _pastFull(next) < 180
-      ? Occasion.fullMoon
-      : null;
+  return _pastFull(noon) > 180 && _pastFull(next) < 180;
 }
 
 double _pastFull(DateTime at) {

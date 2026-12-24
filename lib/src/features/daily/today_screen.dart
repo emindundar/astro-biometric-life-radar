@@ -6,6 +6,9 @@ import '../../core/reminder.dart';
 import '../../ui/confetti.dart';
 import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
+import '../mail/letter.dart';
+import '../mail/mail_panel.dart';
+import '../mail/mail_screen.dart';
 import '../month/month.dart';
 import '../month/month_screen.dart';
 import '../pocket/pocket.dart';
@@ -45,7 +48,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               route is PopupRoute ||
               route.settings.name == BirthScreen.route ||
               route.settings.name == PocketScreen.route ||
-              route.settings.name == TwoScreen.route,
+              route.settings.name == TwoScreen.route ||
+              route.settings.name == MailScreen.route,
         );
         _startDay();
       } else {
@@ -309,6 +313,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           picked == null ? 'Enerjini seç' : 'Kartımı hazırla',
           onPressed: picked == null ? null : () => _confirm(picked),
         ),
+        if (ref.watch(lettersProvider).arrived(_today) != null)
+          TextButton(
+            onPressed: () => openMail(context),
+            child: const Text('Ay\'dan mektubun var!'),
+          ),
       ],
     );
   }
@@ -474,6 +483,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ? 'Cevabını not aldım.'
                 : 'Not aldım. Yarın yeni bir kart var.',
           ),
+          if (ref.watch(lettersProvider).arrived(_today) != null)
+            const Pop(order: 1, child: MailPanel()),
           Pop(
             order: 1,
             child: PocketPanel(

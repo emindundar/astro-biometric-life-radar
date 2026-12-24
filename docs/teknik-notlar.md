@@ -51,7 +51,8 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
   anahtar, balon, bayrak, üç ay, bulutta ay.
 
 ## Kayıt ve eşitleme
-- Hatırlatmalar iki haftalık kurulur: bırakan kullanıcı sonsuza kadar çağrılmaz. Kapatınca da
+- Hatırlatmalar iki haftalık kurulur: bırakan kullanıcı sonsuza kadar çağrılmaz. Yoldaki mektubun günü
+  ne kadar uzakta olursa olsun ayrıca kurulur, doğum günü sözünün de önüne geçer. Kapatınca da
   plan yeniden yazılır, çünkü iptal başarısız olmuş olabilir. Planlar sıraya girer, karışmaz.
 - Yedek yazılırken bütün anahtarlar aynı anda yazılır; arada verilen cevap kaybolmaz.
 - Eşitlemede bir iş kendi yazısının özetiyle adlandırılır: silinen işin yazısı bulutta kalmaz.
@@ -59,6 +60,10 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
 - Dolu Drive yazmayı reddeder ama silmeye izin verir: "Bütün bilgilerimi sil" o zaman dosyayı
   kaldırır. Öteki telefon kendi kopyasını bulamayınca durur, geri yazmaz.
 - Bulutta iki dosya oluşursa önce ilki yazılır, öteki ancak ondan sonra silinir.
+- Buluttaki kopya `version: 2` yazılır, 1 ve 2 okunur: mektubu tanımayan eski sürüm onu silindi sanıp
+  buluttan kaldırırdı, artık okuyamaz ve durur. Tanınmayan bir liste hiç silinmiş sayılmaz. Yeni liste
+  ekleyince sürümü artırmak gerekmez.
+- Bir telefonda silinen okunmamış mektup ötekinde açılırsa okunmuş olarak kalır: kaybolmasından iyidir.
 - Yeni sürümün yazdığı ya da bozuk dosyanın üstüne hiç yazılmaz.
 - `disconnect()` kullanılmaz: kullanıcının öteki telefonlarının iznini de kaldırırdı.
 - `GIDClientID` ve ters yazılmış hâli `Info.plist` içindedir; ikisi uymazsa giriş uygulamaya dönmez.

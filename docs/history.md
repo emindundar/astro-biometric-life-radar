@@ -1,6 +1,6 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
+Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Ocak
 2026'daki eski hâlinde. Birleştirme Claude'da; CI yeşilken yapılır.
 
 ## Kullanıcının istedikleri
@@ -204,6 +204,14 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
    haritadaki düz çizgiye bakması, saat bilinmezken resmin yine de "ben doğduğumda" demesi ve haritaların
    yarısında bir gezegenin adsız kalması. Resimden tarih, saat ve yaklaşık yer hesaplanabilir; ekranda yazar.
 
+34. **Ay'a mektup (24 Aralık 2026):** `lib/src/features/mail/`. Kullanıcının uygulamaya yarın değil, bir ay sonra da
+   dönmesi için gerçek bir neden: kendi yazdığı mektup dolunayda geri gelir. Zarf, var olan `h03` görselidir.
+   Aynı gün Android emülatöründe PR 22'nin derlemesiyle denendi: "Dosyaya kaydet" telefonun kaydetme penceresini
+   açıyor, dosyadan geri yükleme, fotoğraf seçme, kamera ve resim paylaşma çalışıyor; çekilen fotoğraf galeride
+   kalmıyor. Emülatör 2 GB bellekle dosya penceresini çizemiyor: `-memory 4096` ile açılmalı, internet kapatılmalı.
+   Bağımsız inceleme on bir kusur buldu, onu düzeltildi (on birincisi bilerek kaldı). En önemlileri: eşitlemede eski sürümün mektubu
+   buluttan silmesi, iki haftadan uzak mektubun haberinin hiç kurulmaması ve çift dokunuşun mektubu iki kez göndermesi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -220,7 +228,7 @@ Son güncelleme: 23 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 292 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 315 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -257,10 +265,10 @@ mkdir -p /tmp/kare
 
 ## Sıradaki işler
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
-İkisi de yapıldı; denenmeleri kaldı.
+Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
-1. **Yedek:** `Keep.kt` (Android'in kaydetme penceresi) emülatörde denenmeli.
-2. **Gökyüzü anısı** gerçek kamerayla denenmeli; simülatörde yalnızca fotoğraf seçme görüldü.
+1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
+2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
    Android'de `deneme-…` derlemesiyle denenmeli. Karar
    `docs/design.md` tablosunda. 50-100 kişilik denemeden önce Google

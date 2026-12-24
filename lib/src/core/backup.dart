@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../features/chart/cities.dart';
+import '../features/mail/letter.dart';
 import '../features/pocket/pocket.dart';
 import '../features/two/people.dart';
 import 'app_state.dart';
@@ -42,7 +43,7 @@ final openFileProvider = Provider<Future<Uint8List?> Function()>(
   },
 );
 
-const _kept = ['birth', 'days', 'jobs', 'people', 'place'];
+const _kept = ['birth', 'days', 'jobs', 'people', 'letters', 'place'];
 
 typedef Saved = Map<String, String>;
 
@@ -99,6 +100,7 @@ class Backup {
     _ref
       ..invalidate(pocketProvider)
       ..invalidate(peopleProvider)
+      ..invalidate(lettersProvider)
       ..invalidate(placeProvider)
       ..invalidate(appStateProvider);
     await Future.wait(written);
@@ -122,6 +124,10 @@ class Backup {
     }
     for (final person in PeopleNotifier.read(saved['people'])) {
       needBirth(person.born, person.minutes);
+    }
+    for (final letter in LettersNotifier.read(saved['letters'])) {
+      needDay(letter.written);
+      needDay(letter.opens);
     }
     final place = saved['place'];
     need(place == null || cities.any((city) => city.name == place));

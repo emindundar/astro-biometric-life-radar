@@ -156,7 +156,7 @@ void main() {
   });
 
   test('a file of a newer Astro is never written over', () async {
-    sky.files = ['{"app":"astro","version":2,"items":{}}'];
+    sky.files = ['{"app":"astro","version":3,"items":{}}'];
     final a = await phone({'birth': birth});
     expect(await join(a), isFalse);
     expect(a.read(syncProvider), SyncState.unreadable);
