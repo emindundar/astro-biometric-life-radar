@@ -130,6 +130,63 @@ class Mood extends ThemeExtension<Mood> {
   }
 }
 
+ThemeData astroTheme(Brightness brightness, Mood mood) {
+  final display = TextStyle(
+    fontFamily: 'Baloo2',
+    fontWeight: FontWeight.w800,
+    color: mood.text,
+    height: 1.1,
+  );
+  final body = TextStyle(
+    fontFamily: 'Nunito',
+    fontWeight: FontWeight.w700,
+    color: mood.text,
+    height: 1.35,
+  );
+  return ThemeData(
+    fontFamily: 'Nunito',
+    extensions: [mood],
+    appBarTheme: const AppBarTheme(centerTitle: true),
+    colorScheme: ColorScheme.fromSeed(
+      brightness: brightness,
+      seedColor: Mood.day.sky,
+      primary: mood.text,
+      onSurface: mood.text,
+      surface: mood.sky,
+    ),
+    textTheme: TextTheme(
+      displaySmall: display.copyWith(fontSize: 38),
+      headlineMedium: display.copyWith(fontSize: 30),
+      headlineSmall: display.copyWith(fontSize: 25),
+      titleLarge: display.copyWith(fontSize: 22),
+      titleMedium: body.copyWith(fontSize: 19),
+      bodyLarge: body.copyWith(fontSize: 17),
+      bodyMedium: body.copyWith(fontSize: 17),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(foregroundColor: mood.text),
+    ),
+    dialogTheme: DialogThemeData(backgroundColor: mood.panel),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        textStyle: body.copyWith(
+          fontSize: 17,
+          decoration: TextDecoration.underline,
+        ),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: mood.panel,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide.none,
+      ),
+    ),
+  );
+}
+
 void paintDust(
   Canvas canvas,
   Size size, {

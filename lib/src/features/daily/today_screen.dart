@@ -17,6 +17,8 @@ import '../pocket/pocket_screen.dart';
 import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/reminder_panel.dart';
+import '../sleep/bedtime.dart';
+import '../sleep/sleep_panel.dart';
 import '../two/two_panel.dart';
 import '../two/two_screen.dart';
 import '../sky/look_up_panel.dart';
@@ -222,6 +224,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final special = _occasion;
     final sky = _sky;
     final greeted = ref.read(appStateProvider).days.isEmpty ? null : sky;
+    final slept =
+        ref.watch(sleptProvider) != null &&
+        ref.read(sleptProvider.notifier).sleptLastNight(_today);
     final bigText = _textScale >= 1.3;
     Widget line(String title, String detail) => Column(
       children: [
@@ -243,6 +248,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             greeted?.greeting ??
             'Çemberi sen çevir',
         special?.words ??
+            (greeted != null && slept
+                ? 'Dün gece beni ne güzel uyuttun!'
+                : null) ??
             greeted?.words ??
             'Boncuğu kaydır, kartın ona göre gelsin.',
       ),
@@ -451,6 +459,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final jobs = ref.watch(pocketProvider);
     final doneToday = jobs.any((job) => job.done == dayKey(_today));
     final glad = _finishedJob && doneToday;
+    final slept = ref.watch(sleptProvider) == nightOf(_today);
+    final asleep = slept && isBedtime(_today) && !glad;
     final hands = !doneToday && jobsFor(jobs, entry.energy).isNotEmpty;
     return StepScreen(
       step: 'summary',
@@ -461,12 +471,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         spacing: 12,
         children: [
           PiloSays(
-            glad
+            asleep
+                ? 'Pilo uyuyor'
+                : glad
                 ? 'Bir iş eksildi!'
                 : _justAnswered || sky == null
                 ? 'Yarın görüşürüz!'
                 : sky.greeting,
-            pose: glad
+            pose: asleep
+                ? 'sleep'
+                : glad
                 ? 'cheer'
                 : _justAnswered
                 ? (_occasion?.isParty ?? false)
@@ -475,7 +489,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 : hands
                 ? 'give'
                 : entry.energy.name,
-            detail: glad
+            detail: asleep
+                ? 'İyi geceler! Sabah görüşürüz.'
+                : glad
                 ? 'Cebim hafifledi.'
                 : !_justAnswered && sky != null
                 ? sky.words
@@ -485,6 +501,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           if (ref.watch(lettersProvider).arrived(_today) != null)
             const Pop(order: 1, child: MailPanel()),
+          if (isBedtime(_today) && !slept)
+            const Pop(order: 1, child: SleepPanel()),
           Pop(
             order: 1,
             child: PocketPanel(
