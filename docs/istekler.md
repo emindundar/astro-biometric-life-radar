@@ -10,7 +10,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 |---|---|
 | Burç ve astroloji uygulamanın kalbi olsun: her gün kişiye özel yorum, burcun karakteri | Yapılıyor (yorum, "Burcun" ekranı, Merkür retrosu) |
 | Her şey iç içe olsun: burç, hava, uyku ve enerji tek bir günün hikâyesini kursun | Burç, enerji, uyku ve hava aynı güne bağlandı |
-| Bulunulan yerin havası: yağmurda şemsiye, güzel havada burcun karakterine uygun öneri | Yazıldı; hava dosyasını hazırlayan iş kapalı, iletişim adresi bekliyor |
+| Bulunulan yerin havası: yağmurda şemsiye, güzel havada burcun karakterine uygun öneri | Açıldı (24 Aralık): 97 şehrin havası üç saatte bir yenilenir |
 | Yapay zekâ bütün bilgilerle öneri versin | Hazırlıkta kullanılıyor, uygulamada canlı çalışmıyor; nedeni aşağıda |
 | Uyku saatten ya da telefonun sağlık uygulamasından, izinle gelsin | Yazıldı (Apple Sağlık, Health Connect). Gerçek telefonda denenmedi |
 | Saati olmayan uykusunu elle, tek dokunuşla söylesin | Yazıldı: sabahları "Nasıl uyudun?", saklanmaz |
@@ -32,7 +32,7 @@ vermiyor (MET Norway) ya da abonelikli uygulamadan ücret istiyor (Open-Meteo). 
 3. İnternet ya da taze bilgi yoksa hava hiç söylenmez, uydurulmaz.
 4. Söz burca göre değişir: aynı yağmur Koç'a ve Yengeç'e başka şey önerir.
 
-Açmadan önce kullanıcıdan gereken: servise yazılacak iletişim adresi.
+İletişim adresini kullanıcı 24 Aralık'ta GitHub'ın gizli ayarına yazdı.
 
 ## Yapay zekâ neden canlı değil
 Canlı yazan yapay zekâ doğum bilgisini, uykuyu ve yeri bir şirkete göndermek, kart başına ücret
