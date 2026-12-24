@@ -272,7 +272,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 382 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 390 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -308,7 +308,7 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
-Önce `docs/istekler.md`: elle uyku, 12 burca oyuncak görsel, yorumu paylaşma.
+Önce `docs/istekler.md`: 12 burca oyuncak görsel, yorumu paylaşma.
 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.

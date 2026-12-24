@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
+import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/features/weather/weather_texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,10 +16,14 @@ void main() {
   final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
   final now = DateTime(2026, 12, 24, 9);
 
-  Map<String, dynamic> file(String kinds, [int degrees = 12]) => {
+  Map<String, dynamic> file(
+    String kinds, [
+    int degrees = 12,
+    String city = 'İstanbul',
+  ]) => {
     'from': now.toUtc().toIso8601String(),
     'cities': {
-      'İstanbul': [kinds.padRight(36, 'c'), List.filled(36, degrees)],
+      city: [kinds.padRight(36, 'c'), List.filled(36, degrees)],
     },
   };
 
@@ -67,6 +72,9 @@ void main() {
   test('one download serves four hours, a lost line keeps the old', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
+    final here = cities.firstWhere(
+      (city) => cityOverhead(null, city, now) != null,
+    );
     var time = now;
     var asked = 0;
     var online = true;
@@ -78,7 +86,7 @@ void main() {
           downloadProvider.overrideWithValue(() async {
             asked++;
             if (!online) throw Exception('offline');
-            return jsonEncode(file('r'));
+            return jsonEncode(file('r', 12, here.name));
           }),
         ],
       );
@@ -91,7 +99,7 @@ void main() {
     expect(asked, 0);
     await first
         .read(appStateProvider.notifier)
-        .saveBirth(BirthData(date: DateTime(1995, 4, 10), city: istanbul));
+        .saveBirth(BirthData(date: DateTime(1995, 4, 10), city: here));
     expect((await first.read(weatherProvider.future))!.sky, Sky.rain);
     await open().read(weatherProvider.future);
     expect(asked, 1);

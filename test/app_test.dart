@@ -968,6 +968,49 @@ void main() {
     expect(stateOf(tester).days.values.single.energy, Energy.low);
   });
 
+  Future<void> openLater(WidgetTester tester) async {
+    await openWithBirth(tester);
+    await ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+        .read(appStateProvider.notifier)
+        .saveDay(DateTime(2026, 12, 20), const DayEntry(Energy.mid, true));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('without a watch one tap tells how the night was', (
+    tester,
+  ) async {
+    await openLater(tester);
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byType(ChoiceChip).last).bottom,
+      lessThan(tester.getRect(find.byType(PushButton)).top),
+    );
+    Offset hoop() =>
+        tester.getTopLeft(find.byType(HoopPicker)) -
+        tester.getTopLeft(find.text('Bugün enerjin nasıl?'));
+    final before = hoop();
+    await tap(tester, find.text('Az'));
+    expect(find.textContaining('Az uyudun'), findsOneWidget);
+    expect(beadOf(tester), 0);
+    expect(hoop(), before);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys().where((k) => k.contains('leep')), isEmpty);
+    await tap(tester, find.text('Uzun'));
+    expect(beadOf(tester), 2);
+    await tap(tester, find.text('Düşük'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days['2026-12-22']!.energy, Energy.low);
+  });
+
+  testWidgets('the night is asked only in the morning', (tester) async {
+    now = DateTime(2026, 12, 22, 14);
+    await openLater(tester);
+    expect(find.text('Nasıl uyudun?'), findsNothing);
+  });
+
   testWidgets('before five the night is not over yet', (tester) async {
     now = DateTime(2026, 12, 22, 4, 30);
     await sleepFor(tester, 5);

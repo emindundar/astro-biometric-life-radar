@@ -85,6 +85,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _today = ref.read(clockProvider)();
     _changing = false;
     _picked = null;
+    _slept = null;
     _repicked = null;
     _answeredAt = null;
     _finishedJob = false;
@@ -126,6 +127,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Energy? _repicked;
 
   Energy? _picked;
+
+  Energy? _slept;
 
   int _step = 0;
 
@@ -250,7 +253,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final night = answered || _changing || special != null || _today.hour < 5
         ? null
         : ref.watch(nightProvider(dayKey(_today))).value;
-    final picked = _picked ?? night?.hint;
+    final asksNight =
+        !answered &&
+        !_changing &&
+        special == null &&
+        night == null &&
+        _today.hour >= 5 &&
+        _today.hour < 12 &&
+        !ref.watch(readsSleepProvider) &&
+        ref.read(appStateProvider).days.isNotEmpty;
+    final slept = asksNight ? _slept : null;
+    final picked = _picked ?? night?.hint ?? slept;
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final sky = _sky;
     final greeted = ref.read(appStateProvider).days.isEmpty ? null : sky;
@@ -280,6 +293,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             (night == null
                 ? null
                 : '${_thankful ? '$_thanks ' : ''}${night.words}') ??
+            (slept == null ? null : sleptWords[slept]) ??
             (greeted != null && _thankful ? _thanks : null) ??
             (greeted != null && asleep
                 ? 'Boncuğu kaydır, kartın sessizce gelsin.'
@@ -337,7 +351,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 key: ValueKey(picked),
                 child: Pilo(
                   picked?.name ?? special?.pose ?? (asleep ? 'sleep' : 'hello'),
-                  size: _sceneSize,
+                  size: _sceneSize * (asksNight ? 0.64 : 1),
                 ),
               ),
             ],
@@ -350,6 +364,36 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             onChanged: (energy) => setState(() => _picked = energy),
           ),
           if (bigText) words,
+          if (asksNight) ...[
+            const SizedBox(height: 12),
+            const Text('Nasıl uyudun?', textAlign: TextAlign.center),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              children: [
+                for (final MapEntry(key: energy, value: label)
+                    in sleptLabels.entries)
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _slept == energy,
+                    showCheckmark: false,
+                    backgroundColor: Mood.of(context).panel,
+                    selectedColor: Mood.of(context).text,
+                    labelStyle: TextStyle(
+                      color: _slept == energy
+                          ? Mood.of(context).panel
+                          : Mood.of(context).text,
+                    ),
+                    side: BorderSide.none,
+                    shape: const StadiumBorder(),
+                    onSelected: (_) => setState(() {
+                      _slept = energy;
+                      _picked = null;
+                    }),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
       actions: [

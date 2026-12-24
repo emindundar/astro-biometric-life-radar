@@ -89,6 +89,18 @@ class Night {
   };
 }
 
+const sleptLabels = {
+  Energy.low: 'Az',
+  Energy.mid: 'Her zamanki gibi',
+  Energy.high: 'Uzun',
+};
+
+const sleptWords = {
+  Energy.low: 'Az uyudun. Boncuk hazır, son söz senin.',
+  Energy.mid: 'Her zamanki gibi uyudun. Boncuk hazır, son söz senin.',
+  Energy.high: 'Uzun uyudun. Boncuk hazır, son söz senin.',
+};
+
 const _pause = Duration(minutes: 90);
 const _shortest = Duration(hours: 2);
 const _longest = Duration(hours: 16);

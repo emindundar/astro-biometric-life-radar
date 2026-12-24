@@ -184,6 +184,8 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
      olan sayılır. Sabah beşten önce ve doğum günü, yılbaşı, dolunay gibi günlerde boncuğa dokunulmaz: o günün sözü önde gelir.
      Son sözü kullanıcı söyler. "Haritam"da açılır, onay ayrıca sorulur. Uyku süresi hiçbir yere
      yazılmaz, yedeğe, Drive'a ve paylaşıma girmez; uykunun iyi ya da kötü olduğu söylenmez.
+   - *Saati olmayana:* sabah beş ile on iki arasında "Nasıl uyudun?" sorulur: Az, Her zamanki gibi, Uzun. Boncuk
+     ona göre yerine gelir, cevap hiçbir yere yazılmaz. Boş bırakılabilir.
    - *Saatte Pilo:* bilekten enerji seçmek ve günün öğüdünü görmek. Flutter Apple Watch'ta
      çalışmaz; saat uygulaması ayrıca (Swift ve Kotlin) yazılır. Önce ilk adım sınanır.
 
