@@ -260,7 +260,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 40. **Burç oyuncakları ve paylaşılan yorum (24 Aralık 2026):** on iki burç için Pilo ailesinden oyuncaklar (`tool/art/signs.py`),
    günün yorumunu hikâye boyunda resim yapan `reading_card.dart` ve ortak `ShareButton`. Burç adı kullanıcının kendi
-   seçimiyle paylaşılır; tarih, doğum günü ve gezegen açısı resme girmez. iPhone simülatöründe paylaşım menüsü açıldı.
+   seçimiyle paylaşılır; tarih, doğum günü ve gezegen açısı resme girmez. Bağımsız
+   inceleme, Güneş'in doğumdaki Güneş'le açı yaptığı günlerde burç ve yorumun birlikte doğum gününü ele verdiğini buldu: o
+   günlerde resme burç yazılmaz (`shownSign`). iPhone simülatöründe paylaşım menüsü açıldı; Android'de denenmedi.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -278,7 +280,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 393 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 396 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

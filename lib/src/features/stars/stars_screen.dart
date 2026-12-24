@@ -135,8 +135,11 @@ class StarsScreen extends ConsumerWidget {
         ),
         ShareButton('Yorumumu paylaş', draw: () => drawReadingCard(reading)),
         Text(
-          'Resimde ${sign == null ? '' : 'burcun ve '}bugünkü yorumun yazar, '
-          'doğum günün yazmaz.',
+          reading.pointsAtBirthday
+              ? 'Bugünkü yorum doğum gününe bağlı. Tarihi kolay bulunmasın '
+                    'diye resim burcunu yazmıyor.'
+              : 'Resimde ${reading.shownSign == null ? '' : 'burcun ve '}'
+                    'bugünkü yorumun yazar, doğum günün yazmaz.',
           textAlign: TextAlign.center,
           style: text.bodySmall,
         ),

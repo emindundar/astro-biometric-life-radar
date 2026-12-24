@@ -8,7 +8,7 @@ import 'reading.dart';
 import 'reading_texts.dart';
 
 Future<Uint8List> drawReadingCard(Reading reading) => drawStory((canvas) async {
-  final sign = reading.natal.sun;
+  final sign = reading.shownSign;
   final toy = await loadArt(signArt[sign] ?? 'star');
   writeLine(
     canvas,
