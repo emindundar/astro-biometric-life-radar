@@ -149,6 +149,10 @@ private class Sleep {
   func answer(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "available": result(HKHealthStore.isHealthDataAvailable())
+    case "allowed":
+      store.getRequestStatusForAuthorization(toShare: [], read: [kind]) { status, _ in
+        DispatchQueue.main.async { result(status == .unnecessary) }
+      }
     case "ask":
       store.requestAuthorization(toShare: nil, read: [kind]) { done, _ in
         DispatchQueue.main.async { result(done) }
@@ -172,9 +176,12 @@ private class Sleep {
       limit: HKObjectQueryNoLimit,
       sortDescriptors: nil
     ) { _, samples, error in
-      let spans = (samples as? [HKCategorySample] ?? [])
+      let spans: [[Any]] = (samples as? [HKCategorySample] ?? [])
         .filter { !awake.contains($0.value) }
-        .map { [$0.startDate, $0.endDate].map { Int($0.timeIntervalSince1970 * 1000) } }
+        .map { night in
+          [night.startDate, night.endDate].map { Int($0.timeIntervalSince1970 * 1000) }
+            + [night.sourceRevision.source.bundleIdentifier]
+        }
       DispatchQueue.main.async {
         result(error == nil ? spans : FlutterError(code: "unknown", message: nil, details: nil))
       }

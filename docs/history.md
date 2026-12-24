@@ -222,6 +222,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    uykuya göre yerinde hazır durur. Paket yok; iPhone'da HealthKit, Android 14+'ta sistemin Health Connect'i okunur.
    Kıyas herkese aynı bir sayıyla değil, kişinin kendi iki haftasıyladır. iPhone simülatöründe gerçek Apple Sağlık
    verisiyle çalıştı ve bir hatayı gösterdi: açılışta yazı "Düşük" derken boncuk ortada kalıyordu; testi var.
+   Bağımsız inceleme dokuz bulgu verdi. En önemlileri: bölünen gecenin yalnızca uzun parçasının sayılması, önerilen
+   enerjiye dokunmanın seçim sayılmaması ve doğum günü şapkasının kaybolması; düzeltildi, testleri var.
+   Mağaza riski: Apple ve Google sağlık verisini "sağlık ve iyi yaşam" için ister, burç uygulamasına hayır diyebilir.
    Gerçek saatle ve Android'de hiç denenmedi.
    `main` aynı gün ilk kez bugünkü sürüme getirildi. Telefona kurulum yarım kaldı: iPhone'da Geliştirici Modu menüsü
    görünmedi. Ücretsiz Apple hesabı uygulama grubunu imzalamıyor, ana ekran aracı o imzayla kartı gösteremez.
@@ -250,7 +253,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 354 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 361 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -299,5 +302,5 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
 6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
-   beyanı gerekir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
+   beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
 7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

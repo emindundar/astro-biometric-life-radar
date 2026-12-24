@@ -102,8 +102,9 @@ class _HoopPickerState extends State<HoopPicker>
     }
   }
 
-  void _tap(double x) {
-    _choose(Energy.values[_Hoop(_width).stopAt(x).round()]);
+  void _tap(Energy energy) {
+    if (energy == _chosen) widget.onChanged(energy);
+    _choose(energy);
     _letGo();
   }
 
@@ -115,7 +116,9 @@ class _HoopPickerState extends State<HoopPicker>
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        onTapUp: (d) => _tap(d.localPosition.dx),
+        onTapUp: (d) => _tap(
+          Energy.values[_Hoop(_width).stopAt(d.localPosition.dx).round()],
+        ),
         onHorizontalDragUpdate: (d) => _follow(d.localPosition.dx),
         onHorizontalDragEnd: (_) => _letGo(),
         onHorizontalDragCancel: _settle,
@@ -152,10 +155,7 @@ class _HoopPickerState extends State<HoopPicker>
                     label:
                         '${energyLabels[energy]} enerji. '
                         '${widget.describe(energy)}',
-                    onTap: () {
-                      _choose(energy);
-                      _letGo();
-                    },
+                    onTap: () => _tap(energy),
                     child: ExcludeSemantics(
                       child: Align(
                         alignment: Alignment.bottomCenter,

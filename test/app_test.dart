@@ -65,6 +65,9 @@ class FakeHealth extends Health {
   Future<bool> ask() async => true;
 
   @override
+  Future<bool> isAllowed() async => true;
+
+  @override
   Future<List<Span>> asleepSince(DateTime from) async => nights;
 }
 
@@ -903,6 +906,7 @@ void main() {
         (
           from: DateTime(2026, 12, 21 - i, 23),
           to: DateTime(2026, 12, 21 - i, 23 + (i == 0 ? hours : 7)),
+          source: 'saat',
         ),
     ];
     await openWithBirth(tester);
@@ -910,7 +914,7 @@ void main() {
     await tester.ensureVisible(find.text('Uykum saatten gelsin'));
     await tap(tester, switchOf('Uykum saatten gelsin'));
     await tap(tester, find.text('Kabul ediyorum'));
-    expect(find.textContaining('Dün gece: $hours saat'), findsOneWidget);
+    expect(find.textContaining('Son uykun: $hours saat'), findsOneWidget);
     await tap(tester, find.byTooltip('Geri'));
   }
 
@@ -933,6 +937,64 @@ void main() {
     await open(tester);
     expect(find.textContaining('her zamankinden kısa'), findsOneWidget);
     expect(beadOf(tester), 0);
+  });
+
+  testWidgets('tapping the suggested energy is a choice', (tester) async {
+    await sleepFor(tester, 5);
+    await tap(tester, find.text('Düşük'));
+    expect(find.textContaining('her zamankinden kısa'), findsNothing);
+    health.nights = [
+      for (final night in health.nights)
+        (
+          from: night.from,
+          to: night.to.add(Duration(hours: night.from.day == 21 ? 4 : 0)),
+          source: night.source,
+        ),
+    ];
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(stateOf(tester).days.values.single.energy, Energy.low);
+  });
+
+  testWidgets('before five the night is not over yet', (tester) async {
+    now = DateTime(2026, 12, 22, 4, 30);
+    await sleepFor(tester, 5);
+    expect(find.textContaining('uyudun'), findsNothing);
+    expect(find.text('Enerjini seç'), findsOneWidget);
+  });
+
+  testWidgets('a special day keeps its own words and bead', (tester) async {
+    await sleepFor(tester, 5);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await container
+        .read(appStateProvider.notifier)
+        .saveBirth(
+          BirthData(
+            date: DateTime(1990, 12, 22),
+            minutes: 750,
+            city: cities.first,
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('uyudun'), findsNothing);
+    expect(tester.widget<Pilo>(find.byType(Pilo)).pose, 'party');
+  });
+
+  testWidgets('Pilo still says thanks when the watch speaks', (tester) async {
+    SharedPreferences.setMockInitialValues({'slept': '2026-12-21'});
+    await sleepFor(tester, 5);
+    expect(find.textContaining('ne güzel uyuttun'), findsOneWidget);
+    expect(find.textContaining('her zamankinden kısa'), findsOneWidget);
   });
 
   testWidgets('the hand has the last word over the watch', (tester) async {

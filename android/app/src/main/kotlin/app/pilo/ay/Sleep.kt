@@ -29,6 +29,7 @@ class Sleep(private val activity: Activity) {
         when (call.method) {
             "available" ->
                 result.success(activity.getSystemService(HealthConnectManager::class.java) != null)
+            "allowed" -> result.success(isAllowed())
             "ask" -> ask(result)
             "read" -> read(Instant.ofEpochMilli(call.arguments<Long>()!!), result)
             else -> result.notImplemented()
@@ -46,11 +47,12 @@ class Sleep(private val activity: Activity) {
         waiting = null
     }
 
+    private fun isAllowed() =
+        activity.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
+
     private fun ask(result: MethodChannel.Result) {
         if (waiting != null) return result.error("busy", null, null)
-        if (activity.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED) {
-            return result.success(true)
-        }
+        if (isAllowed()) return result.success(true)
         waiting = result
         activity.requestPermissions(arrayOf(PERMISSION), REQUEST)
     }
@@ -77,18 +79,20 @@ class Sleep(private val activity: Activity) {
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun asleep(night: SleepSessionRecord): List<List<Long>> {
-        if (night.stages.isEmpty()) return listOf(span(night.startTime, night.endTime))
+    private fun asleep(night: SleepSessionRecord): List<List<Any>> {
+        val source = night.metadata.dataOrigin.packageName.orEmpty()
+        if (night.stages.isEmpty()) return listOf(span(night.startTime, night.endTime, source))
         return night.stages
             .filterNot {
                 it.type == SleepSessionRecord.StageType.STAGE_TYPE_AWAKE ||
                     it.type == SleepSessionRecord.StageType.STAGE_TYPE_AWAKE_IN_BED ||
                     it.type == SleepSessionRecord.StageType.STAGE_TYPE_AWAKE_OUT_OF_BED
             }
-            .map { span(it.startTime, it.endTime) }
+            .map { span(it.startTime, it.endTime, source) }
     }
 
-    private fun span(from: Instant, to: Instant) = listOf(from.toEpochMilli(), to.toEpochMilli())
+    private fun span(from: Instant, to: Instant, source: String) =
+        listOf(from.toEpochMilli(), to.toEpochMilli(), source)
 
     private companion object {
         const val PERMISSION = "android.permission.health.READ_SLEEP"

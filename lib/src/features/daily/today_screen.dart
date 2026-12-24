@@ -243,12 +243,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Widget _question(BuildContext context, bool answered) {
     final text = Theme.of(context).textTheme;
-    final night = answered || _changing
+    final special = _occasion;
+    final night = answered || _changing || special != null || _today.hour < 5
         ? null
         : ref.watch(nightProvider(dayKey(_today))).value;
     final picked = _picked ?? night?.hint;
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
-    final special = _occasion;
     final sky = _sky;
     final greeted = ref.read(appStateProvider).days.isEmpty ? null : sky;
     final asleep = _asleep;
@@ -273,9 +273,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             (greeted != null && asleep ? 'Pilo uyuyor' : null) ??
             greeted?.greeting ??
             'Çemberi sen çevir',
-        (night?.hint == null ? null : night?.words) ??
-            special?.words ??
-            night?.words ??
+        special?.words ??
+            (night == null
+                ? null
+                : '${_thankful ? '$_thanks ' : ''}${night.words}') ??
             (greeted != null && _thankful ? _thanks : null) ??
             (greeted != null && asleep
                 ? 'Boncuğu kaydır, kartın sessizce gelsin.'
