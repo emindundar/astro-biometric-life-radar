@@ -2,21 +2,26 @@ import SwiftUI
 import WidgetKit
 
 struct Card {
-  let energy: String
   let title: String
   let text: String
+  let energy: String?
+  let advice: String?
 
   static func of(_ day: Date) -> Card? {
-    guard
-      let group = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String,
-      let saved = UserDefaults(suiteName: group)?.dictionary(forKey: "card") as? [String: String],
-      let energy = saved["energy"], let title = saved["title"], let text = saved["text"]
-    else { return nil }
     let format = DateFormatter()
     format.locale = Locale(identifier: "en_US_POSIX")
     format.calendar = Calendar(identifier: .gregorian)
     format.dateFormat = "yyyy-MM-dd"
-    return saved["day"] == format.string(from: day) ? Card(energy: energy, title: title, text: text) : nil
+    let key = format.string(from: day)
+    guard
+      let group = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String,
+      let saved = UserDefaults(suiteName: group)?.dictionary(forKey: "card") as? [String: String],
+      let title = saved["title \(key)"], let text = saved["text \(key)"]
+    else { return nil }
+    let answered = saved["day"] == key
+    return Card(
+      title: title, text: text, energy: answered ? saved["energy"] : nil,
+      advice: answered ? saved["advice"] : nil)
   }
 }
 
@@ -35,11 +40,11 @@ struct Moments: TimelineProvider {
   func getTimeline(in context: Context, completion: @escaping (Timeline<Moment>) -> Void) {
     let now = Date()
     let calendar = Calendar.current
-    let midnight = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now)!)
+    let today = calendar.startOfDay(for: now)
+    let mornings = (1..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
     completion(
       Timeline(
-        entries: [Moment(date: now, card: Card.of(now)), Moment(date: midnight, card: nil)],
-        policy: .atEnd))
+        entries: ([now] + mornings).map { Moment(date: $0, card: Card.of($0)) }, policy: .atEnd))
   }
 }
 
@@ -50,8 +55,8 @@ struct PiloView: View {
   let moment: Moment
 
   private var isNight: Bool { scheme == .dark }
-  private var title: String { moment.card?.title ?? "Bugünün kartı hazır" }
-  private var text: String { moment.card?.text ?? "Bugün enerjin nasıl? 20 saniyede seç." }
+  private var title: String { moment.card?.title ?? "Burç yorumun hazır" }
+  private var text: String { moment.card?.text ?? "Gökyüzü bugün sana ne diyor? Dokun, bakalım." }
 
   private var sky: Color {
     switch moment.card?.energy {
@@ -71,6 +76,12 @@ struct PiloView: View {
     Text(title).font(.custom("Baloo2-Regular", size: 20, relativeTo: .headline))
   }
 
+  private func words(_ text: String) -> some View {
+    Text(text)
+      .font(.custom("Nunito-ExtraLight", size: 16, relativeTo: .subheadline))
+      .minimumScaleFactor(0.6)
+  }
+
   var body: some View {
     Group {
       if family == .systemSmall {
@@ -78,14 +89,25 @@ struct PiloView: View {
           pilo
           heading.multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
         }
+      } else if family == .systemLarge {
+        VStack(spacing: 8) {
+          pilo
+          heading.multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+          words(text).multilineTextAlignment(.center)
+          words(moment.card?.advice ?? "Bugün enerjin nasıl? 20 saniyede seç.")
+            .multilineTextAlignment(.center)
+            .padding(12)
+            .frame(maxWidth: .infinity)
+            .background(
+              RoundedRectangle(cornerRadius: 16)
+                .fill(Color.white.opacity(isNight ? 0.1 : 0.6)))
+        }
       } else {
         HStack(spacing: 12) {
           pilo.frame(maxWidth: size > .large ? 90 : 130)
           VStack(alignment: .leading, spacing: 2) {
-            heading.lineLimit(1).minimumScaleFactor(0.7)
-            Text(text)
-              .font(.custom("Nunito-ExtraLight", size: 16, relativeTo: .subheadline))
-              .minimumScaleFactor(0.6)
+            heading.lineLimit(2).minimumScaleFactor(0.7)
+            words(text)
           }
           Spacer(minLength: 0)
         }
@@ -131,7 +153,7 @@ struct PiloWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "PiloWidget", provider: Moments()) { PiloView(moment: $0) }
       .configurationDisplayName("Pilo")
-      .description("Günün kartı ana ekranında.")
-      .supportedFamilies([.systemSmall, .systemMedium])
+      .description("Burç yorumun her gün ana ekranında.")
+      .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
   }
 }

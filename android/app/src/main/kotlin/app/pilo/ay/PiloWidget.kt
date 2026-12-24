@@ -63,17 +63,19 @@ class PiloWidget : AppWidgetProvider() {
                 else -> R.drawable.pilo_hello to R.drawable.widget_ready
             }
             val wide = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) >= 200
-            val views = RemoteViews(context.packageName, if (wide) R.layout.widget_wide else R.layout.widget_small)
+            val tall = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110) >= 260
+            val layout = if (!wide) R.layout.widget_small else if (tall) R.layout.widget_large else R.layout.widget_wide
+            val views = RemoteViews(context.packageName, layout)
             views.setInt(R.id.widget, "setBackgroundResource", back)
             views.setImageViewResource(R.id.pilo, pilo)
-            views.setTextViewText(
-                R.id.title,
-                if (energy == null) context.getString(R.string.widget_title) else card.getString("title", ""),
-            )
+            views.setTextViewText(R.id.title, card.getString("title $today", null) ?: context.getString(R.string.widget_title))
             if (wide) {
+                views.setTextViewText(R.id.text, card.getString("text $today", null) ?: context.getString(R.string.widget_text))
+            }
+            if (wide && tall) {
                 views.setTextViewText(
-                    R.id.text,
-                    if (energy == null) context.getString(R.string.widget_text) else card.getString("text", ""),
+                    R.id.advice,
+                    (if (energy == null) null else card.getString("advice", null)) ?: context.getString(R.string.widget_ask),
                 )
             }
             views.setOnClickPendingIntent(

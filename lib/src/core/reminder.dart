@@ -6,6 +6,7 @@ import '../features/daily/occasion.dart';
 import '../features/mail/letter.dart';
 import '../features/sky/sky_events.dart';
 import '../features/sky/sky_now.dart';
+import '../features/stars/reading.dart';
 import 'app_state.dart';
 
 const mailReminder = 'Ay\'dan bir mektubun var.';
@@ -29,6 +30,7 @@ List<Morning> morningsFrom(
   required DateTime bornOn,
   List<SkyEvent> events = const [],
   Set<String> mail = const {},
+  Natal? natal,
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
@@ -49,6 +51,7 @@ List<Morning> morningsFrom(
                 final occasion? when occasion.isParty => occasion.reminder,
                 final occasion => _news(events, at) ?? occasion?.reminder,
               } ??
+              _starNews(natal, at) ??
               reminderTexts[DateTime.utc(
                     at.year,
                     at.month,
@@ -61,6 +64,10 @@ List<Morning> morningsFrom(
       if (at.isAfter(end)) (at: at, text: mailReminder),
   ];
 }
+
+String? _starNews(Natal? natal, DateTime at) => natal == null
+    ? null
+    : 'Günaydın! ${Reading(natal, at).title}. Yorumun hazır.';
 
 String? _news(List<SkyEvent> events, DateTime at) => events
     .where(
@@ -207,6 +214,7 @@ class ReminderNotifier extends Notifier<int?> {
         minutes: minutes,
         answeredToday: today?.matched != null,
         bornOn: birth.date,
+        natal: Natal(birth),
         mail: {
           for (final letter in ref.read(lettersProvider))
             if (!letter.read) letter.opens,

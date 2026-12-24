@@ -1752,19 +1752,22 @@ void main() {
     tester,
   ) async {
     await openWithBirth(tester);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, contains('title 2026-12-22'));
+    expect(onHomeScreen, isNot(contains('energy')));
     await readCard(tester, Energy.high);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, isNot(contains('energy')));
     await tap(tester, find.text('Uygun'));
-    expect(onHomeScreen, {
-      'day': '2026-12-22',
-      'energy': 'high',
-      'title': 'Harekete geç',
-      'text': stateOf(tester).days.values.single.advice,
-    });
+    expect(onHomeScreen, containsPair('day', '2026-12-22'));
+    expect(onHomeScreen, containsPair('energy', 'high'));
+    expect(
+      onHomeScreen,
+      containsPair('advice', stateOf(tester).days.values.single.advice),
+    );
+    expect(onHomeScreen, contains('text 2027-01-04'));
     now = DateTime(2026, 12, 23, 8);
     await open(tester);
-    expect(onHomeScreen, isNull);
+    expect(onHomeScreen, isNot(contains('energy')));
+    expect(onHomeScreen, contains('title 2026-12-23'));
   });
 
   testWidgets(

@@ -1,0 +1,133 @@
+import 'package:astro/src/features/chart/cities.dart';
+import 'package:astro/src/features/chart/natal_chart.dart';
+import 'package:astro/src/features/daily/daily_card.dart';
+import 'package:astro/src/features/stars/reading.dart';
+import 'package:astro/src/features/stars/reading_texts.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'daily_card_test.dart' show isBanned;
+
+final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
+
+Natal born(int year, int month, int day, [int? minutes]) => Natal(
+  BirthData(date: DateTime(year, month, day), minutes: minutes, city: istanbul),
+);
+
+void main() {
+  final timed = born(1995, 4, 10, 14 * 60);
+  final untimed = born(1995, 4, 10);
+
+  final sentences = [
+    for (final day in quietDays) ...[day.title, day.text],
+    retroText,
+    for (final flows in titles.values)
+      for (final titles in flows) ...titles,
+    for (final flows in moonTitles.values)
+      for (final titles in flows) ...titles,
+    for (final flows in moonMeetings.values)
+      for (final texts in flows) ...texts,
+    for (final points in meetings.values)
+      for (final flows in points) ...flows,
+    ...moonDays.values,
+    ...loveTexts,
+    ...workTexts,
+    ...driveTexts,
+    for (final t in signTexts.values) ...[
+      t.core,
+      t.gift,
+      t.knot,
+      ...t.energy,
+      t.moon,
+      t.rising,
+      t.mercury,
+      t.venus,
+      t.mars,
+    ],
+  ];
+
+  test('every sign, planet and meeting has its words, none repeated', () {
+    expect(quietDays, hasLength(12));
+    expect(signTexts.keys, signs);
+    expect(moonDays.keys, signs);
+    for (final texts in [loveTexts, workTexts, driveTexts]) {
+      expect(texts, hasLength(12));
+    }
+    expect(signTexts.values.map((t) => t.energy.length), everyElement(3));
+    expect(moonMeetings.keys, Point.values);
+    expect({Mover.moon, ...titles.keys}, Mover.values.toSet());
+    for (final point in Point.values) {
+      for (final flow in Flow.values) {
+        expect(moonTitles[point]![flow.index], hasLength(4));
+        expect(moonMeetings[point]![flow.index], hasLength(4));
+      }
+    }
+    for (final points in meetings.values) {
+      expect(points, hasLength(Point.values.length));
+      expect(points.map((flows) => flows.length), everyElement(2));
+    }
+    expect(sentences.toSet(), hasLength(sentences.length));
+  });
+
+  test('no word breaks the content rules', () {
+    for (final s in sentences) {
+      expect(isBanned(s), isFalse, reason: s);
+      expect(s.contains('olacak'), isFalse, reason: s);
+      expect(s.length, lessThanOrEqualTo(230), reason: s);
+    }
+  });
+
+  test('the Sun comes home on the birthday', () {
+    final meeting = Reading(timed, DateTime(2027, 4, 10)).meeting!;
+    expect(
+      (meeting.mover, meeting.point, meeting.angle),
+      (Mover.sun, Point.sun, 0),
+    );
+  });
+
+  test('Mercury runs backwards on the published days', () {
+    expect(Reading(timed, DateTime(2027, 2, 8)).retroUntil, isNull);
+    final until = Reading(timed, DateTime(2027, 2, 15)).retroUntil!;
+    expect(until.difference(DateTime(2027, 3, 3)).inDays.abs(), lessThan(3));
+  });
+
+  test('without a birth hour the Moon and rising sign stay out', () {
+    expect(untimed.points.keys, isNot(contains(Point.moon)));
+    expect(untimed.points.keys, isNot(contains(Point.rising)));
+    expect(untimed.signAt(Point.rising), isNull);
+    expect(untimed.sun, 'Koç');
+    expect(born(1995, 4, 20).sun, isNull);
+    expect(traitsOf(untimed), hasLength(5));
+  });
+
+  test('two people of the same sign rarely read the same words', () {
+    final other = born(1994, 4, 3, 7 * 60 + 20);
+    expect(other.sun, timed.sun);
+    var same = 0;
+    for (var i = 0; i < 200; i++) {
+      final day = DateTime(2027, 1, 1 + i);
+      if (Reading(timed, day).text == Reading(other, day).text) same++;
+    }
+    expect(same, lessThan(30));
+  });
+
+  test('the words change from day to day all year', () {
+    for (final natal in [timed, untimed]) {
+      var stuck = 0;
+      final seen = <String>{};
+      for (var i = 0; i < 365; i++) {
+        final today = Reading(natal, DateTime(2027, 1, 1 + i));
+        final next = Reading(natal, DateTime(2027, 1, 2 + i));
+        if (today.text == next.text) stuck++;
+        seen.add(today.text);
+      }
+      printOnFailure('stuck $stuck seen ${seen.length}');
+      expect(stuck, lessThan(15));
+      expect(seen.length, greaterThan(50));
+    }
+  });
+
+  test('energy speaks in the voice of the sign', () {
+    final reading = Reading(timed, DateTime(2027, 1, 5));
+    expect(reading.forEnergy(Energy.low), signTexts['Koç']!.energy[0]);
+  });
+}

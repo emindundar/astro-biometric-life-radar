@@ -29,7 +29,7 @@ final _banned = RegExp(
   '$_start'
   'öl(?:üm|dür|mek|ür|ece)|intihar|kendine zarar|hasta|kanser|'
   'ilaç|ilac|tedavi|teşhis|doktor|terapi|depres|hamile|gebe|diyet|oruç|'
-  'alkol|sigara|yatırım|borsa|hisse|kripto|kredi|borç|kumar|bahis|şans oyun|'
+  'alkol|sigara|yatırım|borsa|hisse(?![td])|kripto|kredi|borç|kumar|bahis|şans oyun|'
   'boşan|ayrıl|terk et|istifa|işten çık|dava|kesinlikle|mutlaka|garanti|'
   '${_start}kader|alın yaz|lanet|${_start}büyü$_end|nazar|${_start}fal|'
   'felaket|${_start}kaza$_end|tehlike',
@@ -147,6 +147,7 @@ void main() {
       expect(isBanned(bad), isTrue, reason: bad);
     }
     expect(isBanned('Büyük resmi çiz'), isFalse);
+    expect(isBanned('Hissettiğini söyle'), isFalse);
   });
 
   test('texts fit on the card', () {

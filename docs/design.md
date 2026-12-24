@@ -1,7 +1,8 @@
 # Astro: ürün tasarımı
 
 ## Ne ve kimin için
-Telefonda her sabah açılan, 20 saniyelik günlük kart. İlk hedef: Türkiye'de
+Doğum haritana göre her gün değişen burç yorumu ve 20 saniyelik günlük kart. İnsanlar burçları
+sevdikleri için indirir; Pilo, oyunlar ve cep bunun tadıdır. İstenenler ve durumları: `docs/istekler.md`. İlk hedef: Türkiye'de
 25-40 yaş, çalışan, çoğu kadın kullanıcı. Amaç: abonelikle gelir.
 
 **Ana kural: beden karar verir, gökyüzü anlatır.** Enerji başlığı ve öğüdü seçer;
@@ -61,6 +62,14 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   çıkmaz; gökyüzüne tutulan telefon aranan ışığı bulunca bir kez çınlar; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Haritam"dan kapanır. Düz butonlar ses
   çıkarmaz, yoksa tatlı olan sıradanlaşır. Pilo kullanıcı yüzünden üzülmez: "Bana göre değil" denince merakla "hmm?"
   der, gelinmeyen gün için hiç üzülmez. Sesler `tool/art/sounds.py` ile üretilir, dışarıdan alınmaz.
+- **Burç yorumu:** uygulamanın kalbidir. Telefon, o gün gökyüzünde gerçekten duran gezegenlerin kişinin doğduğu
+  andaki gezegenleriyle yaptığı açıları hesaplar ve en belirginini anlatır; aynı burçtan iki kişi aynı yorumu
+  görmez. Hangi gezegenin neyle açı yaptığı her zaman yazar. Altında Ay'ın burcu, "aşk", "iş" ve "enerji" için
+  gezegenlerin haritada durduğu evler, burcun karakterine ve seçilen enerjiye göre bir söz vardır. Merkür
+  retrosu gerçek tarihleriyle söylenir. Doğum saati yoksa Ay ve yükselen kullanılmaz. Gelecek söylenmez:
+  "bugün şu öne çıkıyor" denir, "şu olacak" denmez. Kartı cevaplamadan da okunur; bildirim onun başlığını söyler.
+- **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl
+  seversin, nasıl harekete geçersin. Kötüleyen söz yoktur, zorlanılan yan sevgiyle söylenir.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
@@ -108,10 +117,10 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   loşlaşır. Hızlı sallanırsa gözlerini açar. Yarım dakika sürer, "Salla" düğmesiyle de olur. O gece Pilo uyur
   görünür, sabah "Dün gece beni ne güzel uyuttun!" der (doğum günü gibi özel günlerde o günün sözü öne geçer). Uyutulmayan gece hiç söylenmez, sayılmaz. Kullanıcının
   uykusu hakkında hiçbir şey söylenmez. Yalnızca son gecenin tarihi telefonda durur.
-- **Ana ekran aracı:** kart cevaplanmadan önce "Bugünün kartı hazır" der, sonra günün
-  başlığını ve öğüdünü gösterir; gece yarısı kendiliğinden yenilenir. İki boy, gündüz ve
-  gece rengi telefonun ayarına uyar. Araca yalnızca biten kart gider. Ücretsizdir:
-  uygulamayı her gün hatırlatan odur.
+- **Ana ekran aracı:** her gün, uygulama açılmasa bile, o günün burç yorumunu gösterir: iki haftalık yorum önceden
+  hazırlanır, gece yarısı kendiliğinden değişir. Üç boy vardır; büyüğünde günün öğüdü de durur. Kart cevaplanınca
+  Pilo o günün enerjisine girer. Burcun adı, doğum bilgisi ve cepteki işler araca yazılmaz. Gündüz ve gece rengi
+  telefonun ayarına uyar. Ücretsizdir: uygulamayı her gün hatırlatan odur.
 - **Yedek:** hesap yoktur. "Dosyaya kaydet" her şeyi tek dosyaya yazar, kullanıcı istediği yere
   koyar; ilk ekrandaki "Daha önce kullandım" geri getirir. Bozuk ya da yabancı dosya hiçbir şeyi
   değiştirmez. Android'de telefonun şifreli Google yedeği de kullanılır ve yeniden kurunca
@@ -160,7 +169,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük burç yorumu, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri (yazıldı):* uyku, iPhone'da Apple Sağlık'tan, Android 14 ve sonrasında Health Connect'ten

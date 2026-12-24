@@ -2,18 +2,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/daily/daily_card.dart';
+import '../features/stars/reading.dart';
 import 'app_state.dart';
 
+const widgetDays = 14;
+
 Map<String, String>? widgetCard(AppState state, DateTime now) {
-  final entry = state.days[dayKey(now)];
+  final birth = state.birth;
   final chart = state.chart;
-  if (chart == null || entry?.matched == null) return null;
-  final card = DailyCard.forDay(chart, now, entry!.energy);
+  if (birth == null || chart == null) return null;
+  final entry = state.days[dayKey(now)];
+  final natal = Natal(birth);
   return {
-    'day': dayKey(now),
-    'energy': entry.energy.name,
-    'title': card.headline,
-    'text': card.advice,
+    if (entry?.matched != null) ...{
+      'day': dayKey(now),
+      'energy': entry!.energy.name,
+      'advice': DailyCard.forDay(chart, now, entry.energy).advice,
+    },
+    for (var i = 0; i < widgetDays; i++)
+      if (Reading(natal, DateTime(now.year, now.month, now.day + i))
+          case final reading) ...{
+        'title ${dayKey(reading.day)}': reading.title,
+        'text ${dayKey(reading.day)}': reading.text,
+      },
   };
 }
 

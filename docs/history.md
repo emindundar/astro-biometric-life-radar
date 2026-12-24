@@ -240,6 +240,14 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    çemberini kapıp kaçması, telefonu sallayınca başının dönmesi, uzun süre dokunulmayınca esnemesi, mevsime göre
    küçük aksesuar (atkı, güneş gözlüğü).
 
+38. **Burç yorumu (24 Aralık 2026):** kullanıcı astroloji tarafını zayıf buldu: insanlar uygulamayı burçları sevdikleri için
+   indirecek, geri kalanı yan tat. Harita hesaplanıyordu ama kullanıcıya burcu hiç anlatılmıyordu.
+   `lib/src/features/stars/`: günün en belirgin gezegen açısı (yalnızca tam olduğu gün), Ay'ın burcu, aşk, iş ve enerji
+   evleri, 12 burcun karakteri, Merkür retrosu, gerçek yerlerle çizilen çember. Yaklaşık 350 yeni cümle. Bildirim ve
+   ana ekran aracı artık günün yorumunu gösterir; araç iki haftalık yorumu önceden alır, uygulama açılmasa da değişir.
+   Yasak kelime listesindeki "hisse" artık "hissetmek" fiiline takılmaz.
+   İstekler bundan sonra `docs/istekler.md`'de izlenir: kullanıcı konuşulanların unutulduğunu hissetti.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -256,7 +264,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 367 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 382 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -292,6 +300,8 @@ mkdir -p /tmp/kare
 ```
 
 ## Sıradaki işler
+Önce `docs/istekler.md`: hava, elle uyku, 12 burca oyuncak görsel, yorumu paylaşma.
+
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 

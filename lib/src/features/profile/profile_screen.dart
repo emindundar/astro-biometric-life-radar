@@ -6,6 +6,7 @@ import '../../core/sync.dart';
 import '../../ui/toy.dart';
 import '../chart/chart_tiles.dart';
 import '../sky/birth_sky_screen.dart';
+import '../stars/sign_screen.dart';
 import '../watch/night_panel.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
@@ -108,6 +109,12 @@ class ProfileScreen extends ConsumerWidget {
               BirthSkyPanel(ref.read(appStateProvider).birth!),
               const SizedBox(height: 12),
               ChartTiles(chart),
+              const SizedBox(height: 12),
+              PushButton.text(
+                'Haritamdaki beni tanı',
+                second: true,
+                onPressed: () => openSign(context),
+              ),
               const SizedBox(height: 24),
               const ReminderPanel(),
               const SizedBox(height: 12),
@@ -128,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     Text(
-                      'Günün kartı uygulamayı açmadan da görünsün. Ana ekranda '
+                      'Burç yorumun uygulamayı açmadan da görünsün. Ana ekranda '
                       'boş bir yere basılı tut, '
                       '${Theme.of(context).platform == TargetPlatform.iOS ? 'araç takımı ekle' : 'widget\'lara gir'}, '
                       'Astro\'yu seç.',

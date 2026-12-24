@@ -21,6 +21,7 @@ import '../profile/reminder_panel.dart';
 import '../sleep/bedtime.dart';
 import '../sleep/sleep_panel.dart';
 import '../sleep/sleep_screen.dart';
+import '../stars/stars_screen.dart';
 import '../two/two_panel.dart';
 import '../two/two_screen.dart';
 import '../watch/night.dart';
@@ -358,6 +359,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           TextButton(
             onPressed: () => openMail(context),
             child: const Text('Ay\'dan mektubun var!'),
+          )
+        else if (ref.read(appStateProvider).days.isNotEmpty)
+          TextButton(
+            onPressed: () => openStars(context),
+            child: const Text('Önce burç yorumumu oku'),
           ),
       ],
     );
@@ -539,6 +545,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             const Pop(order: 1, child: MailPanel()),
           if (isBedtime(_today) && !slept)
             const Pop(order: 1, child: SleepPanel()),
+          Pop(order: 1, child: StarsPanel(today: _today)),
           Pop(
             order: 1,
             child: PocketPanel(
