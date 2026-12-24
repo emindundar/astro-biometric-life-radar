@@ -118,7 +118,7 @@ class Scenery(private val context: Context, private val card: Card, width: Int, 
             color = Color.argb(if (look.shines) 51 else 128, 255, 255, 255)
         }
         repeat(if (isWide) 7 else 3) { ring ->
-            val r = h * (if (isWide) 0.34f + ring * 0.045f else 0.42f + ring * 0.13f)
+            val r = if (isWide) min(h, w * 0.45f) * (0.34f + ring * 0.045f) else h * (0.42f + ring * 0.13f)
             canvas.drawCircle(heartX, heartY, r, line)
             val place = card.sky.getOrNull(ring)
             if (isWide && place != null) {
