@@ -37,6 +37,7 @@ class _HoopPickerState extends State<HoopPicker>
     value: (widget.value?.index ?? 1).toDouble(),
   );
   double _width = 0;
+  double _ticked = 1;
 
   Energy? _chosen;
 
@@ -65,10 +66,15 @@ class _HoopPickerState extends State<HoopPicker>
   }
 
   void _follow(double x) {
-    final before = (_bead.value * 6).floor();
     _bead.value = _Hoop(_width).stopAt(x);
-    if ((_bead.value * 6).floor() != before) HapticFeedback.selectionClick();
-    _choose(Energy.values[_bead.value.round()]);
+    final energy = Energy.values[_bead.value.round()];
+    if (energy != _chosen) {
+      _ticked = _bead.value;
+      _choose(energy);
+    } else if ((_bead.value - _ticked).abs() >= 1 / 6) {
+      _ticked = _bead.value;
+      HapticFeedback.selectionClick();
+    }
   }
 
   void _choose(Energy energy) {

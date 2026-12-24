@@ -23,7 +23,6 @@ enum Sound {
   note2,
   note3,
   note4,
-  note5,
   asleep;
 
   static const squeaks = [squeak0, squeak1, squeak2];
@@ -42,7 +41,6 @@ enum Sound {
     note2,
     note1,
     note1,
-    note0,
   ];
 }
 
@@ -55,6 +53,10 @@ void say(Sound sound) {
   ).invokeMethod<void>('play', sound.name).ignore();
 }
 
+void sayOnLanding(Sound sound, DateTime began) {
+  if (DateTime.now().difference(began) < const Duration(seconds: 4)) say(sound);
+}
+
 final voiceProvider = NotifierProvider<VoiceNotifier, bool>(VoiceNotifier.new);
 
 class VoiceNotifier extends Notifier<bool> {
@@ -62,6 +64,11 @@ class VoiceNotifier extends Notifier<bool> {
 
   @override
   bool build() => _on = ref.watch(prefsProvider).getBool(_key) ?? true;
+
+  Future<void> forget() async {
+    state = _on = true;
+    await ref.read(prefsProvider).remove(_key);
+  }
 
   Future<void> turn({required bool on}) async {
     state = _on = on;

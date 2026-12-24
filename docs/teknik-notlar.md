@@ -77,8 +77,9 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
 - Android'de `PrivacyActivity` olmadan sistem sağlık iznini sormadan reddeder.
 
 ## Ses
-- Paket yok. iPhone'da sistem sesi (`AudioServices`), Android'de `SoundPool` ve `ASSISTANCE_SONIFICATION` kullanılır:
-  ikisi de telefonun sessiz ayarına uyar ve müziği kesmez.
+- Paket yok. iPhone'da `AVAudioPlayer` ve `.ambient`, Android'de `SoundPool` ve `ASSISTANCE_SONIFICATION` kullanılır:
+  ikisi de telefonun sessiz ayarına uyar ve müziği kesmez. `AudioServices` kullanılmaz: kulaklık takılıyken bile
+  hoparlörden çalar.
 - Yeniden üretmek için: `/tmp/art/bin/pip install numpy && /tmp/art/bin/python tool/art/sounds.py`.
 
 ## Test

@@ -28,6 +28,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     vsync: this,
     duration: const Duration(milliseconds: 2200),
   )..addListener(_thud);
+  final _began = DateTime.now();
   bool _landed = false;
   bool _sharing = false;
 
@@ -38,7 +39,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     _landed = true;
     HapticFeedback.mediumImpact();
     if (_page == _pages.length - 1) {
-      say(_pages.last.isComplete ? Sound.shape : Sound.star);
+      sayOnLanding(_pages.last.isComplete ? Sound.shape : Sound.star, _began);
     }
   }
 

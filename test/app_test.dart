@@ -37,6 +37,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'heard.dart';
+
 class FakeBell implements PhoneBell {
   bool allowed = true;
   Object? breaks;
@@ -412,6 +414,8 @@ void main() {
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Haritam'));
     await tap(tester, find.text('Gece'));
+    await tester.ensureVisible(switchOf('Pilo\'nun sesi'));
+    await tap(tester, switchOf('Pilo\'nun sesi'));
     await pocketOf(tester).add('Faturayı öde', Energy.mid);
     await tap(tester, find.text('Bütün bilgilerimi sil'));
     await tap(tester, find.text('Sil'));
@@ -1014,24 +1018,6 @@ void main() {
     expect(find.text('Enerjini seç'), findsOneWidget);
   });
 
-  List<String> listen(WidgetTester tester) {
-    final heard = <String>[];
-    const channel = MethodChannel('astro/voice');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-      call,
-    ) async {
-      heard.add(call.arguments as String);
-      return null;
-    });
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        null,
-      ),
-    );
-    return heard;
-  }
-
   testWidgets('Pilo speaks when touched, never by itself', (tester) async {
     final heard = listen(tester);
     await openWithBirth(tester);
@@ -1077,6 +1063,45 @@ void main() {
     expect(ticks.length, inInclusiveRange(5, 12));
   });
 
+  testWidgets('a trembling finger does not make the bead buzz', (tester) async {
+    await openWithBirth(tester);
+    final buzzes = <Object?>[];
+    final phone = tester.binding.defaultBinaryMessenger;
+    phone.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') buzzes.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => phone.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final hoop = tester.getRect(find.byType(HoopPicker));
+    final finger = await tester.startGesture(hoop.center);
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveTo(hoop.center);
+    buzzes.clear();
+    for (var i = 0; i < 60; i++) {
+      await finger.moveBy(Offset(i.isEven ? 1 : -1, 0));
+    }
+    expect(buzzes.length, lessThan(2));
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a job written later brings no second stamp', (tester) async {
+    final heard = listen(tester);
+    await openWithBirth(tester);
+    await pocketOf(tester).add('Faturayı öde', Energy.mid);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Bitti'));
+    expect(heard.last, 'thud');
+    heard.clear();
+    await pocketOf(tester).add('Çiçekleri sula', Energy.low, did: now);
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün 2 iş bitirdin'), findsOneWidget);
+    expect(heard, isEmpty);
+  });
+
   testWidgets('a fourth touch in a row tickles Pilo', (tester) async {
     final heard = listen(tester);
     await openWithBirth(tester);
@@ -1109,7 +1134,7 @@ void main() {
       final file = File('assets/sounds/${sound.name}.wav');
       expect(file.existsSync(), isTrue, reason: sound.name);
     }
-    expect(Sound.lullaby, hasLength(Swing.asleep));
+    expect(Sound.lullaby, hasLength(Swing.asleep - 1));
   });
 
   testWidgets('no energy is chosen until the bead moves', (tester) async {

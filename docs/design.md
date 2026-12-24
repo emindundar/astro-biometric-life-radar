@@ -57,8 +57,8 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Ses ve titreşim:** Pilo dokununca oyuncak gibi ses verir; üst üste dört dokunuşta gıdıklanıp güler. Boncuk
   kaydıkça tık tık titrer, bırakınca Pilo o enerjinin sesini çıkarır: "Düşük"te esner gibi iner, "Yüksek"te sevinçle
   tırmanır. Sapan gerildikçe titrer, damga "tok" iner, iş cebe "hop" düşer, gökyüzüne inen yıldız çınlar, uyutma
-  sallanışları bir ninni çalar. Kurallar: ses yalnızca kullanıcının dokunuşuna cevaptır, uygulama açılınca kendiliğinden ses
-  çıkmaz; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Haritam"dan kapanır. Düz butonlar ses
+  sallanışları bir ninni çalar. Kurallar: ses yalnızca kullanıcının yaptığına cevaptır, uygulama açılınca kendiliğinden ses
+  çıkmaz; gökyüzüne tutulan telefon aranan ışığı bulunca bir kez çınlar; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Haritam"dan kapanır. Düz butonlar ses
   çıkarmaz, yoksa tatlı olan sıradanlaşır. Pilo kullanıcı yüzünden üzülmez: "Bana göre değil" denince merakla "hmm?"
   der, gelinmeyen gün için hiç üzülmez. Sesler `tool/art/sounds.py` ile üretilir, dışarıdan alınmaz.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.

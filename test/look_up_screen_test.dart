@@ -17,6 +17,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'heard.dart';
+
 final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
 
 List<double> feel(
@@ -119,6 +121,22 @@ void main() {
     expect(words('İşte ${first.name}!'), findsOneWidget);
     await point(tester, feel(at.azimuth + 180, 10));
     expect(words('Arkanda'), findsOneWidget);
+  });
+
+  testWidgets('a found light rings once, however the compass wobbles', (
+    tester,
+  ) async {
+    final heard = listen(tester);
+    await open(tester);
+    final at = sky().visible.first.place;
+    await point(tester, feel(at.azimuth, at.altitude));
+    for (var i = 0; i < 6; i++) {
+      await point(
+        tester,
+        feel(at.azimuth, at.altitude, trust: i.isEven ? 0 : 2),
+      );
+    }
+    expect(heard, ['star']);
   });
 
   testWidgets('without a compass the finger turns the sky', (tester) async {

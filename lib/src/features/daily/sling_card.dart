@@ -21,6 +21,7 @@ class SlingCardState extends State<SlingCard>
 
   late final _pull = AnimationController.unbounded(vsync: this);
   double _finger = 0;
+  double _ticked = 0;
   bool _launched = false;
 
   @override
@@ -36,7 +37,9 @@ class SlingCardState extends State<SlingCard>
     _pull.value = _reach * _finger / (_finger + _reach);
     if (before < _enough && _pull.value >= _enough) {
       HapticFeedback.mediumImpact();
-    } else if (before ~/ 10 != _pull.value ~/ 10) {
+      _ticked = _pull.value;
+    } else if ((_pull.value - _ticked).abs() >= 10) {
+      _ticked = _pull.value;
       HapticFeedback.selectionClick();
     }
   }

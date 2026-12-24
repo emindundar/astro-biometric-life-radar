@@ -79,7 +79,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
     _settle();
   }
 
-  void _sing() => say(Sound.lullaby[(_swing.drowsy - 1).clamp(0, 13)]);
+  void _sing() => say(Sound.lullaby[_swing.drowsy - 1]);
 
   void _settle() {
     if (!_swing.isAsleep) return;
@@ -105,6 +105,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
     _touched = true;
     if (_still) {
       setState(_swing.soothe);
+      if (!_swing.isAsleep) _sing();
       _settle();
     } else {
       _swing.push();

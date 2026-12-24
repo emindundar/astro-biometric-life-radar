@@ -1,4 +1,4 @@
-import AudioToolbox
+import AVFoundation
 import CoreLocation
 import CoreMotion
 import Flutter
@@ -191,17 +191,18 @@ private class Sleep {
 }
 
 private class Voice {
-  private var loaded: [String: SystemSoundID] = [:]
+  private var loaded: [String: AVAudioPlayer] = [:]
+
+  init() {
+    try? AVAudioSession.sharedInstance().setCategory(.ambient)
+  }
 
   func play(_ name: String, at key: String) -> Bool {
     if loaded[name] == nil, let url = Bundle.main.url(forResource: key, withExtension: nil) {
-      var id: SystemSoundID = 0
-      if AudioServicesCreateSystemSoundID(url as CFURL, &id) == kAudioServicesNoError {
-        loaded[name] = id
-      }
+      loaded[name] = try? AVAudioPlayer(contentsOf: url)
     }
-    guard let id = loaded[name] else { return false }
-    AudioServicesPlaySystemSound(id)
-    return true
+    guard let player = loaded[name] else { return false }
+    player.currentTime = 0
+    return player.play()
   }
 }

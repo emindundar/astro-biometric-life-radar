@@ -35,6 +35,7 @@ class _MailFlightState extends State<MailFlight>
     vsync: this,
     duration: const Duration(milliseconds: 2400),
   );
+  final _began = DateTime.now();
 
   @override
   void didChangeDependencies() {
@@ -46,7 +47,7 @@ class _MailFlightState extends State<MailFlight>
       _way.forward().whenCompleteOrCancel(() {
         if (!mounted || !_way.isCompleted) return;
         HapticFeedback.mediumImpact();
-        say(Sound.star);
+        if (widget.trip == Trip.going) sayOnLanding(Sound.star, _began);
       });
     }
   }

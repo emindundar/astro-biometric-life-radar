@@ -35,6 +35,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
 
   bool _sideways = true;
   bool _choosing = false;
+  String? _announced;
   Overhead? _sky;
   String? _target;
   bool _found = false;
@@ -158,7 +159,8 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
             : (seen.y > 0 ? 'Daha yukarıda.' : 'Daha aşağıda.');
       }
     }
-    if (found && !_found) {
+    if (found && _announced != _target && !_choosing) {
+      _announced = _target;
       HapticFeedback.heavyImpact();
       say(Sound.star);
     }
@@ -175,6 +177,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     HapticFeedback.selectionClick();
     setState(() {
       _target = name;
+      _announced = null;
       _found = false;
     });
     _judge();

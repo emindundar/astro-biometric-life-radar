@@ -20,13 +20,16 @@ class _StampState extends State<Stamp> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 1300),
   )..addListener(_thud);
+  final _began = DateTime.now();
   bool _landed = false;
 
   void _thud() {
     if (_landed || _time.value < _lands) return;
     _landed = true;
     HapticFeedback.heavyImpact();
-    say(Sound.thud);
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      sayOnLanding(Sound.thud, _began);
+    }
   }
 
   @override
