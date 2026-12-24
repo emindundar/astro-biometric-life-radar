@@ -21,6 +21,9 @@ Yedek dosyan
 Paylaşırsan
 Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Resimde doğum bilgin, tarih ve enerjin yazmaz. Doğduğun an gökyüzü resminde de tarih yazmaz, ama gökyüzünü iyi bilen biri yıldızların yerinden doğum tarihini, saatini ve yaklaşık yerini hesaplayabilir. İkiniz resminde, eklediğin kişi için yazdığın ad görünür; doğum günü ve burcu yazmaz.
 
+Saatinden gelen uyku
+"Haritam"da açarsan ve izin verirsen, son iki haftanın uyku saatleri Apple Sağlık'tan ya da Health Connect'ten okunur. Yalnızca sabah boncuğu yerine koymak için kullanılır. Süreler saklanmaz, yedeğe ve Google Drive'a yazılmaz, bize ya da başkasına gönderilmez, reklamda kullanılmaz. Yalnızca açık olup olmadığı telefonunda durur; seçtiğin enerji ise her zamanki gibi cevaplarınla saklanır. Aynı yerden kapatabilir, izni telefonunun ayarlarından geri alabilirsin. Bu özellik 18 yaş ve üzeri içindir.
+
 Hatırlatma
 Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
 
@@ -37,4 +40,4 @@ Nasıl silinir?
 "Haritam" ekranında "Bütün bilgilerimi sil"e dokun. İkiniz'e eklediğin birini kendi sayfasından tek başına silebilirsin. Eşitleme açıksa Drive'ındaki kopya da boşaltılır. Uygulamayı kaldırmak yalnızca telefonundaki kayıtları siler.
 
 Yaş
-Astro 16 yaş ve üzeri içindir.
+Astro 16 yaş ve üzeri içindir. Uykunun saatten okunması 18 yaş ve üzeri içindir.

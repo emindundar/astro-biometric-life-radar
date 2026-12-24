@@ -1,6 +1,7 @@
 import CoreLocation
 import CoreMotion
 import Flutter
+import HealthKit
 import UIKit
 import WidgetKit
 
@@ -25,10 +26,13 @@ import WidgetKit
       .setStreamHandler(compass)
     FlutterMethodChannel(name: "astro/where", binaryMessenger: registrar.messenger())
       .setMethodCallHandler(place.ask)
+    FlutterMethodChannel(name: "astro/sleep", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler(sleep.answer)
   }
 
   private let compass = Compass()
   private let place = Where()
+  private let sleep = Sleep()
 
   private func showOnWidget(_ call: FlutterMethodCall, result: FlutterResult) {
     guard call.method == "show" else { return result(FlutterMethodNotImplemented) }
@@ -124,5 +128,46 @@ private class Where: NSObject, CLLocationManagerDelegate {
 
   func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
     answer(FlutterError(code: "unknown", message: nil, details: nil))
+  }
+}
+
+private class Sleep {
+  private let store = HKHealthStore()
+  private let kind = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!
+
+  func answer(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "available": result(HKHealthStore.isHealthDataAvailable())
+    case "ask":
+      store.requestAuthorization(toShare: nil, read: [kind]) { done, _ in
+        DispatchQueue.main.async { result(done) }
+      }
+    case "read":
+      guard let from = call.arguments as? Int else {
+        return result(FlutterError(code: "no-date", message: nil, details: nil))
+      }
+      read(since: Date(timeIntervalSince1970: Double(from) / 1000), result: result)
+    default: result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func read(since from: Date, result: @escaping FlutterResult) {
+    let awake = [
+      HKCategoryValueSleepAnalysis.inBed.rawValue, HKCategoryValueSleepAnalysis.awake.rawValue,
+    ]
+    let query = HKSampleQuery(
+      sampleType: kind,
+      predicate: HKQuery.predicateForSamples(withStart: from, end: nil),
+      limit: HKObjectQueryNoLimit,
+      sortDescriptors: nil
+    ) { _, samples, error in
+      let spans = (samples as? [HKCategorySample] ?? [])
+        .filter { !awake.contains($0.value) }
+        .map { [$0.startDate, $0.endDate].map { Int($0.timeIntervalSince1970 * 1000) } }
+      DispatchQueue.main.async {
+        result(error == nil ? spans : FlutterError(code: "unknown", message: nil, details: nil))
+      }
+    }
+    store.execute(query)
   }
 }

@@ -11,6 +11,7 @@ import '../features/mail/letter.dart';
 import '../features/pocket/pocket.dart';
 import '../features/sleep/bedtime.dart';
 import '../features/two/people.dart';
+import '../features/watch/night.dart';
 
 final prefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(),
@@ -155,6 +156,7 @@ class AppStateNotifier extends Notifier<AppState> {
     await ref.read(peopleProvider.notifier).forget();
     await ref.read(lettersProvider.notifier).forget();
     await ref.read(sleptProvider.notifier).forget();
+    await ref.read(readsSleepProvider.notifier).turnOff();
     await ref.read(themeModeProvider.notifier).forget();
   }
 }

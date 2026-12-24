@@ -22,6 +22,7 @@ import '../sleep/sleep_panel.dart';
 import '../sleep/sleep_screen.dart';
 import '../two/two_panel.dart';
 import '../two/two_screen.dart';
+import '../watch/night.dart';
 import '../sky/look_up_panel.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
@@ -69,6 +70,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           _finishedJob = false;
         });
       }
+      ref.invalidate(nightProvider);
       ref.read(reminderProvider.notifier).plan();
     },
   );
@@ -146,6 +148,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   void _confirm(Energy picked) {
+    if (_dayChanged && _picked == null) return _startDay();
     final old = ref.read(appStateProvider).days[dayKey(_today)];
     if (_dayChanged && picked == (_repicked ?? old?.energy)) {
       return _startDay();
@@ -239,7 +242,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Widget _question(BuildContext context, bool answered) {
     final text = Theme.of(context).textTheme;
-    final picked = _picked;
+    final night = answered || _changing
+        ? null
+        : ref.watch(nightProvider(dayKey(_today))).value;
+    final picked = _picked ?? night?.hint;
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final special = _occasion;
     final sky = _sky;
@@ -266,7 +272,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             (greeted != null && asleep ? 'Pilo uyuyor' : null) ??
             greeted?.greeting ??
             'Çemberi sen çevir',
-        special?.words ??
+        (night?.hint == null ? null : night?.words) ??
+            special?.words ??
+            night?.words ??
             (greeted != null && _thankful ? _thanks : null) ??
             (greeted != null && asleep
                 ? 'Boncuğu kaydır, kartın sessizce gelsin.'
@@ -277,7 +285,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       for (final energy in Energy.values)
         line(today[energy]!.name, today[energy]!.meaning),
     ];
-    final shown = picked == null ? 0 : picked.index + 1;
+    final shown = switch (_picked) {
+      null => 0,
+      final chosen => chosen.index + 1,
+    };
     final words = Semantics(
       liveRegion: true,
       child: bigText
@@ -305,7 +316,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           Semantics(
             header: true,
             child: Text(
-              bigText && picked == null && special != null
+              bigText && _picked == null && special != null
                   ? special.title
                   : 'Bugün enerjin nasıl?',
               textAlign: TextAlign.center,

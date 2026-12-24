@@ -37,13 +37,24 @@ class _HoopPickerState extends State<HoopPicker>
   );
   double _width = 0;
 
-  late Energy? _chosen = widget.value;
+  Energy? _chosen;
+
+  @override
+  void initState() {
+    super.initState();
+    _chosen = widget.value;
+  }
 
   @override
   void didUpdateWidget(HoopPicker old) {
     super.didUpdateWidget(old);
+    final moved = widget.value != _chosen;
     _chosen = widget.value;
-    if (widget.value == null && old.value != null) _bead.value = 1;
+    if (widget.value == null && old.value != null) {
+      _bead.value = 1;
+    } else if (moved && widget.value != null) {
+      _settle();
+    }
   }
 
   @override
