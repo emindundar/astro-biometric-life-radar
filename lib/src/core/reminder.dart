@@ -7,6 +7,7 @@ import '../features/mail/letter.dart';
 import '../features/sky/sky_events.dart';
 import '../features/sky/sky_now.dart';
 import '../features/stars/reading.dart';
+import '../features/weather/weather.dart';
 import 'app_state.dart';
 
 const mailReminder = 'Ay\'dan bir mektubun var.';
@@ -31,6 +32,7 @@ List<Morning> morningsFrom(
   List<SkyEvent> events = const [],
   Set<String> mail = const {},
   Natal? natal,
+  Forecast? forecast,
 }) {
   final today = DateTime(now.year, now.month, now.day, 0, minutes);
   final first = answeredToday || !today.isAfter(now) ? 1 : 0;
@@ -51,7 +53,7 @@ List<Morning> morningsFrom(
                 final occasion? when occasion.isParty => occasion.reminder,
                 final occasion => _news(events, at) ?? occasion?.reminder,
               } ??
-              _starNews(natal, at) ??
+              _starNews(natal, at, forecast?.at(at)?.warning) ??
               reminderTexts[DateTime.utc(
                     at.year,
                     at.month,
@@ -65,11 +67,11 @@ List<Morning> morningsFrom(
   ];
 }
 
-String? _starNews(Natal? natal, DateTime at) {
+String? _starNews(Natal? natal, DateTime at, String? weather) {
   if (natal == null) return null;
   final title = Reading(natal, at).title;
   return '${at.hour < 12 ? 'Günaydın! ' : ''}$title'
-      '${title.endsWith('?') ? '' : '.'} Yorumun hazır.';
+      '${title.endsWith('?') ? '' : '.'} ${weather ?? 'Yorumun hazır.'}';
 }
 
 String? _news(List<SkyEvent> events, DateTime at) => events
@@ -175,6 +177,9 @@ class ReminderNotifier extends Notifier<int?> {
     );
     ref
       ..listen(placeProvider, (_, _) => plan())
+      ..listen(forecastProvider, (_, now) {
+        if (now.hasValue && !now.isLoading) plan();
+      })
       ..listen(lettersProvider, (_, _) => plan());
     return ref.watch(prefsProvider).getInt(_key);
   }
@@ -218,6 +223,7 @@ class ReminderNotifier extends Notifier<int?> {
         answeredToday: today?.matched != null,
         bornOn: birth.date,
         natal: Natal(birth),
+        forecast: ref.read(forecastProvider).value,
         mail: {
           for (final letter in ref.read(lettersProvider))
             if (!letter.read) letter.opens,

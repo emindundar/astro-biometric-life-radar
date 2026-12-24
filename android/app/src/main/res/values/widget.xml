@@ -3,5 +3,8 @@
     <string name="widget_title">Burç yorumun hazır</string>
     <string name="widget_text">Gökyüzü bugün sana ne diyor? Dokun, bakalım.</string>
     <string name="widget_today">Bugün</string>
+    <string name="widget_rain">%s yağmurlu</string>
+    <string name="widget_snow">%s karlı</string>
+    <string name="widget_storm">%s fırtınalı</string>
     <string name="widget_about">Burç yorumun her gün ana ekranında.</string>
 </resources>

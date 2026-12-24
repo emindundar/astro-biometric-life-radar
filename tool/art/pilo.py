@@ -1,6 +1,6 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|doze|sleep|pet|dizzy|yawn|duo> [frame ...]
+python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|doze|sleep|pet|dizzy|yawn|umbrella|duo> [frame ...]
 """
 import math
 import sys
@@ -8,7 +8,7 @@ import sys
 import bpy
 from mathutils import Vector
 
-from scene import arc, ball, box, clay, clear, empty, plate, render, ring, rod, stage, tube
+from scene import arc, ball, box, clay, clear, empty, finish, plate, render, ring, rod, stage, tube
 
 FRAMES = 40
 SKIN, SKIN_DARK, INK = 'FFD27A', 'F2B94B', '2B2140'
@@ -87,6 +87,35 @@ class Pilo:
                   for i in range(10) for r in [0.24 if i % 2 == 0 else 0.13]]
         plate(clay('FFC93C', rough=0.3, coat=0.6), points, 0.05, self.card, (0, -0.12, 0), bevel=0.03)
 
+        self.brolly = empty((0.98, -0.3, 0.1), self.body)
+        self.brolly.rotation_euler = (math.radians(4), math.radians(-14), 0)
+        rod(clay('FFFFFF'), (0, 0, 0.72), 0.045, 1.75, self.brolly)
+        tube(clay(CORAL), arc(0.13, -0.16, 0.13, 180, 360), 0.05, self.brolly)
+        dome = empty((0, 0, 1.12), self.brolly)
+        for i in range(8):
+            a = math.radians(45 * i)
+            verts, faces, steps = [(0, 0, 0.62)], [], 8
+            for r in range(1, steps + 1):
+                k = r / steps
+                for s in range(7):
+                    b = a + math.radians(45 * s / 6)
+                    scallop = 0.09 * k ** 4 * math.sin(math.pi * s / 6)
+                    verts.append((1.22 * math.sin(k * 1.45) * math.cos(b), 1.22 * math.sin(k * 1.45) * math.sin(b),
+                                  0.62 * math.cos(k * 1.45) + scallop))
+            for s in range(6):
+                faces.append((0, 1 + s, 2 + s))
+                for r in range(steps - 1):
+                    q = 1 + r * 7 + s
+                    faces.append((q, q + 7, q + 8, q + 1))
+            mesh = bpy.data.meshes.new('dome')
+            mesh.from_pydata(verts, [], faces)
+            part = bpy.data.objects.new('dome', mesh)
+            bpy.context.collection.objects.link(part)
+            thick = part.modifiers.new('t', 'SOLIDIFY')
+            thick.thickness = 0.05
+            finish(part, clay(TEAL if i % 2 else 'FFF6E3'), dome)
+        ball(clay(CORAL), (0, 0, 0.68), 0.085, dome)
+
         self.hoop = empty((0, 0, 0.95), self.root)
         ring(clay(CORAL, rough=0.3, coat=0.6), (0, 0, 0), 1.42, 0.095, self.hoop)
         self.spin = empty(parent=self.hoop)
@@ -109,7 +138,8 @@ class Pilo:
     def pose(self, *, squash=1.0, lift=0.0, sway=0.0, turn=0.0, blink=0.0, lids=0.0,
              happy=False, mouth='smile', arms=(20, 20), spin=0.0, hoop=0.95,
              tilt=16.0, roll=0.0, card=None, back=0.0,
-             hat=False, shut=False, front=0.0, dizzy=None, gape=1.0):
+             hat=False, shut=False, front=0.0, dizzy=None, gape=1.0,
+             brolly=False):
         """Angles in degrees. [squash] > 1 stretches; volume is kept."""
         self.root.location.z = lift
         wide = 1 / math.sqrt(squash)
@@ -141,6 +171,8 @@ class Pilo:
         self.card.rotation_euler = (math.radians(-8), math.radians(card or 0), math.radians(-10))
         for part in self.hat.children:
             part.hide_render = not hat
+        for part in self.brolly.children_recursive:
+            part.hide_render = not brolly
         self.hoop.location.z = hoop
         self.hoop.location.y = front
         self.hoop.rotation_euler = (math.radians(tilt), math.radians(roll), 0)
@@ -204,6 +236,10 @@ def frame_pose(name, t):
         return dict(squash=1 + 0.07 * k, back=12 * k, sway=3 * wave, shut=k > 0.35, blink=min(1, k * 2.5),
                     mouth='open' if k > 0.2 else 'smile', gape=0.3 + 1.3 * k,
                     arms=(-14 + 78 * k, -14 + 62 * k), spin=360 * t)
+    if name == 'umbrella':
+        return dict(squash=1 + 0.018 * math.sin(4 * math.pi * t), sway=-3 + 3 * wave, turn=5 * wave,
+                    blink=blink_at(t, 0.55), arms=(-20 + 8 * wave, 26), spin=360 * t,
+                    roll=3 * wave, hoop=0.8, brolly=True)
     if name == 'doze':
         lids = [0, 0.30, 0.45, 0.58, 0.70, 0.82, 0.94, 1][round(t * FRAMES)]
         k = min(1, lids)

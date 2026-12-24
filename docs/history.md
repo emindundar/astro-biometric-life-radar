@@ -268,6 +268,11 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    sistem haber verir (`UIWindow.motionEnded`; simülatörde denendi), Android'de `Shake.kt` ivmeyi yalnızca uygulama açıkken okur; ikisi de `astro/shake`
    kanalından gelir. Eşik (`JOLT`) gerçek Android telefonda ayarlanmalı.
 
+42. **Hava her yerde (24 Aralık 2026):** `Forecast` tahmini saat saat tutar. Bildirim ve ana ekran aracı önceden hazırlandığı için
+   uygulama açılınca en çok 36 saatlik hava yazılır, sonrası boş kalır. `umbrella` pozu; araçtaki yağmur `falls` anahtarından
+   saat saat çizilir. Bağımsız inceleme, şehir seçmeyene doğum şehrinin havasının adsız söylendiğini ve aracın tahmin bittikten
+   sonra da yağmur çizdiğini buldu; düzeltildi, testleri var. Fırtınada şemsiye açılmaz. Kar taneleri Türkçe harflerin noktasına benzediği için yazının üstüne düşmez.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -284,12 +289,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 407 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 411 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 15 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 16 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -313,7 +318,7 @@ Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
 mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, pet, dizzy, yawn, duo
+/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, pet, dizzy, yawn, umbrella, duo
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
 /tmp/art/bin/python tool/art/signs.py /tmp/kare aries   # ya da: all (on dakika)
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
@@ -337,4 +342,5 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
    Google Play hesabı.
 6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
    beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
-7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
+7. **Şehir seçmek kolaylaşsın:** havanın şehri yalnızca "Gökyüzüne tut" ve takvimden değişiyor; hava satırına dokununca da değişmeli.
+8. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

@@ -23,7 +23,14 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-class Card(val title: String, val text: String, val moon: String, val sky: List<Double>, val energy: String?)
+class Card(
+    val title: String,
+    val text: String,
+    val moon: String,
+    val sky: List<Double>,
+    val energy: String?,
+    val falls: String?,
+)
 
 class Look(val top: Long, val bottom: Long, val hill: Long, val text: Long, val shines: Boolean)
 
@@ -88,7 +95,8 @@ class Scenery(private val context: Context, private val card: Card, width: Int, 
         canvas.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, w, h), corner, corner, Path.Direction.CW) })
         sky()
         rings()
-        canvas.drawOval(RectF(-w * 0.35f, h * 0.83f, w * 1.55f, h * 1.73f), fill(look.hill))
+        canvas.drawOval(RectF(-w * 0.35f, h * 0.83f, w * 1.55f, h * 1.73f), fill(if (card.falls == "snow") 0xFFFFFFFF else look.hill))
+        card.falls?.let(::fall)
         pilo()
         words()
         return bitmap
@@ -100,7 +108,7 @@ class Scenery(private val context: Context, private val card: Card, width: Int, 
         canvas.drawPaint(Paint().apply {
             shader = LinearGradient(0f, 0f, w * 0.35f, h, look.top.toInt(), look.bottom.toInt(), Shader.TileMode.CLAMP)
         })
-        if (look.shines) {
+        if (look.shines && card.falls == null) {
             dust.forEach { (x, y, r) -> canvas.drawCircle(x * w, y * h, r * unit, fill(0xBFFFFFFF)) }
         }
         val glow = Color.argb(if (look.shines) 140 else 204, 0xFF, 0xE9, 0xA8)
@@ -109,6 +117,26 @@ class Scenery(private val context: Context, private val card: Card, width: Int, 
                 heartX, heartY, h * 0.55f, glow, Color.argb(0, 0xFF, 0xE9, 0xA8), Shader.TileMode.CLAMP,
             )
         })
+    }
+
+    private fun fall(kind: String) {
+        val snows = kind == "snow"
+        val paint = fill(if (snows) 0xD9FFFFFF else if (look.shines) 0x73FFFFFF else 0x733F7FBF).apply {
+            strokeWidth = 1.3f * unit
+            strokeCap = Paint.Cap.ROUND
+        }
+        repeat(if (isWide) 44 else 22) { drop ->
+            val x = drop * 61 % 97 / 97f * w
+            val y = drop * 37 % 89 / 89f * h
+            val onWords = if (isWide) x < w * 0.6f else y < h * 0.6f && x < w * 0.88f
+            if (snows) {
+                if (!onWords) canvas.drawCircle(x, y, (1.2f + drop % 3 * 0.6f) * unit, paint)
+            } else {
+                val long = (7 + drop % 3 * 2) * unit
+                paint.alpha = if (onWords) 0x29 else 0x73
+                canvas.drawLine(x, y, x - long * 0.25f, y + long, paint)
+            }
+        }
     }
 
     private fun rings() {
@@ -138,19 +166,21 @@ class Scenery(private val context: Context, private val card: Card, width: Int, 
 
     private fun pilo() {
         val asleep = hour == Hour.NIGHT
+        val opens = !asleep && (card.falls == "rain" || card.falls == "snow")
         val picture = BitmapFactory.decodeResource(
             context.resources,
             when {
                 asleep -> R.drawable.pilo_sleep
+                opens -> R.drawable.pilo_umbrella
                 card.energy == "low" -> R.drawable.pilo_low
                 card.energy == "mid" -> R.drawable.pilo_mid
                 card.energy == "high" -> R.drawable.pilo_high
                 else -> R.drawable.pilo_hello
             },
         )
-        val wide = (if (isWide) 113f else 98f) * unit * (if (asleep) 0.74f else 1f)
+        val wide = (if (isWide) 113f else 98f) * unit * (if (asleep) 0.74f else if (opens) 0.94f else 1f)
         val tall = wide * picture.height / picture.width
-        val x = w * (if (isWide) 0.8f else 0.73f)
+        val x = w * (if (isWide) 0.8f else if (opens) 0.7f else 0.73f)
         val y = h * (if (isWide) 0.62f else 0.74f)
         canvas.drawBitmap(
             picture, null, RectF(x - wide / 2, y - tall / 2, x + wide / 2, y + tall / 2),
