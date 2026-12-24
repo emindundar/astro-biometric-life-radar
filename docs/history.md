@@ -238,7 +238,7 @@ Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` hâlâ Oca
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 9,7 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 11 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
