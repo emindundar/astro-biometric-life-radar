@@ -11,6 +11,7 @@ import 'package:astro/src/features/stars/reading_card.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/sign_screen.dart';
 import 'package:astro/src/features/stars/stars_screen.dart';
+import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,25 +83,44 @@ void main() {
     tester,
   ) async {
     final start = now.toUtc().toIso8601String();
+    final near = [
+      for (final city in cities)
+        if (cityOverhead(null, city, now) != null) city,
+    ];
+    if (near.length < 2) {
+      markTestSkipped('needs two cities on the clock of this computer');
+      return;
+    }
+    final [here, there, ...] = near;
     download = () async => jsonEncode({
       'from': start,
       'cities': {
-        for (final (name, degrees) in [('İstanbul', 11), ('Ankara', 3)])
+        for (final (name, degrees) in [(here.name, 11), (there.name, 3)])
           name: ['o' * 36, List.filled(36, degrees)],
       },
     });
     addTearDown(() => download = null);
-    await show(tester, const StarsScreen());
-    expect(find.textContaining('İstanbul: şu an 11 derece.'), findsOneWidget);
+    await show(
+      tester,
+      const StarsScreen(),
+      birth: BirthData(date: koc.date, minutes: koc.minutes, city: here),
+    );
+    expect(
+      find.textContaining('${here.name}: şu an 11 derece.'),
+      findsOneWidget,
+    );
     await tester.ensureVisible(find.text('Başka şehirdeyim'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Başka şehirdeyim'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'ankara');
+    await tester.enterText(find.byType(TextField), there.name);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ankara'));
+    await tester.tap(find.text(there.name).last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Ankara: şu an 3 derece.'), findsOneWidget);
+    expect(
+      find.textContaining('${there.name}: şu an 3 derece.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the reading tells what, why, the retrograde and the areas', (
