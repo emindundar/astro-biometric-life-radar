@@ -19,14 +19,19 @@ class Where(private val activity: Activity) : LocationListener {
     private var waiting: MethodChannel.Result? = null
 
     fun ask(result: MethodChannel.Result) {
-        if (waiting != null) return result.error("unknown", null, null)
+        fail("unknown")
         waiting = result
-        if (activity.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED) {
-            look()
-        } else {
-            activity.requestPermissions(arrayOf(PERMISSION), REQUEST)
-        }
+        if (isAllowed()) look() else activity.requestPermissions(arrayOf(PERMISSION), REQUEST)
     }
+
+    fun askQuietly(result: MethodChannel.Result) {
+        if (waiting != null || !isAllowed()) return result.error("denied", null, null)
+        waiting = result
+        look()
+    }
+
+    private fun isAllowed() =
+        activity.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 
     fun answered(request: Int, grants: IntArray) {
         if (request != REQUEST) return

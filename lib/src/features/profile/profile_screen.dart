@@ -24,7 +24,7 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Bütün bilgilerin silinsin mi?'),
         content: const Text(
-          'Doğum bilgin, günlük cevapların, Pilo\'nun cebindeki işler ve İkiniz\'e eklediklerin bu telefondan ve eşitleme açıksa Google Drive\'ından silinir. '
+          'Doğum bilgin, günlük cevapların, Pilo\'nun cebindeki işler, mektupların ve İkiniz\'e eklediklerin bu telefondan ve eşitleme açıksa Google Drive\'ından silinir. '
           'Geri alınamaz.',
         ),
         actions: [

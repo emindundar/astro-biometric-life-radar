@@ -11,6 +11,8 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Burç ve astroloji uygulamanın kalbi olsun: her gün kişiye özel yorum, burcun karakteri | Yapılıyor (yorum, "Burcun" ekranı, Merkür retrosu) |
 | Her şey iç içe olsun: burç, hava, uyku ve enerji tek bir günün hikâyesini kursun | Burç, enerji, uyku ve hava aynı güne bağlandı |
 | Bulunulan yerin havası: yağmurda şemsiye, güzel havada burcun karakterine uygun öneri | Açıldı (24 Aralık): 97 şehrin havası üç saatte bir yenilenir. Bildirim yağmuru söyler, araçta yağmur yağar, Pilo şemsiye açar |
+| Şehir değişince konum kendiliğinden güncellensin, elle istenmesin; "Konumu güncelle" olsun | Yazıldı (25 Aralık): bir kez izin verenin şehri uygulama açılınca yenilenir. iPhone simülatöründe Ankara'dan İzmir'e denendi |
+| Geçmişte yapılanlarda eleştirel gözle açık ara, bulunan her senaryoya test yaz | Yapıldı (25 Aralık): on açık kapandı, `docs/history.md` 43. madde |
 | Yapay zekâ bütün bilgilerle öneri versin | Hazırlıkta kullanılıyor, uygulamada canlı çalışmıyor; nedeni aşağıda |
 | Uyku saatten ya da telefonun sağlık uygulamasından, izinle gelsin | Yazıldı (Apple Sağlık, Health Connect). Gerçek telefonda denenmedi |
 | Saati olmayan uykusunu elle, tek dokunuşla söylesin | Yazıldı: sabahları "Nasıl uyudun?", saklanmaz |

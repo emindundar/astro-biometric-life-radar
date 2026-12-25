@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/reminder.dart';
@@ -70,6 +71,29 @@ void main() {
     expect(plan('r' * 12).first, endsWith('Yorumun hazır.'));
     expect(plan('c' * 36).first, endsWith('Yorumun hazır.'));
     expect(plan('?' * 36).first, endsWith('Yorumun hazır.'));
+  });
+
+  test('who opens at breakfast hears of the rain of tomorrow evening', () {
+    const cronGap = Duration(hours: 9);
+    final hours = int.parse(
+      RegExp(
+        r'HOURS = (\d+)',
+      ).firstMatch(File('tool/weather.py').readAsStringSync())![1]!,
+    );
+    final opened = DateTime(2026, 12, 24, 8, 35);
+    final forecast = Forecast('İstanbul', opened.toUtc().subtract(cronGap), [
+      for (var i = 0; i < hours; i++) i == 44 ? Sky.rain : Sky.clear,
+    ], List.filled(hours, 12));
+    final tomorrow = morningsFrom(
+      opened,
+      minutes: 510,
+      answeredToday: true,
+      bornOn: DateTime(1995, 4, 10),
+      natal: Natal(BirthData(date: DateTime(1995, 4, 10), city: istanbul)),
+      forecast: forecast,
+    ).first;
+    expect(tomorrow.at.day, 25);
+    expect(tomorrow.text, contains('yağmur'));
   });
 
   test('the widget gets the forecast hour by hour, never past its end', () {

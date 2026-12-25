@@ -113,8 +113,15 @@ private class Where: NSObject, CLLocationManagerDelegate {
   }
 
   func ask(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    guard call.method == "once" else { return result(FlutterMethodNotImplemented) }
-    guard waiting == nil else { return result(FlutterError(code: "unknown", message: nil, details: nil)) }
+    switch call.method {
+    case "once": answer(FlutterError(code: "unknown", message: nil, details: nil))
+    case "quiet":
+      guard
+        waiting == nil,
+        [.authorizedWhenInUse, .authorizedAlways].contains(places.authorizationStatus)
+      else { return result(FlutterError(code: "denied", message: nil, details: nil)) }
+    default: return result(FlutterMethodNotImplemented)
+    }
     waiting = result
     look()
   }

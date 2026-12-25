@@ -72,7 +72,7 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
-          whereProvider.overrideWithValue(() => where()),
+          whereProvider.overrideWithValue(({bool quiet = false}) => where()),
           compassProvider.overrideWithValue(
             hasCompass
                 ? compass.stream
@@ -245,8 +245,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('İstanbul gökyüzü'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getKeys(), {'place'});
-    expect(prefs.getString('place'), 'İstanbul');
+    expect(prefs.getKeys(), {'here'});
+    expect(prefs.getString('here'), 'İstanbul');
   });
 
   testWidgets('without permission or place the list is still there', (

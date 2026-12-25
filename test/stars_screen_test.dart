@@ -109,9 +109,9 @@ void main() {
       find.textContaining('${here.name}: şu an 11 derece.'),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Başka şehirdeyim'));
+    await tester.ensureVisible(find.text('Konumu güncelle'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Başka şehirdeyim'));
+    await tester.tap(find.text('Konumu güncelle'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), there.name);
     await tester.pumpAndSettle();
@@ -121,6 +121,25 @@ void main() {
       find.textContaining('${there.name}: şu an 3 derece.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('who flew to another clock can still say where they are', (
+    tester,
+  ) async {
+    final foreign = cities.firstWhere(
+      (city) => cityOverhead(null, city, now) == null,
+    );
+    await show(
+      tester,
+      const StarsScreen(),
+      birth: BirthData(date: koc.date, minutes: koc.minutes, city: foreign),
+    );
+    expect(find.textContaining('${foreign.name} saatinden'), findsOneWidget);
+    await tester.ensureVisible(find.text('Konumu güncelle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Konumu güncelle'));
+    await tester.pumpAndSettle();
+    expect(find.text('Konumumdan bul'), findsOneWidget);
   });
 
   testWidgets('the reading tells what, why, the retrograde and the areas', (
