@@ -285,6 +285,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Bilerek kalanlar: aynı kişi iki telefonda eşitlenmeden düzenlenirse iki kişi olur; doğum bilgisi düzeltilince eski
    yıldızların "günün konusu" yeni haritaya göre yazılır.
 
+44. **Android'de yeni özellikler (25 Aralık 2026):** PR 37'nin derlemesi emülatörde gezildi: kuruluş, günlük akış, burç oyuncağı,
+   gerçek hava dosyası, yorum resmini paylaşma, sallama, okşama, ana ekran aracı (küçük ve ara boy) çalışıyor. Şehir Ankara'dan
+   İzmir'e kendiliğinden geçti, araçta yağmur başladı ve şemsiye açıldı. Android yaklaşık konumu on dakika kadar aynı tutar:
+   hemen denenirse eski şehir gelir, bu hata değildir. Emülatörde ağ konumu yoktur; `adb shell cmd location providers
+   add-test-provider fused` ile verilir. Hava işi `main`'den kendiliğinden çalışıyor.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
