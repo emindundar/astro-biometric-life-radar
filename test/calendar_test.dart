@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/reminder.dart';
+import 'package:astro/src/core/sweep.dart';
 import 'package:astro/src/features/sky/calendar_screen.dart';
 import 'package:astro/src/features/sky/memory_card.dart';
 import 'package:astro/src/features/sky/memory_screen.dart';
@@ -209,16 +210,18 @@ void main() {
     );
   });
 
-  test('no copy of a photo is left behind', () async {
+  test('no copy of a photo or a backup is left behind', () async {
     final folder = Directory.systemTemp.createTempSync('photos');
     addTearDown(() => folder.deleteSync(recursive: true));
     final original = File('${folder.path}/1/IMG.HEIC')
       ..createSync(recursive: true);
     final small = File('${folder.path}/scaled_IMG.jpg')..createSync();
+    final backup = File('${folder.path}/1/astro-yedek.json')..createSync();
     final other = File('${folder.path}/1/notes.db')..createSync();
-    await sweepPhotos(folder);
+    await sweepCopies(folder);
     expect(original.existsSync(), isFalse);
     expect(small.existsSync(), isFalse);
+    expect(backup.existsSync(), isFalse);
     expect(other.existsSync(), isTrue);
   });
 

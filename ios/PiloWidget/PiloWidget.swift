@@ -106,7 +106,7 @@ struct Moments: TimelineProvider {
       }
     }
     let nextHour = calendar.dateInterval(of: .hour, for: now)?.end ?? now
-    let hours = (0..<36).map { nextHour.addingTimeInterval(Double($0) * 3600) }
+    let hours = (0..<60).map { nextHour.addingTimeInterval(Double($0) * 3600) }
     completion(
       Timeline(
         entries: Set([now] + hours + changes.filter { $0 > now }).sorted().map { Moment(date: $0, card: Card.of($0)) },

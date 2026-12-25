@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
+import '../chart/cities.dart';
 import '../chart/city_list.dart';
 import 'sky_now.dart';
 
@@ -16,6 +17,20 @@ class PlaceStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.read(clockProvider);
     final born = ref.read(appStateProvider).birth?.city;
+    final place = ref.read(placeProvider.notifier);
+    void take(City city, Future<void> Function(City) keep) {
+      if (cityOverhead(city, null, now()) == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Telefonunun saati bu şehrin saatinden farklı.'),
+          ),
+        );
+        return;
+      }
+      keep(city);
+      onChosen();
+    }
+
     return StepScreen(
       step: 'place',
       scrolls: false,
@@ -24,19 +39,8 @@ class PlaceStep extends ConsumerWidget {
         question: 'Şu an neredesin?',
         detail: 'Gökyüzü ve hava ona göre gelir.',
         first: cityOverhead(ref.read(placeProvider), born, now()) ?? born,
-        locates: true,
-        onChosen: (city) {
-          if (cityOverhead(city, null, now()) == null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Telefonunun saati bu şehrin saatinden farklı.'),
-              ),
-            );
-            return;
-          }
-          ref.read(placeProvider.notifier).choose(city);
-          onChosen();
-        },
+        onLocated: (city) => take(city, place.follow),
+        onChosen: (city) => take(city, place.choose),
       ),
     );
   }

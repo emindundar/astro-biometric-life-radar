@@ -6,7 +6,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
-HOURS = 36
+HOURS = 60
 URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={:.2f}&lon={:.2f}"
 
 

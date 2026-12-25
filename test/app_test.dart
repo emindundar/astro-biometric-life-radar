@@ -6,6 +6,7 @@ import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/home_widget.dart';
 import 'package:astro/src/core/reminder.dart';
+import 'package:astro/src/core/where.dart';
 import 'package:astro/src/features/daily/today_screen.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
@@ -17,6 +18,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/sky/sky_light.dart';
+import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/mail/letter.dart';
 import 'package:astro/src/features/mail/mail_screen.dart';
 import 'package:astro/src/features/pocket/load_ring.dart';
@@ -82,6 +84,7 @@ void main() {
   var shareFails = false;
   final bell = FakeBell();
   Forecast? forecast;
+  Future<Spot> Function() spot = () => throw PlatformException(code: 'denied');
   Map<String, String>? onHomeScreen;
 
   Future<void> open(WidgetTester tester) async {
@@ -93,6 +96,7 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
           forecastProvider.overrideWith((_) async => forecast),
+          whereProvider.overrideWithValue(({bool quiet = false}) => spot()),
           bellProvider.overrideWithValue(bell),
           healthProvider.overrideWithValue(health),
           widgetProvider.overrideWithValue((card) async => onHomeScreen = card),
@@ -783,6 +787,111 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Salla'), findsNothing);
     expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+  });
+
+  testWidgets('midnight brings the new card to an app left open', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 23, 50);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    expect(find.text('Seçimimi değiştir'), findsOneWidget);
+    now = DateTime(2026, 12, 23);
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pumpAndSettle();
+    expect(find.text('Seçimimi değiştir'), findsNothing);
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+  });
+
+  testWidgets('midnight under an open page still closes it on return', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 23, 50);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.byTooltip('Haritam'));
+    now = DateTime(2026, 12, 23);
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pumpAndSettle();
+    expect(find.text('Haritam'), findsOneWidget);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Haritam'), findsNothing);
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+  });
+
+  testWidgets('midnight waits for the page on top and for a card in hand', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 23, 50);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.byTooltip('Haritam'));
+    now = DateTime(2026, 12, 23);
+    await tester.pump(const Duration(minutes: 11));
+    await tap(tester, find.byTooltip('Geri'));
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+
+    now = DateTime(2026, 12, 23, 23, 50);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Yüksek'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(find.text('Günün konusunu aç'), findsOneWidget);
+    now = DateTime(2026, 12, 24);
+    await tester.pump(const Duration(hours: 25));
+    await tester.pumpAndSettle();
+    expect(find.text('Günün konusunu aç'), findsOneWidget);
+  });
+
+  testWidgets('corrected birth data does not change the advice once kept', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await stateNotifier(
+      tester,
+    ).saveDay(now, const DayEntry(Energy.mid, true, 'Saklanan öğüt.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saklanan öğüt.'), findsOneWidget);
+  });
+
+  testWidgets('a watch with no record leaves the question to the user', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await stateNotifier(
+      tester,
+    ).saveDay(DateTime(2026, 12, 20), const DayEntry(Energy.mid, true));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('readsSleep', true);
+    await open(tester);
+    expect(find.text('Nasıl uyudun?'), findsOneWidget);
+  });
+
+  testWidgets('coming back in another city moves the app there', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 8);
+    final near = cities.where((c) => cityOverhead(null, c, now) != null);
+    final (home, away) = (near.first, near.last);
+    SharedPreferences.setMockInitialValues({'here': home.name});
+    addTearDown(() => spot = () => throw PlatformException(code: 'denied'));
+    await openWithBirth(tester);
+    City? place() => ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(placeProvider);
+    expect(place(), home);
+    spot = () async => (latitude: away.latitude, longitude: away.longitude);
+    now = now.add(const Duration(hours: 2));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(place(), away);
   });
 
   testWidgets('midnight does not throw away a job being typed', (tester) async {

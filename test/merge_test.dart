@@ -45,6 +45,26 @@ void main() {
     expect(decodeCopy(encodeCopy((id: 'x', items: items))).items, items);
   });
 
+  test('a card left half open never erases the answer of another phone', () {
+    String day(String entry) => '{"2026-12-25":$entry}';
+    const answered = '{"energy":"high","matched":true,"advice":"Dinlen."}';
+    const picked = '{"energy":"low","matched":null}';
+    final a = Phone({'days': day(answered)}), b = Phone({'days': day(picked)});
+    var cloud = a.meet({}, 10);
+    cloud = b.meet(cloud, 20);
+    a.meet(cloud, 30);
+    for (final phone in [a, b]) {
+      expect(phone.saved['days'], day(answered));
+    }
+    final fresh = Phone({'days': day(answered)});
+    fresh.meet(Phone({'days': day(picked)}).meet({}, 10), 20);
+    expect(fresh.saved['days'], day(answered));
+    final early = {'days/2026-12-25': (time: 1, text: answered)};
+    final late = {'days/2026-12-25': (time: 2, text: picked)};
+    expect(merge(early, late), early);
+    expect(merge(late, early), early);
+  });
+
   test('two phones apart keep the work of both', () {
     final start = phone(
       days: {'2026-12-20': 'mid'},

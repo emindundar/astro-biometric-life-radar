@@ -15,7 +15,7 @@ class CityList extends ConsumerStatefulWidget {
     required this.question,
     this.detail,
     this.first,
-    this.locates = false,
+    this.onLocated,
     required this.onChosen,
   });
 
@@ -24,7 +24,7 @@ class CityList extends ConsumerStatefulWidget {
 
   final City? first;
 
-  final bool locates;
+  final ValueChanged<City>? onLocated;
   final ValueChanged<City> onChosen;
 
   @override
@@ -60,7 +60,7 @@ class _CityListState extends ConsumerState<CityList> {
       _locating = false;
       _lost = lost;
     });
-    if (city != null) widget.onChosen(city);
+    if (city != null) widget.onLocated!(city);
   }
 
   @override
@@ -76,7 +76,8 @@ class _CityListState extends ConsumerState<CityList> {
       children: [
         if (MediaQuery.viewInsetsOf(context).bottom == 0)
           PiloSays(widget.question, detail: widget.detail),
-        if (widget.locates && MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+        if (widget.onLocated != null &&
+            MediaQuery.viewInsetsOf(context).bottom == 0) ...[
           const SizedBox(height: 12),
           PushButton.text(
             _locating ? 'Bakıyorum...' : 'Konumumdan bul',
@@ -87,7 +88,7 @@ class _CityListState extends ConsumerState<CityList> {
             liveRegion: true,
             child: Text(
               _lost ??
-                  'Yaklaşık konumun bir kez okunur, yalnızca şehrin adı kalır.',
+                  'Yalnızca şehrin adı kalır. İzin açık kaldıkça kendim güncellerim.',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 15),
             ),

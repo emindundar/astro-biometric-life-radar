@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../sky/place_step.dart';
+import '../sky/sky_now.dart';
 import '../sky/share_card.dart';
 import '../weather/weather.dart';
 import 'reading.dart';
@@ -76,6 +77,10 @@ class StarsScreen extends ConsumerWidget {
     final sign = natal.sun;
     final retro = reading.retroUntil;
     final weather = ref.watch(weatherProvider).value;
+    final place = ref.watch(placeProvider);
+    final born = ref.watch(appStateProvider).birth?.city;
+    final city = place ?? born;
+    final isAway = cityOverhead(place, born, now) == null;
     final forEnergy = energy == null ? null : reading.forEnergy(energy);
     return StarsPage(
       title: 'Bugünkü yorumun',
@@ -98,10 +103,20 @@ class StarsScreen extends ConsumerWidget {
         _Words('Neden böyle?', '${reading.why} ${wheelLegend(reading)}'),
         if (forEnergy != null)
           _Words('$sign burcu ve bugünkü enerjin', forEnergy),
-        if (weather != null)
+        if (weather != null || isAway)
           _Words(
-            sign == null ? 'Bugün hava' : '$sign burcu ve bugünkü hava',
-            [weather.words, ?weather.forSign(sign)].join(' '),
+            sign == null || weather == null
+                ? 'Bugün hava'
+                : '$sign burcu ve bugünkü hava',
+            weather == null
+                ? 'Telefonunun saati ${city?.name} saatinden farklı. '
+                      'Neredeysen söyle, oranın havasını anlatayım.'
+                : [
+                    weather.words,
+                    ?weather.forSign(sign),
+                    if (place == null)
+                      'Şehir seçmediğin için doğduğun şehre baktım.',
+                  ].join(' '),
             action: TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
               onPressed: () => Navigator.push(
@@ -113,7 +128,7 @@ class StarsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              child: const Text('Başka şehirdeyim'),
+              child: const Text('Konumu güncelle'),
             ),
           ),
         _Words('Ay bugün nerede?', reading.moon),

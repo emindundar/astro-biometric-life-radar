@@ -1,6 +1,6 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 24 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
+Son güncelleme: 25 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
 onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 ## Kullanıcının istedikleri
@@ -269,9 +269,27 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    kanalından gelir. Eşik (`JOLT`) gerçek Android telefonda ayarlanmalı.
 
 42. **Hava her yerde (24 Aralık 2026):** `Forecast` tahmini saat saat tutar. Bildirim ve ana ekran aracı önceden hazırlandığı için
-   uygulama açılınca en çok 36 saatlik hava yazılır, sonrası boş kalır. `umbrella` pozu; araçtaki yağmur `falls` anahtarından
+   uygulama açılınca en çok 60 saatlik hava yazılır, sonrası boş kalır. `umbrella` pozu; araçtaki yağmur `falls` anahtarından
    saat saat çizilir. Bağımsız inceleme, şehir seçmeyene doğum şehrinin havasının adsız söylendiğini ve aracın tahmin bittikten
    sonra da yağmur çizdiğini buldu; düzeltildi, testleri var. Şehir artık yorumdaki "Başka şehirdeyim" ile de değişir. Fırtınada şemsiye açılmaz. Kar taneleri Türkçe harflerin noktasına benzediği için yazının üstüne düşmez.
+
+43. **Geriye dönük denetim ve şehir (25 Aralık 2026):** kullanıcı geçmişe eleştirel bakılmasını ve şehrin elle istenmemesini istedi.
+   Konumla bulunan şehir artık `here` anahtarında, yalnızca o telefonda durur ve uygulama açılınca yenilenir (`lookAgain`).
+   Kapanan açıklar, hepsinin testi var: başka ülkeye gidince havanın ve şehir düzeltme düğmesinin birlikte kaybolması; ertesi
+   günün akşamına yetmeyen hava dosyası (GitHub işi üç saatte bir değil, 5-9 saatte bir çalıştırıyor, dosya bu yüzden 60
+   saatlik); ikinci telefonda yarım bırakılan kartın ilk telefondaki yıldızı silmesi; uyku okuması açıkken kayıt yoksa "Nasıl
+   uyudun?"un hiç sorulmaması; açık kalan uygulamanın gece yarısını fark etmemesi; doğum bilgisi düzeltilince saklanan öğüdün
+   değişmesi; Google bir kez açılamayınca hep açılamaması; yedek kopyalarının geçici klasörde kalması. Silme ve yedek uyarılarına
+   mektuplar eklendi (bunun testi yok, yalnızca yazıdır). `stored_names_test.dart` şehir ya da enerji adının değiştirilip eski kullanıcıyı dışarıda bırakmasını önler.
+   Ayrı bir ajan bu düzeltmelerde altı kusur buldu, düzeltildi; en önemlisi yeni bağlanan telefonun cevabının yine silinmesiydi.
+   Bilerek kalanlar: aynı kişi iki telefonda eşitlenmeden düzenlenirse iki kişi olur; doğum bilgisi düzeltilince eski
+   yıldızların "günün konusu" yeni haritaya göre yazılır.
+
+44. **Android'de yeni özellikler (25 Aralık 2026):** PR 37'nin derlemesi emülatörde gezildi: kuruluş, günlük akış, burç oyuncağı,
+   gerçek hava dosyası, yorum resmini paylaşma, sallama, okşama, ana ekran aracı (küçük ve ara boy) çalışıyor. Şehir Ankara'dan
+   İzmir'e kendiliğinden geçti, araçta yağmur başladı ve şemsiye açıldı. Android yaklaşık konumu on dakika kadar aynı tutar:
+   hemen denenirse eski şehir gelir, bu hata değildir. Emülatörde ağ konumu yoktur; `adb shell cmd location providers
+   add-test-provider fused` ile verilir. Hava işi `main`'den kendiliğinden çalışıyor.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -289,7 +307,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 412 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 430 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

@@ -31,7 +31,11 @@ class MainActivity : FlutterActivity() {
         shake = Shake(this) { shaken.invokeMethod("shook", null) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/where")
             .setMethodCallHandler { call, result ->
-                if (call.method == "once") where.ask(result) else result.notImplemented()
+                when (call.method) {
+                    "once" -> where.ask(result)
+                    "quiet" -> where.askQuietly(result)
+                    else -> result.notImplemented()
+                }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "astro/sleep")
             .setMethodCallHandler(sleep::answer)
