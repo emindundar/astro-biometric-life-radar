@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
@@ -43,6 +44,7 @@ final openFileProvider = Provider<Future<Uint8List?> Function()>(
       if (await file.length() > 5 * 1024 * 1024) throw const FormatException();
       return await file.readAsBytes();
     } finally {
+      await sweepCopies(File(file.path).parent);
       await sweepCopies();
     }
   },

@@ -88,7 +88,7 @@ class _CityListState extends ConsumerState<CityList> {
             liveRegion: true,
             child: Text(
               _lost ??
-                  'Yalnızca şehrin adı kalır. Şehir değiştirirsen kendim güncellerim.',
+                  'Yalnızca şehrin adı kalır. İzin açık kaldıkça kendim güncellerim.',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 15),
             ),

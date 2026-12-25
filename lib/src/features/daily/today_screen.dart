@@ -89,10 +89,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final now = ref.read(clockProvider)();
     _midnight?.cancel();
     _midnight = Timer(
-      DateTime(now.year, now.month, now.day + 1).difference(now),
+      _dayChanged
+          ? const Duration(minutes: 1)
+          : DateTime(now.year, now.month, now.day + 1).difference(now),
       () {
         final read = ref.read(appStateProvider).days[dayKey(_today)];
-        if (_dayChanged && !_changing && read?.matched != null) _startDay();
+        final isIdle =
+            !_changing &&
+            _repicked == null &&
+            read?.matched != null &&
+            (ModalRoute.of(context)?.isCurrent ?? false);
+        if (_dayChanged && isIdle) _startDay();
         _awaitMidnight();
       },
     );

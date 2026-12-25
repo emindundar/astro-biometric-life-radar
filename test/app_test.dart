@@ -804,6 +804,52 @@ void main() {
     expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
   });
 
+  testWidgets('midnight under an open page still closes it on return', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 23, 50);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.byTooltip('Haritam'));
+    now = DateTime(2026, 12, 23);
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pumpAndSettle();
+    expect(find.text('Haritam'), findsOneWidget);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Haritam'), findsNothing);
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+  });
+
+  testWidgets('midnight waits for the page on top and for a card in hand', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 23, 50);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.byTooltip('Haritam'));
+    now = DateTime(2026, 12, 23);
+    await tester.pump(const Duration(minutes: 11));
+    await tap(tester, find.byTooltip('Geri'));
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+
+    now = DateTime(2026, 12, 23, 23, 50);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    await tap(tester, find.text('Seçimimi değiştir'));
+    await tap(tester, find.text('Yüksek'));
+    await tap(tester, find.text('Kartımı hazırla'));
+    expect(find.text('Günün konusunu aç'), findsOneWidget);
+    now = DateTime(2026, 12, 24);
+    await tester.pump(const Duration(hours: 25));
+    await tester.pumpAndSettle();
+    expect(find.text('Günün konusunu aç'), findsOneWidget);
+  });
+
   testWidgets('corrected birth data does not change the advice once kept', (
     tester,
   ) async {

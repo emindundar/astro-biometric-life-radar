@@ -281,6 +281,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    uyudun?"un hiç sorulmaması; açık kalan uygulamanın gece yarısını fark etmemesi; doğum bilgisi düzeltilince saklanan öğüdün
    değişmesi; Google bir kez açılamayınca hep açılamaması; yedek kopyalarının geçici klasörde kalması. Silme ve yedek uyarılarına
    mektuplar eklendi (bunun testi yok, yalnızca yazıdır). `stored_names_test.dart` şehir ya da enerji adının değiştirilip eski kullanıcıyı dışarıda bırakmasını önler.
+   Ayrı bir ajan bu düzeltmelerde altı kusur buldu, düzeltildi; en önemlisi yeni bağlanan telefonun cevabının yine silinmesiydi.
    Bilerek kalanlar: aynı kişi iki telefonda eşitlenmeden düzenlenirse iki kişi olur; doğum bilgisi düzeltilince eski
    yıldızların "günün konusu" yeni haritaya göre yazılır.
 
@@ -300,7 +301,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 428 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 430 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

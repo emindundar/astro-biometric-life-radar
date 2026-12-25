@@ -84,11 +84,13 @@ void main() {
       () async => at(foreign),
     ]) {
       spot = answer;
-      now = now.add(const Duration(hours: 1));
       await place.lookAgain();
       expect(box.read(placeProvider), here);
     }
     expect(asked, hasLength(4));
+    spot = () async => at(there);
+    await place.lookAgain();
+    expect(box.read(placeProvider), there);
   });
 
   test('opening again and again does not look again and again', () async {

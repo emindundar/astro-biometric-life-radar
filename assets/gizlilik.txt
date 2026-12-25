@@ -1,7 +1,7 @@
 Kısaca: Bilgilerin telefonunda durur. İstersen bir kopyası kendi Google Drive'ında durur. Bize hiçbir şey gelmez.
 
 Telefonunda ne saklanır?
-Doğum tarihin, istersen doğum saatin, doğduğun şehir, gökyüzüne bakarken seçtiğin şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, Ay'a gönderdiğin mektuplar, Pilo'yu en son uyuttuğun gecenin tarihi, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm, ses ve hatırlatma seçimin.
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin ya da konumundan bulunan şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, Ay'a gönderdiğin mektuplar, Pilo'yu en son uyuttuğun gecenin tarihi, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm, ses ve hatırlatma seçimin.
 
 Ne için kullanılır?
 Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak, günün yükünü göstermek, İkiniz'e eklediğin kişiyle haritalarınızı yan yana koymak, ortak günlerinizi saymak ve ona küçük bir öneri göstermek ve Ay'a gönderdiğin mektubu dolunayda sana geri vermek için. Yazdığın işi ve mektubu uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.

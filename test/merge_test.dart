@@ -56,6 +56,9 @@ void main() {
     for (final phone in [a, b]) {
       expect(phone.saved['days'], day(answered));
     }
+    final fresh = Phone({'days': day(answered)});
+    fresh.meet(Phone({'days': day(picked)}).meet({}, 10), 20);
+    expect(fresh.saved['days'], day(answered));
     final early = {'days/2026-12-25': (time: 1, text: answered)};
     final late = {'days/2026-12-25': (time: 2, text: picked)};
     expect(merge(early, late), early);

@@ -60,6 +60,7 @@ class PlaceNotifier extends Notifier<City?> {
   static const _rest = Duration(minutes: 30);
 
   DateTime? _looked;
+  bool _looking = false;
 
   @override
   City? build() {
@@ -89,20 +90,24 @@ class PlaceNotifier extends Notifier<City?> {
     final before = prefs.getString(_hereKey);
     final now = ref.read(clockProvider)();
     final looked = _looked;
-    if (before == null ||
+    if (_looking ||
+        before == null ||
         looked != null && now.difference(looked).abs() < _rest) {
       return;
     }
-    _looked = now;
+    _looking = true;
     final City? city;
     try {
       city = nearestCity(await ref.read(whereProvider)(quiet: true));
     } on Exception {
       return;
+    } finally {
+      _looking = false;
     }
     if (!ref.mounted || prefs.getString(_hereKey) != before) return;
-    if (city == null || city.name == before) return;
-    if (cityOverhead(city, null, now) != null) await follow(city);
+    if (city == null || cityOverhead(city, null, now) == null) return;
+    _looked = now;
+    if (city.name != before) await follow(city);
   }
 
   Future<void> forget() async {

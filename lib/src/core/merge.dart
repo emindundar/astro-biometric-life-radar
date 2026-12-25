@@ -23,7 +23,11 @@ Items stamp(Items? seen, Saved saved, int now, Items cloud) {
     for (final MapEntry(:key, :value) in here.entries)
       key: switch (before[key]) {
         final old? when old.text == value => old,
-        final old? when seen == null && old.text != null => old,
+        final old?
+            when seen == null &&
+                old.text != null &&
+                _wins(key, old, (time: old.time - 1, text: value)) =>
+          old,
         _ => changed(key, value),
       },
     for (final MapEntry(:key, value: old)
