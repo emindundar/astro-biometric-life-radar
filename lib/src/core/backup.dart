@@ -11,6 +11,7 @@ import '../features/mail/letter.dart';
 import '../features/pocket/pocket.dart';
 import '../features/two/people.dart';
 import 'app_state.dart';
+import 'sweep.dart';
 
 final saveFileProvider =
     Provider<Future<bool> Function(Uint8List bytes, String name, Rect from)>(
@@ -38,8 +39,12 @@ final openFileProvider = Provider<Future<Uint8List?> Function()>(
   (_) => () async {
     final file = await openFile();
     if (file == null) return null;
-    if (await file.length() > 5 * 1024 * 1024) throw const FormatException();
-    return file.readAsBytes();
+    try {
+      if (await file.length() > 5 * 1024 * 1024) throw const FormatException();
+      return await file.readAsBytes();
+    } finally {
+      await sweepCopies();
+    }
   },
 );
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,10 +10,13 @@ import '../features/chart/natal_chart.dart';
 import '../features/daily/daily_card.dart';
 import '../features/mail/letter.dart';
 import '../features/pocket/pocket.dart';
+import '../features/sky/sky_now.dart';
 import '../features/sleep/bedtime.dart';
 import '../features/two/people.dart';
 import '../features/watch/night.dart';
 import '../ui/voice.dart';
+import 'sweep.dart';
+import 'where.dart';
 
 final prefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(),
@@ -52,21 +56,59 @@ final placeProvider = NotifierProvider<PlaceNotifier, City?>(PlaceNotifier.new);
 
 class PlaceNotifier extends Notifier<City?> {
   static const _key = 'place';
+  static const _hereKey = 'here';
+  static const _rest = Duration(minutes: 30);
+
+  DateTime? _looked;
 
   @override
   City? build() {
-    final saved = ref.watch(prefsProvider).getString(_key);
-    return cities.where((city) => city.name == saved).firstOrNull;
+    final prefs = ref.watch(prefsProvider);
+    return _named(prefs.getString(_hereKey)) ?? _named(prefs.getString(_key));
   }
+
+  static City? _named(String? name) =>
+      cities.where((city) => city.name == name).firstOrNull;
 
   Future<void> choose(City city) async {
     state = city;
-    await ref.read(prefsProvider).setString(_key, city.name);
+    final prefs = ref.read(prefsProvider);
+    await Future.wait([
+      prefs.remove(_hereKey),
+      prefs.setString(_key, city.name),
+    ]);
+  }
+
+  Future<void> follow(City city) async {
+    state = city;
+    await ref.read(prefsProvider).setString(_hereKey, city.name);
+  }
+
+  Future<void> lookAgain() async {
+    final prefs = ref.read(prefsProvider);
+    final before = prefs.getString(_hereKey);
+    final now = ref.read(clockProvider)();
+    final looked = _looked;
+    if (before == null ||
+        looked != null && now.difference(looked).abs() < _rest) {
+      return;
+    }
+    _looked = now;
+    final City? city;
+    try {
+      city = nearestCity(await ref.read(whereProvider)(quiet: true));
+    } on Exception {
+      return;
+    }
+    if (!ref.mounted || prefs.getString(_hereKey) != before) return;
+    if (city == null || city.name == before) return;
+    if (cityOverhead(city, null, now) != null) await follow(city);
   }
 
   Future<void> forget() async {
     state = null;
-    await ref.read(prefsProvider).remove(_key);
+    final prefs = ref.read(prefsProvider);
+    await Future.wait([prefs.remove(_hereKey), prefs.remove(_key)]);
   }
 }
 
@@ -152,6 +194,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
+    await prefs.remove('weather');
     await ref.read(pocketProvider.notifier).forget();
     await ref.read(placeProvider.notifier).forget();
     await ref.read(peopleProvider.notifier).forget();
@@ -160,5 +203,6 @@ class AppStateNotifier extends Notifier<AppState> {
     await ref.read(readsSleepProvider.notifier).turnOff();
     await ref.read(themeModeProvider.notifier).forget();
     await ref.read(voiceProvider.notifier).forget();
+    unawaited(sweepCopies());
   }
 }

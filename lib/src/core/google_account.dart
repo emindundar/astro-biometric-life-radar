@@ -8,10 +8,19 @@ import 'sync.dart';
 class GoogleAccount implements Account {
   static const isSetUp = bool.fromEnvironment('GOOGLE');
 
+  GoogleAccount([Future<void> Function()? start])
+    : _start = start ?? GoogleSignIn.instance.initialize;
+
+  final Future<void> Function() _start;
   Future<void>? _ready;
 
   Future<GoogleSignInAuthorizationClient> _client() async {
-    await (_ready ??= GoogleSignIn.instance.initialize());
+    try {
+      await (_ready ??= _start());
+    } on Object {
+      _ready = null;
+      rethrow;
+    }
     return GoogleSignIn.instance.authorizationClient;
   }
 

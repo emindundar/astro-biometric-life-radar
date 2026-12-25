@@ -67,8 +67,8 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
         builder: (context) => AlertDialog(
           title: const Text('Yedek yüklensin mi?'),
           content: Text(
-            'Bu telefondaki yıldızların, işlerin ve İkiniz\'e eklediklerin '
-            'silinir, yerine yedektekiler gelir. Geri alınamaz.'
+            'Bu telefondaki yıldızların, işlerin, mektupların ve '
+            'İkiniz\'e eklediklerin silinir, yerine yedektekiler gelir. Geri alınamaz.'
             '${sync.isConnected ? ' Google Drive eşitlemesi de durur; oradaki kopya değişmez.' : ''}',
           ),
           actions: [

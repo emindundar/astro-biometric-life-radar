@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../core/app_state.dart';
+import '../../core/sweep.dart';
 import '../../ui/toy.dart';
 import '../chart/cities.dart';
 import 'event_picture.dart';
@@ -29,28 +29,11 @@ final photoProvider = Provider<TakePhoto>(
     try {
       return await file.readAsBytes();
     } finally {
-      await sweepPhotos(File(file.path).parent);
-      await sweepPhotos();
+      await sweepCopies(File(file.path).parent);
+      await sweepCopies();
     }
   },
 );
-
-Future<void> sweepPhotos([Directory? folder]) async {
-  final picture = RegExp(
-    r'\.(jpe?g|png|hei[cf]|webp|gif|bmp)$',
-    caseSensitive: false,
-  );
-  Future<void> sweep(Directory folder, {required bool deeper}) async {
-    await for (final found in folder.list(followLinks: false)) {
-      if (found is File && picture.hasMatch(found.path)) await found.delete();
-      if (found is Directory && deeper) await sweep(found, deeper: false);
-    }
-  }
-
-  try {
-    await sweep(folder ?? await getTemporaryDirectory(), deeper: true);
-  } on Object catch (_) {}
-}
 
 class MemoryScreen extends ConsumerStatefulWidget {
   const MemoryScreen({super.key, required this.events});

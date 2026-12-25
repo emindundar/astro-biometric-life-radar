@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,11 +75,28 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           _finishedJob = false;
         });
       }
+      _awaitMidnight();
       ref.invalidate(nightProvider);
+      ref.read(placeProvider.notifier).lookAgain();
       refreshWeather(ref);
       ref.read(reminderProvider.notifier).plan();
     },
   );
+
+  Timer? _midnight;
+
+  void _awaitMidnight() {
+    final now = ref.read(clockProvider)();
+    _midnight?.cancel();
+    _midnight = Timer(
+      DateTime(now.year, now.month, now.day + 1).difference(now),
+      () {
+        final read = ref.read(appStateProvider).days[dayKey(_today)];
+        if (_dayChanged && !_changing && read?.matched != null) _startDay();
+        _awaitMidnight();
+      },
+    );
+  }
 
   bool get _falls {
     final now = ref.read(clockProvider)();
@@ -119,11 +138,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   void initState() {
     super.initState();
     _lifecycle;
+    _awaitMidnight();
+    ref.read(placeProvider.notifier).lookAgain();
     ref.read(reminderProvider.notifier).plan();
   }
 
   @override
   void dispose() {
+    _midnight?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -256,9 +278,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Widget _question(BuildContext context, bool answered) {
     final text = Theme.of(context).textTheme;
     final special = _occasion;
-    final night = answered || _changing || special != null || _today.hour < 5
+    final looked = answered || _changing || special != null || _today.hour < 5
         ? null
-        : ref.watch(nightProvider(dayKey(_today))).value;
+        : ref.watch(nightProvider(dayKey(_today)));
+    final night = looked?.value;
     final asksNight =
         !answered &&
         !_changing &&
@@ -266,7 +289,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         night == null &&
         _today.hour >= 5 &&
         _today.hour < 12 &&
-        !ref.watch(readsSleepProvider) &&
+        (!ref.watch(readsSleepProvider) || looked?.isLoading == false) &&
         ref.read(appStateProvider).days.isNotEmpty;
     final slept = asksNight ? _slept : null;
     final picked = _picked ?? night?.hint ?? slept;
@@ -635,7 +658,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   Art(houseArt(card.house), size: 130),
                   Text(card.headline, style: text.headlineSmall),
                   Text(
-                    card.advice,
+                    entry.advice ?? card.advice,
                     textAlign: TextAlign.center,
                     style: text.titleMedium,
                   ),

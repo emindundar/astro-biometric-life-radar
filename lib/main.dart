@@ -11,10 +11,10 @@ import 'src/core/app_state.dart';
 import 'src/core/google_account.dart';
 import 'src/core/home_widget.dart';
 import 'src/core/reminder.dart';
+import 'src/core/sweep.dart';
 import 'src/core/sync.dart';
 import 'src/features/daily/today_screen.dart';
 import 'src/features/profile/birth_screen.dart';
-import 'src/features/sky/memory_screen.dart';
 import 'src/ui/toy.dart';
 
 Future<void> main() async {
@@ -26,7 +26,7 @@ Future<void> main() async {
       'Nunito',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
-  unawaited(sweepPhotos());
+  unawaited(sweepCopies());
   final prefs = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(

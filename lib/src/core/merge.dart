@@ -39,15 +39,22 @@ Items merge(Items a, Items b) => {
   ...a,
   for (final MapEntry(:key, value: other) in b.entries)
     key: switch (a[key]) {
-      final mine? when _wins(mine, other) => mine,
+      final mine? when _wins(key, mine, other) => mine,
       _ => other,
     },
 };
 
-bool _wins(Item a, Item b) {
+bool _wins(String key, Item a, Item b) {
+  if (key.startsWith('days/') && a.text != null && b.text != null) {
+    final answered = _isAnswered(a.text!);
+    if (answered != _isAnswered(b.text!)) return answered;
+  }
   if (a.time != b.time) return a.time > b.time;
   return (a.text ?? '').compareTo(b.text ?? '') >= 0;
 }
+
+bool _isAnswered(String day) =>
+    (jsonDecode(day) as Map<String, dynamic>)['matched'] != null;
 
 Saved join(Items items, Saved here) {
   final known = _split(here).keys.toList();

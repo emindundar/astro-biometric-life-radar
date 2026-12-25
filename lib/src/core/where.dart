@@ -7,11 +7,11 @@ import '../features/chart/cities.dart';
 
 typedef Spot = ({double latitude, double longitude});
 
-final whereProvider = Provider<Future<Spot> Function()>(
-  (_) => () async {
+final whereProvider = Provider<Future<Spot> Function({bool quiet})>(
+  (_) => ({bool quiet = false}) async {
     final spot = await const MethodChannel(
       'astro/where',
-    ).invokeListMethod<double>('once');
+    ).invokeListMethod<double>(quiet ? 'quiet' : 'once');
     return (latitude: spot![0], longitude: spot[1]);
   },
 );

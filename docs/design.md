@@ -78,9 +78,14 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Günün yorumu burç oyuncağıyla hikâye boyunda bir resim olarak paylaşılır: burç yazar; tarih, doğum günü ve gezegen açısı yazmaz.
 - **Hava:** herkes bütün şehirlerin havasını içeren aynı dosyayı indirir, şehrini telefon seçer; konum kimseye
   gitmez. Söz burcun karakterine göre değişir (yağmur Yengeç'e ev, Yay'a macera). Dosya yoksa ya da eskiyse hava hiç
-  söylenmez. Sabah bildirimi yalnızca yağmur, kar, fırtına ve aşırı sıcağı, yalnızca elindeki 36 saatlik tahmin o sabaha yetiyorsa
+  söylenmez. Sabah bildirimi yalnızca yağmur, kar, fırtına ve aşırı sıcağı, yalnızca elindeki 60 saatlik tahmin o sabaha yetiyorsa
   söyler. Tahmin sürdükçe ana ekran aracında saati gelince yağmur ya da kar yağar, Pilo şemsiyesini açar; tahmin bitince ikisi de susar. Hangi şehrin
   havası olduğu bildirimde ve araçta da yazar: şehir seçilmemişse bu doğum şehridir ve kişi başka yerde yaşıyor olabilir. Fırtına ve siste şaka yapılmaz, yalnızca uyarı yazılır. Kaynak MET Norway, ekranda yazar.
+- **Şehir:** kullanıcıdan her seferinde istenmez. "Konumumdan bul"a bir kez dokunup izin veren kişinin şehri, uygulama
+  her açıldığında (en çok yarım saatte bir) sessizce yenilenir; izin penceresi kendiliğinden hiç çıkmaz, uygulama kapalıyken
+  konum okunmaz. Listeden şehir seçmek bunu durdurur. Bulunan şehir o telefona aittir: yedeğe ve Drive'a girmez, iki telefon
+  birbirinin şehrini değiştirmez. Hiç şehir seçilmemişse yorum bunun doğum şehri olduğunu söyler. Telefonun saati başka bir
+  ülkeyi gösteriyorsa hava yerine "Neredeysen söyle" çıkar. "Konumu güncelle" yorumdaki hava bölümündedir.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
@@ -97,7 +102,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Gökyüzüne tut:** telefon gökyüzüne çevrilince o yönde gerçekten duran gezegen ve yıldızlar
   görünür; Pilo aranan ışığa yön gösterir, bulununca sevinir ve onunla ilgili tek bir doğru
   bilgi söyler. Kamera yoktur. Şehir listeden seçilir ya da istenirse "Konumumdan bul" ile
-  yaklaşık konumdan bulunur: bir kez okunur, yalnızca şehrin adı kalır. Uydurma yıldız
+  yaklaşık konumdan bulunur, yalnızca şehrin adı kalır (ayrıntı "Şehir" maddesinde). Uydurma yıldız
   çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
   telefonda gökyüzü parmakla kaydırılır.
 - **Doğduğun an gökyüzü:** doğum anında, doğulan şehrin üstünde gerçekten duran yıldızlar, gezegenler
@@ -140,7 +145,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Dosya, buluta bağlanmak istemeyenler içindir.
 - **Eşitleme:** "Google ile devam et" isteğe bağlıdır ve ilk ekranda zorunlu değildir. Aynı
   kişinin iki telefonu birbirini ezmez: her gün, iş ve kişi ayrı ayrı birleşir, sonra
-  değişen kazanır. Hepsini silmek buluttaki kopyayı da siler. Depo tek bir arayüzün
+  değişen kazanır; yalnızca cevaplanmış gün, yarım kalmış karta hiçbir zaman yenilmez. Hepsini silmek buluttaki kopyayı da siler. Depo tek bir arayüzün
   (`Cloud`) arkasındadır; büyürsek yalnızca o parça değişir.
 - **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
