@@ -324,6 +324,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    "Yükselenini ara" (`chart/rise.dart`, `stars/rise_screen.dart`): saatini bilmeyen kişi o gün hangi burcun ne zaman yükseldiğini
    kaydırarak görür; saat tahmin edilmez.
    Günün burç bilmecesi (`stars/riddle.dart`): var olan burç sözlerinden 36 soru, sırayla döner.
+   Ay düğümleri (`stars/nodes.dart`): burç ve ev gerçek düğümden, dönüş tarihi ortalama düğümden hesaplanır.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 ## Araştırmadan kalanlar
@@ -342,7 +343,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 553 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 559 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -387,7 +388,7 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
 0. **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), usta görünümü
-   (ev sistemi, açı payı), yıl sonu özeti, ay düğümleri. Abonelik adayı derin geçmiştir; kararı deneme verecek.
+   (ev sistemi, açı payı), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
 1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
 2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
