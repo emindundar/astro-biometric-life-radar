@@ -108,7 +108,11 @@ class _RiddlePanelState extends State<RiddlePanel> {
               textAlign: TextAlign.center,
             ),
           ),
-          ShareButton('Arkadaşına sor', draw: () => drawRiddleCard(riddle)),
+          ShareButton(
+            'Arkadaşına sor',
+            quiet: true,
+            draw: () => drawRiddleCard(riddle),
+          ),
         ],
       ),
     );

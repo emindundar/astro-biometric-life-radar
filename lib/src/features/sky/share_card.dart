@@ -138,9 +138,15 @@ double writeLine(
 }
 
 class ShareButton extends ConsumerStatefulWidget {
-  const ShareButton(this.label, {super.key, required this.draw});
+  const ShareButton(
+    this.label, {
+    super.key,
+    this.quiet = false,
+    required this.draw,
+  });
 
   final String label;
+  final bool quiet;
   final Future<Uint8List> Function() draw;
 
   @override
@@ -169,6 +175,7 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      PushButton.text(widget.label, onPressed: _busy ? null : _share);
+  Widget build(BuildContext context) => widget.quiet
+      ? TextButton(onPressed: _busy ? null : _share, child: Text(widget.label))
+      : PushButton.text(widget.label, onPressed: _busy ? null : _share);
 }
