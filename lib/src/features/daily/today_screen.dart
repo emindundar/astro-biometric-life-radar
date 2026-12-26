@@ -650,7 +650,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                       : sky.words
                 : [
                     'Cevabını not aldım.',
-                    if (natal != null)
+                    if (natal != null &&
+                        !_dayChanged &&
+                        ref.read(clockProvider)().hour >= 5)
                       Reading(
                         natal,
                         DateUtils.addDaysToDate(_today, 1),
