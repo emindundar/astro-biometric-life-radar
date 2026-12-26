@@ -318,6 +318,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    sonraki dolunayın iki ekranda iki ayrı günde durması, kalabalık haritada gezegenin yanlış burcun altında çizilmesi.
    İkinci inceleme, yıl sayfasında hızlı çift dokunuşta çökmeyi ve ev geçişlerinin bir gün geç yazılmasını buldu; düzeltildi, testleri var.
    Haritadan "üçlüm" resmi paylaşılır (`three_card.dart`).
+   İlk ekran artık burçtan söz eder; saatsiz doğana Ay burcu tahmin edilmez, olası iki burç yazılır. "Aşk", "iş" ve "enerji"
+   sözleri 112 güne kadar aynı kalıyordu; Ay'ın evine göre her gün değişen 72 söz eklendi (`stars/today_texts.dart`).
+   Yeni ekranlar Android emülatöründe gezildi, yıl resmi paylaşıldı.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 ## Araştırmadan kalanlar
@@ -336,7 +339,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 538 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 543 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
