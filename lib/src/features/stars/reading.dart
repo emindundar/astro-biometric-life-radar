@@ -148,6 +148,16 @@ class Reading {
     null => _quiet.title,
   };
 
+  String get onTheEve => switch (meeting) {
+    final m? =>
+      'Yarın ${moverNames[m.mover]}, doğduğun andaki '
+          '${pointNames[m.point]} ${eveWords[m.angle]}'
+          '${natal.isTimed ? '. ' : '; doğum saatin olmadığı için gün biraz '
+                    'kayabilir. '}'
+          'Ne dediğini sabah söylerim.',
+    null => 'Yarın öğlen Ay $moonSign burcunda. Ne dediğini sabah söylerim.',
+  };
+
   String get why => switch (meeting) {
     final m? =>
       '${moverNames[m.mover]} bugün, doğduğun andaki ${pointNames[m.point]} '

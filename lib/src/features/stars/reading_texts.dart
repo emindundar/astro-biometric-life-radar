@@ -27,6 +27,14 @@ const angleWords = {
   180: 'karşı karşıya geliyor',
 };
 
+const eveWords = {
+  0: 'buluşuyor',
+  60: 'sohbet ediyor',
+  90: 'atışıyor',
+  120: 'çok iyi anlaşıyor',
+  180: 'karşı karşıya geliyor',
+};
+
 const quietDays = [
   (
     title: 'Bugün sıra sende',

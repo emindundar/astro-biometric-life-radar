@@ -45,7 +45,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Beyaz buton ikinci seçenektir; öğüt sorusunda iki cevap da
   beyazdır, çünkü yönlendirme cevabı bozar. Buton ne yapacağını yazar.
 - **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özette günün
-  yorumunun başı, öğüt ve hafta durur, cepte uygun bir iş varsa adı söylenir; uygulama "yarın görüşürüz" der; bir saat sonra yeniden açılırsa saate göre selam verir.
+  yorumunun başı, öğüt ve hafta durur, cepte uygun bir iş varsa adı söylenir; uygulama "yarın görüşürüz" der ve yarın gökyüzünde kişinin haritasına neyin dokunacağını söyler, anlamını sabaha bırakır (ne olacağını söylemez); bir saat sonra yeniden açılırsa saate göre selam verir.
 - **Varsayılan değer cevap sayılmaz:** tarih ve saat seçilmeden devam edilemez.
 - **Dokunulan şey tepki verir.** Enerji, Pilo'nun çemberindeki boncuk kaydırılarak
   seçilir; günün kartı sapan gibi çekilip bırakılır; cevap verilince haftaya damga
@@ -184,6 +184,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Ay özeti:** "Bu ayın özeti" ayı renklerle gösterir ve "Uygun" denen öğütleri saklar.
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
+- **Ay ve enerjin:** Günlerim'de. Kişinin bütün günleri, o gün Ay'ın bulunduğu elemente göre dört çubukta durur. Her elementte beş gün
+  birikmeden karşılaştırma yapılmaz; bağ yalnızca rastlantıyla zor açıklanıyorsa ve "tesadüf ya da kendi ritmin de olabilir" denerek söylenir. Bağ yoksa bu da
+  açıkça yazılır: uygulama astrolojiyi kişinin kendi kaydıyla sınar.
 - **Özel günler:** doğum gününde ve yılın ilk günü Pilo parti şapkası takar, konfeti
   yağar; dolunay gecesi gökyüzüne bakar. Hepsi takvimden ve gerçek gökyüzünden,
   telefonda hesaplanır.

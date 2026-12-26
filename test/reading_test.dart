@@ -126,6 +126,30 @@ void main() {
     expect(same, lessThan(40));
   });
 
+  test('the eve names the very meeting the next day tells', () {
+    for (final natal in [timed, untimed]) {
+      for (var i = 0; i < 400; i++) {
+        final next = Reading(natal, DateTime(2027, 1, 1 + i));
+        final meeting = next.meeting;
+        expect(next.onTheEve, startsWith('Yarın '));
+        expect(isBanned(next.onTheEve), isFalse);
+        expect(
+          next.onTheEve.contains('kayabilir'),
+          meeting != null && !natal.isTimed,
+        );
+        expect(
+          next.onTheEve,
+          contains(
+            meeting == null
+                ? next.moonSign
+                : '${moverNames[meeting.mover]}, doğduğun andaki '
+                      '${pointNames[meeting.point]}',
+          ),
+        );
+      }
+    }
+  });
+
   test('the words of the day follow the rules', () {
     for (final texts in [loveToday, workToday, driveToday]) {
       expect(texts, hasLength(12));

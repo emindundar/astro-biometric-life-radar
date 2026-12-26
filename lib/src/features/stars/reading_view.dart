@@ -99,20 +99,20 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
           textAlign: TextAlign.center,
           style: text.titleMedium,
         ),
-        Semantics(
-          expanded: _why,
-          child: TextButton(
-            onPressed: () => setState(() => _why = !_why),
-            child: const Text('Neden böyle?'),
+        Text(reading.why, textAlign: TextAlign.center, style: text.bodySmall),
+        MergeSemantics(
+          child: Semantics(
+            expanded: _why,
+            child: TextButton(
+              onPressed: () => setState(() => _why = !_why),
+              child: const Text('Çark ne gösteriyor?'),
+            ),
           ),
         ),
         if (_why)
           Semantics(
             liveRegion: true,
-            child: Text(
-              '${reading.why} ${wheelLegend(reading)}',
-              textAlign: TextAlign.center,
-            ),
+            child: Text(wheelLegend(reading), textAlign: TextAlign.center),
           ),
         Panel(
           child: Column(

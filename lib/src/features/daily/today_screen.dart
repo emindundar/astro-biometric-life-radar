@@ -648,9 +648,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ? _thankful
                       ? _thanks
                       : sky.words
-                : entry.matched!
-                ? 'Cevabını not aldım.'
-                : 'Not aldım. Yarın yeni bir kart var.',
+                : [
+                    'Cevabını not aldım.',
+                    if (natal != null &&
+                        !_dayChanged &&
+                        ref.read(clockProvider)().hour >= 5)
+                      Reading(
+                        natal,
+                        DateUtils.addDaysToDate(_today, 1),
+                      ).onTheEve,
+                  ].join(' '),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
