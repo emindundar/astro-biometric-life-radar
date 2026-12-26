@@ -551,6 +551,29 @@ void main() {
     }
   });
 
+  testWidgets('the whole table is one tap away, only with the hour', (
+    tester,
+  ) async {
+    await show(tester, page(1));
+    final link = find.text('Bütün sayıları gör');
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    for (final words in ['Yerler', 'Ev başlangıçları', 'Açılar', 'Şiron']) {
+      expect(find.text(words), findsOneWidget, reason: words);
+    }
+  });
+
+  testWidgets('without the hour there is no table', (tester) async {
+    await show(
+      tester,
+      page(1),
+      birth: BirthData(date: DateTime(1995, 6, 10), city: istanbul),
+    );
+    expect(find.text('Bütün sayıları gör'), findsNothing);
+  });
+
   testWidgets('without the hour the chart says what is missing', (
     tester,
   ) async {
