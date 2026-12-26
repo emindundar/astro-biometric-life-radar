@@ -37,7 +37,7 @@ class SkySection extends ConsumerWidget {
     final events = city == null
         ? const <SkyEvent>[]
         : ref.watch(
-            skyEventsProvider((day: eventsFrom(now), city: city, days: 365)),
+            skyEventsProvider((day: eventsFrom(now), city: city, days: 45)),
           );
     final next = events.where((e) => e.isAhead(now)).firstOrNull;
     void open(Widget page) =>
@@ -64,7 +64,7 @@ class SkySection extends ConsumerWidget {
         mailNews(ref.watch(lettersProvider), now),
         () => openMail(context),
       ),
-      if (!isSunEclipseNow(events, now))
+      if (city != null && !isSunEclipseNow(events, now))
         _Thing(
           'camera',
           'Gökyüzü anısı',

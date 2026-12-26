@@ -17,6 +17,9 @@ import 'package:astro/src/features/daily/stamp.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
+import 'package:astro/src/features/log/log_section.dart';
+import 'package:astro/src/features/sky/sky_events.dart'
+    show skyEvents, skyEventsProvider;
 import 'package:astro/src/features/sky/sky_light.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/mail/letter.dart';
@@ -46,6 +49,8 @@ import 'package:timezone/timezone.dart' as tz;
 import 'heard.dart';
 
 class FakeBell implements PhoneBell {
+  @override
+  VoidCallback? onTap;
   bool allowed = true;
   Object? breaks;
   List<Morning> planned = const [];
@@ -85,6 +90,7 @@ void main() {
   final shared = <int>[];
   var shareFails = false;
   final bell = FakeBell();
+  final spans = <int>[];
   Forecast? forecast;
   Future<Spot> Function() spot = () => throw PlatformException(code: 'denied');
   Map<String, String>? onHomeScreen;
@@ -98,8 +104,14 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
           forecastProvider.overrideWith((_) async => forecast),
-          whereProvider.overrideWithValue(({bool quiet = false}) async => spot()),
+          whereProvider.overrideWithValue(
+            ({bool quiet = false}) async => spot(),
+          ),
           bellProvider.overrideWithValue(bell),
+          skyEventsProvider.overrideWith((_, span) {
+            spans.add(span.days);
+            return skyEvents(span.day, span.city, days: span.days);
+          }),
           healthProvider.overrideWithValue(health),
           widgetProvider.overrideWithValue((card) async => onHomeScreen = card),
           shareProvider.overrideWithValue((png, _) async {
@@ -669,6 +681,7 @@ void main() {
     await tap(tester, find.text('Öğüdümü göster'));
     await tap(tester, find.text('Bana göre değil'));
     expect(find.byType(SectionBar), findsOneWidget);
+    await go(tester, Section.log);
     expect(find.text('Bir iş eksildi!'), findsNothing);
   });
 
@@ -2575,6 +2588,164 @@ void main() {
         }
       }
     });
+  });
+
+  Future<void> yesterday(WidgetTester tester, DayEntry entry) async {
+    await openWithBirth(tester);
+    await stateNotifier(
+      tester,
+    ).saveDay(DateTime(now.year, now.month, now.day - 1), entry);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'the sky page looks ahead weeks, not a year, and only when open',
+    (tester) async {
+      spans.clear();
+      await yesterday(tester, const DayEntry(Energy.mid, true));
+      await go(tester, Section.sky);
+      expect(spans, isNotEmpty);
+      expect(spans.every((days) => days <= 45), isTrue);
+      await go(tester, Section.sign);
+      spans.clear();
+      now = now.add(const Duration(hours: 2));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(spans, isEmpty);
+    },
+  );
+
+  testWidgets('no sky photo is offered where the eclipse cannot be checked', (
+    tester,
+  ) async {
+    final abroad = cities.firstWhere((c) => cityOverhead(null, c, now) == null);
+    await open(tester);
+    await stateNotifier(tester).saveBirth(
+      BirthData(date: DateTime(1990, 1, 15), minutes: 750, city: abroad),
+    );
+    await stateNotifier(tester).saveDay(
+      DateTime(now.year, now.month, now.day - 1),
+      const DayEntry(Energy.mid, true),
+    );
+    await tester.pumpAndSettle();
+    await go(tester, Section.sky);
+    expect(find.text('Gökyüzü takvimi'), findsOneWidget);
+    expect(find.text('Gökyüzü anısı'), findsNothing);
+  });
+
+  testWidgets('a change of mind in progress survives a glance away', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    await readCard(tester, Energy.mid);
+    await tap(tester, find.text('Uygun'));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    now = now.add(const Duration(minutes: 65));
+    await tap(tester, find.text('Seçimimi değiştir'));
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+  });
+
+  testWidgets('whoever left the first card half way can still read the stars', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid));
+    expect(find.text('Bugün enerjin nasıl?'), findsOneWidget);
+    await go(tester, Section.sign);
+    expect(find.byType(ReadingView), findsOneWidget);
+  });
+
+  testWidgets('a question nobody touched moves on at midnight', (tester) async {
+    now = DateTime(2026, 12, 22, 23, 50);
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    await go(tester, Section.sign);
+    now = DateTime(2026, 12, 23, 0, 5);
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    await go(tester, Section.today);
+    expect(find.textContaining('23 Aralık'), findsOneWidget);
+  });
+
+  testWidgets('touching the reminder opens the question', (tester) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    await go(tester, Section.log);
+    bell.onTap!();
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün enerjin nasıl?').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets(
+    'the joy over a finished job is short and Pilo sleeps everywhere',
+    (tester) async {
+      now = DateTime(2026, 12, 15, 21);
+      final slept = await eveningWithCard(tester);
+      await pocketOf(tester).add('Çöpü çıkar', Energy.low);
+      await pocketOf(tester).add('Dolabı düzenle', Energy.low);
+      await tester.pumpAndSettle();
+      await go(tester, Section.log);
+      await tap(tester, find.text('Bitti').first);
+      expect(find.text('Bir iş eksildi!'), findsOneWidget);
+      await go(tester, Section.today);
+      await go(tester, Section.log);
+      expect(find.text('Cebimde 1 iş duruyor'), findsOneWidget);
+      await slept.sleep(now);
+      await tester.pumpAndSettle();
+      final pilo = find.descendant(
+        of: find.byType(LogSection),
+        matching: find.byType(Pilo),
+      );
+      expect(tester.widget<Pilo>(pilo.first).pose, 'sleep');
+    },
+  );
+
+  testWidgets('back on another page does not also step the hidden card back', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    await go(tester, Section.sign);
+    await stateNotifier(tester).saveDay(now, const DayEntry(Energy.mid));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün enerjin nasıl?'), findsNothing);
+    expect(find.byType(SlingCard), findsOneWidget);
+  });
+
+  testWidgets('names under the toys are never shrunk to fit', (tester) async {
+    await loadFonts(tester);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.devicePixelRatio = 3;
+    for (final width in [320.0, 390.0]) {
+      for (final scale in [1.0, 2.0]) {
+        tester.view.physicalSize = Size(width * 3, 800 * 3);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await yesterday(tester, const DayEntry(Energy.mid, true));
+        await go(tester, Section.sign);
+        await tap(tester, find.text('Haritam'));
+        for (final name in ['Yükselen', 'Merkür']) {
+          final label = find.descendant(
+            of: find.byType(ToyPicker),
+            matching: find.text(name),
+          );
+          expect(
+            tester.getRect(label).height,
+            closeTo(tester.getSize(label).height, 0.1),
+            reason: '$name $width $scale',
+          );
+        }
+      }
+    }
   });
 
   testWidgets('no word is cut in two at a large accessibility text size', (

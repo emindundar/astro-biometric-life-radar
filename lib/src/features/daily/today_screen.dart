@@ -74,6 +74,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         _startDay();
       } else {
         final left = _left;
+        _left = null;
         setState(() {
           _today = now;
           if (left != null && now.difference(left).inMinutes >= 60) {
@@ -115,7 +116,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         final isIdle =
             !_changing &&
             _repicked == null &&
-            read?.matched != null &&
+            (read == null
+                ? _picked == null && _slept == null
+                : read.matched != null) &&
             (ModalRoute.of(context)?.isCurrent ?? false);
         if (_dayChanged && isIdle) _startDay();
         _awaitMidnight();
@@ -287,8 +290,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   String get _date => MaterialLocalizations.of(context).formatFullDate(_today);
 
-  bool get _hasMet =>
-      ref.read(appStateProvider).days.values.any((day) => day.matched != null);
+  bool get _hasMet => ref
+      .read(appStateProvider)
+      .days
+      .entries
+      .any((day) => day.value.matched != null || day.key != dayKey(_today));
 
   Widget _question(BuildContext context, bool answered) {
     final text = Theme.of(context).textTheme;

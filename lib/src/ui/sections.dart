@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -265,63 +267,80 @@ class ToyPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final mood = Mood.of(context);
     final still = MediaQuery.disableAnimationsOf(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (i, toy) in toys.indexed)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: i == open,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onOpen(i);
-                },
-                child: Column(
-                  spacing: 4,
-                  children: [
-                    AnimatedScale(
-                      scale: i == open ? 1 : 0.78,
-                      duration: Duration(milliseconds: still ? 0 : 420),
-                      curve: Curves.easeOutBack,
-                      child: LayoutBuilder(
-                        builder: (_, box) =>
-                            Art(toy.art, size: box.maxWidth.clamp(40, 104)),
-                      ),
-                    ),
-                    AnimatedContainer(
-                      duration: Duration(milliseconds: still ? 0 : 200),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: ShapeDecoration(
-                        color: i == open
-                            ? mood.text
-                            : mood.text.withValues(alpha: 0),
-                        shape: const StadiumBorder(),
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          toy.name,
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: i == open ? mood.sky : mood.text,
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.copyWith(fontSize: 15, fontWeight: FontWeight.w900);
+    final longest = toys
+        .map(
+          (toy) => TextPainter.computeWidth(
+            text: TextSpan(text: toy.name, style: style),
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
+          ),
+        )
+        .reduce(max);
+    return LayoutBuilder(
+      builder: (_, room) {
+        final across = (room.maxWidth / (longest + 22)).floor().clamp(
+          1,
+          toys.length,
+        );
+        return Wrap(
+          alignment: WrapAlignment.center,
+          runSpacing: 12,
+          children: [
+            for (final (i, toy) in toys.indexed)
+              SizedBox(
+                width: room.maxWidth / across,
+                child: Semantics(
+                  button: true,
+                  selected: i == open,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onOpen(i);
+                    },
+                    child: Column(
+                      spacing: 4,
+                      children: [
+                        AnimatedScale(
+                          scale: i == open ? 1 : 0.78,
+                          duration: Duration(milliseconds: still ? 0 : 420),
+                          curve: Curves.easeOutBack,
+                          child: LayoutBuilder(
+                            builder: (_, box) =>
+                                Art(toy.art, size: box.maxWidth.clamp(40, 104)),
                           ),
                         ),
-                      ),
+                        AnimatedContainer(
+                          duration: Duration(milliseconds: still ? 0 : 200),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: ShapeDecoration(
+                            color: i == open
+                                ? mood.text
+                                : mood.text.withValues(alpha: 0),
+                            shape: const StadiumBorder(),
+                          ),
+                          child: Text(
+                            toy.name,
+                            maxLines: 1,
+                            style: style.copyWith(
+                              color: i == open ? mood.sky : mood.text,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

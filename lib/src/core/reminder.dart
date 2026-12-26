@@ -7,6 +7,8 @@ import '../features/mail/letter.dart';
 import '../features/sky/sky_events.dart';
 import '../features/sky/sky_now.dart';
 import '../features/stars/reading.dart';
+import '../features/time/touch.dart';
+import '../features/time/traces.dart';
 import '../features/weather/weather.dart';
 import 'app_state.dart';
 
@@ -24,6 +26,9 @@ const reminderTexts = [
   'Küçük bir öğüt, sonra gün senin.',
 ];
 
+const echoReminder =
+    'Gökyüzündeki bir dokunuş geri döndü. İzine bakmak ister misin?';
+
 List<Morning> morningsFrom(
   DateTime now, {
   required int minutes,
@@ -31,6 +36,7 @@ List<Morning> morningsFrom(
   required DateTime bornOn,
   List<SkyEvent> events = const [],
   Set<String> mail = const {},
+  bool Function(DateTime day)? echoes,
   Natal? natal,
   Forecast? forecast,
 }) {
@@ -53,6 +59,7 @@ List<Morning> morningsFrom(
                 final occasion? when occasion.isParty => occasion.reminder,
                 final occasion => _news(events, at) ?? occasion?.reminder,
               } ??
+              (echoes?.call(at) ?? false ? echoReminder : null) ??
               _starNews(natal, at, forecast?.at(at)?.warning) ??
               reminderTexts[DateTime.utc(
                     at.year,
@@ -82,6 +89,7 @@ String? _news(List<SkyEvent> events, DateTime at) => events
     ?.news(at);
 
 class PhoneBell {
+  void Function()? onTap;
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _isOpen = false;
 
@@ -96,6 +104,7 @@ class PhoneBell {
           requestBadgePermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (_) => onTap?.call(),
     );
     _isOpen = true;
   }
@@ -180,7 +189,8 @@ class ReminderNotifier extends Notifier<int?> {
       ..listen(forecastProvider, (_, now) {
         if (now.hasValue && !now.isLoading) plan();
       })
-      ..listen(lettersProvider, (_, _) => plan());
+      ..listen(lettersProvider, (_, _) => plan())
+      ..listen(tracesProvider, (_, _) => plan());
     return ref.watch(prefsProvider).getInt(_key);
   }
 
@@ -224,6 +234,8 @@ class ReminderNotifier extends Notifier<int?> {
         bornOn: birth.date,
         natal: Natal(birth),
         forecast: ref.read(forecastProvider).value,
+        echoes: (day) =>
+            echoOn(LifeSky(birth), ref.read(tracesProvider), day) != null,
         mail: {
           for (final letter in ref.read(lettersProvider))
             if (!letter.read) letter.opens,

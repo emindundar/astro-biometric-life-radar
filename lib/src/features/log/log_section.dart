@@ -10,6 +10,7 @@ import '../pocket/pocket.dart';
 import '../pocket/pocket_panel.dart';
 import '../profile/profile_screen.dart';
 import '../sky/sky_screen.dart';
+import '../sleep/bedtime.dart';
 
 class LogPageNotifier extends Notifier<int> {
   @override
@@ -69,9 +70,28 @@ class _Jobs extends ConsumerStatefulWidget {
 
 class _JobsState extends ConsumerState<_Jobs> {
   bool _finished = false;
+  late final _lifecycle = AppLifecycleListener(onResume: _calm);
+
+  void _calm() => setState(() => _finished = false);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(sectionProvider, (_, _) => _calm());
+    final asleep =
+        ref.watch(sleptProvider) != null &&
+        ref.read(sleptProvider.notifier).isAsleep(widget.now);
     final state = ref.watch(appStateProvider);
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
@@ -88,7 +108,9 @@ class _JobsState extends ConsumerState<_Jobs> {
       children: [
         Center(
           child: Pilo(
-            glad
+            asleep
+                ? 'sleep'
+                : glad
                 ? 'cheer'
                 : fits && !doneToday
                 ? 'give'

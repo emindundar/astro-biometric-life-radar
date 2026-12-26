@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../core/reminder.dart';
 import '../../ui/sections.dart';
 import '../daily/today_screen.dart';
 import '../log/log_section.dart';
@@ -18,7 +19,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  late DateTime _now = ref.read(clockProvider)();
+  late final DateTime _now = ref.read(clockProvider)();
   final _visited = {Section.today};
   late final Timer _minute = Timer.periodic(
     const Duration(minutes: 1),
@@ -26,13 +27,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   );
   late final _lifecycle = AppLifecycleListener(onResume: _look);
 
-  void _look() => setState(() => _now = ref.read(clockProvider)());
+  late final _seen = {for (final section in Section.values) section: _now};
+
+  void _look() => setState(
+    () => _seen[ref.read(sectionProvider)] = ref.read(clockProvider)(),
+  );
 
   @override
   void initState() {
     super.initState();
     _minute;
     _lifecycle;
+    ref.read(bellProvider).onTap = () {
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      ref.read(sectionProvider.notifier).go(Section.today);
+    };
   }
 
   @override
@@ -44,9 +54,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _page(Section section) => switch (section) {
     Section.today => const TodayScreen(),
-    Section.sign => SignSection(now: _now),
-    Section.sky => SkySection(now: _now),
-    Section.log => LogSection(now: _now),
+    Section.sign => SignSection(now: _seen[section]!),
+    Section.sky => SkySection(now: _seen[section]!),
+    Section.log => LogSection(now: _seen[section]!),
   };
 
   @override
