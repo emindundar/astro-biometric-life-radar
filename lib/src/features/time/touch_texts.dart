@@ -76,7 +76,7 @@ const _points = {
   Planet.rising: 'Yükselenin, dünyaya nasıl göründüğün.',
 };
 
-const _angles = {
+const angleTexts = {
   0: 'Kavuşumda ikisi aynı yerde buluşur.',
   60: 'Altmışlık açı, ikisinin kolay anlaştığını anlatır.',
   90: 'Kare açı, ikisinin birbirini dürttüğünü anlatır.',
@@ -94,4 +94,4 @@ String touchTitle(Touch touch) => touch.isReturn
 String touchText(Touch touch) => touch.isReturn
     ? '${_movers[touch.mover]} Dönüş, onun doğduğun andaki yerine yeniden '
           'gelmesi demektir.'
-    : '${_movers[touch.mover]} ${_points[touch.point]} ${_angles[touch.angle]}';
+    : '${_movers[touch.mover]} ${_points[touch.point]} ${angleTexts[touch.angle]}';

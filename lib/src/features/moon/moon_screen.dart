@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../ui/explain.dart';
+import '../stars/terms.dart';
 import '../../ui/toy.dart';
 import '../sky/sky_events.dart' show clockOf;
 import '../sky/sky_light.dart';
@@ -152,8 +154,10 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
                 Text(moonDays[_moon.shownSign]!),
                 Text(houseWords(natal, _moon.moment)),
                 if (pause != null) ...[
-                  Text(
+                  Ask(
                     'Boşluktaki Ay: ${_span(words, pause)}',
+                    Term.pause.meaning,
+                    isHeader: false,
                     style: text.titleMedium,
                   ),
                   const Text(pauseWords),
@@ -170,14 +174,7 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
             onMonth: (by) =>
                 setState(() => _show(DateTime(_month.year, _month.month + by))),
           ),
-          Semantics(
-            header: true,
-            child: Text(
-              'Sıradaki yeni ay ve dolunaylar',
-              style: text.titleLarge,
-              textScaler: headingScaler(context),
-            ),
-          ),
+          Ask('Sıradaki yeni ay ve dolunaylar', Term.phase.meaning),
           for (final turn in _next)
             _TurnRow(
               turn,

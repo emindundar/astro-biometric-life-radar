@@ -36,6 +36,7 @@ import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/reading_view.dart';
 import 'package:astro/src/features/time/time_wheel.dart';
 import 'package:astro/src/features/time/planet_shelf.dart';
+import 'package:astro/src/features/stars/terms.dart';
 import 'package:astro/src/features/time/touch_texts.dart';
 import 'package:astro/src/features/time/traces.dart';
 import 'package:astro/src/features/weather/weather.dart';
@@ -2896,6 +2897,14 @@ void main() {
         );
         check();
       }
+      await tap(tester, find.text('Astroloji sözlüğü'));
+      check();
+      for (final term in Term.values) {
+        await tap(tester, find.text(term.title));
+        check();
+        await tap(tester, find.text('Anladım'));
+      }
+      await tap(tester, find.byTooltip('Geri'));
     }
     await go(tester, Section.sky);
     check();

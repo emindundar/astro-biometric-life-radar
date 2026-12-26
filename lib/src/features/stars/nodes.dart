@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../ui/explain.dart';
+import 'terms.dart';
 import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
 import 'birth_chart.dart';
@@ -138,14 +140,7 @@ class NodesPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Ay düğümlerin',
-              style: text.titleLarge,
-              textScaler: headingScaler(context),
-            ),
-          ),
+          Ask('Ay düğümlerin', Term.node.meaning),
           Flex(
             direction: large ? Axis.vertical : Axis.horizontal,
             crossAxisAlignment: large

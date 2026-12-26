@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/confetti.dart';
+import '../../ui/explain.dart';
+import '../stars/terms.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../../ui/wheel.dart';
@@ -509,14 +511,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Haritalarınız buluşuyor',
-              style: text.titleLarge,
-              textScaler: headingScaler(context),
-            ),
-          ),
+          Ask('Haritalarınız buluşuyor', Term.angle.meaning),
           for (final bond in bonds)
             MergeSemantics(
               child: Column(

@@ -2,15 +2,32 @@ import 'package:astro_ephemeris/astro_ephemeris.dart' as eph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/explain.dart';
 import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
 import '../time/touch.dart';
 import '../time/touch_texts.dart';
 import 'birth_chart.dart';
+import 'birth_chart_texts.dart';
 import 'birth_chart_view.dart';
+import 'glossary_screen.dart';
 import 'nodes.dart';
+import 'reading_texts.dart' show signPlaces;
+import 'terms.dart';
 
-typedef Place = ({String name, String where, String detail});
+typedef Place = ({String name, String where, String detail, Meaning meaning});
+
+Meaning houseMeaning(int house, BirthChart chart) {
+  final sign = signOf(chart.cusps![house - 1]);
+  return (
+    title: '$house. ev',
+    what: '${Term.house.what} Bu ev ${houseTopics[house - 1]} demek.',
+    why: Term.house.why,
+    yours:
+        'Bu evin $sign burcunda başlıyor: bu konulara ${manners[sign]} '
+        'yaklaştığını anlatır.',
+  );
+}
 
 String degreesOf(double at) {
   final minutes = (at * 60 + 1e-6).floor();
@@ -36,24 +53,76 @@ class ChartTable {
           if (seat.house case final house?) '$house. ev',
           if (seat.isBack) 'geri',
         ].join(', '),
+        meaning: _planet(planet, seat),
       ),
-    (name: 'Tepe noktası', where: placeWords(chart.cusps![9]), detail: ''),
-    _extra('Şiron', chironAt(chart.birth.utc)),
-    _extra('Kuzey düğümü', _node),
-    _extra('Güney düğümü', (_node + 180) % 360),
+    (
+      name: 'Tepe noktası',
+      where: placeWords(chart.cusps![9]),
+      detail: '',
+      meaning: Term.top.told(
+        yours:
+            'Tepe noktan ${signPlaces[_top]}: herkesin önünde '
+            '${manners[_top]} davrandığını anlatır.',
+      ),
+    ),
+    _extra(
+      'Şiron',
+      _chiron,
+      Term.chiron.told(
+        yours:
+            'Şiron ${signPlaces[signOf(_chiron)]} ve ${_houseOf(_chiron)}. '
+            'evde. En çok şurada görünür: '
+            '${houseTopics[_houseOf(_chiron) - 1]}.',
+      ),
+    ),
+    _extra('Kuzey düğümü', _node, _nodes('Kuzey düğümü')),
+    _extra('Güney düğümü', (_node + 180) % 360, _nodes('Güney düğümü')),
   ];
 
   late final double _node = Nodes.placeOf(chart.birth.utc);
+  late final double _chiron = chironAt(chart.birth.utc);
+  late final String _top = signOf(chart.cusps![9]);
 
-  Place _extra(String name, double at) => (
+  int _houseOf(double at) => NatalChart(chart.birth).houseOf(at);
+
+  Meaning _nodes(String title) =>
+      Term.node.told(title: title, yours: northTexts[signOf(_node)]);
+
+  Meaning _planet(Planet planet, Seat seat) {
+    final text = signText(planet, seat.sign);
+    if (planet == Planet.rising) return Term.rising.told(yours: text);
+    final house = seat.house!;
+    return (
+      title: '${planetNames[planet]} ${signPlaces[seat.sign]}',
+      what:
+          'Haritanda ${planetNames[planet]}, ${planetTopics[planet]} demek. '
+          'Her burç 30 derecedir; "${placeWords(seat.at)}" sen doğarken '
+          'burcun neresinde durduğunu söyler.',
+      why: Term.planet.why,
+      yours: [
+        text,
+        '$house. evde (${houseTopics[house - 1]}): '
+            '${houseTexts[planet]![house - 1]}',
+        if (seat.isBack) bornBack,
+      ].join('\n\n'),
+    );
+  }
+
+  Place _extra(String name, double at, Meaning meaning) => (
     name: name,
     where: placeWords(at),
-    detail: '${NatalChart(chart.birth).houseOf(at)}. ev',
+    detail: '${_houseOf(at)}. ev',
+    meaning: meaning,
   );
 
   late final List<Place> houses = [
     for (final (i, cusp) in chart.cusps!.indexed)
-      (name: '${i + 1}. ev', where: placeWords(cusp), detail: ''),
+      (
+        name: '${i + 1}. ev',
+        where: placeWords(cusp),
+        detail: '',
+        meaning: houseMeaning(i + 1, chart),
+      ),
   ];
 
   late final List<Place> links = [
@@ -62,6 +131,16 @@ class ChartTable {
         name: '${planetNames[link.a]} ve ${planetNames[link.b]}',
         where: angleNames[link.angle]!,
         detail: 'pay ${degreesOf(link.miss)}',
+        meaning: (
+          title:
+              '${planetNames[link.a]} ve ${planetNames[link.b]}, '
+              '${angleNames[link.angle]}',
+          what:
+              '${angleTexts[link.angle]} Bu açı ${link.angle} derecedir; '
+              'seninki tam açıdan ${degreesOf(link.miss)} uzakta.',
+          why: '${Term.angle.why} ${Term.orb.why}',
+          yours: linkText(link),
+        ),
       ),
   ];
 }
@@ -88,12 +167,14 @@ class ChartTableScreen extends ConsumerWidget {
         children: [
           if (table != null) ...[
             const Text(
-              'Haritanın bütün sayıları, uğraşanlar için.',
+              'Haritanın bütün sayıları. Bir satıra dokun, ne demek olduğunu ve '
+              'sende ne anlattığını söyleyeyim.',
               textAlign: TextAlign.center,
             ),
-            _Rows('Yerler', table.places),
-            _Rows('Ev başlangıçları', table.houses),
-            _Rows('Açılar', table.links),
+            _Rows('Yerler', Term.planet, table.places),
+            _Rows('Ev başlangıçları', Term.houseStart, table.houses),
+            _Rows('Açılar', Term.angle, table.links),
+            const GlossaryButton(),
             Text(
               'Ev sistemi Placidus, burçlar tropikal, düğüm gerçek düğüm. '
               'Açı payı: Güneş ve Ay\'da ${linkReach(Planet.sun, Planet.moon, 90).round()}, '
@@ -111,9 +192,10 @@ class ChartTableScreen extends ConsumerWidget {
 }
 
 class _Rows extends StatelessWidget {
-  const _Rows(this.title, this.rows);
+  const _Rows(this.title, this.term, this.rows);
 
   final String title;
+  final Term term;
   final List<Place> rows;
 
   @override
@@ -123,32 +205,32 @@ class _Rows extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: text.titleLarge,
-              textScaler: headingScaler(context),
-            ),
-          ),
+          Ask(title, term.meaning),
           for (final (i, row) in rows.indexed) ...[
             if (i > 0) Divider(height: 1, color: Mood.of(context).quiet),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: MergeSemantics(
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  children: [
-                    Text(row.name, style: text.titleMedium),
-                    Text(
-                      [
-                        row.where,
-                        if (row.detail.isNotEmpty) row.detail,
-                      ].join(', '),
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                onTapHint: 'ne demek olduğunu aç',
+                child: InkWell(
+                  onTap: () => showMeaning(context, row.meaning),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      children: [
+                        Text(row.name, style: text.titleMedium),
+                        Text(
+                          [
+                            row.where,
+                            if (row.detail.isNotEmpty) row.detail,
+                          ].join(', '),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
