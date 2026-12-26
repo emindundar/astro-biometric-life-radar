@@ -396,8 +396,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
           ],
           for (final (i, trait) in two.traits.indexed)
             Pop(order: i + 1, child: _trait(trait, person.name)),
-          if (bonds.isNotEmpty)
-            Pop(order: 3, child: _bonds(bonds, person.name)),
+          if (bonds.isNotEmpty) Pop(order: 3, child: _bonds(bonds)),
           if (_unknown(two) case final words?)
             Panel(
               child: Column(
@@ -503,7 +502,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     return _told;
   }
 
-  Widget _bonds(List<Bond> bonds, String name) {
+  Widget _bonds(List<Bond> bonds) {
     final text = Theme.of(context).textTheme;
     return Panel(
       child: Column(
@@ -536,7 +535,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
                     ],
                   ),
                   Text(
-                    'Sen ${planetNames[bond.mine]}, $name '
+                    'Sende ${planetNames[bond.mine]}, onda '
                     '${planetNames[bond.theirs]}: ${angleNames[bond.angle]}',
                     style: text.titleMedium,
                   ),

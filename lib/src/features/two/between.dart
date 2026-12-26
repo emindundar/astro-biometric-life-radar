@@ -12,6 +12,8 @@ const _near = [
   Planet.mars,
 ];
 
+const _told = {Planet.sun, Planet.moon};
+
 double bondReach(int angle) => angle == 60 ? 3 : 5;
 
 List<Bond> bondsOf(Two two) {
@@ -20,15 +22,16 @@ List<Bond> bondsOf(Two two) {
   return [
     for (final a in _near)
       for (final b in _near)
-        for (final angle in angles)
-          if (mine.missesWith(theirs, a, b, angle) case final misses
-              when misses.every((miss) => miss <= bondReach(angle)))
-            (
-              mine: a,
-              theirs: b,
-              angle: angle,
-              miss: misses.reduce((x, y) => x > y ? x : y),
-            ),
+        if (a != b || !_told.contains(a))
+          for (final angle in angles)
+            if (mine.missesWith(theirs, a, b, angle) case final misses
+                when misses.every((miss) => miss <= bondReach(angle)))
+              (
+                mine: a,
+                theirs: b,
+                angle: angle,
+                miss: misses.reduce((x, y) => x > y ? x : y),
+              ),
   ]..sort((x, y) => x.miss.compareTo(y.miss));
 }
 
@@ -51,10 +54,6 @@ String bondText(Bond bond) =>
     bondTexts[bondKey(bond)]![bond.angle == 90 || bond.angle == 180 ? 1 : 0];
 
 const bondTexts = {
-  'sun/sun': [
-    'Aynı şeye sevinmek kolay. Biriniz parlarken öteki de ısınır.',
-    'İki ayrı tarz, tek masa. Sırayla başrol olunca ikiniz de keyif alırsınız.',
-  ],
   'sun/moon': [
     'Birinizin isteği, ötekinin duygusuyla aynı yöne bakar. Eski dost hissi buradan gelir.',
     'Biriniz "yapalım" derken öteki "nasıl hissediyorum?" diye sorar. İkisi birlikte sorulunca tamam.',
@@ -70,10 +69,6 @@ const bondTexts = {
   'sun/mars': [
     'Biriniz isteyince öteki kolları sıvar. Birlikte iş bitirmek keyifli.',
     'Tatlı bir rekabet var. Aynı takımda oynayınca hız ikiye katlanır.',
-  ],
-  'moon/moon': [
-    'Neyin iyi geldiğini anlatmadan anlarsınız. Birlikte susmak da rahat.',
-    'Biriniz kalabalıkta, öteki sessizlikte dinlenebilir. Sormak yeter.',
   ],
   'moon/mercury': [
     'Biri hisseder, öteki kelimesini bulur. İçini dökmek burada kolay.',
@@ -104,11 +99,11 @@ const bondTexts = {
     'Zevkleriniz iki ayrı vitrin. Birbirinize sevdiğiniz bir şeyi gösterin.',
   ],
   'venus/mars': [
-    'Biri ister, öteki davet eder. Birlikteyken ortam canlanır.',
-    'Biri hızlı, öteki nazlı. Adımı uydurmak dans gibi.',
+    'Biri başlatır, öteki güzelleştirir. Birlikte kurulan sofra neşeli olur.',
+    'Biri hızlı, öteki ağırdan alır. Ortak bir tempo bulmak yeter.',
   ],
   'mars/mars': [
-    'Aynı tempoda yürürsünüz. Birlikte spor, gezi ya da taşınma size göre.',
+    'Aynı tempoda yürürsünüz. Birlikte yürüyüş ya da küçük bir gezi size göre.',
     'İki motor, iki yön. Görevi bölüşünce ikisi de hız kesmez.',
   ],
 };

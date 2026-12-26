@@ -99,6 +99,7 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
     final today = _today;
     final turn = _moon.turn;
     final tonight = _moon.fullTonight;
+    final evening = _day == today ? 'Bu' : 'O';
     final pause = _moon.pause;
     return StepScreen(
       step: 'moon',
@@ -137,8 +138,8 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
                 if (tonight != null)
                   Text(
                     DateUtils.isSameDay(tonight.at, _day)
-                        ? 'Bu akşam gökyüzünde dolunay var.'
-                        : 'Bu akşam gökyüzünde dolunay var. Tam olduğu an gece '
+                        ? '$evening akşam gökyüzünde dolunay var.'
+                        : '$evening akşam gökyüzünde dolunay var. Tam olduğu an gece '
                               'yarısından sonra, saat ${clockOf(tonight.at)}.',
                     style: text.titleMedium,
                   ),

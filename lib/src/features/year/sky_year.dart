@@ -7,13 +7,27 @@ import '../time/touch.dart';
 
 typedef Stay = ({int house, DateTime from, DateTime to});
 
-typedef Retro = ({Planet planet, DateTime from, DateTime to, int house});
+typedef Retro = ({
+  Planet planet,
+  DateTime from,
+  DateTime to,
+  int house,
+  bool isOneHouse,
+});
 
 typedef YearTouch = ({Touch touch, List<DateTime> days});
 
 typedef Rare = ({YearTouch found, DateTime? before});
 
 int yearShownOn(DateTime now) => now.month == 12 ? now.year + 1 : now.year;
+
+const _milestones = [
+  Touch(Planet.saturn, Planet.saturn, 0),
+  Touch(Planet.uranus, Planet.uranus, 180),
+  Touch(Planet.jupiter, Planet.jupiter, 0),
+];
+
+bool isMilestone(Touch touch) => _milestones.contains(touch);
 
 const _weight = {0: 5, 180: 4, 90: 3, 120: 2, 60: 1};
 
@@ -45,7 +59,13 @@ class SkyYear {
       if (stays.lastOrNull case final last? when last.house == house) {
         stays.last = (house: house, from: last.from, to: next);
       } else {
-        stays.add((house: house, from: day, to: next));
+        final entered = stays.isEmpty
+            ? day
+            : DateTime(day.year, day.month, day.day - 1);
+        if (stays.lastOrNull case final last?) {
+          stays.last = (house: last.house, from: last.from, to: entered);
+        }
+        stays.add((house: house, from: entered, to: next));
       }
     }
     return stays;
@@ -97,6 +117,7 @@ class SkyYear {
         from: from,
         to: to,
         house: _houseAt(planet, from),
+        isOneHouse: _houseAt(planet, from) == _houseAt(planet, to),
       ));
       day = to;
     }
@@ -136,9 +157,12 @@ class SkyYear {
         (found.touch.point.isSlow ? 0 : 10) +
         _weight[found.touch.angle]! +
         found.touch.mover.index;
+    final milestone = _milestones
+        .expand((mark) => touches.where((found) => found.touch == mark))
+        .take(1);
     final best = [...touches]..sort((a, b) => worth(b).compareTo(worth(a)));
     Rare? rarest;
-    for (final found in best.take(5)) {
+    for (final found in milestone.isEmpty ? best.take(5) : milestone) {
       final before = _sky.datesOf(found.touch, _sky.span.$1, _first);
       if (found.touch.isReturn) {
         before.removeWhere((day) => day.difference(_sky.span.$1).inDays < 2);

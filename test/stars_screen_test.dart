@@ -436,6 +436,53 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('a year survives hasty taps and a birth that changes', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 27, 9);
+    await show(tester, const YearScreen(2027));
+    void press(String label) => tester
+        .widget<PushButton>(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(PushButton),
+          ),
+        )
+        .onPressed!();
+    while (find.text('Devam').evaluate().isNotEmpty) {
+      press('Devam');
+      press('Devam');
+      await tester.pumpAndSettle();
+    }
+    press('Ay ay göster');
+    press('Ay ay göster');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Yılın ay ay'), findsOneWidget);
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(YearScreen)),
+    );
+    await box
+        .read(appStateProvider.notifier)
+        .saveBirth(BirthData(date: koc.date, city: istanbul));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Yılın ay ay'), findsOneWidget);
+    await box.read(appStateProvider.notifier).deleteEverything();
+    await tester.pumpAndSettle();
+    expect(find.text('Yılına bakıyorum...'), findsNothing);
+  });
+
+  testWidgets('another day never says this evening', (tester) async {
+    now = DateTime(2027, 1, 1, 9);
+    await show(tester, const MoonScreen());
+    while (find.textContaining('gökyüzünde dolunay var').evaluate().isEmpty) {
+      await tester.tap(find.byTooltip('Sonraki gün'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('O akşam'), findsOneWidget);
+  });
+
   testWidgets('midnight passes while the Moon calendar is open', (
     tester,
   ) async {

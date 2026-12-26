@@ -1,11 +1,11 @@
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/sections.dart';
 import '../../ui/toy.dart';
-import '../../ui/voice.dart';
 import '../chart/natal_chart.dart';
 import '../moon/moon_days.dart';
 import '../moon/moon_texts.dart' show eclipseNames;
@@ -33,6 +33,7 @@ final skyYearProvider = FutureProvider.autoDispose.family<SkyYear?, int>(
     final natal? => ref.watch(yearMakerProvider)(natal.birth, year),
     null => null,
   },
+  retry: (_, _) => null,
 );
 
 void openYear(BuildContext context, int year) => Navigator.push(
@@ -51,8 +52,8 @@ class YearNote extends StatelessWidget {
     return SideNote(
       'almanac',
       '$year gökyüzün',
-      'Bu yıl haritanda hangi konular öne çıkıyor, hangi açı yıllar sonra '
-          'geri geliyor? Bir dakikada gez.',
+      'Bu yıl haritanda hangi konular öne çıkıyor, tutulmalar nereye '
+          'düşüyor? Bir dakikada gez.',
       action: TextButton(
         style: TextButton.styleFrom(padding: EdgeInsets.zero),
         onPressed: () => openYear(context, year),
@@ -76,44 +77,42 @@ class YearScreen extends ConsumerStatefulWidget {
 class _YearScreenState extends ConsumerState<YearScreen> {
   int _open = 0;
 
-  void _back() => _open == 0 ? Navigator.pop(context) : setState(() => _open--);
-
   @override
   Widget build(BuildContext context) {
     final sky = ref.watch(skyYearProvider(widget.year));
-    final year = sky.value;
+    final year = sky.isLoading || sky.hasError ? null : sky.value;
     if (year == null) {
+      final isWaiting = sky.isLoading;
       return StepScreen(
         step: 'wait',
         title: '${widget.year} gökyüzün',
         onBack: () => Navigator.pop(context),
         body: PiloSays(
-          sky.hasError ? 'Yılını hesaplayamadım' : 'Yılına bakıyorum...',
+          isWaiting ? 'Yılına bakıyorum...' : 'Yılını hesaplayamadım',
           pose: 'gaze',
-          detail: sky.hasError
-              ? 'Geri dönüp yeniden açar mısın?'
-              : 'Bütün gezegenleri tek tek yerine koyuyorum.',
+          detail: isWaiting
+              ? 'Bütün gezegenleri tek tek yerine koyuyorum.'
+              : 'Geri dönüp yeniden açar mısın?',
         ),
       );
     }
     final pages = _pagesOf(context, year);
-    final isLast = _open == pages.length;
+    final open = min(_open, pages.length);
+    final isLast = open == pages.length;
     return StepScreen(
-      step: _open,
+      step: open,
       title: '${widget.year} gökyüzün',
-      progress: (_open + 1) / (pages.length + 1),
-      onBack: _back,
-      body: isLast ? _Months(year) : _page(context, pages[_open]),
+      progress: (open + 1) / (pages.length + 1),
+      onBack: () =>
+          open == 0 ? Navigator.pop(context) : setState(() => _open = open - 1),
+      body: isLast ? _Months(year) : _page(context, pages[open]),
       actions: [
         if (isLast)
           ShareButton('Yılımı paylaş', draw: () => drawYearCard(year))
         else
           PushButton.text(
-            _open == pages.length - 1 ? 'Ay ay göster' : 'Devam',
-            onPressed: () {
-              say(Sound.star);
-              setState(() => _open++);
-            },
+            open == pages.length - 1 ? 'Ay ay göster' : 'Devam',
+            onPressed: () => setState(() => _open = open + 1),
           ),
       ],
     );
@@ -149,7 +148,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
     String day(DateTime at) => words.formatShortMonthDay(at);
     String moves(String name, List<Stay> stays) => [
       for (final stay in stays.skip(1))
-        '$name ${day(stay.from)} günü ${stay.house}. eve geçiyor: '
+        '${day(stay.from)}: $name ${stay.house}. eve geçiyor, konusu '
             '${houseTopics[stay.house - 1]}.',
     ].join(' ');
     final grow = SkyYear.mainHouse(year.jupiter);
@@ -161,7 +160,8 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         title: 'Büyüdüğün yer',
         words: [
           growTexts[grow - 1],
-          'Jüpiter yılın çoğunda ${year.natal.houseName(grow)}: ${houseTopics[grow - 1]}. '
+          'Jüpiter bu yıl en uzun ${year.natal.houseName(grow)} duruyor: '
+              '${houseTopics[grow - 1]}. '
               'Astrolojide genişlemeyi anlatır.',
           if (year.jupiter.length > 1) moves('Jüpiter', year.jupiter),
         ],
@@ -171,7 +171,8 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         title: 'Emek verdiğin yer',
         words: [
           effortTexts[effort - 1],
-          'Satürn yılın çoğunda ${year.natal.houseName(effort)}: ${houseTopics[effort - 1]}. '
+          'Satürn bu yıl en uzun ${year.natal.houseName(effort)} duruyor: '
+              '${houseTopics[effort - 1]}. '
               'Astrolojide emeği ve sınırı anlatır.',
           if (year.saturn.length > 1) moves('Satürn', year.saturn),
         ],
@@ -179,11 +180,12 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       if (rare != null)
         (
           art: planetArt[rare.found.touch.mover]!,
-          title: switch (rare.before) {
-            null => 'Hayatında ilk kez',
-            final before when year.year - before.year < 3 =>
-              'Yılın yavaş dokunuşu',
-            final before => '${year.year - before.year} yıl sonra yeniden',
+          title: switch (rare.before == null
+              ? null
+              : ageOn(rare.before!, rare.found.days.first)) {
+            null => 'Hayatında ilk kez tam',
+            final years when years >= 3 => '$years yıl sonra yeniden',
+            _ => 'Yılın yavaş dokunuşu',
           },
           words: [
             '${touchTitle(rare.found.touch)}: ${rare.found.days.map(day).join(', ')}.',
@@ -211,7 +213,8 @@ class _YearScreenState extends ConsumerState<YearScreen> {
           title: '${year.eclipses.length} tutulma',
           words: [
             'Astrolojide tutulma, bir konunun altını çizen gün sayılır.',
-            'Şehrinden görünenleri yaklaşınca Gökyüzü takvimi haber verir.',
+            'Şehrinden görünenleri yaklaşınca Gökyüzü takvimi haber verir. '
+                'Yarı gölge olanlar gözle zor seçilir, orada yazmaz.',
             for (final turn in year.eclipses)
               '${day(turn.at)}: ${signPlaces[turn.sign]} '
                   '${eclipseNames[turn.eclipse]}, '
@@ -228,7 +231,8 @@ class _YearScreenState extends ConsumerState<YearScreen> {
                 'dönmeyi anlatır.',
             for (final retro in year.retros)
               '${planetNames[retro.planet]}: ${day(retro.from)} - '
-                  '${day(retro.to)}, ${year.natal.houseName(retro.house)}.',
+                  '${day(retro.to)}, ${year.natal.houseName(retro.house)}'
+                  '${retro.isOneHouse ? '' : ' başlıyor'}.',
           ],
         ),
     ];
@@ -244,14 +248,17 @@ class _Months extends StatelessWidget {
 
   List<_Entry> get _entries => [
     for (final (:touch, :days) in year.touches)
-      if (!touch.point.isSlow || touch.isReturn)
+      if (!touch.point.isSlow || touch.isReturn || isMilestone(touch))
         for (final day in days)
           (day: day, art: planetArt[touch.mover]!, title: touchTitle(touch)),
     for (final turn in year.eclipses)
       (
         day: DateUtils.dateOnly(turn.at),
         art: turn.phase == Phase.fresh ? 'sun' : 'moon',
-        title: turn.phase == Phase.fresh ? 'Güneş tutulması' : 'Ay tutulması',
+        title: switch (turn.eclipse) {
+          Eclipse.faint => 'Yarı gölge Ay tutulması',
+          final eclipse => eclipseNames[eclipse]!,
+        },
       ),
     for (final retro in year.retros) ...[
       if (retro.from.year == year.year)
@@ -324,7 +331,7 @@ class _Months extends StatelessWidget {
         const KnowButton(),
         Text(
           'Resimde yalnızca iki konun yazar. Burcun, doğum günün ve tarihler '
-          'yazmaz.',
+          'yazmaz ama astroloji bilen biri konulardan burcunu tahmin edebilir.',
           textAlign: TextAlign.center,
           style: text.bodySmall,
         ),

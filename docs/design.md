@@ -87,7 +87,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Her günde Ay'ın burcu, burç değiştirme saati, kişinin haritasındaki evi ve boşlukta olduğu saatler yazar; yeni ay ve dolunayda
   o eve göre küçük bir öneri vardır. İyi ya da kötü gün denmez.
 - **Gökyüzü yılın:** aralıktan ocağa yorumda, bütün yıl Zaman sayfasında açılır. Kişinin haritasına göre yılı sayfa sayfa gezdirir:
-  Jüpiter'in evi (büyüdüğün yer), Satürn'ün evi (emek verdiğin yer), yılın en uzun aradan sonra dönen açısı ("hayatında ilk kez"
+  Jüpiter'in evi (büyüdüğün yer), Satürn'ün evi (emek verdiğin yer), yılın en özel açısı (Satürn ve Jüpiter dönüşü, Uranüs karşıtlığı; yoksa en uzun aradan sonra dönen: "hayatında ilk kez tam"
   ya da en son kaç yaşında olduğu), Güneş'in doğum anındaki yerine döndüğü an ("gerçek doğum günün"), tutulmalar, retrolar ve ay ay günler. "İyi yıl, kötü yıl" ve olay tahmini yoktur. Paylaşılan resimde
   yalnızca iki konu yazar; burç, doğum günü ve tarih yazmaz. Doğum saati yoksa yavaş gezegenlerin dokunuşları gösterilmez.
 - **Nereden biliyoruz?** Yorumda ve zaman çarkında açılır: neyin hesap, neyin gelenek olduğu ve neyi kimsenin bilemeyeceği yazar.

@@ -54,6 +54,14 @@ void main() {
     }
   });
 
+  test('the signs told above are not told again', () {
+    for (var i = 0; i < 300; i++) {
+      for (final bond in bondsOf(two(i, 600))) {
+        expect(['sun/sun', 'moon/moon'], isNot(contains(bondKey(bond))));
+      }
+    }
+  });
+
   test('most pairs have something to read, never the same words twice', () {
     var empty = 0;
     for (var i = 0; i < 300; i++) {
@@ -65,9 +73,9 @@ void main() {
   });
 
   test('every pair has two texts, and they follow the rules', () {
-    expect(bondTexts, hasLength(15));
+    expect(bondTexts, hasLength(13));
     final all = [for (final texts in bondTexts.values) ...texts];
-    expect(all.toSet(), hasLength(30));
+    expect(all.toSet(), hasLength(26));
     for (final text in all) {
       expect(isBanned(text), isFalse, reason: text);
       expect(text, isNot(matches(RegExp('uyumsuz|uyumlu|puan|yüzde'))));

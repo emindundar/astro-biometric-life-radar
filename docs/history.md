@@ -316,6 +316,8 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Venüs ve Mars retrosu. Bağımsız inceleme ev, açı, evre, burç geçişi ve boşluktaki Ay hesabını PyEphem'le doğru buldu. En önemli
    kusurlar ekranlar arası çelişkiydi, düzeltildi: Ay takviminin şehirden görünmeyen tutulmayı açıklamasız yazması, gece yarısından
    sonraki dolunayın iki ekranda iki ayrı günde durması, kalabalık haritada gezegenin yanlış burcun altında çizilmesi.
+   İkinci inceleme, yıl sayfasında hızlı çift dokunuşta çökmeyi ve ev geçişlerinin bir gün geç yazılmasını buldu; düzeltildi, testleri var.
+   Haritadan "üçlüm" resmi paylaşılır (`three_card.dart`).
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 ## Araştırmadan kalanlar
@@ -334,7 +336,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 488 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 538 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

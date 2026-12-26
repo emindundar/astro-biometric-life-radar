@@ -35,6 +35,35 @@ void main() {
     }
   });
 
+  test('a house is entered on the day its cusp is touched', () {
+    final early = BirthData(
+      date: DateTime(1979, 10, 12),
+      minutes: 216,
+      city: birth.city,
+    );
+    final first = SkyYear(early, 2027).jupiter.firstWhere((s) => s.house == 1);
+    final touched = LifeSky(early).datesOf(
+      const Touch(Planet.jupiter, Planet.rising, 0),
+      DateTime(2027),
+      DateTime(2028),
+    );
+    expect(touched, contains(first.from));
+  });
+
+  test('the famous returns come before any other touch', () {
+    for (final mark in const [
+      Touch(Planet.saturn, Planet.saturn, 0),
+      Touch(Planet.uranus, Planet.uranus, 180),
+      Touch(Planet.jupiter, Planet.jupiter, 0),
+    ]) {
+      final sky = LifeSky(birth);
+      final day = sky.datesOf(mark, DateTime(2000), DateTime(2060)).first;
+      final rare = SkyYear(birth, day.year).rare!;
+      expect(isMilestone(rare.found.touch), isTrue);
+      if (mark.mover == Planet.saturn) expect(rare.found.touch, mark);
+    }
+  });
+
   test('eclipses and retrogrades fall on their published days', () {
     expect(
       [for (final turn in year.eclipses) dayKey(turn.at.toUtc())],
@@ -59,7 +88,10 @@ void main() {
 
   test('a retrograde over new year is told whole', () {
     for (var y = 2020; y < 2035; y++) {
-      for (final (:planet, :from, :to, house: _) in SkyYear(birth, y).retros) {
+      for (final (:planet, :from, :to, house: _, isOneHouse: _) in SkyYear(
+        birth,
+        y,
+      ).retros) {
         expect(
           to.difference(from).inDays,
           inInclusiveRange(18, 85),
