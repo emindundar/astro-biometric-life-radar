@@ -9,6 +9,7 @@ import '../features/stars/natal.dart';
 import '../features/stars/reading_texts.dart';
 import '../features/time/traces.dart';
 import '../core/app_state.dart';
+import 'explain.dart';
 import 'toy.dart';
 
 enum Section {
@@ -370,8 +371,10 @@ class SideNote extends StatelessWidget {
     super.key,
     this.picture,
     this.action,
+    this.ask,
   });
 
+  final Meaning? ask;
   final String art, title, words;
   final Widget? picture, action;
 
@@ -382,14 +385,17 @@ class SideNote extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 2,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge,
-            textScaler: headingScaler(context),
+        if (ask case final meaning?)
+          Ask(title, meaning)
+        else
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge,
+              textScaler: headingScaler(context),
+            ),
           ),
-        ),
         Text(words),
         ?action,
       ],

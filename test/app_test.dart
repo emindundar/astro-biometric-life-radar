@@ -36,6 +36,9 @@ import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/reading_view.dart';
 import 'package:astro/src/features/time/time_wheel.dart';
 import 'package:astro/src/features/time/planet_shelf.dart';
+import 'package:astro/src/features/stars/chart_table.dart';
+import 'package:astro/src/features/stars/terms.dart';
+import 'package:astro/src/ui/explain.dart';
 import 'package:astro/src/features/time/touch_texts.dart';
 import 'package:astro/src/features/time/traces.dart';
 import 'package:astro/src/features/weather/weather.dart';
@@ -2724,6 +2727,25 @@ void main() {
     expect(find.textContaining('23 Aralık'), findsOneWidget);
   });
 
+  testWidgets('an explanation left open does not cover the new day', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    await go(tester, Section.sign);
+    final context = tester.element(find.byType(Scaffold).first);
+    openChartTable(context);
+    await tester.pumpAndSettle();
+    showMeaning(context, Term.chiron.meaning);
+    await tester.pumpAndSettle();
+    expect(find.text('Nedir?'), findsOneWidget);
+    now = now.add(const Duration(days: 1));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Nedir?'), findsNothing);
+    expect(find.byType(ChartTableScreen), findsNothing);
+    expect(find.text('Bugün enerjin nasıl?').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('touching the reminder opens the question', (tester) async {
     await yesterday(tester, const DayEntry(Energy.mid, true));
     await go(tester, Section.log);
@@ -2896,6 +2918,14 @@ void main() {
         );
         check();
       }
+      await tap(tester, find.text('Astroloji sözlüğü'));
+      check();
+      for (final term in Term.values) {
+        await tap(tester, find.text(term.title));
+        check();
+        await tap(tester, find.text('Anladım'));
+      }
+      await tap(tester, find.byTooltip('Geri'));
     }
     await go(tester, Section.sky);
     check();
@@ -2922,14 +2952,21 @@ void main() {
               maxScaleFactor: 2,
               child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: Panel(
-                  child: LoadRing(
-                    done: [
-                      for (var i = 0; i < load; i++) const Job('x', Energy.low),
-                    ],
-                    energy: Energy.mid,
-                    house: house,
-                    today: DateTime(2026, 12, 23),
+                child: SingleChildScrollView(
+                  child: Panel(
+                    child: LoadRing(
+                      done: [
+                        for (var i = 0; i < load; i++)
+                          const Job('x', Energy.low),
+                      ],
+                      energy: Energy.mid,
+                      house: house,
+                      today: DateTime(2026, 12, 23),
+                      birth: BirthData(
+                        date: DateTime(1994, 6, 10),
+                        city: cities.first,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -2938,7 +2975,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         check();
-        tester.takeException();
+        expect(tester.takeException(), isNull);
       }
     }
 

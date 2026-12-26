@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/sections.dart';
+import '../../ui/explain.dart';
+import '../stars/terms.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../profile/birth_screen.dart';
@@ -277,13 +279,9 @@ class _TimeViewState extends ConsumerState<TimeView>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 4,
             children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  _isToday ? 'Bugün haritana dokunanlar' : 'O gün dokunanlar',
-                  style: text.titleLarge,
-                  textScaler: headingScaler(context),
-                ),
+              Ask(
+                _isToday ? 'Bugün haritana dokunanlar' : 'O gün dokunanlar',
+                Term.touch.meaning,
               ),
               if (touches.isEmpty)
                 const Text('Bu gün tam bir açı yok. Çevirmeye devam et.'),

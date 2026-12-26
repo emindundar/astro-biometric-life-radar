@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../ui/explain.dart';
 import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../moon/moon_screen.dart';
@@ -16,6 +17,7 @@ import 'reading.dart';
 import 'reading_card.dart';
 import 'reading_texts.dart';
 import 'riddle.dart';
+import 'terms.dart';
 import 'wheel.dart';
 
 class SignToy extends StatelessWidget {
@@ -54,7 +56,6 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
   static const _art = ['h07', 'h06', 'bolt'];
 
   int _area = 0;
-  bool _why = false;
 
   @override
   Widget build(BuildContext context) {
@@ -99,21 +100,21 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
           textAlign: TextAlign.center,
           style: text.titleMedium,
         ),
-        Text(reading.why, textAlign: TextAlign.center, style: text.bodySmall),
-        MergeSemantics(
-          child: Semantics(
-            expanded: _why,
-            child: TextButton(
-              onPressed: () => setState(() => _why = !_why),
-              child: const Text('Çark ne gösteriyor?'),
-            ),
-          ),
+        Ask(
+          reading.why,
+          reading.meeting == null
+              ? houseTold(
+                  widget.natal.birth,
+                  title: 'Ay\'ın bugünkü evi',
+                  yours: '${reading.why} ${wheelLegend(reading)}',
+                )
+              : Term.touch.told(
+                  yours: '${reading.why} ${wheelLegend(reading)}',
+                ),
+          isHeader: false,
+          isCentered: true,
+          style: text.bodySmall,
         ),
-        if (_why)
-          Semantics(
-            liveRegion: true,
-            child: Text(wheelLegend(reading), textAlign: TextAlign.center),
-          ),
         Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,9 +139,11 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
                       style: text.titleMedium,
                     ),
                     Text('Bu ara: ${area.text}', textAlign: TextAlign.center),
-                    Text(
+                    Ask(
                       area.why,
-                      textAlign: TextAlign.center,
+                      houseTold(widget.natal.birth),
+                      isHeader: false,
+                      isCentered: true,
                       style: text.bodySmall,
                     ),
                   ],
@@ -194,6 +197,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
           'moon',
           'Ay bugün nerede?',
           reading.moon,
+          ask: Term.moonSign.meaning,
           picture: CustomPaint(
             size: const Size.square(72),
             painter: MoonPainter(lit: sky.moonLit, litOnRight: sky.moonGrows),
@@ -210,6 +214,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
             '${moverNames[mover]} retrosu',
             '${MaterialLocalizations.of(context).formatShortMonthDay(until)} '
                 'tarihine kadar sürüyor. ${retroTexts[mover]}',
+            ask: Term.retro.meaning,
           ),
         if (now.month == 12 || now.month == 1) YearNote(now),
         RiddlePanel(Riddle(now), key: ValueKey(DateUtils.dateOnly(now))),

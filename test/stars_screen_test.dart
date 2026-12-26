@@ -1,5 +1,4 @@
-import 'dart:ui' show Tristate;
-
+import 'package:astro/src/features/stars/chart_table.dart';
 import 'package:astro/src/features/stars/natal.dart';
 import 'package:astro/src/features/stars/rise_screen.dart';
 import 'package:astro/src/features/chart/rise.dart';
@@ -185,14 +184,14 @@ void main() {
     }
     expect(find.textContaining(reading.why), findsOneWidget);
     expect(find.textContaining('Dıştaki toplar'), findsNothing);
-    final closed = tester
-        .getSemantics(find.text('Çark ne gösteriyor?'))
-        .getSemanticsData();
-    expect(closed.flagsCollection.isExpanded, Tristate.isFalse);
-    expect(closed.flagsCollection.isButton, isTrue);
-    await tester.ensureVisible(find.text('Çark ne gösteriyor?'));
-    await tester.tap(find.text('Çark ne gösteriyor?'));
-    await tester.pump();
+    final ask = find.text(reading.why);
+    final data = tester.getSemantics(ask).getSemanticsData();
+    expect(data.flagsCollection.isButton, isTrue);
+    await tester.ensureVisible(ask);
+    await tester.tap(ask);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Nedir?'), findsOneWidget);
     expect(find.textContaining('Dıştaki toplar'), findsOneWidget);
   });
 
@@ -562,6 +561,47 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     for (final words in ['Yerler', 'Ev başlangıçları', 'Açılar', 'Şiron']) {
       expect(find.text(words), findsOneWidget, reason: words);
+    }
+    for (final (row, told) in [
+      ('Şiron', 'Hassas olduğun'),
+      ('7. ev', 'ikili ilişkiler'),
+      ('Açılar', 'kavuşum 0'),
+    ]) {
+      final line = find.text(row).last;
+      await tester.ensureVisible(line);
+      await tester.tap(line);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Neden bakılır?'), findsOneWidget, reason: row);
+      expect(find.textContaining(told), findsWidgets, reason: row);
+      await tester.ensureVisible(find.text('Anladım'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Anladım'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Nedir?'), findsNothing);
+    }
+  });
+
+  testWidgets('the table and its answers fit a small screen and large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2.75;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await show(tester, const ChartTableScreen());
+    for (final row in ['Güneş', 'Şiron', '12. ev']) {
+      await tester.ensureVisible(find.text(row).first);
+      await tester.tap(find.text(row).first);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.ensureVisible(find.text('Anladım'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Anladım'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
     }
   });
 

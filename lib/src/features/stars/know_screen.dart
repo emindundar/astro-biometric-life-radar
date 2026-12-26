@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/sections.dart';
 import '../../ui/toy.dart';
+import 'glossary_screen.dart';
 
 const knownWords = [
   (
@@ -44,6 +45,7 @@ class KnowScreen extends StatelessWidget {
         const PiloSays('Açık konuşalım', pose: 'give'),
         for (final (:art, :title, :text) in knownWords)
           SideNote(art, title, text),
+        const GlossaryButton(),
       ],
     ),
   );
