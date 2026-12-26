@@ -54,7 +54,7 @@ class LogSection extends ConsumerWidget {
           else ...[
             MonthView(now: now),
             if (days.isNotEmpty) ...[
-              MoonPanel(MoonAndYou(days)),
+              MoonPanel(ref.watch(moonAndYouProvider)),
               SkyPanel(days: days),
             ],
           ],

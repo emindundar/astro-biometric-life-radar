@@ -330,12 +330,14 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Bağımsız inceleme yükselen saatlerini PyEphem'le 970 anda doğru buldu; on bir kusur düzeltildi. En önemlileri: 1970'ten önce doğana
    öğlen gece çizilmesi (`SkyNow._day` eksi sayıyı yanlış yuvarlıyordu), saatlerin ileri alındığı gün burçların iki kez yazılması,
    "Gece" seçilince 21-24 arasının elenmesi. Günlük sözler 108 oldu, enerji sözleri her enerjiye uyar.
-   "Yorumum" sadeleşti: tek kırmızı düğme "Yorumumu paylaş" ve yorumun hemen altında, "Neden böyle?" dokununca açılır.
+   "Yorumum" sadeleşti: tek kırmızı düğme "Yorumumu paylaş" ve yorumun hemen altında; hangi açı olduğu hep yazar, çarkın anlatımı dokununca açılır.
    Kart cevaplanınca yarının gerçek açısı söylenir (`Reading.onTheEve`): yarın dönmek için dürüst bir neden.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 48. **Ay ve enerjin (26 Aralık 2026):** `month/moon_and_you.dart`. Kopyalanamayan şey kişinin kendi kaydıdır: Ay'ın elementi ile seçtiği enerji
-   yan yana konur. Eşik, 400 rastgele kullanıcıda yanlış bağ yüzde beşin altında kalacak şekilde seçildi. Yıl sonu özeti elendi: ilk
+   yan yana konur. İlk eşik bir kez bakınca iyiydi, ama her gün bakan rastgele kullanıcıların
+   beşte biri bir yıl içinde yanlış bağ görüyordu; bağımsız inceleme buldu. Yeni eşik bir yıl her gün bakılarak sınanır. Bilinen sınır:
+   28 günlük kendi ritmi olan biri Ay'la bağ görebilir, metin bunu söyler. Yıl sonu özeti elendi: ilk
    kullanıcıların elinde birkaç günlük kayıt olur, gelecek aralıkta yeniden düşünülmeli.
 
 ## Araştırmadan kalanlar
@@ -354,7 +356,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 573 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 577 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

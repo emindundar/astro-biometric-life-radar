@@ -32,7 +32,7 @@ void main() {
       ),
     );
     expect(few, contains('birikince'));
-    expect(none, contains('belirgin bir bağ yok'));
+    expect(none, contains('Hiçbir elementte'));
     expect(bond, allOf(contains('su burçlarındayken'), contains('tesadüf')));
     for (final words in [few, none, bond]) {
       expect(isBanned(words), isFalse, reason: words);
@@ -77,13 +77,71 @@ void main() {
     }
   });
 
-  test('chance is seldom taken for a bond', () {
-    final random = Random(7);
-    var found = 0;
-    for (var i = 0; i < 400; i++) {
-      final you = lived(120, (_) => Energy.values[random.nextInt(3)]);
-      if (you.liveliest != null) found++;
+  test('a low element is not told as another lively one', () {
+    for (final other in [Energy.mid, Energy.high]) {
+      final you = lived(
+        120,
+        (day) => moonOn(day) == Element.water ? Energy.low : other,
+      );
+      expect(you.liveliest, isNull);
     }
-    expect(found, lessThan(20));
+    final two = lived(
+      120,
+      (day) => {Element.water, Element.fire}.contains(moonOn(day))
+          ? Energy.high
+          : Energy.mid,
+    );
+    expect(two.liveliest, isNull);
+  });
+
+  test('two lively days are not enough for a bond', () {
+    var given = 0;
+    final you = lived(
+      40,
+      (day) => moonOn(day) == Element.earth && given++ < 2
+          ? Energy.high
+          : Energy.mid,
+    );
+    expect(you.liveliest, isNull);
+  });
+
+  test('chance is seldom taken for a bond, even when looked at for a year', () {
+    final moons = [
+      for (var i = 0; i < 365; i++) moonOn(DateTime(2026, 3, 1 + i)),
+    ];
+    final random = Random(7);
+    for (final repeats in [0.0, 0.3]) {
+      var fooled = 0;
+      for (var user = 0; user < 300; user++) {
+        final you = MoonAndYou({});
+        var energy = Energy.mid;
+        var seen = false;
+        for (final moon in moons) {
+          if (random.nextDouble() >= repeats) {
+            energy = Energy.values[random.nextInt(3)];
+          }
+          you.days[moon]![energy] = you.days[moon]![energy]! + 1;
+          seen = seen || you.liveliest != null;
+        }
+        if (seen) fooled++;
+      }
+      printOnFailure('$repeats $fooled');
+      expect(fooled, lessThan(24), reason: '$repeats');
+    }
+  });
+
+  test('a strong but imperfect bond is still found within a year', () {
+    final random = Random(3);
+    var found = 0;
+    for (var user = 0; user < 40; user++) {
+      final you = lived(
+        365,
+        (day) => random.nextDouble() < (moonOn(day) == Element.air ? 0.65 : 0.3)
+            ? Energy.high
+            : Energy.mid,
+      );
+      if (you.liveliest == Element.air) found++;
+    }
+    expect(found, greaterThan(34));
   });
 }

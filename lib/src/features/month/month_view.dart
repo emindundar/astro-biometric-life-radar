@@ -17,7 +17,7 @@ const _weekdays = [
   'pazar',
 ];
 
-const _marks = {
+const energyMarks = {
   Energy.low: (Icons.bedtime_rounded, 'Düşük'),
   Energy.mid: (Icons.remove_rounded, 'Orta'),
   Energy.high: (Icons.bolt_rounded, 'Yüksek'),
@@ -252,7 +252,7 @@ class _Grid extends StatelessWidget {
                   color: energyAccents[energy],
                 ),
                 child: SizedBox.expand(
-                  child: Icon(_marks[energy]!.$1, size: 18, color: ink),
+                  child: Icon(energyMarks[energy]!.$1, size: 18, color: ink),
                 ),
               ),
             ),
@@ -261,7 +261,7 @@ class _Grid extends StatelessWidget {
     final date = MaterialLocalizations.of(context).formatShortMonthDay(day);
     return Semantics(
       container: true,
-      label: '$date, ${_marks[energy]!.$2.toLowerCase()} enerji',
+      label: '$date, ${energyMarks[energy]!.$2.toLowerCase()} enerji',
       child: circle,
     );
   }
@@ -278,7 +278,8 @@ class _Counts extends StatelessWidget {
     spacing: 18,
     runSpacing: 8,
     children: [
-      for (final MapEntry(key: energy, value: (icon, name)) in _marks.entries)
+      for (final MapEntry(key: energy, value: (icon, name))
+          in energyMarks.entries)
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,

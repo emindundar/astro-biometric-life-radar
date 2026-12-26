@@ -1,12 +1,10 @@
 import 'package:material_ui/material_ui.dart' hide Element;
 
 import '../../ui/toy.dart';
-import '../daily/daily_card.dart';
 import '../stars/birth_chart_texts.dart' show elementNames;
 import '../two/two.dart';
+import 'month_view.dart' show energyMarks;
 import 'moon_and_you.dart';
-
-const _names = {Energy.low: 'düşük', Energy.mid: 'orta', Energy.high: 'yüksek'};
 
 const _places = {
   Element.fire: 'ateş',
@@ -18,9 +16,9 @@ const _places = {
 String moonAndYouWords(MoonAndYou you) => switch (you.liveliest) {
   final element? =>
     'Ay ${_places[element]} burçlarındayken daha sık enerjiktin. Bunu senin '
-        'kayıtların söylüyor, tesadüf de olabilir.',
+        'kayıtların söylüyor; tesadüf ya da kendi ritmin de olabilir.',
   null when you.hasEnough =>
-    'Kayıtlarında Ay ile enerjin arasında belirgin bir bağ yok. Bu da bir '
+    'Hiçbir elementte belirgin biçimde daha sık enerjik değildin. Bu da bir '
         'cevap.',
   null =>
     'Ay dört elementi sırayla dolaşıyor. Her birinde '
@@ -51,10 +49,7 @@ class MoonPanel extends StatelessWidget {
           ),
           Text(moonAndYouWords(you)),
           for (final element in Element.values) _row(context, element),
-          Text(
-            'Bütün günlerin. Soldan sağa: düşük, orta, yüksek enerji.',
-            style: text.bodySmall,
-          ),
+          Text('Buluştuğumuz bütün günler sayılır.', style: text.bodySmall),
         ],
       ),
     );
@@ -67,7 +62,7 @@ class MoonPanel extends StatelessWidget {
       label:
           'Ay ${_places[element]} burçlarındayken '
           '${total == 0 ? 'kayıt yok' : [for (final MapEntry(:key, :value) in counts.entries)
-                  if (value > 0) '$value gün ${_names[key]}'].join(', ')}',
+                  if (value > 0) '$value gün ${energyMarks[key]!.$2.toLowerCase()}'].join(', ')}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,7 +91,14 @@ class MoonPanel extends StatelessWidget {
                           if (value > 0)
                             Expanded(
                               flex: value,
-                              child: ColoredBox(color: energyAccents[key]!),
+                              child: ColoredBox(
+                                color: energyAccents[key]!,
+                                child: Icon(
+                                  energyMarks[key]!.$1,
+                                  size: 14,
+                                  color: ink,
+                                ),
+                              ),
                             ),
                       ],
                     ),

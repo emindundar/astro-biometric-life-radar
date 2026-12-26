@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:astro/src/features/stars/natal.dart';
 import 'package:astro/src/features/stars/rise_screen.dart';
 import 'package:astro/src/features/chart/rise.dart';
@@ -181,11 +183,17 @@ void main() {
     ]) {
       expect(find.text(words), findsOneWidget, reason: words);
     }
-    expect(find.textContaining(reading.why), findsNothing);
-    await tester.ensureVisible(find.text('Neden böyle?'));
-    await tester.tap(find.text('Neden böyle?'));
-    await tester.pump();
     expect(find.textContaining(reading.why), findsOneWidget);
+    expect(find.textContaining('Dıştaki toplar'), findsNothing);
+    final closed = tester
+        .getSemantics(find.text('Çark ne gösteriyor?'))
+        .getSemanticsData();
+    expect(closed.flagsCollection.isExpanded, Tristate.isFalse);
+    expect(closed.flagsCollection.isButton, isTrue);
+    await tester.ensureVisible(find.text('Çark ne gösteriyor?'));
+    await tester.tap(find.text('Çark ne gösteriyor?'));
+    await tester.pump();
+    expect(find.textContaining('Dıştaki toplar'), findsOneWidget);
   });
 
   testWidgets('before the energy is chosen nothing is said about it', (

@@ -401,6 +401,17 @@ void main() {
     expect(find.text('Enerjini seç'), findsOneWidget);
   });
 
+  testWidgets('after midnight nothing is promised for the morning', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 23, 1);
+    await openWithBirth(tester);
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    expect(find.textContaining('Cevabını not aldım.'), findsOneWidget);
+    expect(find.textContaining('sabah söylerim'), findsNothing);
+  });
+
   testWidgets('a wrong pick can be changed the same day', (tester) async {
     await openWithBirth(tester);
     await readCard(tester, Energy.low);

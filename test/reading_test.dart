@@ -134,6 +134,10 @@ void main() {
         expect(next.onTheEve, startsWith('Yarın '));
         expect(isBanned(next.onTheEve), isFalse);
         expect(
+          next.onTheEve.contains('kayabilir'),
+          meeting != null && !natal.isTimed,
+        );
+        expect(
           next.onTheEve,
           contains(
             meeting == null

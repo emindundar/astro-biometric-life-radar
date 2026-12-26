@@ -185,7 +185,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Yalnızca cevapların gösterdiğini söyler: üç günden az cevapta ya da eşitlikte yorum
   yoktur. Kaçan gün sayılmaz.
 - **Ay ve enerjin:** Günlerim'de. Kişinin bütün günleri, o gün Ay'ın bulunduğu elemente göre dört çubukta durur. Her elementte beş gün
-  birikmeden karşılaştırma yapılmaz; bağ yalnızca rastlantıyla zor açıklanıyorsa ve "tesadüf de olabilir" denerek söylenir. Bağ yoksa bu da
+  birikmeden karşılaştırma yapılmaz; bağ yalnızca rastlantıyla zor açıklanıyorsa ve "tesadüf ya da kendi ritmin de olabilir" denerek söylenir. Bağ yoksa bu da
   açıkça yazılır: uygulama astrolojiyi kişinin kendi kaydıyla sınar.
 - **Özel günler:** doğum gününde ve yılın ilk günü Pilo parti şapkası takar, konfeti
   yağar; dolunay gecesi gökyüzüne bakar. Hepsi takvimden ve gerçek gökyüzünden,
