@@ -1,3 +1,5 @@
+import 'moon_days.dart';
+
 const freshWords =
     'Yeni ay astrolojide başlangıç sayılır: gökyüzü karanlık, sayfa boş.';
 
@@ -7,9 +9,23 @@ const fullWords =
 const quarterWords =
     'Ay\'ın yarısı aydınlık. Astrolojide yolun ortasında bir durup bakma sayılır.';
 
-const eclipseWords =
-    'O gün aynı zamanda tutulma var. Şehrinden görünüp görünmediği Gökyüzü '
-    'takviminde yazar. Güneş\'e gözlüksüz bakılmaz.';
+const eclipseNames = {
+  Eclipse.sun: 'Güneş tutulması',
+  Eclipse.moon: 'Ay tutulması',
+  Eclipse.faint: 'yarı gölge Ay tutulması',
+};
+
+const eclipseWords = {
+  Eclipse.sun:
+      'O gün dünyanın bir yerinde Güneş tutulması var. Şehrinden görünüyorsa, '
+      'yaklaşınca Gökyüzü takviminde yazar. Güneş\'e gözlüksüz bakılmaz.',
+  Eclipse.moon:
+      'Dünyanın bir yerinde Ay tutulması da görünüyor. Şehrinden görünüyorsa, '
+      'yaklaşınca Gökyüzü takviminde yazar.',
+  Eclipse.faint:
+      'O sırada yarı gölge tutulması da var: Ay yalnızca hafifçe soluklaşır, '
+      'göz çoğu zaman fark etmez.',
+};
 
 const pauseWords =
     'Bu saatlerde Ay, burcundan çıkana kadar başka bir gezegenle açı yapmıyor. '

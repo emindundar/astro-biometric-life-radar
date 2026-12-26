@@ -54,7 +54,7 @@ const saturnSigns = [
   'Kendini göstermeye çekinebilirsin. Emek verdiğin işle görünmek sana yakışır.',
   'Kusursuzu ararsın. "Yeterince iyi" demeyi öğrenmek seni hafifletir.',
   'Adaleti ciddiye alırsın. Verdiğin söz de kurduğun ilişki de uzun ömürlüdür.',
-  'Kolay açılmazsın. Güvenini kazanan kişi için sonuna kadar yanında olursun.',
+  'Kolay açılmazsın. Güvenini kazanan kişinin sonuna kadar yanında olursun.',
   'İnandığın şeyi sınarsın. Hazır cevaplar yerine kendi doğrunu kurarsın.',
   'Sorumluluk sana doğal gelir. Kendine mola vermeyi de işten saymalısın.',
   'Kendi kurallarını koyarsın. Fikrin ancak işe yarıyorsa değerlidir.',
@@ -62,8 +62,7 @@ const saturnSigns = [
 ];
 
 const sharedSigns =
-    'burcunu yaşıtlarınla paylaşırsın: orada yıllarca kalır. Sana özgü olan, '
-    'durduğu ev ve yaptığı açılar.';
+    'burcunu yaşıtlarınla paylaşırsın: orada yıllarca kalır. Sana özgü olan';
 
 const houseTexts = {
   Planet.sun: [
@@ -128,13 +127,13 @@ const houseTexts = {
     'Sözün hızlı ve keskindir. Tartışmayı oyun gibi seversin.',
     'Gücünü evine harcarsın. Taşımak, kurmak, onarmak sana göre.',
     'Yarışmayı seversin. Bir şey yaratırken durdurulamazsın.',
-    'Çalışkanlığın hareketli. İş bitmeden oturmak sana zor gelir.',
+    'Çalışırken yerinde duramazsın. İş bitmeden oturmak sana zor gelir.',
     'Karşında biri olunca hızlanırsın. İyi bir rakip seni geliştirir.',
     'Zor konudan kaçmazsın. Gücün sessiz ama derindir.',
     'İnandığın şey için yola çıkarsın. Uzak hedef seni ateşler.',
     'Hedefe kilitlenirsin. İşinde ilk adımı atan sen olursun.',
     'Kalabalığı harekete geçirirsin. Birlikte yapılan işte öne çıkarsın.',
-    'Gücünü göstermeden kullanırsın. Perde arkasında çok iş çevirirsin.',
+    'Gücünü göstermeden kullanırsın. Perde arkasında çok iş başarırsın.',
   ],
   Planet.jupiter: [
     'İyimserliğin yüzünde. İnsanlar yanında rahatlar.',
@@ -161,12 +160,12 @@ const houseTexts = {
     'Derin konulara temkinle yaklaşırsın. Güvenin zamanla açılır.',
     'Bilgiyi sınayarak öğrenirsin. İnandığın şeyin altını doldurursun.',
     'Zirveye merdivenle çıkarsın. Yıllar emeğini görünür kılar.',
-    'Az dostun var, hepsi eski. Topluluğun yükünü sen de taşırsın.',
+    'Az ama eski dostlukları seversin. Topluluğun yükünü sen de taşırsın.',
     'Yalnızlığı iyi kullanırsın. Kimse görmese de çalışırsın.',
   ],
   Planet.uranus: [
     'Kimseye benzemezsin. Tarzın bir günde değişebilir.',
-    'Alışılmış yoldan kazanmak sana dar gelir. Değer anlayışın kendine özgü.',
+    'Değer anlayışın kendine özgü. Herkesin istediğini değil, içine sineni istersin.',
     'Aklın şimşek gibi çakar. Herkesin sorusuna başka yerden bakarsın.',
     'Evin alışılmadık. Kökün olsun istersin ama özgür kalarak.',
     'Yaratıcılığın sürprizli. Kuralı bozduğunda en güzel işin çıkar.',
@@ -174,17 +173,17 @@ const houseTexts = {
     'İlişkide nefes alacak yer istersin. Farklı insanlar seni çeker.',
     'Eski olanı bırakmaktan korkmazsın. Değişim seni tazeler.',
     'İnançların kendi yolunu bulur. Beklenmedik yolculukları seversin.',
-    'Mesleğini kendin icat edebilirsin. Başlık değil özgürlük istersin.',
+    'İşine kendi yöntemini katarsın. Alışılmışı denemeden kabul etmezsin.',
     'Arkadaşların birbirine benzemez. Yarının fikirlerini erken duyarsın.',
     'Sezgin ansızın gelir. İçinde kimsenin bilmediği bir mucit yaşar.',
   ],
   Planet.neptune: [
     'Bulunduğun yerin havasını üstüne alırsın. Seni herkes başka görür.',
-    'Eşyanın değil hatırasının peşindesin. Hesabı yazmak sana iyi gelir.',
+    'Eşyanın değil hatırasının peşindesin. Bir şarkı bile sana hazine olur.',
     'Anlatırken resim çizersin. Aklın kolayca hayale dalar.',
     'Evin bir düş gibi. Eski fotoğraflar seni derinden etkiler.',
     'Hayal gücün taşar. Müzik, resim, masal: birinde kendini bulursun.',
-    'İşine şefkat katarsın. Saatini küçük notlarla tutmak iyi gelir.',
+    'İşine şefkat katarsın. Gününü küçük notlarla toplamak iyi gelir.',
     'Karşındakinin en güzel hâlini görürsün. Arada gerçeğine de bak.',
     'Görünmeyeni sezersin. Rüyaların sana ilham verir.',
     'Anlam arayışın hiç bitmez. Uzaklar sana masal gibi gelir.',
@@ -307,7 +306,7 @@ const linkTexts = {
   ],
   'mercury/pluto': [
     'Bir konunun köküne inersin. Araştırmak sana göre.',
-    'Bir düşünceye takılabilirsin. Yürümek aklını çözer.',
+    'Bir konuyu kolay bırakmazsın. Ara vermek yeni bir yol gösterir.',
   ],
   'venus/jupiter': [
     'Sevgin cömert. Güzel anları çoğaltmayı bilirsin.',
@@ -370,11 +369,11 @@ const linkTexts = {
     'İlk izlenimin sert olabilir. Bir gülümseme havayı yumuşatır.',
   ],
   'jupiter/rising': [
-    'Neşen ve genişliğin hemen fark edilir.',
+    'Neşen ve iyimserliğin hemen fark edilir.',
     'Kendini olduğundan büyük ya da küçük gösterebilirsin. Olduğun kadarı yeter.',
   ],
   'saturn/rising': [
-    'Güven verirsin. Yaşından olgun durursun.',
+    'Güven verirsin. Yaşına göre olgun durursun.',
     'Mesafeli görünebilirsin. Tanıdıkça sıcaklığın çıkar.',
   ],
   'uranus/rising': [

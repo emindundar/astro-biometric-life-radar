@@ -21,9 +21,9 @@ void openMoon(BuildContext context) => Navigator.push(
 
 String houseWords(Natal natal, DateTime at) {
   final house = natal.chart.houseOf(moonAt(at));
-  return natal.isTimed
-      ? 'Haritanın $house. evinde: ${houseTopics[house - 1]}.'
-      : 'Güneş burcundan sayınca $house. evde: ${houseTopics[house - 1]}.';
+  final name = natal.houseName(house);
+  return '${name[0].toUpperCase()}${name.substring(1)}: '
+      '${houseTopics[house - 1]}.';
 }
 
 String turnWords(Natal natal, Turn turn) {
@@ -43,16 +43,13 @@ class MoonScreen extends ConsumerStatefulWidget {
 }
 
 class _MoonScreenState extends ConsumerState<MoonScreen> {
-  late final DateTime _today = DateUtils.dateOnly(ref.read(clockProvider)());
+  DateTime get _today => DateUtils.dateOnly(ref.read(clockProvider)());
   late DateTime _day = _today;
-  late DateTime _month = DateTime(_today.year, _today.month);
+  late DateTime _month = DateTime(_day.year, _day.month);
   late MoonDay _moon = MoonDay(_day);
   late List<Turn> _turns = _turnsOf(_month);
   late final List<Turn> _next = [
-    for (final turn in turnsBetween(
-      _today,
-      _today.add(const Duration(days: 60)),
-    ))
+    for (final turn in turnsBetween(_day, _day.add(const Duration(days: 60))))
       if (turn.phase.isBig) turn,
   ];
   final _window = GlobalKey();
@@ -62,11 +59,10 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
       turnsBetween(month, DateTime(month.year, month.month + 1));
 
   void _go(DateTime day, {bool goUp = false}) {
-    if (day == _day) return;
-    HapticFeedback.selectionClick();
+    if (day != _day) HapticFeedback.selectionClick();
     setState(() {
+      if (day != _day) _moon = MoonDay(day);
       _day = day;
-      _moon = MoonDay(day);
       _show(DateTime(day.year, day.month));
     });
     if (!goUp) return;
@@ -100,7 +96,9 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
     if (natal == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
     final words = MaterialLocalizations.of(context);
+    final today = _today;
     final turn = _moon.turn;
+    final tonight = _moon.fullTonight;
     final pause = _moon.pause;
     return StepScreen(
       step: 'moon',
@@ -113,9 +111,10 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
           _Window(
             key: _window,
             moon: _moon,
-            label: _day == _today
+            label: _day == today
                 ? 'Bugün, ${words.formatMediumDate(_day)}'
                 : words.formatMediumDate(_day),
+            onGrab: () => _pulled = 0,
             onPull: _pull,
             onStep: (by) => _go(DateUtils.addDaysToDate(_day, by)),
           ),
@@ -132,16 +131,25 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
                     textScaler: headingScaler(context),
                   ),
                   Text(turnWords(natal, turn)),
-                  if (turn.isEclipse) const Text(eclipseWords),
+                  if (turn.eclipse case final eclipse?)
+                    Text(eclipseWords[eclipse]!),
                 ],
+                if (tonight != null)
+                  Text(
+                    DateUtils.isSameDay(tonight.at, _day)
+                        ? 'Bu akşam gökyüzünde dolunay var.'
+                        : 'Bu akşam gökyüzünde dolunay var. Tam olduğu an gece '
+                              'yarısından sonra, saat ${clockOf(tonight.at)}.',
+                    style: text.titleMedium,
+                  ),
                 Text(switch (_moon.move) {
                   final move? =>
                     'Ay ${_moon.sign} burcundan ${move.sign} burcuna '
                         'geçiyor, saat ${clockOf(move.at)}.',
                   null => 'Ay gün boyu ${_moon.sign} burcunda.',
                 }, style: text.titleMedium),
-                Text(moonDays[_moon.noonSign]!),
-                Text(houseWords(natal, _moon.noon)),
+                Text(moonDays[_moon.shownSign]!),
+                Text(houseWords(natal, _moon.moment)),
                 if (pause != null) ...[
                   Text(
                     'Boşluktaki Ay: ${_span(words, pause)}',
@@ -155,7 +163,7 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
           _Month(
             _month,
             open: _day,
-            today: _today,
+            today: today,
             turns: _turns,
             onOpen: (day) => _go(day, goUp: true),
             onMonth: (by) =>
@@ -199,12 +207,14 @@ class _Window extends StatelessWidget {
     super.key,
     required this.moon,
     required this.label,
+    required this.onGrab,
     required this.onPull,
     required this.onStep,
   });
 
   final MoonDay moon;
   final String label;
+  final VoidCallback onGrab;
   final ValueChanged<double> onPull;
   final ValueChanged<int> onStep;
 
@@ -231,11 +241,12 @@ class _Window extends StatelessWidget {
                 Semantics(
                   image: true,
                   label:
-                      '$label. Ay ${signPlaces[moon.noonSign]}, yüzde '
-                      '${(litAt(moon.noon) * 100).round()} aydınlık.',
+                      '$label. Ay ${signPlaces[moon.shownSign]}, yüzde '
+                      '${(litAt(moon.moment) * 100).round()} aydınlık.',
                   child: ExcludeSemantics(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
+                      onHorizontalDragStart: (_) => onGrab(),
                       onHorizontalDragUpdate: (drag) => onPull(drag.delta.dx),
                       child: SizedBox(
                         height: 230,
@@ -246,13 +257,13 @@ class _Window extends StatelessWidget {
                             CustomPaint(
                               size: const Size.square(230),
                               painter: MoonPainter(
-                                lit: litAt(moon.noon),
-                                litOnRight: growsAt(moon.noon),
+                                lit: litAt(moon.moment),
+                                litOnRight: growsAt(moon.moment),
                               ),
                             ),
                             Align(
                               alignment: const Alignment(0.8, 0.95),
-                              child: SignToy(moon.noonSign, size: 84),
+                              child: SignToy(moon.shownSign, size: 84),
                             ),
                           ],
                         ),
@@ -353,6 +364,31 @@ class _Month extends StatelessWidget {
                 onPressed: () => onMonth(1),
               ),
             ],
+          ),
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                for (final name in const [
+                  'Pt',
+                  'Sa',
+                  'Ça',
+                  'Pe',
+                  'Cu',
+                  'Ct',
+                  'Pz',
+                ])
+                  Expanded(
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 14),
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.5),
+                    ),
+                  ),
+              ],
+            ),
           ),
           for (var week = 0; week < cells.length; week += 7)
             Row(
@@ -460,7 +496,7 @@ class _TurnRow extends StatelessWidget {
               '${MaterialLocalizations.of(context).formatShortMonthDay(turn.at)}: '
               '${signPlaces[turn.sign]} '
               '${turn.phase == Phase.fresh ? 'yeni ay' : 'dolunay'}'
-              '${turn.isEclipse ? ' ve tutulma' : ''}',
+              '${turn.eclipse == null ? '' : ' ve tutulma'}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(words),

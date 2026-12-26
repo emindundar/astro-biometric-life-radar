@@ -28,6 +28,29 @@ Map<Planet, double> spread(Map<Planet, double> places, double room) {
   return at;
 }
 
+typedef Spot = ({double at, bool isInner});
+
+const _room = 16.0;
+
+Map<Planet, Spot> seatsOnWheel(Map<Planet, double> places) {
+  final at = spread(places, _room);
+  final order = at.keys.toList()..sort((a, b) => at[a]!.compareTo(at[b]!));
+  double before(int i) =>
+      (at[order[i]]! - at[order[(i - 1) % order.length]]!) % 360;
+  var first = 0;
+  for (var i = 1; i < order.length; i++) {
+    if (before(i) > before(first)) first = i;
+  }
+  final spots = <Planet, Spot>{};
+  var isInner = false;
+  for (var i = first; i < first + order.length; i++) {
+    final planet = order[i % order.length];
+    isInner = i != first && before(i % order.length) < 22 && !isInner;
+    spots[planet] = (at: at[planet]!, isInner: isInner);
+  }
+  return spots;
+}
+
 class BirthWheel extends StatelessWidget {
   const BirthWheel(
     this.chart, {
@@ -121,11 +144,11 @@ class _Face {
       centre + Offset.fromDirection(turn(longitude), r * far);
 
   late final Map<Planet, Offset> spots = {
-    for (final MapEntry(key: planet, value: longitude) in spread({
+    for (final MapEntry(key: planet, value: (:at, :isInner)) in seatsOnWheel({
       for (final MapEntry(key: planet, value: seat) in chart.seats.entries)
         planet: seat.at,
-    }, 23).entries)
-      planet: place(longitude, 0.5),
+    }).entries)
+      planet: place(at, isInner ? 0.31 : 0.53),
   };
 
   Planet? toyAt(Offset at) {
@@ -158,8 +181,14 @@ class _BirthPainter extends CustomPainter {
     if (chart.cusps case final cusps?) _houses(canvas, cusps, seat.house);
     for (final MapEntry(key: planet, value: (:at, sign: _, house: _, isBack: _))
         in chart.seats.entries) {
+      final spot = face.place(at, chart.isTimed ? 0.66 : 0.76);
+      canvas.drawCircle(
+        spot,
+        planet == open ? 5 : 3.5,
+        Paint()..color = mood.text,
+      );
       canvas.drawLine(
-        face.place(at, chart.isTimed ? 0.66 : 0.76),
+        spot,
         face.spots[planet]!,
         Paint()
           ..color = mood.text.withValues(alpha: planet == open ? 0.9 : 0.35)

@@ -75,6 +75,28 @@ void main() {
     }
   });
 
+  test('a toy stays near its true place on the wheel', () {
+    for (var i = 0; i < 1500; i++) {
+      final chart = born(DateTime(1950, 1, 1 + i * 17), (i * 37) % 1440);
+      final true_ = {
+        for (final MapEntry(:key, :value) in chart.seats.entries) key: value.at,
+      };
+      final spots = seatsOnWheel(true_);
+      for (final MapEntry(key: planet, value: spot) in spots.entries) {
+        final pushed = ((spot.at - true_[planet]! + 180) % 360 - 180).abs();
+        expect(pushed, lessThan(55), reason: '$planet $i');
+      }
+      final order = spots.values.toList();
+      for (final a in order) {
+        for (final b in order) {
+          if (identical(a, b) || a.isInner != b.isInner) continue;
+          final gap = ((a.at - b.at + 180) % 360 - 180).abs();
+          if (gap > 0) expect(gap, greaterThan(21), reason: '$i');
+        }
+      }
+    }
+  });
+
   test('toys that sit together are spread, and keep their order', () {
     final far = spread({
       Planet.sun: 359,

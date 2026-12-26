@@ -6,6 +6,7 @@ import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/sky/share_card.dart';
+import 'package:astro/src/features/moon/moon_days.dart';
 import 'package:astro/src/features/moon/moon_screen.dart';
 import 'package:astro/src/features/moon/moon_texts.dart';
 import 'package:astro/src/features/stars/birth_chart.dart';
@@ -265,6 +266,8 @@ void main() {
     await show(tester, page(1));
     final toy = find.byWidgetPredicate((w) => w is Art && w.name == 'aries');
     final before = toy.evaluate().length;
+    await tester.ensureVisible(toy.first);
+    await tester.pumpAndSettle();
     await tester.tap(toy.first);
     await tester.pump(const Duration(milliseconds: 100));
     expect(toy.evaluate(), hasLength(before));
@@ -372,7 +375,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(fresh);
       await tester.pumpAndSettle();
-      expect(find.textContaining(eclipseWords), findsOneWidget);
+      expect(find.textContaining(eclipseWords[Eclipse.sun]!), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -415,6 +418,33 @@ void main() {
       expect(find.byType(YearScreen), findsNothing);
     });
   }
+
+  testWidgets('midnight passes while the Moon calendar is open', (
+    tester,
+  ) async {
+    now = DateTime(2027, 1, 20, 23, 58);
+    await show(tester, const MoonScreen());
+    now = DateTime(2027, 1, 21, 0, 5);
+    await tester.tap(find.byTooltip('Sonraki gün'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bugün, '), findsOneWidget);
+    await tester.tap(find.byTooltip('Önceki gün'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bugün, '), findsNothing);
+  });
+
+  testWidgets('an unsure Sun sign is never counted from as if sure', (
+    tester,
+  ) async {
+    now = DateTime(2027, 1, 20, 9);
+    await show(
+      tester,
+      const MoonScreen(),
+      birth: BirthData(date: DateTime(1995, 4, 20), city: istanbul),
+    );
+    expect(find.textContaining('Güneş burcundan sayınca'), findsNothing);
+    expect(find.textContaining(RegExp('Güneş burcun .* ise')), findsWidgets);
+  });
 
   testWidgets('the reading leads to the Moon calendar', (tester) async {
     await show(tester, page(0));

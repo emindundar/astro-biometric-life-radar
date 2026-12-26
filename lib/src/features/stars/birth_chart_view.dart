@@ -23,7 +23,7 @@ final birthChartProvider = Provider<BirthChart?>(
   },
 );
 
-String signText(Planet planet, String sign) {
+String signText(Planet planet, String sign, {bool isTimed = true}) {
   final mine = signTexts[sign]!;
   final place = signArt.keys.toList().indexOf(sign);
   return switch (planet) {
@@ -35,7 +35,9 @@ String signText(Planet planet, String sign) {
     Planet.rising => mine.rising,
     Planet.jupiter => jupiterSigns[place],
     Planet.saturn => saturnSigns[place],
-    _ => '${planetNames[planet]} $sharedSigns',
+    _ =>
+      '${planetNames[planet]} $sharedSigns'
+          '${isTimed ? ', durduğu ev ve yaptığı açılar.' : ', yaptığı açılar.'}',
   };
 }
 
@@ -159,14 +161,15 @@ class _Seat extends StatelessWidget {
                   style: text.headlineSmall,
                   textScaler: headingScaler(context),
                 ),
-                Text(
-                  [
-                    if (chart.isTimed) '${(at % 30).floor()} derece',
-                    if (house != null) '$house. ev',
-                  ].join(', '),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15),
-                ),
+                if (chart.isTimed)
+                  Text(
+                    [
+                      '${(at % 30).floor()} derece',
+                      if (house != null) '$house. ev',
+                    ].join(', '),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 15),
+                  ),
                 Text(
                   'Haritanda ${planetTopics[planet]}',
                   textAlign: TextAlign.center,
@@ -174,7 +177,10 @@ class _Seat extends StatelessWidget {
               ],
             ),
           ),
-          Text(signText(planet, sign), style: text.titleMedium),
+          Text(
+            signText(planet, sign, isTimed: chart.isTimed),
+            style: text.titleMedium,
+          ),
           if (planet == Planet.sun) ...[
             Text('En güzel yanın: ${signTexts[sign]!.gift}'),
             Text('Seni zorlayan: ${signTexts[sign]!.knot}'),

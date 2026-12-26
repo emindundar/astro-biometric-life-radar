@@ -8,6 +8,7 @@ import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../chart/natal_chart.dart';
 import '../moon/moon_days.dart';
+import '../moon/moon_texts.dart' show eclipseNames;
 import '../sky/share_card.dart';
 import '../stars/birth_chart_texts.dart';
 import '../stars/know_screen.dart';
@@ -145,9 +146,6 @@ class _YearScreenState extends ConsumerState<YearScreen> {
   List<_Page> _pagesOf(BuildContext context, SkyYear year) {
     final words = MaterialLocalizations.of(context);
     String day(DateTime at) => words.formatShortMonthDay(at);
-    String house(int house) => year.isTimed
-        ? 'haritanın $house. evinde'
-        : 'Güneş burcundan sayınca $house. evde';
     String moves(String name, List<Stay> stays) => [
       for (final stay in stays.skip(1))
         '$name ${day(stay.from)} günü ${stay.house}. eve geçiyor: '
@@ -162,7 +160,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         title: 'Büyüdüğün yer',
         words: [
           growTexts[grow - 1],
-          'Jüpiter yılın çoğunda ${house(grow)}: ${houseTopics[grow - 1]}. '
+          'Jüpiter yılın çoğunda ${year.natal.houseName(grow)}: ${houseTopics[grow - 1]}. '
               'Astrolojide genişlemeyi anlatır.',
           if (year.jupiter.length > 1) moves('Jüpiter', year.jupiter),
         ],
@@ -172,7 +170,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         title: 'Emek verdiğin yer',
         words: [
           effortTexts[effort - 1],
-          'Satürn yılın çoğunda ${house(effort)}: ${houseTopics[effort - 1]}. '
+          'Satürn yılın çoğunda ${year.natal.houseName(effort)}: ${houseTopics[effort - 1]}. '
               'Astrolojide emeği ve sınırı anlatır.',
           if (year.saturn.length > 1) moves('Satürn', year.saturn),
         ],
@@ -200,10 +198,11 @@ class _YearScreenState extends ConsumerState<YearScreen> {
           title: '${year.eclipses.length} tutulma',
           words: [
             'Astrolojide tutulma, bir konunun altını çizen gün sayılır.',
+            'Şehrinden görünenleri yaklaşınca Gökyüzü takvimi haber verir.',
             for (final turn in year.eclipses)
               '${day(turn.at)}: ${signPlaces[turn.sign]} '
-                  '${turn.phase == Phase.fresh ? 'Güneş' : 'Ay'} tutulması, '
-                  '${house(year.houseOfTurn(turn))}. '
+                  '${eclipseNames[turn.eclipse]}, '
+                  '${year.natal.houseName(year.houseOfTurn(turn))}. '
                   'Konusu ${houseTopics[year.houseOfTurn(turn) - 1]}.',
           ],
         ),
@@ -216,7 +215,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
                 'dönmeyi anlatır.',
             for (final retro in year.retros)
               '${planetNames[retro.planet]}: ${day(retro.from)} - '
-                  '${day(retro.to)}, ${house(retro.house)}.',
+                  '${day(retro.to)}, ${year.natal.houseName(retro.house)}.',
           ],
         ),
     ];

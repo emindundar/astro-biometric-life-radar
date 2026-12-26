@@ -1,5 +1,8 @@
+import 'package:astro/src/features/chart/cities.dart';
+import 'package:astro/src/features/daily/occasion.dart';
 import 'package:astro/src/features/moon/moon_days.dart';
 import 'package:astro/src/features/moon/moon_texts.dart';
+import 'package:astro/src/features/sky/sky_events.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'daily_card_test.dart' show isBanned;
@@ -26,7 +29,7 @@ void main() {
     expect(big[1].at, near(DateTime.utc(2027, 1, 22, 12, 17)));
     expect(big[2].at, near(DateTime.utc(2027, 2, 6, 15, 56)));
     expect(big[3].at, near(DateTime.utc(2027, 2, 20, 23, 23)));
-    expect(big.map((t) => t.isEclipse), [false, false, true, true]);
+    expect(big.map((t) => t.eclipse), [null, null, Eclipse.sun, Eclipse.faint]);
     expect(big.map((t) => t.sign), ['Oğlak', 'Aslan', 'Kova', 'Başak']);
   });
 
@@ -56,6 +59,51 @@ void main() {
     }
   });
 
+  test('only a solar eclipse warns about the Sun', () {
+    for (final MapEntry(key: kind, value: words) in eclipseWords.entries) {
+      expect(words.contains('Güneş'), kind == Eclipse.sun);
+    }
+  });
+
+  test('the sky calendar has no eclipse the Moon calendar leaves out', () {
+    final city = cities.firstWhere((c) => c.name == 'İstanbul');
+    for (var y = 2027; y < 2031; y++) {
+      final marked = {
+        for (final turn in turnsBetween(DateTime(y), DateTime(y + 1)))
+          if (turn.eclipse case Eclipse.sun || Eclipse.moon) turn.at,
+      };
+      final seen = skyEvents(DateTime(y), city).where(
+        (e) =>
+            e.kind == SkyEventKind.sunEclipse ||
+            e.kind == SkyEventKind.moonEclipse,
+      );
+      for (final event in seen) {
+        expect(
+          marked.any((at) => at.difference(event.at).inHours.abs() < 48),
+          isTrue,
+          reason: '${event.at}',
+        );
+      }
+    }
+  });
+
+  test('the evening the reminder calls full is called full here too', () {
+    for (var i = 0; i < 730; i++) {
+      final noon = DateTime(2027, 1, 1 + i, 12);
+      expect(
+        MoonDay(noon).fullTonight != null,
+        isFullMoon(noon),
+        reason: '$noon',
+      );
+    }
+  });
+
+  test('a turn day shows the sign of the turn itself', () {
+    for (final turn in turnsBetween(DateTime(2027), DateTime(2029))) {
+      expect(MoonDay(turn.at).shownSign, turn.sign, reason: '${turn.at}');
+    }
+  });
+
   test('the words follow the rules, twelve for each house', () {
     for (final texts in [freshHouses, fullHouses]) {
       expect(texts.toSet(), hasLength(12));
@@ -66,7 +114,7 @@ void main() {
       freshWords,
       fullWords,
       quarterWords,
-      eclipseWords,
+      ...eclipseWords.values,
       pauseWords,
     ]) {
       expect(isBanned(text), isFalse, reason: text);

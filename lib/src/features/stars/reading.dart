@@ -39,6 +39,12 @@ class Natal {
 
   bool get isTimed => birth.minutes != null;
 
+  String houseName(int house) => isTimed
+      ? 'haritanın $house. evinde'
+      : chart.sunIsSure
+      ? 'Güneş burcundan sayınca $house. evde'
+      : 'Güneş burcun ${chart.sunSign} ise $house. evde';
+
   late final Map<Point, double> points = {
     Point.sun: _place(Mover.sun, birth.utc),
     if (isTimed) Point.moon: _place(Mover.moon, birth.utc),
@@ -155,9 +161,7 @@ class Reading {
       'Bugün öne çıkan bir açı yok. Söz, ${_house(_moonHouse)} duran Ay\'da.',
   };
 
-  String _house(int house) => natal.isTimed
-      ? 'haritanın $house. evinde'
-      : 'Güneş burcundan sayınca $house. evde';
+  String _house(int house) => natal.houseName(house);
 
   String get text => switch (meeting) {
     final m? when m.mover == Mover.moon => _turn(

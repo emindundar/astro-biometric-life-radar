@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:astro_ephemeris/astro_ephemeris.dart' as eph;
 
 import '../chart/natal_chart.dart';
+import '../daily/occasion.dart';
 import '../time/touch.dart';
 
 enum Phase {
@@ -18,7 +19,9 @@ enum Phase {
   bool get isBig => this == fresh || this == full;
 }
 
-typedef Turn = ({Phase phase, DateTime at, String sign, bool isEclipse});
+enum Eclipse { sun, moon, faint }
+
+typedef Turn = ({Phase phase, DateTime at, String sign, Eclipse? eclipse});
 
 typedef Pause = ({DateTime from, DateTime to});
 
@@ -58,19 +61,25 @@ List<Turn> turnsBetween(DateTime from, DateTime to) {
       phase: phase,
       at: moment,
       sign: moonSignAt(moment),
-      isEclipse: _isEclipse(phase, moment),
+      eclipse: _eclipse(phase, moment),
     ));
   }
   return found;
 }
 
-bool _isEclipse(Phase phase, DateTime at) {
-  if (!phase.isBig) return false;
+Eclipse? _eclipse(Phase phase, DateTime at) {
+  if (!phase.isBig) return null;
   final utc = at.toUtc();
   const near = Duration(days: 1);
-  return phase == Phase.fresh
-      ? eph.solarEclipsesBetween(utc.subtract(near), utc.add(near)).isNotEmpty
-      : eph.lunarEclipsesBetween(utc.subtract(near), utc.add(near)).isNotEmpty;
+  final (from, to) = (utc.subtract(near), utc.add(near));
+  if (phase == Phase.fresh) {
+    return eph.solarEclipsesBetween(from, to).isEmpty ? null : Eclipse.sun;
+  }
+  return switch (eph.lunarEclipsesBetween(from, to).firstOrNull?.kind) {
+    null => null,
+    eph.EclipseCategory.penumbral => Eclipse.faint,
+    _ => Eclipse.moon,
+  };
 }
 
 DateTime nextSignFrom(DateTime at) {
@@ -91,15 +100,32 @@ final _others = [
     if (planet.body != null && planet != Planet.moon) planet,
 ];
 
+const _sides = [0, 60, 90, 120, 180, 240, 270, 300];
+
+double _miss(double moon, double place, int side) =>
+    (moon - place - side + 180) % 360 - 180;
+
 List<double> _misses(DateTime at) {
   final moon = LifeSky.placeOf(Planet.moon, at);
   return [
     for (final planet in _others)
       if (LifeSky.placeOf(planet, at) case final place)
-        for (final side in const [0, 60, 90, 120, 180, 240, 270, 300])
-          (moon - place - side + 180) % 360 - 180,
+        for (final side in _sides) _miss(moon, place, side),
   ];
 }
+
+DateTime _exact(DateTime from, DateTime to, Planet planet, int side) =>
+    _between(
+      from,
+      to,
+      (t) =>
+          _miss(
+            LifeSky.placeOf(Planet.moon, t),
+            LifeSky.placeOf(planet, t),
+            side,
+          ) >
+          0,
+    );
 
 Pause pauseBefore(DateTime ingress) {
   var late = ingress.subtract(const Duration(minutes: 1));
@@ -111,7 +137,12 @@ Pause pauseBefore(DateTime ingress) {
     DateTime? last;
     for (var i = 0; i < before.length; i++) {
       if (!LifeSky.crossed(before[i], after[i])) continue;
-      final exact = _between(early, late, (t) => _misses(t)[i] > 0);
+      final exact = _exact(
+        early,
+        late,
+        _others[i ~/ _sides.length],
+        _sides[i % _sides.length],
+      );
       if (last == null || exact.isAfter(last)) last = exact;
     }
     if (last != null && moonSignAt(last) == sign) {
@@ -145,7 +176,16 @@ class MoonDay {
     return (at: at, sign: moonSignAt(at.add(const Duration(minutes: 1))));
   }
 
-  String get noonSign => moonSignAt(noon);
+  DateTime get moment => turn?.at ?? noon;
+
+  String get shownSign => moonSignAt(moment);
+
+  late final Turn? fullTonight = isFullMoon(noon)
+      ? turnsBetween(
+          noon,
+          DateTime(day.year, day.month, day.day + 1, 12),
+        ).where((turn) => turn.phase == Phase.full).firstOrNull
+      : null;
 
   late final Turn? turn = turnsBetween(day, _end).firstOrNull;
 

@@ -2,6 +2,7 @@ import 'package:astro_ephemeris/astro_ephemeris.dart' as eph;
 
 import '../chart/natal_chart.dart';
 import '../moon/moon_days.dart';
+import '../stars/reading.dart';
 import '../time/touch.dart';
 
 typedef Stay = ({int house, DateTime from, DateTime to});
@@ -17,13 +18,11 @@ int yearShownOn(DateTime now) => now.month == 12 ? now.year + 1 : now.year;
 const _weight = {0: 5, 180: 4, 90: 3, 120: 2, 60: 1};
 
 class SkyYear {
-  SkyYear(this.birth, this.year)
-    : _chart = NatalChart(birth),
-      _sky = LifeSky(birth);
+  SkyYear(this.birth, this.year) : natal = Natal(birth), _sky = LifeSky(birth);
 
   final BirthData birth;
   final int year;
-  final NatalChart _chart;
+  final Natal natal;
   final LifeSky _sky;
 
   bool get isTimed => birth.minutes != null;
@@ -32,7 +31,7 @@ class SkyYear {
   DateTime get _last => DateTime(year + 1);
 
   int _houseAt(Planet planet, DateTime at) =>
-      _chart.houseOf(LifeSky.placeOf(planet, at));
+      natal.chart.houseOf(LifeSky.placeOf(planet, at));
 
   List<Stay> staysOf(Planet planet) {
     final stays = <Stay>[];
@@ -65,7 +64,7 @@ class SkyYear {
 
   late final List<Turn> eclipses = [
     for (final turn in turnsBetween(_first, _last))
-      if (turn.isEclipse) turn,
+      if (turn.eclipse != null) turn,
   ];
 
   int houseOfTurn(Turn turn) => _houseAt(Planet.moon, turn.at);
