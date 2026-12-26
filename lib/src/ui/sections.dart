@@ -191,6 +191,18 @@ class Segments extends StatelessWidget {
   Widget build(BuildContext context) {
     final mood = Mood.of(context);
     final still = MediaQuery.disableAnimationsOf(context);
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.copyWith(fontSize: 17, fontWeight: FontWeight.w900);
+    final widest = names
+        .map(
+          (name) => TextPainter.computeWidth(
+            text: TextSpan(text: name, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          ),
+        )
+        .reduce(max);
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: Color.alphaBlend(
@@ -243,9 +255,7 @@ class Segments extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: AnimatedDefaultTextStyle(
                             duration: Duration(milliseconds: still ? 0 : 200),
-                            style: DefaultTextStyle.of(context).style.copyWith(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
+                            style: style.copyWith(
                               color: i == open ? mood.sky : mood.text,
                             ),
                             child: Badge(
@@ -253,7 +263,14 @@ class Segments extends StatelessWidget {
                               backgroundColor: coral,
                               smallSize: 9,
                               offset: const Offset(9, -3),
-                              child: Text(name, maxLines: 1),
+                              child: SizedBox(
+                                width: widest.ceilToDouble(),
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
                             ),
                           ),
                         ),

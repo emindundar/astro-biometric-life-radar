@@ -2852,6 +2852,32 @@ void main() {
     }
   });
 
+  testWidgets('page names stay one size when the text grows', (tester) async {
+    await loadFonts(tester);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.devicePixelRatio = 3;
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    for (final (width, scale) in [(405.0, 1.0), (405.0, 1.5), (320.0, 2.0)]) {
+      tester.view.physicalSize = Size(width * 3, 900 * 3);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpAndSettle();
+      await go(tester, Section.sign);
+      double heightOf(String name) => tester
+          .getRect(
+            find.descendant(
+              of: find.byType(Segments),
+              matching: find.text(name),
+            ),
+          )
+          .height;
+      final first = heightOf('Yorumum');
+      for (final name in ['Haritam', 'Zaman', 'İkiniz']) {
+        expect(heightOf(name), closeTo(first, 0.1), reason: '$name $scale');
+      }
+    }
+  });
+
   testWidgets('no word is cut in two at a large accessibility text size', (
     tester,
   ) async {

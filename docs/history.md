@@ -347,6 +347,8 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    olmayanı dışarıda bırakıyordu. On dokuz terim ve tablonun her satırı artık dokununca açıklanır.
    Bağımsız inceleme tablonun sayılarını 1200 doğumda doğru buldu. Düzelttirdiği en önemli kusurlar: açık kalan pencerenin ertesi günün
    kartını örtmesi ve doğum saati olmayana evlerin saatten hesaplanmış gibi anlatılması.
+   Aynı gün yeni ekranlar Android emülatöründe gezildi: harita tablosu, sözlük, açıklamalar, Ay takvimi, yıl, Zaman ve Yükselenini ara
+   çalışıyor. Bulunan kusur: büyük yazıda Burcum'un bölüm adları ayrı ayrı boylarda görünüyordu; düzeltildi, testi var.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -364,7 +366,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 587 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 588 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
