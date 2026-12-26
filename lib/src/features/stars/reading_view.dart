@@ -15,6 +15,7 @@ import 'know_screen.dart';
 import 'reading.dart';
 import 'reading_card.dart';
 import 'reading_texts.dart';
+import 'riddle.dart';
 import 'wheel.dart';
 
 class SignToy extends StatelessWidget {
@@ -53,6 +54,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
   static const _art = ['h07', 'h06', 'bolt'];
 
   int _area = 0;
+  bool _why = false;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +99,21 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
           textAlign: TextAlign.center,
           style: text.titleMedium,
         ),
-        const SizedBox(height: 4),
+        Semantics(
+          expanded: _why,
+          child: TextButton(
+            onPressed: () => setState(() => _why = !_why),
+            child: const Text('Neden böyle?'),
+          ),
+        ),
+        if (_why)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              '${reading.why} ${wheelLegend(reading)}',
+              textAlign: TextAlign.center,
+            ),
+          ),
         Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -114,13 +130,14 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
               Semantics(
                 liveRegion: true,
                 child: Column(
-                  spacing: 4,
+                  spacing: 8,
                   children: [
                     Text(
-                      area.text,
+                      area.today,
                       textAlign: TextAlign.center,
                       style: text.titleMedium,
                     ),
+                    Text('Bu ara: ${area.text}', textAlign: TextAlign.center),
                     Text(
                       area.why,
                       textAlign: TextAlign.center,
@@ -132,7 +149,16 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
             ],
           ),
         ),
-        if (now.month == 12 || now.month == 1) YearNote(now),
+        ShareButton('Yorumumu paylaş', draw: () => drawReadingCard(reading)),
+        Text(
+          reading.pointsAtBirthday
+              ? 'Bugünkü yorum doğum gününe bağlı. Tarihi kolay bulunmasın '
+                    'diye resim burcunu yazmıyor.'
+              : 'Resimde ${reading.shownSign == null ? '' : 'burcun ve '}'
+                    'bugünkü yorumun yazar, doğum günün yazmaz.',
+          textAlign: TextAlign.center,
+          style: text.bodySmall,
+        ),
         if (energy != null && forEnergy != null)
           SideNote(
             energy.name,
@@ -185,22 +211,8 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
             '${MaterialLocalizations.of(context).formatShortMonthDay(until)} '
                 'tarihine kadar sürüyor. ${retroTexts[mover]}',
           ),
-        SideNote(
-          'scope',
-          'Neden böyle?',
-          '${reading.why} ${wheelLegend(reading)}',
-        ),
-        const SizedBox(height: 4),
-        ShareButton('Yorumumu paylaş', draw: () => drawReadingCard(reading)),
-        Text(
-          reading.pointsAtBirthday
-              ? 'Bugünkü yorum doğum gününe bağlı. Tarihi kolay bulunmasın '
-                    'diye resim burcunu yazmıyor.'
-              : 'Resimde ${reading.shownSign == null ? '' : 'burcun ve '}'
-                    'bugünkü yorumun yazar, doğum günün yazmaz.',
-          textAlign: TextAlign.center,
-          style: text.bodySmall,
-        ),
+        if (now.month == 12 || now.month == 1) YearNote(now),
+        RiddlePanel(Riddle(now), key: ValueKey(DateUtils.dateOnly(now))),
         Text(
           'Gezegenlerin yeri gerçek, anlamları astroloji geleneğinden. '
           'Eğlenmek ve kendine bakmak için.'

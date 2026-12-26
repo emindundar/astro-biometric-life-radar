@@ -3,6 +3,7 @@ import 'package:astro_ephemeris/astro_ephemeris.dart' as eph;
 import '../chart/natal_chart.dart';
 import '../daily/daily_card.dart';
 import 'reading_texts.dart';
+import 'today_texts.dart';
 
 enum Mover { moon, sun, mercury, venus, mars, jupiter, saturn }
 
@@ -12,7 +13,7 @@ enum Flow { easy, tense }
 
 typedef Meeting = ({Mover mover, Point point, Flow flow, int angle});
 
-typedef Area = ({String title, String why, String text});
+typedef Area = ({String title, String why, String text, String today});
 
 const _bodies = {
   Mover.moon: eph.Body.moon,
@@ -177,16 +178,19 @@ class Reading {
   }
 
   List<Area> get areas => [
-    for (final (title, mover, texts) in const [
-      ('Aşk', Mover.venus, loveTexts),
-      ('İş', Mover.mercury, workTexts),
-      ('Enerji', Mover.mars, driveTexts),
+    for (final (title, mover, texts, todays) in const [
+      ('Aşk', Mover.venus, loveTexts, loveToday),
+      ('İş', Mover.mercury, workTexts, workToday),
+      ('Enerji', Mover.mars, driveTexts, driveToday),
     ])
       if (natal.chart.houseOf(now[mover]!) case final house)
         (
           title: title,
-          why: '${moverNames[mover]}, ${_house(house)}',
+          why:
+              'Bugün: Ay, ${_house(_moonHouse)}. '
+              'Bu ara: ${moverNames[mover]}, ${_house(house)}.',
           text: texts[house - 1],
+          today: todays[_moonHouse - 1][(_number + _number ~/ 27) % 3],
         ),
   ];
 

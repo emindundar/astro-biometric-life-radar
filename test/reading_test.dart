@@ -3,6 +3,7 @@ import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
+import 'package:astro/src/features/stars/today_texts.dart';
 import 'package:astro/src/features/year/sky_year.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:flutter_test/flutter_test.dart';
@@ -96,6 +97,45 @@ void main() {
       Reading(timed, DateTime(2027, 6, 20)).retros[Mover.mercury],
       DateTime(2027, 7, 4),
     );
+  });
+
+  test('love, work and energy have a new word every day', () {
+    for (final natal in [timed, untimed]) {
+      final seen = [<String>{}, <String>{}, <String>{}];
+      for (var i = 0; i < 400; i++) {
+        final now = Reading(natal, DateTime(2027, 1, 1 + i)).areas;
+        final next = Reading(natal, DateTime(2027, 1, 2 + i)).areas;
+        for (var a = 0; a < 3; a++) {
+          expect(now[a].today, isNot(next[a].today), reason: '$i');
+          if (i < 27) seen[a].add(now[a].today);
+        }
+      }
+      for (final words in seen) {
+        expect(words.length, greaterThan(20));
+      }
+    }
+  });
+
+  test('the words do not come back with the next round of the Moon', () {
+    var same = 0;
+    for (var i = 0; i < 365; i++) {
+      final now = Reading(timed, DateTime(2027, 1, 1 + i)).areas.first;
+      final then = Reading(timed, DateTime(2027, 1, 28 + i)).areas.first;
+      if (now.today == then.today) same++;
+    }
+    expect(same, lessThan(40));
+  });
+
+  test('the words of the day follow the rules', () {
+    for (final texts in [loveToday, workToday, driveToday]) {
+      expect(texts, hasLength(12));
+      expect(texts.map((t) => t.length).toSet(), {3});
+      final all = [for (final pair in texts) ...pair];
+      expect(all.toSet(), hasLength(36));
+      for (final text in all) {
+        expect(isBanned(text), isFalse, reason: text);
+      }
+    }
   });
 
   test('Venus and Mars are told too, on the days of the year page', () {

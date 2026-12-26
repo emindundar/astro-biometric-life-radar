@@ -30,6 +30,10 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Aynı gün içinde şehir (İstanbul, İzmir) ve mod sorusu değişiyor gibi görünüyor | Düzeltildi (26 Aralık): denemelerin payı olabilir, ama gerçek hatalar da çıktı, testleri var. Mod gece yarısı yeniden sorulur, bu bilerek |
 | Astrolojiyi gerçekten seven, uğraşan insanı çekecek, yapay zekâda ve web'de bulunmayan özellik; güncel pazarlama araştırmasıyla | Yapıldı (26 Aralık): Burcum > Zaman. Gezegen elle çevrilir, haritaya dokunduğu günler bulunur, iz bırakılır. Araştırma: `docs/pazar-arastirmasi.md` |
 | Astrolojiye eleştirel bak: yeterli mi, gelecek göstermek ne kadar doğru, ayırt edici ne eklenebilir | Yapılıyor (26 Aralık): eleştiri ve sıra `docs/astroloji-elestirisi.md`'de. Tam doğum haritası, Ay takvimi, kişiye özel yıl ve "Nereden biliyoruz?" yazıldı |
+| (Claude) Aşk, iş ve enerji sözü haftalarca aynı kalmasın; Güneş, Ay ve yükselen tek resimde paylaşılsın | Yazıldı (26 Aralık) |
+| (Claude) Doğum saatini bilmeyen de yükselenini arayabilsin | Yazıldı (26 Aralık): Haritam > Yükselenini ara |
+| (Claude) Arkadaşa sorulan günlük burç bilmecesi | Yazıldı (26 Aralık): Burcum > Yorumum |
+| (Claude) Ay düğümleri haritada olsun | Yazıldı (26 Aralık): Haritam |
 | Bir iş bitince rapor yazma, sıradakine geç | Kalıcı kural (26 Aralık) |
 | İşler bitince bilgisayar uyusun, çalışırken kapanmasın | Bir seferlik istek (26 Aralık) |
 | Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |

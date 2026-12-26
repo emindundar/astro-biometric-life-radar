@@ -73,7 +73,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Burç yorumu:** uygulamanın kalbidir. Telefon, o gün gökyüzünde gerçekten duran gezegenlerin kişinin doğduğu
   andaki gezegenleriyle yaptığı açıları hesaplar ve en belirginini anlatır; aynı burçtan iki kişi aynı yorumu
   görmez. Hangi gezegenin neyle açı yaptığı her zaman yazar. Altında Ay'ın burcu, "aşk", "iş" ve "enerji" için
-  gezegenlerin haritada durduğu evler, burcun karakterine ve seçilen enerjiye göre bir söz vardır. Merkür,
+  gezegenlerin haritada durduğu evler ve Ay'ın evine göre her gün değişen bir söz, burcun karakterine ve seçilen enerjiye göre bir söz vardır. Merkür,
   Venüs ve Mars retrosu gerçek tarihleriyle söylenir. Doğum saati yoksa Ay ve yükselen kullanılmaz. Gelecek söylenmez:
   "bugün şu öne çıkıyor" denir, "şu olacak" denmez. Kartı cevaplamadan da okunur; bildirim onun başlığını söyler.
 - **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl
@@ -83,6 +83,13 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   geçilir. Harita baştan sona açıktır, parça parça kilitlenmez. Doğum saati yoksa ev, yükselen, derece ve o gün burç değiştiren gezegen
   yazılmaz. Uranüs, Neptün ve Plüton'un burcu yaşıtlarla ortaktır, bu söylenir.
   Haritanın altından "üçlüm" paylaşılır: Güneş, Ay ve yükselen burcun oyuncakları; doğum günü, saati ve yeri yazmaz, bilinmeyen burç konmaz.
+- **Ay düğümlerin:** Haritam'da. Güney düğümü "kolayına gelen", kuzey düğümü "büyüdüğün yön" diye anlatılır; "kader" ve "karma" denmez.
+  Düğümlerin doğulan yere döndüğü ay hesaplanıp yazılır. Saat yoksa ev, o gün burç değiştiyse bölümün tamamı görünmez.
+- **Yükselenini ara:** doğum saati olmayana Haritam'da açılır. Saat kaydırılınca o gün, o şehrin doğu ufkundan gerçekten çıkan burç
+  oyuncağı ve Güneş yükselir. Günün vakti seçilince on iki burçtan birkaçı kalır. Karaktere bakıp "saatin bu" denmez, kullanıcının
+  yerine saat yazılmaz; saatin nereden öğrenilebileceği söylenir.
+- **Günün burç bilmecesi:** yorumda, her gün bir burcu anlatan bir söz ve üç burç oyuncağı durur; kişi hangisi olduğunu bulur.
+  Yanlışta Pilo "bir daha bak" der. Puan, seri ve kayıt yoktur. Resmi arkadaşa sorulur; cevap ve kişisel bilgi resimde yazmaz.
 - **Ay takvimi:** yorumdaki "Ay bugün nerede?" bölümünden açılır. Kullanıcı Ay'ı parmağıyla kaydırır, günler ve Ay'ın gerçek yüzü akar.
   Her günde Ay'ın burcu, burç değiştirme saati, kişinin haritasındaki evi ve boşlukta olduğu saatler yazar; yeni ay ve dolunayda
   o eve göre küçük bir öneri vardır. İyi ya da kötü gün denmez.

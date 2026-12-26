@@ -45,7 +45,8 @@ class SkyNow {
   Duration? _yesterday;
 
   int get _day =>
-      _utc.add(_offset).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+      (_utc.add(_offset).millisecondsSinceEpoch / Duration.millisecondsPerDay)
+          .floor();
 
   String get greeting {
     final hour = _utc.add(_offset).hour;
