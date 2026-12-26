@@ -5,6 +5,7 @@ import 'package:astro/src/features/stars/birth_chart_texts.dart';
 import 'package:astro/src/features/stars/birth_chart_view.dart';
 import 'package:astro/src/features/stars/birth_wheel.dart';
 import 'package:astro/src/features/stars/know_screen.dart';
+import 'package:astro/src/features/stars/three_card.dart';
 import 'package:astro/src/features/time/touch.dart';
 import 'package:astro/src/features/two/two.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,6 +97,21 @@ void main() {
       }
     }
   });
+
+  test(
+    'the shared three are the signs of the chart, unknown ones left out',
+    () {
+      expect(threeOf(timed).map((t) => t.title), ['Güneş', 'Ay', 'Yükselen']);
+      expect(threeOf(timed).first.sign, 'İkizler');
+      for (var i = 0; i < 120; i++) {
+        final open = born(DateTime(1995, 1, 1 + i));
+        final titles = threeOf(open).map((t) => t.title);
+        expect(titles, isNot(contains('Yükselen')));
+        expect(titles.contains('Ay'), open.seats.containsKey(Planet.moon));
+        expect(titles.contains('Güneş'), open.seats.containsKey(Planet.sun));
+      }
+    },
+  );
 
   test('toys that sit together are spread, and keep their order', () {
     final far = spread({

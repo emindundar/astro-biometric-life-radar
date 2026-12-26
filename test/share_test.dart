@@ -10,6 +10,8 @@ import 'package:astro/src/features/sky/sky.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_card.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
+import 'package:astro/src/features/stars/birth_chart.dart';
+import 'package:astro/src/features/stars/three_card.dart';
 import 'package:astro/src/features/year/sky_year.dart';
 import 'package:astro/src/features/year/year_card.dart';
 import 'package:flutter/services.dart';
@@ -66,6 +68,18 @@ void main() {
       ),
       2027,
     );
+    for (final minutes in [600, null]) {
+      final chart = BirthChart(
+        BirthData(
+          date: DateTime(1995, 6, 10),
+          minutes: minutes,
+          city: year.birth.city,
+        ),
+      );
+      File(
+        '$out/uclu$minutes.png',
+      ).writeAsBytesSync((await tester.runAsync(() => drawThreeCard(chart)))!);
+    }
     File(
       '$out/yil.png',
     ).writeAsBytesSync((await tester.runAsync(() => drawYearCard(year)))!);

@@ -419,6 +419,23 @@ void main() {
     });
   }
 
+  testWidgets('the three signs are shared from the chart', (tester) async {
+    shared.clear();
+    await show(tester, page(1));
+    final share = find.text('Üçlümü paylaş');
+    await tester.ensureVisible(share);
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(share);
+      for (var i = 0; i < 50 && shared.isEmpty; i++) {
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      }
+    });
+    expect(shared, hasLength(1));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('midnight passes while the Moon calendar is open', (
     tester,
   ) async {

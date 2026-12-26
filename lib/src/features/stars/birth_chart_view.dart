@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/toy.dart';
 import '../profile/birth_screen.dart';
 import '../sky/birth_sky_screen.dart';
+import '../sky/share_card.dart';
 import '../time/planet_shelf.dart';
 import '../time/time_wheel.dart';
 import '../time/touch.dart';
@@ -14,6 +15,7 @@ import 'birth_chart_texts.dart';
 import 'birth_wheel.dart';
 import 'natal.dart';
 import 'reading_texts.dart';
+import 'three_card.dart';
 import 'reading_view.dart';
 
 final birthChartProvider = Provider<BirthChart?>(
@@ -108,6 +110,18 @@ class _BirthChartViewState extends ConsumerState<BirthChartView> {
             textAlign: TextAlign.center,
           ),
         _Elements(chart),
+        if (threeOf(chart).isNotEmpty) ...[
+          ShareButton(
+            threeOf(chart).length == 3 ? 'Üçlümü paylaş' : 'Burcumu paylaş',
+            draw: () => drawThreeCard(chart),
+          ),
+          const Text(
+            'Resimde yalnızca burçların yazar. Doğum günün, saatin ve yerin '
+            'yazmaz.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 15),
+          ),
+        ],
         BirthSkyPanel(chart.birth),
         TextButton(
           onPressed: () => openBirth(context),

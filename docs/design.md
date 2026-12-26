@@ -82,6 +82,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   gezegene dokununca çizgileri yanar, burcu, evi, derecesi ve öteki gezegenlerle konuşması anlatılır; satıra dokununca o gezegene
   geçilir. Harita baştan sona açıktır, parça parça kilitlenmez. Doğum saati yoksa ev, yükselen, derece ve o gün burç değiştiren gezegen
   yazılmaz. Uranüs, Neptün ve Plüton'un burcu yaşıtlarla ortaktır, bu söylenir.
+  Haritanın altından "üçlüm" paylaşılır: Güneş, Ay ve yükselen burcun oyuncakları; doğum günü, saati ve yeri yazmaz, bilinmeyen burç konmaz.
 - **Ay takvimi:** yorumdaki "Ay bugün nerede?" bölümünden açılır. Kullanıcı Ay'ı parmağıyla kaydırır, günler ve Ay'ın gerçek yüzü akar.
   Her günde Ay'ın burcu, burç değiştirme saati, kişinin haritasındaki evi ve boşlukta olduğu saatler yazar; yeni ay ve dolunayda
   o eve göre küçük bir öneri vardır. İyi ya da kötü gün denmez.
