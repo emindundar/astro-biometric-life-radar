@@ -65,19 +65,28 @@ void main() {
     );
   });
 
-  test('the return brings the node back to the birth place', () {
-    for (final now in [
-      DateTime(2000),
-      DateTime(2026, 12, 26),
-      DateTime(2060),
-    ]) {
-      final nodes = born(DateTime(1995, 6, 10), 600);
+  test('the return brings the real node back to the birth place', () {
+    for (var i = 0; i < 120; i++) {
+      final nodes = born(DateTime(1925, 1, 1 + i * 263), (i * 97) % 1440);
+      final now = DateTime(2026, 12, 26);
       final (:last, :next) = nodes.returnsAround(now);
+      final home = Nodes.placeOf(nodes.birth.utc);
       expect(next.isAfter(now), isTrue);
-      expect(last == null || last.isBefore(now), isTrue);
-      expect(last == null, now.year == 2000);
-      expect(_apart(_mean(next), _mean(nodes.birth.utc)), lessThan(0.1));
+      expect(_apart(Nodes.placeOf(next), home), lessThan(0.2), reason: '$i');
+      if (last == null) {
+        expect(now.difference(nodes.birth.utc).inDays, lessThan(6900));
+      } else {
+        expect(last.isAfter(now), isFalse);
+        expect(_apart(Nodes.placeOf(last), home), lessThan(0.2), reason: '$i');
+        expect(next.difference(last).inDays, inInclusiveRange(6600, 7000));
+      }
     }
+  });
+
+  test('a return that has just passed is not promised again', () {
+    final nodes = born(DateTime(1971, 3, 21), 600);
+    final (:last, next: _) = nodes.returnsAround(DateTime(2026, 12, 26));
+    expect((last!.year, last.month), (2026, 12));
   });
 
   test('every sign has a kind word', () {

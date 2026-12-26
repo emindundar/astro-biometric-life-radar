@@ -190,7 +190,7 @@ class Reading {
               'Bugün: Ay, ${_house(_moonHouse)}. '
               'Bu ara: ${moverNames[mover]}, ${_house(house)}.',
           text: texts[house - 1],
-          today: _turn(todays[_moonHouse - 1]),
+          today: todays[_moonHouse - 1][(_number + _number ~/ 27) % 3],
         ),
   ];
 

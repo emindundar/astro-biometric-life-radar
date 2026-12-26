@@ -324,7 +324,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    "Yükselenini ara" (`chart/rise.dart`, `stars/rise_screen.dart`): saatini bilmeyen kişi o gün hangi burcun ne zaman yükseldiğini
    kaydırarak görür; saat tahmin edilmez.
    Günün burç bilmecesi (`stars/riddle.dart`): var olan burç sözlerinden 36 soru, sırayla döner.
-   Ay düğümleri (`stars/nodes.dart`): burç ve ev gerçek düğümden, dönüş tarihi ortalama düğümden hesaplanır.
+   Ay düğümleri (`stars/nodes.dart`): burç, ev ve dönüş tarihi gerçek düğümden hesaplanır. Ortalama düğümle
+   hesaplanan ilk sürümde ay çoğu kişide bir iki ay kayıyordu; ikinci inceleme buldu. Aynı inceleme, yorgun günün kartıyla çelişen günlük sözleri
+   ve Ay'ın her turunda (27 gün) aynı sözün gelmesini de buldu; düzeltildi.
    Bağımsız inceleme yükselen saatlerini PyEphem'le 970 anda doğru buldu; on bir kusur düzeltildi. En önemlileri: 1970'ten önce doğana
    öğlen gece çizilmesi (`SkyNow._day` eksi sayıyı yanlış yuvarlıyordu), saatlerin ileri alındığı gün burçların iki kez yazılması,
    "Gece" seçilince 21-24 arasının elenmesi. Günlük sözler 108 oldu, enerji sözleri her enerjiye uyar.
@@ -347,7 +349,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 563 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 566 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

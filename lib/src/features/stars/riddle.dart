@@ -40,7 +40,7 @@ class Riddle {
     final others = [
       for (final by in [a, b]) signs[(_place + by) % 12],
     ];
-    return others..insert(_number * 7 ~/ 4 % 3, answer);
+    return others..insert((_number * 7 ~/ 4 + _number ~/ 12) % 3, answer);
   }
 }
 

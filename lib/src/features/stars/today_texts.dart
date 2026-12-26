@@ -30,13 +30,13 @@ const loveToday = [
     'Bugün birine "sana nasıl yardım edeyim?" diye sor.',
   ],
   [
-    'Bugün "biz" diye başlayan bir cümle kur. Gerisi kendiliğinden gelir.',
+    'Bugün "biz" diye başlayan bir cümle kur.',
     'Bugün karşındakine önce sen sor: "Senin günün nasıldı?"',
     'Bugün bir konuda karşındakinin istediği olsun, bir sonrakini sen seç.',
   ],
   [
     'Bugün az kişiye, daha açık konuş.',
-    'İçinde kalan güzel bir sözü bugün sahibine ver.',
+    'İçinde kalan güzel bir sözü bugün yaz. Vermek için acelen yok.',
     'Bugün güvendiğin birine "bunu sana anlatmak istedim" de.',
   ],
   [
@@ -75,7 +75,7 @@ const workToday = [
   [
     'Bugün uzun mesajı kısalt: üç cümle yeter.',
     'Anlamadığın bir şeyi bugün sor. Soran öğrenir.',
-    'Bugün bir fikri konuşurken bul: yüksek sesle anlatmak işe yarar.',
+    'Bugün iyi bir soru sor, cevabını acele etmeden dinle.',
   ],
   [
     'Bugün masanı ya da çalıştığın köşeyi iki dakikada topla.',
@@ -108,7 +108,7 @@ const workToday = [
     'Bugün öğrenmek istediğin şeye on beş dakika ayır.',
   ],
   [
-    'Bugün emeğinin görünmesine izin ver: bitirdiğini birine göster.',
+    'Bugün bitirdiğin bir işe dönüp bak. Emeğini önce sen gör.',
     'Bugün en önemli işini en dinç olduğun saate koy.',
     'Bugün bir hedefini tek cümleye sığdır, görebileceğin yere yaz.',
   ],
@@ -166,7 +166,7 @@ const driveToday = [
     'Bugün tek bir şeyi sonuna kadar yap, gerisini sessize al.',
   ],
   [
-    'Bugün başka bir yoldan git. Yeni sokak yeni hava.',
+    'Bugün gözünü değişik bir şeye çevir: bir fotoğraf, bir sokak, bir gökyüzü.',
     'Bugün uzağa bak: bir pencere, bir tepe, bir harita.',
     'Bugün günün içine küçük bir ilk koy: yeni bir tat, yeni bir şarkı.',
   ],
@@ -176,8 +176,8 @@ const driveToday = [
     'Bugün kendine sığdırabileceğin kadar söz ver.',
   ],
   [
-    'Bugün kalabalığın enerjisinden biraz al: bir kahve, bir selam.',
-    'Bugün bir arkadaşının sesini duy, gün biraz hafifler.',
+    'Bugün kalabalığın dozunu sen ayarla: bir selam da yeter.',
+    'Bugün bir arkadaşının sesini duymak için kısa bir ara ver.',
     'Bugün planı hafif tut, sürprize yer kalsın.',
   ],
   [
