@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/features/sky/share_card.dart';
+import 'package:astro/src/features/two/between.dart';
 import 'package:astro/src/features/two/two.dart';
 import 'package:astro/src/features/two/two_card.dart';
 import 'package:astro/src/features/two/two_screen.dart';
@@ -98,6 +99,18 @@ void main() {
     expect(find.text('Bugün Annem için'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('people'), contains('Annem'));
+  });
+
+  testWidgets('the two charts meet on the screen', (tester) async {
+    final person = Person('Ece', DateTime(1992, 6, 3), city: me.city);
+    final told = toldBonds(bondsOf(Two(me, person)));
+    expect(told, isNotEmpty);
+    await open(tester, person: person, textScale: 2);
+    expect(find.text('Haritalarınız buluşuyor'), findsOneWidget);
+    for (final bond in told) {
+      expect(find.text(bondText(bond)), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the time is asked only where it matters, and may stay unknown', (

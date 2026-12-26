@@ -33,6 +33,8 @@ import 'package:astro/src/features/watch/night.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/reading_view.dart';
 import 'package:astro/src/features/time/time_wheel.dart';
+import 'package:astro/src/features/time/planet_shelf.dart';
+import 'package:astro/src/features/time/touch_texts.dart';
 import 'package:astro/src/features/time/traces.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/ui/confetti.dart';
@@ -2769,8 +2771,7 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         await yesterday(tester, const DayEntry(Energy.mid, true));
         await go(tester, Section.sign);
-        await tap(tester, find.text('Haritam'));
-        for (final name in ['Yükselen', 'Merkür']) {
+        for (final name in ['Aşk', 'Enerji']) {
           final label = find.descendant(
             of: find.byType(ToyPicker),
             matching: find.text(name),
@@ -2839,6 +2840,18 @@ void main() {
     for (final page in ['Haritam', 'İkiniz']) {
       await tap(tester, find.text(page));
       check();
+      if (page != 'Haritam') continue;
+      final shelf = tester.widget<PlanetShelf>(find.byType(PlanetShelf));
+      for (final planet in shelf.planets) {
+        await tap(
+          tester,
+          find.descendant(
+            of: find.byType(PlanetShelf),
+            matching: find.text(planetNames[planet]!),
+          ),
+        );
+        check();
+      }
     }
     await go(tester, Section.sky);
     check();
