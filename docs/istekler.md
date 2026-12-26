@@ -22,13 +22,13 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | (Claude) 12 burca Blender ile oyuncak görsel, yorumun paylaşılan resmi | Yazıldı (24 Aralık) |
 | Pilo'nun yeni tepkileri: okşama, sallayınca baş dönmesi, esneme | Yazıldı (24 Aralık). Sallama gerçek telefonda denenmedi |
 | Pilo'ya mevsim aksesuarı (atkı, güneş gözlüğü) | Bekliyor: her poza ayrı dosya gerekir, uygulamayı çok büyütür |
-| Her şey tek ekranda alt alta kart olmasın; burç, gökyüzü ve günlük ayrı bölümlerde dursun, kolay ulaşılsın | Yapılıyor (26 Aralık): dört bölüm ve alt menü |
-| Tasarıma ciddi eleştiri, sektörle karşılaştırma ve plan | Yapılıyor (26 Aralık): `docs/tasarim-elestirisi.md` |
-| Yazının yetmediği yerde görsel ve animasyon | Yapılıyor (26 Aralık) |
+| Her şey tek ekranda alt alta kart olmasın; burç, gökyüzü ve günlük ayrı bölümlerde dursun, kolay ulaşılsın | Yapıldı (26 Aralık): Bugün, Burcum, Gökyüzü, Günlüğüm ve ayrı Ayarlar |
+| Tasarıma ciddi eleştiri, sektörle karşılaştırma ve plan | Yapıldı (26 Aralık): `docs/tasarim-elestirisi.md` |
+| Yazının yetmediği yerde görsel ve animasyon | Yapıldı (26 Aralık): 11 yeni 3B oyuncak, dönen gökyüzü |
 | Uygulamaya yarayan, güvenilir skill varsa kurulsun | Yapıldı (26 Aralık): Flutter ekibinin kendi eklentisi |
 | Her yeni modülden sonra geçmişe dönük uyum testi: hangi senaryoda nasıl bozulur | Kalıcı kural (26 Aralık) |
-| Aynı gün içinde şehir (İstanbul, İzmir) ve mod sorusu değişiyor gibi görünüyor | Araştırılıyor (26 Aralık): simülatördeki denemeler mi, gerçek hata mı? |
-| Astrolojiyi gerçekten seven, uğraşan insanı çekecek, yapay zekâda ve web'de bulunmayan özellik; güncel pazarlama araştırmasıyla | Sırada (26 Aralık): tasarım bitince araştırma, plan, yapım |
+| Aynı gün içinde şehir (İstanbul, İzmir) ve mod sorusu değişiyor gibi görünüyor | Düzeltildi (26 Aralık): denemelerin payı olabilir, ama gerçek hatalar da çıktı, testleri var. Mod gece yarısı yeniden sorulur, bu bilerek |
+| Astrolojiyi gerçekten seven, uğraşan insanı çekecek, yapay zekâda ve web'de bulunmayan özellik; güncel pazarlama araştırmasıyla | Araştırıldı: `docs/pazar-arastirmasi.md`. Sırada: Gökyüzü izi |
 | Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 

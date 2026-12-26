@@ -36,11 +36,16 @@ gelirse geri döneriz.
 **Pilo**, küçük bir ay, uygulamanın yüzüdür. Belindeki çember enerjisini gösterir:
 yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü kartla uzatır.
 
+- **Dört bölüm:** altta sabit bir çubuk vardır. *Bugün* günlük kart ve özettir. *Burcum* yorumu, haritayı ve
+  İkiniz'i taşır; çubukta kişinin kendi burç oyuncağı durur. *Gökyüzü* şehrin üstündeki gerçek gökyüzünü çizer;
+  gökyüzüne tut, takvim, mektup ve anı onun altındadır. *Günlüğüm* işleri ve günleri tutar. Dişli düğmesi
+  yalnızca ayarları açar. Kart çevrilirken ve ilk kartta çubuk görünmez. Yeni özellik ana ekrana kart olarak
+  eklenmez, bir bölümün içine girer. Nedeni: `docs/tasarim-elestirisi.md`.
 - **Tek ekran, tek iş.** Üstte ilerleme, ortada sahne, altta tek kırmızı buton.
   Beyaz buton ikinci seçenektir; öğüt sorusunda iki cevap da
   beyazdır, çünkü yönlendirme cevabı bozar. Buton ne yapacağını yazar.
-- **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özette, cepte
-  uygun bir iş varsa o gösterilir; uygulama "yarın görüşürüz" der; bir saat sonra yeniden açılırsa saate göre selam verir.
+- **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özette günün
+  yorumunun başı, öğüt ve hafta durur, cepte uygun bir iş varsa adı söylenir; uygulama "yarın görüşürüz" der; bir saat sonra yeniden açılırsa saate göre selam verir.
 - **Varsayılan değer cevap sayılmaz:** tarih ve saat seçilmeden devam edilemez.
 - **Dokunulan şey tepki verir.** Enerji, Pilo'nun çemberindeki boncuk kaydırılarak
   seçilir; günün kartı sapan gibi çekilip bırakılır; cevap verilince haftaya damga
@@ -59,7 +64,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   kaydıkça tık tık titrer, bırakınca Pilo o enerjinin sesini çıkarır: "Düşük"te esner gibi iner, "Yüksek"te sevinçle
   tırmanır. Sapan gerildikçe titrer, damga "tok" iner, iş cebe "hop" düşer, gökyüzüne inen yıldız çınlar, uyutma
   sallanışları bir ninni çalar. Kurallar: ses yalnızca kullanıcının yaptığına cevaptır, uygulama açılınca kendiliğinden ses
-  çıkmaz; gökyüzüne tutulan telefon aranan ışığı bulunca bir kez çınlar; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Haritam"dan kapanır. Düz butonlar ses
+  çıkmaz; gökyüzüne tutulan telefon aranan ışığı bulunca bir kez çınlar; kısa ve kısıktır; telefon sessizdeyse susar, çalan müziği kesmez; "Ayarlar"dan kapanır. Düz butonlar ses
   çıkarmaz, yoksa tatlı olan sıradanlaşır. Pilo kullanıcı yüzünden üzülmez: "Bana göre değil" denince merakla "hmm?"
   der, gelinmeyen gün için hiç üzülmez. Sesler `tool/art/sounds.py` ile üretilir, dışarıdan alınmaz.
 - **Pilo'nun tepkileri:** üstünde parmak gezdirilince gözlerini kısar ve mırlar; telefon sallanınca başı döner, tepesinde
@@ -84,7 +89,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Şehir:** kullanıcıdan her seferinde istenmez. "Konumumdan bul"a bir kez dokunup izin veren kişinin şehri, uygulama
   her açıldığında (en çok yarım saatte bir) sessizce yenilenir; izin penceresi kendiliğinden hiç çıkmaz, uygulama kapalıyken
   konum okunmaz. Listeden şehir seçmek bunu durdurur. Bulunan şehir o telefona aittir: yedeğe ve Drive'a girmez, iki telefon
-  birbirinin şehrini değiştirmez. Hiç şehir seçilmemişse yorum bunun doğum şehri olduğunu söyler. Telefonun saati başka bir
+  birbirinin şehrini değiştirmez. Hiç şehir seçilmemişse yorum ve Gökyüzü bölümü bunun doğum şehri olduğunu söyler. Konum izni sonradan kapanırsa son bilinen şehir kalır ve bu yazılır. İki şehrin ortasında bilinen şehir korunur, büyük ilçeler kendi iline bağlanır. Telefonun saati başka bir
   ülkeyi gösteriyorsa hava yerine "Neredeysen söyle" çıkar. "Konumu güncelle" yorumdaki hava bölümündedir.
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
@@ -153,7 +158,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Özel günler:** doğum gününde ve yılın ilk günü Pilo parti şapkası takar, konfeti
   yağar; dolunay gecesi gökyüzüne bakar. Hepsi takvimden ve gerçek gökyüzünden,
   telefonda hesaplanır.
-- **Gündüz ve gece:** kullanıcı "Haritam" ekranında Otomatik, Gündüz ya da Gece
+- **Gündüz ve gece:** kullanıcı "Ayarlar" ekranında Otomatik, Gündüz ya da Gece
   seçer; seçim telefonda kalır. Bir görünümün bütün zeminleri aynı açıklıkta ve aynı
   canlılıktadır, yalnızca rengin tonu değişir; böylece hiçbir ekran ötekinden daha çok
   bağırmaz. Canlı renk yalnızca Pilo'da, onun eşyalarında ve ana butondadır. Gece
@@ -195,7 +200,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
      uzunsa "Yüksek"te, değilse "Orta"da başlar. Beş gecelik kayıt yoksa yalnızca süre söylenir, boncuk
      yerinden oynamaz. Bölünen gece toplanır; saat ve telefon farklı yazarsa yalnızca kaydı en çok
      olan sayılır. Sabah beşten önce ve doğum günü, yılbaşı, dolunay gibi günlerde boncuğa dokunulmaz: o günün sözü önde gelir.
-     Son sözü kullanıcı söyler. "Haritam"da açılır, onay ayrıca sorulur. Uyku süresi hiçbir yere
+     Son sözü kullanıcı söyler. "Ayarlar"da açılır, onay ayrıca sorulur. Uyku süresi hiçbir yere
      yazılmaz, yedeğe, Drive'a ve paylaşıma girmez; uykunun iyi ya da kötü olduğu söylenmez.
    - *Saati olmayana:* sabah beş ile on iki arasında "Nasıl uyudun?" sorulur: Az, Her zamanki gibi, Uzun. Boncuk
      ona göre yerine gelir, cevap hiçbir yere yazılmaz. Boş bırakılabilir.
