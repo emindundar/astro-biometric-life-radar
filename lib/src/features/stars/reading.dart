@@ -199,17 +199,16 @@ class Reading {
     null => null,
   };
 
-  late final DateTime? retroUntil = _retroUntil();
+  late final Map<Mover, DateTime> retros = {
+    for (final mover in const [Mover.mercury, Mover.venus, Mover.mars])
+      mover: ?_retroUntil(mover),
+  };
 
-  DateTime? _retroUntil() {
-    bool backwards(int days) => eph
-        .position(
-          eph.Body.mercury,
-          eph.julianDayUt(
-            DateTime(day.year, day.month, day.day + days + 1).toUtc(),
-          ),
-        )
-        .isRetrograde;
+  DateTime? _retroUntil(Mover mover) {
+    bool backwards(int days) => _spot(
+      mover,
+      DateTime(day.year, day.month, day.day + days + 1).toUtc(),
+    ).isRetrograde;
     if (!backwards(0)) return null;
     var days = 1;
     while (backwards(days)) {

@@ -61,7 +61,6 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
     final energy = ref.watch(appStateProvider).days[dayKey(now)]?.energy;
     final text = Theme.of(context).textTheme;
     final sign = widget.natal.sun;
-    final retro = reading.retroUntil;
     final weather = ref.watch(weatherProvider).value;
     final place = ref.watch(placeProvider);
     final born = ref.watch(appStateProvider).birth?.city;
@@ -179,12 +178,12 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
             child: const Text('Ay takvimini aç'),
           ),
         ),
-        if (retro != null)
+        for (final MapEntry(key: mover, value: until) in reading.retros.entries)
           SideNote(
-            'h03',
-            'Merkür retrosu',
-            '${MaterialLocalizations.of(context).formatShortMonthDay(retro)} '
-                'tarihine kadar sürüyor. $retroText',
+            mover.name,
+            '${moverNames[mover]} retrosu',
+            '${MaterialLocalizations.of(context).formatShortMonthDay(until)} '
+                'tarihine kadar sürüyor. ${retroTexts[mover]}',
           ),
         SideNote(
           'scope',

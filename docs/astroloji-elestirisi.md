@@ -21,6 +21,8 @@ ekranında da açıkça yazılır.
 4. **Yalnızca Merkür retrosu var.** Venüs, Mars ve ötekiler de geri görünür.
 5. **İkiniz iki haritanın gerçek açılarını kullanmıyor.** Burç düzeyinde kalıyor.
 
+Beşi de 26 Aralık'ta yazıldı.
+
 ## Yaparken dikkat
 - Parçaları günlere kilitlemek geri getirir ama meraklıyı kızdırır: harita baştan sona açık olur.
 - Uzun rapor yazmak yapay zekânın işi. Bizde kişi gezegene dokunur, çizgiler yanar, çizgiden öbür gezegene geçer.

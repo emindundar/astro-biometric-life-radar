@@ -795,10 +795,20 @@ const signTexts = <String, SignTexts>{
   ),
 };
 
-const retroText =
-    'Merkür dünyadan bakınca geri gidiyormuş gibi görünür; aslında yönünü '
-    'değiştirmez. Astrolojide bu günler eski mesajlara dönme, yeniden okuma ve '
-    'yarım kalanı tamamlama zamanı sayılır.';
+const retroTexts = {
+  Mover.mercury:
+      'Merkür dünyadan bakınca geri gidiyormuş gibi görünür; aslında yönünü '
+      'değiştirmez. Astrolojide bu günler eski mesajlara dönme, yeniden okuma '
+      've yarım kalanı tamamlama zamanı sayılır.',
+  Mover.venus:
+      'Venüs dünyadan bakınca geri gidiyormuş gibi görünür; aslında yönünü '
+      'değiştirmez. Astrolojide bu günler zevkine ve sevdiklerine yeniden '
+      'bakma, eski bir şarkıya dönme zamanı sayılır.',
+  Mover.mars:
+      'Mars dünyadan bakınca geri gidiyormuş gibi görünür; aslında yönünü '
+      'değiştirmez. Astrolojide bu günler tempoyu ayarlama, başladığın bir '
+      'işi elden geçirme zamanı sayılır.',
+};
 
 const signArt = {
   'Koç': 'aries',

@@ -309,6 +309,15 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    yalnızca dokunmanın zamanı oynatması, yeni izin eşitlenmemesi, bildirime dokununca yarım yazının kaybolması. Geri dönen iz
    bildirimi yalnızca yavaş gezegenlerde gelir, yoksa burç yorumunun bildirimini sık sık bastırırdı.
 
+47. **Astroloji derinleşti (26 Aralık 2026):** kullanıcı sordu: "Astroloji tarafı yeterli mi, gelecek göstermek doğru mu?" Cevap ve
+   sıra `docs/astroloji-elestirisi.md`'de: gezegen yerleri hesaptır, anlamı gelenektir, başa ne geleceğini kimse bilemez; bu artık
+   uygulamada da yazar ("Nereden biliyoruz?"). Yazılanlar: tam doğum haritası (`stars/birth_chart*.dart`), Ay takvimi (`moon/`),
+   kişiye özel yıl (`year/`, ayrı iş parçacığında hesaplanır), İkiniz'de iki haritanın gerçek açıları (`two/between.dart`), yorumda
+   Venüs ve Mars retrosu. Bağımsız inceleme ev, açı, evre, burç geçişi ve boşluktaki Ay hesabını PyEphem'le doğru buldu. En önemli
+   kusurlar ekranlar arası çelişkiydi, düzeltildi: Ay takviminin şehirden görünmeyen tutulmayı açıklamasız yazması, gece yarısından
+   sonraki dolunayın iki ekranda iki ayrı günde durması, kalabalık haritada gezegenin yanlış burcun altında çizilmesi.
+   Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
