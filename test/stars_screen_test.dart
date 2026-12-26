@@ -1,4 +1,5 @@
 import 'package:astro/src/features/stars/chart_table.dart';
+import 'package:astro/src/ui/explain.dart';
 import 'package:astro/src/features/stars/natal.dart';
 import 'package:astro/src/features/stars/rise_screen.dart';
 import 'package:astro/src/features/chart/rise.dart';
@@ -418,6 +419,17 @@ void main() {
       await tester.tap(find.text('Ay ay göster'));
       await tester.pumpAndSettle();
       expect(find.text('Yılın ay ay'), findsOneWidget);
+      final entry = find.byType(Ask).first;
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Neden bakılır?'), findsOneWidget);
+      await tester.ensureVisible(find.text('Anladım'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Anladım'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
       expect(find.textContaining('August 2027'), findsOneWidget);
       expect(
         find.textContaining('Doğum saatin olmadığı için'),

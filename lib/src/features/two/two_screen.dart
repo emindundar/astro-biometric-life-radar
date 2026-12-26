@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/confetti.dart';
 import '../../ui/explain.dart';
+import '../stars/terms.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../../ui/wheel.dart';
@@ -584,8 +585,10 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
               ),
             ],
           ),
-          Text(
+          Ask(
             '${trait.body}: sen ${trait.signs.$1}, $name ${trait.signs.$2}',
+            Term.planet.told(title: trait.body),
+            isHeader: false,
             style: const TextStyle(fontSize: 15),
           ),
           Text(trait.text),

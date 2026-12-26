@@ -260,7 +260,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
   }
 }
 
-typedef _Entry = ({DateTime day, String art, String title});
+typedef _Entry = ({DateTime day, String art, String title, Meaning meaning});
 
 class _Months extends StatelessWidget {
   const _Months(this.year);
@@ -271,7 +271,15 @@ class _Months extends StatelessWidget {
     for (final (:touch, :days) in year.touches)
       if (!touch.point.isSlow || touch.isReturn || isMilestone(touch))
         for (final day in days)
-          (day: day, art: planetArt[touch.mover]!, title: touchTitle(touch)),
+          (
+            day: day,
+            art: planetArt[touch.mover]!,
+            title: touchTitle(touch),
+            meaning: Term.touch.told(
+              title: touchTitle(touch),
+              yours: touchText(touch),
+            ),
+          ),
     for (final turn in year.eclipses)
       (
         day: DateUtils.dateOnly(turn.at),
@@ -280,6 +288,7 @@ class _Months extends StatelessWidget {
           Eclipse.faint => 'Yarı gölge Ay tutulması',
           final eclipse => eclipseNames[eclipse]!,
         },
+        meaning: Term.eclipse.meaning,
       ),
     for (final retro in year.retros) ...[
       if (retro.from.year == year.year)
@@ -287,12 +296,14 @@ class _Months extends StatelessWidget {
           day: retro.from,
           art: planetArt[retro.planet]!,
           title: '${planetNames[retro.planet]} retrosu başlıyor',
+          meaning: Term.retro.meaning,
         ),
       if (retro.to.year == year.year)
         (
           day: retro.to,
           art: planetArt[retro.planet]!,
           title: '${planetNames[retro.planet]} retrosu bitiyor',
+          meaning: Term.retro.meaning,
         ),
     ],
   ]..sort((a, b) => a.day.compareTo(b.day));
@@ -335,18 +346,18 @@ class _Months extends StatelessWidget {
               ),
             ),
             for (final entry in mine)
-              MergeSemantics(
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Art('tab_${entry.art}', size: 36),
-                    Expanded(
-                      child: Text(
-                        '${words.formatShortMonthDay(entry.day)}: ${entry.title}',
-                      ),
+              Row(
+                spacing: 12,
+                children: [
+                  Art('tab_${entry.art}', size: 36),
+                  Expanded(
+                    child: Ask(
+                      '${words.formatShortMonthDay(entry.day)}: ${entry.title}',
+                      entry.meaning,
+                      isHeader: false,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
           ],
         const KnowButton(),
