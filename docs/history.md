@@ -334,6 +334,10 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Kart cevaplanınca yarının gerçek açısı söylenir (`Reading.onTheEve`): yarın dönmek için dürüst bir neden.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
+48. **Ay ve enerjin (26 Aralık 2026):** `month/moon_and_you.dart`. Kopyalanamayan şey kişinin kendi kaydıdır: Ay'ın elementi ile seçtiği enerji
+   yan yana konur. Eşik, 400 rastgele kullanıcıda yanlış bağ yüzde beşin altında kalacak şekilde seçildi. Yıl sonu özeti elendi: ilk
+   kullanıcıların elinde birkaç günlük kayıt olur, gelecek aralıkta yeniden düşünülmeli.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -350,7 +354,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 567 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 573 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

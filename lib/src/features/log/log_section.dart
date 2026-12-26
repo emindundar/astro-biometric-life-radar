@@ -6,6 +6,8 @@ import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../daily/daily_card.dart';
 import '../month/month_view.dart';
+import '../month/moon_and_you.dart';
+import '../month/moon_panel.dart';
 import '../pocket/pocket.dart';
 import '../pocket/pocket_panel.dart';
 import '../profile/profile_screen.dart';
@@ -51,7 +53,10 @@ class LogSection extends ConsumerWidget {
             _Jobs(key: ValueKey(dayKey(now)), now: now)
           else ...[
             MonthView(now: now),
-            if (days.isNotEmpty) SkyPanel(days: days),
+            if (days.isNotEmpty) ...[
+              MoonPanel(MoonAndYou(days)),
+              SkyPanel(days: days),
+            ],
           ],
         ],
       ),
