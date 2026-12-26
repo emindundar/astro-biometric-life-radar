@@ -251,6 +251,7 @@ class Segments extends StatelessWidget {
                               isLabelVisible: i == news && i != open,
                               backgroundColor: coral,
                               smallSize: 9,
+                              offset: const Offset(9, -3),
                               child: Text(name, maxLines: 1),
                             ),
                           ),
