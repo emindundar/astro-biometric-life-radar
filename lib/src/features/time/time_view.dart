@@ -131,7 +131,17 @@ class _TimeViewState extends ConsumerState<TimeView>
     final text = Theme.of(context).textTheme;
     final words = MaterialLocalizations.of(context);
     final traces = ref.watch(tracesProvider);
-    final touches = sky.touchesOn(_at);
+    final day = DateUtils.dateOnly(_at);
+    final next = DateUtils.addDaysToDate(day, 1);
+    final all = sky.touchesOn(_at);
+    final exact = {
+      for (final (:touch, miss: _) in all)
+        if (sky.crosses(touch, day, next)) touch,
+    };
+    final touches = [
+      ...all.where((felt) => exact.contains(felt.touch)),
+      ...all.where((felt) => !exact.contains(felt.touch)),
+    ];
     final held = touches
         .where((felt) => felt.touch.mover == _held)
         .firstOrNull
@@ -240,11 +250,7 @@ class _TimeViewState extends ConsumerState<TimeView>
               for (final (:touch, :miss) in touches)
                 _TouchRow(
                   touch,
-                  isExact: sky.crosses(
-                    touch,
-                    DateUtils.dateOnly(_at),
-                    DateUtils.addDaysToDate(DateUtils.dateOnly(_at), 1),
-                  ),
+                  isExact: exact.contains(touch),
                   miss: miss,
                   onTap: () => _open(sky, TouchScreen(sky, touch, _at)),
                 ),

@@ -1,6 +1,6 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 25 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
+Son güncelleme: 26 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
 onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 ## Kullanıcının istedikleri
@@ -291,6 +291,20 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    hemen denenirse eski şehir gelir, bu hata değildir. Emülatörde ağ konumu yoktur; `adb shell cmd location providers
    add-test-provider fused` ile verilir. Hava işi `main`'den kendiliğinden çalışıyor.
 
+45. **Dört bölüm (26 Aralık 2026):** kullanıcı alt alta kartları beğenmedi. Eleştiri, sektörle karşılaştırma ve plan
+   `docs/tasarim-elestirisi.md`'de. `home_screen.dart` dört bölümü canlı tutar; yalnızca açık olan saatini yeniler ve canlanır.
+   Kullanıcının gördüğü "şehir ve mod değişiyor" tutarsızlığı deneme sürümünden değil gerçek hatalardandı: doğum şehrinin
+   bulunulan şehir gibi yazılması, Tuzla ve Pendik'in Yalova'ya bağlanması, konum izni kapanınca sessiz kalması, yarım bırakılan
+   "Seçimimi değiştir"in saatler sonra yeniden sorması. Düzeltildi. Mod gece yarısı bilerek yeniden sorulur.
+   Bağımsız inceleme on bir bulgu verdi; onu düzeltildi, biri yeniden üretilemedi ama testi kondu. En önemlisi, Gökyüzü açılınca
+   bir yıllık olay hesabının ekranı dondurmasıydı: orada artık 45 gün bakılır, takvim ekranı bir yılı hesaplar.
+   Bilerek kalanlar: listeden seçilen şehir iki telefonda eşitlenir; ana ekran aracı ilk açılışta kısa süre havasız kalabilir.
+
+46. **Zaman çarkı (26 Aralık 2026):** `lib/src/features/time/`. Kullanıcı sordu: "insan bunu yapay zekâya da sorabilir, neden bize
+   gelsin?" Cevap: metin kopyalanır, elle keşif ve yıllarca biriken kişisel iz kopyalanmaz. Tarihler `LifeSky.datesOf` ile telefonda
+   bulunur. Uranüs, Neptün ve Plüton ilk kez burada kullanılır. Simülatörde görülen hata: çark parmaktan beş kat hızlı dönüyordu; testi var.
+   Sekiz gezegen oyuncağı `tool/art/planets.py` ile üretilir.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -307,12 +321,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 430 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 480 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 16 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 19 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -339,7 +353,9 @@ mkdir -p /tmp/kare
 /tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, pet, dizzy, yawn, umbrella, duo
 /tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
 /tmp/art/bin/python tool/art/signs.py /tmp/kare aries   # ya da: all (on dakika)
+/tmp/art/bin/python tool/art/planets.py /tmp/kare saturn   # ya da: all (bir buçuk dakika)
 /tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
+/tmp/art/bin/python tool/art/tabs.py assets/art   # alt çubuk ve zaman çarkı için küçük, durağan resimler
 /tmp/art/bin/python tool/art/icon.py .
 ```
 
@@ -349,6 +365,8 @@ mkdir -p /tmp/kare
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
+0. **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), usta görünümü
+   (ev sistemi, açı payı), yıl sonu özeti, ay düğümleri. Abonelik adayı derin geçmiştir; kararı deneme verecek.
 1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
 2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;

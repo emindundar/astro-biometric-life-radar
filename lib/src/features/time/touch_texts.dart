@@ -86,7 +86,9 @@ const _angles = {
 
 String touchTitle(Touch touch) => touch.isReturn
     ? _returns[touch.mover]!
-    : '${planetNames[touch.mover]}, ${_withYours[touch.point]} '
+    : '${planetNames[touch.mover]}, '
+          '${touch.mover == touch.point ? 'doğum ' : ''}'
+          '${_withYours[touch.point]} '
           '${angleNames[touch.angle]}';
 
 String touchText(Touch touch) => touch.isReturn

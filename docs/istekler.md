@@ -28,7 +28,8 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Uygulamaya yarayan, güvenilir skill varsa kurulsun | Yapıldı (26 Aralık): Flutter ekibinin kendi eklentisi |
 | Her yeni modülden sonra geçmişe dönük uyum testi: hangi senaryoda nasıl bozulur | Kalıcı kural (26 Aralık) |
 | Aynı gün içinde şehir (İstanbul, İzmir) ve mod sorusu değişiyor gibi görünüyor | Düzeltildi (26 Aralık): denemelerin payı olabilir, ama gerçek hatalar da çıktı, testleri var. Mod gece yarısı yeniden sorulur, bu bilerek |
-| Astrolojiyi gerçekten seven, uğraşan insanı çekecek, yapay zekâda ve web'de bulunmayan özellik; güncel pazarlama araştırmasıyla | Araştırıldı: `docs/pazar-arastirmasi.md`. Sırada: Gökyüzü izi |
+| Astrolojiyi gerçekten seven, uğraşan insanı çekecek, yapay zekâda ve web'de bulunmayan özellik; güncel pazarlama araştırmasıyla | Yapıldı (26 Aralık): Burcum > Zaman. Gezegen elle çevrilir, haritaya dokunduğu günler bulunur, iz bırakılır. Araştırma: `docs/pazar-arastirmasi.md` |
+| İşler bitince bilgisayar uyusun, çalışırken kapanmasın | Bir seferlik istek (26 Aralık) |
 | Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
