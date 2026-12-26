@@ -226,6 +226,14 @@ void main() {
     expect(find.text('Denize girdim'), findsOneWidget);
   });
 
+  testWidgets('a day ahead says what nobody can compute', (tester) async {
+    await open(tester);
+    expect(find.textContaining('Bu gün daha gelmedi'), findsNothing);
+    await tester.tap(find.byTooltip('Sonraki Güneş dokunuşu'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bu gün daha gelmedi'), findsOneWidget);
+  });
+
   testWidgets('losing the hour lets go of a planet that is gone', (
     tester,
   ) async {

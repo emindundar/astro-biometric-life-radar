@@ -7,6 +7,7 @@ import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../profile/birth_screen.dart';
+import 'planet_shelf.dart';
 import 'time_screens.dart';
 import 'time_wheel.dart';
 import 'touch.dart';
@@ -253,11 +254,18 @@ class _TimeViewState extends ConsumerState<TimeView>
             style: text.titleMedium,
           ),
         ),
-        _Planets(
+        PlanetShelf(
           sky.movers.toList(),
           held: _held,
           onHold: (planet) => setState(() => _held = planet),
         ),
+        if (isAhead)
+          const Text(
+            'Bu gün daha gelmedi. Gezegenlerin yeri hesaplandı; ne '
+            'yaşayacağını kimse hesaplayamaz.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 15),
+          ),
         if (!_isToday)
           TextButton(
             onPressed: () => _fly(sky, widget.now),
@@ -416,96 +424,4 @@ class _TouchRow extends StatelessWidget {
       const Icon(Icons.chevron_right_rounded),
     ],
   );
-}
-
-class _Planets extends StatefulWidget {
-  const _Planets(this.planets, {required this.held, required this.onHold});
-
-  final List<Planet> planets;
-  final Planet held;
-  final ValueChanged<Planet> onHold;
-
-  @override
-  State<_Planets> createState() => _PlanetsState();
-}
-
-class _PlanetsState extends State<_Planets> {
-  final _shelf = ScrollController();
-
-  @override
-  void didUpdateWidget(_Planets old) {
-    super.didUpdateWidget(old);
-    if (old.held == widget.held || !_shelf.hasClients) return;
-    final whole = _shelf.position.maxScrollExtent;
-    final to =
-        whole *
-        widget.planets.indexOf(widget.held) /
-        (widget.planets.length - 1);
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _shelf.jumpTo(to);
-    } else {
-      _shelf.animateTo(
-        to,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _shelf.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final mood = Mood.of(context);
-    final _Planets(:planets, :held, :onHold) = widget;
-    return SingleChildScrollView(
-      controller: _shelf,
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Row(
-        spacing: 4,
-        children: [
-          for (final planet in planets)
-            Semantics(
-              button: true,
-              selected: planet == held,
-              child: InkWell(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onHold(planet);
-                },
-                borderRadius: BorderRadius.circular(18),
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 72),
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-                  decoration: BoxDecoration(
-                    color: planet == held
-                        ? mood.panel
-                        : mood.panel.withValues(alpha: 0),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Column(
-                    spacing: 2,
-                    children: [
-                      Art('tab_${planetArt[planet]}', size: 44),
-                      Text(
-                        planetNames[planet]!,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

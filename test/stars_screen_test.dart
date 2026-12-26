@@ -6,6 +6,13 @@ import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/sky/share_card.dart';
+import 'package:astro/src/features/moon/moon_screen.dart';
+import 'package:astro/src/features/moon/moon_texts.dart';
+import 'package:astro/src/features/stars/birth_chart.dart';
+import 'package:astro/src/features/stars/birth_wheel.dart';
+import 'package:astro/src/features/time/touch.dart';
+import 'package:astro/src/features/time/touch_texts.dart';
+import 'package:astro/src/features/stars/know_screen.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_card.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
@@ -17,6 +24,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'daily_card_test.dart' show isBanned;
 
 void main() {
   final istanbul = cities.firstWhere((c) => c.name == 'İstanbul');
@@ -261,23 +270,6 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('without a birth hour the missing parts say so', (tester) async {
-    await show(
-      tester,
-      page(1),
-      birth: BirthData(date: DateTime(1995, 4, 20), city: istanbul),
-    );
-    expect(find.text('İki burcun sınırındasın'), findsOneWidget);
-    await tester.ensureVisible(find.text('Yükselen'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Yükselen'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Yükselenin için doğum saatin gerekiyor.'),
-      findsOneWidget,
-    );
-  });
-
   for (final open in [0, 1, 2]) {
     testWidgets('large text fits a small phone: page $open', (tester) async {
       await show(tester, page(open), energy: Energy.low, scale: 2);
@@ -312,6 +304,115 @@ void main() {
       expect(evening.text, isNot(contains('?.')));
       expect(evening.text, isNot(contains('Günaydın')));
     }
+  });
+
+  testWidgets('the birth chart is walked from planet to planet', (
+    tester,
+  ) async {
+    await show(tester, page(1));
+    expect(find.text('Koç burcusun'), findsOneWidget);
+    final chart = BirthChart(koc);
+    final wheel = find.byType(BirthWheel);
+    BirthWheel shown() => tester.widget(wheel);
+    final toy = find.descendant(
+      of: wheel,
+      matching: find.byWidgetPredicate(
+        (w) => w is Art && w.name == 'tab_venus',
+      ),
+    );
+    await tester.ensureVisible(wheel);
+    await tester.tapAt(tester.getCenter(toy));
+    await tester.pumpAndSettle();
+    expect(shown().open, Planet.venus);
+    final sign = chart.seats[Planet.venus]!.sign;
+    expect(find.text('Venüs ${signPlaces[sign]}'), findsOneWidget);
+    final link = chart.linksOf(Planet.venus).first;
+    final other = link.a == Planet.venus ? link.b : link.a;
+    final row = find.textContaining(
+      '${planetNames[other]}, ${angleNames[link.angle]}',
+    );
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(shown().open, other);
+    expect(wheel.hitTestable(), findsOneWidget);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the Moon calendar follows the finger, size $scale', (
+      tester,
+    ) async {
+      now = DateTime(2027, 1, 20, 9);
+      await show(tester, const MoonScreen(), scale: scale);
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Bugün, '), findsOneWidget);
+      final label = find.bySemanticsLabel(RegExp('^Bugün, .*Ay .*aydınlık'));
+      expect(label, findsOneWidget);
+      await tester.drag(label, const Offset(-60, 0));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bugün, '), findsNothing);
+      while (find.textContaining('Dolunay, ').evaluate().isEmpty) {
+        await tester.tap(find.byTooltip('Sonraki gün'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.textContaining(fullWords), findsOneWidget);
+      final other = find.byTooltip('Sonraki ay');
+      await tester.ensureVisible(other);
+      await tester.pumpAndSettle();
+      await tester.tap(other);
+      await tester.pumpAndSettle();
+      final fresh = find.textContaining('yeni ay ve tutulma');
+      await tester.ensureVisible(fresh);
+      await tester.pumpAndSettle();
+      await tester.tap(fresh);
+      await tester.pumpAndSettle();
+      expect(find.textContaining(eclipseWords), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the reading leads to the Moon calendar', (tester) async {
+    await show(tester, page(0));
+    final link = find.text('Ay takvimini aç');
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(MoonScreen), findsOneWidget);
+  });
+
+  testWidgets('the reading tells what is computed and what is belief', (
+    tester,
+  ) async {
+    await show(tester, page(0), scale: 2);
+    final button = find.text('Nereden biliyoruz?');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    for (final known in knownWords) {
+      expect(find.text(known.title), findsOneWidget);
+      expect(isBanned(known.text), isFalse);
+    }
+  });
+
+  testWidgets('without the hour the chart says what is missing', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      page(1),
+      birth: BirthData(date: DateTime(1995, 4, 20), city: istanbul),
+    );
+    expect(find.text('İki burcun sınırındasın'), findsOneWidget);
+    expect(
+      find.textContaining('yükselenin ve evler burada yok'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('. ev'), findsNothing);
+    expect(find.text('Doğum saatimi ekle'), findsOneWidget);
   });
 }
 

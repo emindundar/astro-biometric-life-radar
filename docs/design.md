@@ -78,6 +78,15 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   "bugün şu öne çıkıyor" denir, "şu olacak" denmez. Kartı cevaplamadan da okunur; bildirim onun başlığını söyler.
 - **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl
   seversin, nasıl harekete geçersin. Kötüleyen söz yoktur, zorlanılan yan sevgiyle söylenir.
+- **Tam harita:** Haritam sayfasında on gezegen ve yükselen gerçek yerlerinde, on iki ev ve aralarındaki açılarla çizilir. Bir
+  gezegene dokununca çizgileri yanar, burcu, evi, derecesi ve öteki gezegenlerle konuşması anlatılır; satıra dokununca o gezegene
+  geçilir. Harita baştan sona açıktır, parça parça kilitlenmez. Doğum saati yoksa ev, yükselen, derece ve o gün burç değiştiren gezegen
+  yazılmaz. Uranüs, Neptün ve Plüton'un burcu yaşıtlarla ortaktır, bu söylenir.
+- **Ay takvimi:** yorumdaki "Ay bugün nerede?" bölümünden açılır. Kullanıcı Ay'ı parmağıyla kaydırır, günler ve Ay'ın gerçek yüzü akar.
+  Her günde Ay'ın burcu, burç değiştirme saati, kişinin haritasındaki evi ve boşlukta olduğu saatler yazar; yeni ay ve dolunayda
+  o eve göre küçük bir öneri vardır. İyi ya da kötü gün denmez.
+- **Nereden biliyoruz?** Yorumda ve zaman çarkında açılır: neyin hesap, neyin gelenek olduğu ve neyi kimsenin bilemeyeceği yazar.
+  Zaman çarkında ileri bir günde de bu söylenir.
 - **Burç oyuncakları:** on iki burcun her biri Pilo'nun akrabası gibi yuvarlak, yüzü olan bir oyuncaktır (Başak bir buğday
   başağıdır). Yorumda ve "Burcun" ekranında kişinin burcu, Ay'ı, yükseleni ve gezegenleri onunla görünür; dokununca zıplar.
   Günün yorumu burç oyuncağıyla hikâye boyunda bir resim olarak paylaşılır: burç yazar; tarih, doğum günü ve gezegen açısı yazmaz.
@@ -198,7 +207,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük burç yorumu, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, zaman çarkı, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük burç yorumu, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, zaman çarkı, tam harita, Ay takvimi, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri (yazıldı):* uyku, iPhone'da Apple Sağlık'tan, Android 14 ve sonrasında Health Connect'ten

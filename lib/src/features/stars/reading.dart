@@ -214,27 +214,3 @@ class Reading {
     return DateTime(day.year, day.month, day.day + days);
   }
 }
-
-typedef Trait = ({String title, String? sign, String text});
-
-List<Trait> traitsOf(Natal natal) => [
-  for (final (title, point, text)
-      in <(String, Point, String Function(SignTexts))>[
-        ('Ay\'ın: ne hissedersin', Point.moon, (t) => t.moon),
-        ('Yükselenin: nasıl görünürsün', Point.rising, (t) => t.rising),
-        ('Merkür\'ün: nasıl düşünürsün', Point.mercury, (t) => t.mercury),
-        ('Venüs\'ün: nasıl seversin', Point.venus, (t) => t.venus),
-        ('Mars\'ın: nasıl harekete geçersin', Point.mars, (t) => t.mars),
-      ])
-    if (natal.signAt(point) case final sign?)
-      (title: title, sign: sign, text: text(signTexts[sign]!))
-    else
-      (
-        title: title,
-        sign: null,
-        text: point == Point.rising
-            ? 'Yükselenin için doğum saatin gerekiyor.'
-            : 'O gün burç değiştirmiş. Hangisinde olduğunu bilmek için doğum '
-                  'saatin gerekiyor.',
-      ),
-];

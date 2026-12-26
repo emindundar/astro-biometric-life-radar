@@ -102,7 +102,6 @@ void main() {
     expect(untimed.signAt(Point.rising), isNull);
     expect(untimed.sun, 'Koç');
     expect(born(1995, 4, 20).sun, isNull);
-    expect(traitsOf(untimed), hasLength(5));
   });
 
   test('without a birth hour slow planets and houses are not overstated', () {

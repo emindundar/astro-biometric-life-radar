@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/sections.dart';
 import '../../ui/toy.dart';
+import '../moon/moon_screen.dart';
 import '../sky/place_step.dart';
 import '../sky/share_card.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
 import '../weather/weather.dart';
+import 'know_screen.dart';
 import 'reading.dart';
 import 'reading_card.dart';
 import 'reading_texts.dart';
@@ -169,6 +171,11 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
             size: const Size.square(72),
             painter: MoonPainter(lit: sky.moonLit, litOnRight: sky.moonGrows),
           ),
+          action: TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: () => openMoon(context),
+            child: const Text('Ay takvimini aç'),
+          ),
         ),
         if (retro != null)
           SideNote(
@@ -200,6 +207,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
           textAlign: TextAlign.center,
           style: text.bodySmall,
         ),
+        const KnowButton(),
       ],
     );
   }
