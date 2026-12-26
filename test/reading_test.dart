@@ -116,6 +116,16 @@ void main() {
     }
   });
 
+  test('the words do not come back with the next round of the Moon', () {
+    var same = 0;
+    for (var i = 0; i < 365; i++) {
+      final now = Reading(timed, DateTime(2027, 1, 1 + i)).areas.first;
+      final then = Reading(timed, DateTime(2027, 1, 28 + i)).areas.first;
+      if (now.today == then.today) same++;
+    }
+    expect(same, lessThan(40));
+  });
+
   test('the words of the day follow the rules', () {
     for (final texts in [loveToday, workToday, driveToday]) {
       expect(texts, hasLength(12));

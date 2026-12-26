@@ -42,6 +42,16 @@ void main() {
     }
   });
 
+  test('the place of a sign tells nothing about the answer', () {
+    for (final sign in signs) {
+      final places = {
+        for (final riddle in days)
+          if (riddle.answer == sign) riddle.choices.indexOf(sign),
+      };
+      expect(places, {0, 1, 2}, reason: sign);
+    }
+  });
+
   test('the same day asks the same thing at any hour', () {
     final early = Riddle(DateTime(2026, 12, 26, 0, 5));
     final late = Riddle(DateTime(2026, 12, 26, 23, 55));

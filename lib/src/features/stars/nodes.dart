@@ -44,10 +44,35 @@ class Nodes {
       : NatalChart(birth).houseOf(placeOf(birth.utc));
 
   ({DateTime? last, DateTime next}) returnsAround(DateTime now) {
-    DateTime after(int rounds) =>
-        birth.utc.add(Duration(hours: (rounds * nodeRound * 24).round()));
     final done = now.difference(birth.utc).inHours ~/ (nodeRound * 24);
-    return (last: done < 1 ? null : after(done), next: after(done + 1));
+    final all = [
+      for (var round = done < 2 ? 1 : done - 1; round <= done + 2; round++)
+        _returnNear(
+          birth.utc.add(Duration(hours: (round * nodeRound * 24).round())),
+        ),
+    ];
+    return (
+      last: all.where((at) => !at.isAfter(now)).lastOrNull,
+      next: all.firstWhere((at) => at.isAfter(now)),
+    );
+  }
+
+  DateTime _returnNear(DateTime guess) {
+    final home = placeOf(birth.utc);
+    double miss(int days) =>
+        (placeOf(guess.add(Duration(days: days))) - home + 540) % 360 - 180;
+    final found = <int>[];
+    var before = miss(-90);
+    for (var day = -89; day <= 90; day++) {
+      final after = miss(day);
+      if ((before <= 0) != (after <= 0)) {
+        found.add(before.abs() < after.abs() ? day - 1 : day);
+      }
+      before = after;
+    }
+    return guess.add(
+      Duration(days: found.reduce((a, b) => a.abs() <= b.abs() ? a : b)),
+    );
   }
 }
 
@@ -147,8 +172,8 @@ class NodesPanel extends ConsumerWidget {
             ),
           Text(
             'Düğümler gezegen değil, Ay\'ın yolunun Güneş\'in yolunu kestiği '
-            'iki noktadır; tutulmalar onların yakınında olur. Doğduğun yere '
-            'yaklaşık 18 yıl 7 ayda bir dönerler. '
+            'iki noktadır; tutulmalar onların yakınında olur. Doğduğun '
+            'andaki yerlerine yaklaşık 18 yıl 7 ayda bir dönerler. '
             '${last == null ? '' : 'En son ${words.formatMonthYear(last)}, '}'
             '${last == null ? 'İlk dönüş' : 'sıradaki'} '
             '${words.formatMonthYear(next)} sularında.',
