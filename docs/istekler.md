@@ -22,6 +22,15 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | (Claude) 12 burca Blender ile oyuncak görsel, yorumun paylaşılan resmi | Yazıldı (24 Aralık) |
 | Pilo'nun yeni tepkileri: okşama, sallayınca baş dönmesi, esneme | Yazıldı (24 Aralık). Sallama gerçek telefonda denenmedi |
 | Pilo'ya mevsim aksesuarı (atkı, güneş gözlüğü) | Bekliyor: her poza ayrı dosya gerekir, uygulamayı çok büyütür |
+| Her şey tek ekranda alt alta kart olmasın; burç, gökyüzü ve günlük ayrı bölümlerde dursun, kolay ulaşılsın | Yapıldı (26 Aralık): Bugün, Burcum, Gökyüzü, Günlüğüm ve ayrı Ayarlar |
+| Tasarıma ciddi eleştiri, sektörle karşılaştırma ve plan | Yapıldı (26 Aralık): `docs/tasarim-elestirisi.md` |
+| Yazının yetmediği yerde görsel ve animasyon | Yapıldı (26 Aralık): 11 yeni 3B oyuncak, dönen gökyüzü |
+| Uygulamaya yarayan, güvenilir skill varsa kurulsun | Yapıldı (26 Aralık): Flutter ekibinin kendi eklentisi |
+| Her yeni modülden sonra geçmişe dönük uyum testi: hangi senaryoda nasıl bozulur | Kalıcı kural (26 Aralık) |
+| Aynı gün içinde şehir (İstanbul, İzmir) ve mod sorusu değişiyor gibi görünüyor | Düzeltildi (26 Aralık): denemelerin payı olabilir, ama gerçek hatalar da çıktı, testleri var. Mod gece yarısı yeniden sorulur, bu bilerek |
+| Astrolojiyi gerçekten seven, uğraşan insanı çekecek, yapay zekâda ve web'de bulunmayan özellik; güncel pazarlama araştırmasıyla | Yapıldı (26 Aralık): Burcum > Zaman. Gezegen elle çevrilir, haritaya dokunduğu günler bulunur, iz bırakılır. Araştırma: `docs/pazar-arastirmasi.md` |
+| İşler bitince bilgisayar uyusun, çalışırken kapanmasın | Bir seferlik istek (26 Aralık) |
+| Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
 ## Hava nasıl gelecek

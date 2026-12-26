@@ -25,7 +25,8 @@ class Where(private val activity: Activity) : LocationListener {
     }
 
     fun askQuietly(result: MethodChannel.Result) {
-        if (waiting != null || !isAllowed()) return result.error("denied", null, null)
+        if (waiting != null) return result.error("busy", null, null)
+        if (!isAllowed()) return result.error("denied", null, null)
         waiting = result
         look()
     }

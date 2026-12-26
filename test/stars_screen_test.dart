@@ -9,8 +9,7 @@ import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_card.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
-import 'package:astro/src/features/stars/sign_screen.dart';
-import 'package:astro/src/features/stars/stars_screen.dart';
+import 'package:astro/src/features/stars/sign_section.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/ui/toy.dart';
@@ -77,6 +76,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Widget page(int page) => ProviderScope(
+    overrides: [signPageProvider.overrideWithBuild((_, _) => page)],
+    child: SignSection(now: now),
+  );
+
   setUp(() => now = DateTime(2027, 2, 15, 9));
 
   testWidgets('the city of the weather changes where the weather is read', (
@@ -102,7 +106,7 @@ void main() {
     addTearDown(() => download = null);
     await show(
       tester,
-      const StarsScreen(),
+      page(0),
       birth: BirthData(date: koc.date, minutes: koc.minutes, city: here),
     );
     expect(
@@ -131,7 +135,7 @@ void main() {
     );
     await show(
       tester,
-      const StarsScreen(),
+      page(0),
       birth: BirthData(date: koc.date, minutes: koc.minutes, city: foreign),
     );
     expect(find.textContaining('${foreign.name} saatinden'), findsOneWidget);
@@ -145,7 +149,7 @@ void main() {
   testWidgets('the reading tells what, why, the retrograde and the areas', (
     tester,
   ) async {
-    await show(tester, const StarsScreen(), energy: Energy.high);
+    await show(tester, page(0), energy: Energy.high);
     final reading = Reading(Natal(koc), now);
     for (final words in [
       reading.title,
@@ -165,13 +169,13 @@ void main() {
   testWidgets('before the energy is chosen nothing is said about it', (
     tester,
   ) async {
-    await show(tester, const StarsScreen());
+    await show(tester, page(0));
     expect(find.textContaining('bugünkü enerjin'), findsNothing);
   });
 
   testWidgets('the reading is shared as a picture', (tester) async {
     shared.clear();
-    await show(tester, const StarsScreen());
+    await show(tester, page(0));
     final button = find.text('Yorumumu paylaş');
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
@@ -224,7 +228,7 @@ void main() {
     now = [
       for (var i = 0; i < 365; i++) DateTime(2027, 1, 1 + i, 9),
     ].firstWhere((day) => Reading(natal, day).pointsAtBirthday);
-    await show(tester, const StarsScreen());
+    await show(tester, page(0));
     expect(find.textContaining('burcunu yazmıyor'), findsOneWidget);
     expect(find.textContaining('Resimde burcun'), findsNothing);
   });
@@ -244,7 +248,7 @@ void main() {
   });
 
   testWidgets('a tapped sign toy stays itself', (tester) async {
-    await show(tester, const SignScreen());
+    await show(tester, page(1));
     final toy = find.byWidgetPredicate((w) => w is Art && w.name == 'aries');
     final before = toy.evaluate().length;
     await tester.tap(toy.first);
@@ -260,19 +264,23 @@ void main() {
   testWidgets('without a birth hour the missing parts say so', (tester) async {
     await show(
       tester,
-      const SignScreen(),
+      page(1),
       birth: BirthData(date: DateTime(1995, 4, 20), city: istanbul),
     );
     expect(find.text('İki burcun sınırındasın'), findsOneWidget);
+    await tester.ensureVisible(find.text('Yükselen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yükselen'));
+    await tester.pumpAndSettle();
     expect(
       find.text('Yükselenin için doğum saatin gerekiyor.'),
       findsOneWidget,
     );
   });
 
-  for (final screen in const [StarsScreen(), SignScreen()]) {
-    testWidgets('large text fits a small phone: $screen', (tester) async {
-      await show(tester, screen, energy: Energy.low, scale: 2);
+  for (final open in [0, 1, 2]) {
+    testWidgets('large text fits a small phone: page $open', (tester) async {
+      await show(tester, page(open), energy: Energy.low, scale: 2);
       expect(tester.takeException(), isNull);
     });
   }

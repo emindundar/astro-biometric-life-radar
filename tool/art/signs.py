@@ -348,15 +348,15 @@ def pisces(o):
 SIGNS = {f.__name__: f for f in (aries, taurus, gemini, cancer, leo, virgo, libra, scorpio,
                                  sagittarius, capricorn, aquarius, pisces)}
 
-if __name__ == '__main__':
+def main(toys):
     out, name, *only = sys.argv[1:]
-    for key in SIGNS if name == 'all' else name.split(','):
+    for key in toys if name == 'all' else name.split(','):
         clear()
         eyes.clear()
         stage(320, 3.4, shadow=False)
         root = empty()
         root.scale = (0.92 if key in ('cancer', 'capricorn', 'sagittarius') else 1,) * 3
-        move = SIGNS[key](root)
+        move = toys[key](root)
         for i in map(int, only) if only else range(FRAMES):
             t = i / FRAMES
             root.rotation_euler = (0, 0, math.radians(14) * math.sin(2 * math.pi * t))
@@ -366,3 +366,7 @@ if __name__ == '__main__':
             for e in eyes:
                 e.scale.z = {20: 0.45, 21: 0.12, 22: 0.45}.get(i, 1)
             render(f'{out}/{key}_{i:03}.png')
+
+
+if __name__ == '__main__':
+    main(SIGNS)

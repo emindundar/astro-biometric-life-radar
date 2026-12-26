@@ -13,6 +13,13 @@ City? cityOverhead(City? said, City? born, DateTime now) => [
   ?born,
 ].where((c) => SkyNow.offsetOf(c, now) == now.timeZoneOffset).firstOrNull;
 
+String? placeDoubt(City? said, {required bool lost, required DateTime now}) =>
+    cityOverhead(said, null, now) == null
+    ? 'Nerede olduğunu bilmediğim için doğduğun şehre baktım.'
+    : lost
+    ? 'Konum iznin kapalı. En son ${said!.name} biliyordum.'
+    : null;
+
 class SkyNow {
   SkyNow(DateTime now, City city, {Duration? offset})
     : _utc = now.toUtc(),

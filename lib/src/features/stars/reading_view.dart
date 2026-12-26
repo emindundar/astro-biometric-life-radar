@@ -1,0 +1,206 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_state.dart';
+import '../../ui/sections.dart';
+import '../../ui/toy.dart';
+import '../sky/place_step.dart';
+import '../sky/share_card.dart';
+import '../sky/sky_light.dart';
+import '../sky/sky_now.dart';
+import '../weather/weather.dart';
+import 'reading.dart';
+import 'reading_card.dart';
+import 'reading_texts.dart';
+import 'wheel.dart';
+
+class SignToy extends StatelessWidget {
+  const SignToy(this.sign, {super.key, required this.size});
+
+  final String sign;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      Pilo(signArt[sign]!, happy: signArt[sign]!, size: size);
+}
+
+const skyArt = {
+  Sky.clear: 'sun',
+  Sky.cloudy: 'cloud',
+  Sky.fog: 'fog',
+  Sky.rain: 'rain',
+  Sky.snow: 'snow',
+  Sky.storm: 'storm',
+  Sky.hot: 'sun',
+  Sky.cold: 'mug',
+};
+
+class ReadingView extends ConsumerStatefulWidget {
+  const ReadingView(this.natal, {super.key, required this.now});
+
+  final Natal natal;
+  final DateTime now;
+
+  @override
+  ConsumerState<ReadingView> createState() => _ReadingViewState();
+}
+
+class _ReadingViewState extends ConsumerState<ReadingView> {
+  static const _art = ['h07', 'h06', 'bolt'];
+
+  int _area = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = widget.now;
+    final reading = Reading(widget.natal, now);
+    final energy = ref.watch(appStateProvider).days[dayKey(now)]?.energy;
+    final text = Theme.of(context).textTheme;
+    final sign = widget.natal.sun;
+    final retro = reading.retroUntil;
+    final weather = ref.watch(weatherProvider).value;
+    final place = ref.watch(placeProvider);
+    final born = ref.watch(appStateProvider).birth?.city;
+    final city = place ?? born;
+    final isAway = cityOverhead(place, born, now) == null;
+    final forEnergy = energy == null ? null : reading.forEnergy(energy);
+    final areas = reading.areas;
+    final area = areas[_area];
+    final sky = SkyNow(now, born ?? widget.natal.birth.city);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Wheel(reading),
+              if (sign != null) SignToy(sign, size: 92),
+            ],
+          ),
+        ),
+        Semantics(
+          header: true,
+          child: Text(
+            reading.title,
+            textAlign: TextAlign.center,
+            style: text.headlineMedium,
+            textScaler: headingScaler(context),
+          ),
+        ),
+        Text(
+          reading.text,
+          textAlign: TextAlign.center,
+          style: text.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              ToyPicker(
+                [
+                  for (final (i, area) in areas.indexed)
+                    (art: _art[i], name: area.title),
+                ],
+                open: _area,
+                onOpen: (i) => setState(() => _area = i),
+              ),
+              Semantics(
+                liveRegion: true,
+                child: Column(
+                  spacing: 4,
+                  children: [
+                    Text(
+                      area.text,
+                      textAlign: TextAlign.center,
+                      style: text.titleMedium,
+                    ),
+                    Text(
+                      area.why,
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (energy != null && forEnergy != null)
+          SideNote(
+            energy.name,
+            '$sign burcu ve bugünkü enerjin',
+            forEnergy,
+            picture: Pilo(energy.name, size: 84),
+          ),
+        if (weather != null || isAway)
+          SideNote(
+            weather == null ? 'cloud' : skyArt[weather.sky]!,
+            sign == null || weather == null
+                ? 'Bugün hava'
+                : '$sign burcu ve bugünkü hava',
+            weather == null
+                ? 'Telefonunun saati ${city?.name} saatinden farklı. '
+                      'Neredeysen söyle, oranın havasını anlatayım.'
+                : [
+                    weather.words,
+                    ?weather.forSign(sign),
+                    ?placeDoubt(
+                      place,
+                      lost: ref.watch(placeLostProvider),
+                      now: now,
+                    ),
+                  ].join(' '),
+            action: TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => openPlace(context),
+              child: const Text('Konumu güncelle'),
+            ),
+          ),
+        SideNote(
+          'moon',
+          'Ay bugün nerede?',
+          reading.moon,
+          picture: CustomPaint(
+            size: const Size.square(72),
+            painter: MoonPainter(lit: sky.moonLit, litOnRight: sky.moonGrows),
+          ),
+        ),
+        if (retro != null)
+          SideNote(
+            'h03',
+            'Merkür retrosu',
+            '${MaterialLocalizations.of(context).formatShortMonthDay(retro)} '
+                'tarihine kadar sürüyor. $retroText',
+          ),
+        SideNote(
+          'scope',
+          'Neden böyle?',
+          '${reading.why} ${wheelLegend(reading)}',
+        ),
+        const SizedBox(height: 4),
+        ShareButton('Yorumumu paylaş', draw: () => drawReadingCard(reading)),
+        Text(
+          reading.pointsAtBirthday
+              ? 'Bugünkü yorum doğum gününe bağlı. Tarihi kolay bulunmasın '
+                    'diye resim burcunu yazmıyor.'
+              : 'Resimde ${reading.shownSign == null ? '' : 'burcun ve '}'
+                    'bugünkü yorumun yazar, doğum günün yazmaz.',
+          textAlign: TextAlign.center,
+          style: text.bodySmall,
+        ),
+        Text(
+          'Gezegenlerin yeri gerçek, anlamları astroloji geleneğinden. '
+          'Eğlenmek ve kendine bakmak için.'
+          '${weather == null ? '' : ' Hava bilgisi: MET Norway.'}',
+          textAlign: TextAlign.center,
+          style: text.bodySmall,
+        ),
+      ],
+    );
+  }
+}

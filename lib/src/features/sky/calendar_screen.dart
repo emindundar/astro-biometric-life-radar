@@ -4,15 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
-import '../chart/cities.dart';
 import 'event_picture.dart';
 import 'memory_screen.dart';
 import 'place_step.dart';
 import 'sky_events.dart';
 import 'sky_now.dart';
 
-DateTime _start(DateTime now) =>
+DateTime eventsFrom(DateTime now) =>
     DateTime(now.year, now.month, now.day, now.hour - 3);
+
+bool isSunEclipseNow(List<SkyEvent> events, DateTime now) => events.any(
+  (e) =>
+      e.kind == SkyEventKind.sunEclipse &&
+      e.at.difference(now).abs() < const Duration(hours: 4),
+);
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -50,15 +55,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       );
     }
     final events = ref.watch(
-      skyEventsProvider((day: _start(_now), city: city, days: 365)),
+      skyEventsProvider((day: eventsFrom(_now), city: city, days: 365)),
     );
     final first = events.indexWhere((e) => e.isAhead(_now));
     final next = events[first];
-    final sunToday = events.any(
-      (e) =>
-          e.kind == SkyEventKind.sunEclipse &&
-          e.at.difference(_now).abs() < const Duration(hours: 4),
-    );
+    final sunToday = isSunEclipseNow(events, _now);
     return StepScreen(
       step: 'calendar',
       title: 'Gökyüzü takvimi',
@@ -169,58 +170,6 @@ class _EventCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class NextEvent extends ConsumerWidget {
-  const NextEvent({super.key, required this.now, required this.city});
-
-  final DateTime now;
-  final City? city;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final next = switch (city) {
-      final city? =>
-        ref
-            .watch(skyEventsProvider((day: _start(now), city: city, days: 45)))
-            .where((e) => e.isAhead(now))
-            .firstOrNull,
-      null => null,
-    };
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const CalendarScreen()),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-          child: Column(
-            spacing: 4,
-            children: [
-              Text(
-                'Gökyüzü takvimi',
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge!.copyWith(color: Colors.white),
-                textScaler: headingScaler(context),
-              ),
-              Text(
-                next == null
-                    ? 'Tutulmalar, gök taşı yağmurları, yan yana gelen gezegenler.'
-                    : '${next.when(now)}: ${next.title}.'
-                          '${next.kind == SkyEventKind.sunEclipse ? ' Güneş\'e gözlüksüz bakma.' : ''}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70),
-              ),
-            ],
           ),
         ),
       ),

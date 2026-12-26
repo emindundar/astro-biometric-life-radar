@@ -108,6 +108,10 @@ class _PiloState extends State<Pilo> {
     });
   }
 
+  bool get _isSeen =>
+      TickerMode.valuesOf(context).enabled &&
+      (ModalRoute.of(context)?.isCurrent ?? true);
+
   void _yawn() {
     if (MediaQuery.disableAnimationsOf(context) ||
         !const {'hello', 'mid'}.contains(widget.pose)) {
@@ -118,7 +122,7 @@ class _PiloState extends State<Pilo> {
 
   void _spin() {
     if (_mood == 'dizzy') return;
-    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (!_isSeen) return;
     HapticFeedback.mediumImpact();
     say(Sound.dizzy);
     _feel('dizzy', millis: 3000);
@@ -414,6 +418,7 @@ class StepScreen extends StatelessWidget {
     this.trailing,
     this.scrolls = true,
     this.decor = false,
+    this.bar,
     required this.body,
     this.actions = const [],
   });
@@ -429,6 +434,8 @@ class StepScreen extends StatelessWidget {
   final bool scrolls;
 
   final bool decor;
+
+  final Widget? bar;
   final Widget body;
   final List<Widget> actions;
 
@@ -444,7 +451,7 @@ class StepScreen extends StatelessWidget {
     return PopScope(
       canPop: onBack == null,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) onBack!();
+        if (!popped) onBack?.call();
       },
       child: AnnotatedRegion(
         value: isNight ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
@@ -452,6 +459,7 @@ class StepScreen extends StatelessWidget {
           data: theme.copyWith(extensions: [mood]),
           child: Scaffold(
             resizeToAvoidBottomInset: false,
+            bottomNavigationBar: bar,
             body: AnimatedContainer(
               duration: Duration(milliseconds: still ? 0 : 450),
               curve: Curves.easeOutCubic,
@@ -528,7 +536,9 @@ class StepScreen extends StatelessWidget {
                                 ),
                             child: KeyedSubtree(
                               key: ValueKey(step),
-                              child: _content(media.padding.bottom),
+                              child: _content(
+                                bar == null ? media.padding.bottom : 24,
+                              ),
                             ),
                           ),
                         ),
@@ -570,7 +580,10 @@ class StepScreen extends StatelessWidget {
             child: progress == null
                 ? Text(
                     title ?? '',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: bar == null || actions.isNotEmpty
+                        ? Theme.of(context).textTheme.titleMedium
+                        : Theme.of(context).textTheme.headlineSmall,
+                    textScaler: headingScaler(context),
                   )
                 : ExcludeSemantics(
                     child: TweenAnimationBuilder<double>(
@@ -610,7 +623,10 @@ class StepScreen extends StatelessWidget {
                       minHeight: box.maxHeight - (actions.isEmpty ? bottom : 0),
                       minWidth: double.infinity,
                     ),
-                    child: Center(
+                    child: Align(
+                      alignment: bar == null || actions.isNotEmpty
+                          ? Alignment.center
+                          : Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 520),
                         child: body,
@@ -626,7 +642,12 @@ class StepScreen extends StatelessWidget {
       ),
       if (actions.isNotEmpty)
         Padding(
-          padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            12,
+            20,
+            bar == null ? 16 + bottom : 12,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Column(spacing: 12, children: actions),

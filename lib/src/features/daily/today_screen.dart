@@ -6,16 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/reminder.dart';
 import '../../ui/confetti.dart';
+import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../chart/natal_chart.dart';
 import '../mail/letter.dart';
 import '../mail/mail_panel.dart';
 import '../mail/mail_screen.dart';
+import '../log/log_section.dart';
 import '../month/month.dart';
-import '../month/month_screen.dart';
 import '../pocket/pocket.dart';
-import '../pocket/pocket_panel.dart';
 import '../pocket/pocket_screen.dart';
 import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
@@ -23,12 +23,13 @@ import '../profile/reminder_panel.dart';
 import '../sleep/bedtime.dart';
 import '../sleep/sleep_panel.dart';
 import '../sleep/sleep_screen.dart';
-import '../stars/stars_screen.dart';
-import '../two/two_panel.dart';
+import '../stars/natal.dart';
+import '../stars/reading.dart';
+import '../stars/reading_view.dart';
+import '../stars/sign_section.dart';
 import '../two/two_screen.dart';
 import '../watch/night.dart';
 import '../weather/weather.dart';
-import '../sky/look_up_panel.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
 import '../sky/sky_screen.dart';
@@ -49,6 +50,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   late DateTime _today = ref.read(clockProvider)();
 
   late final _lifecycle = AppLifecycleListener(
+    onHide: () => _left = ref.read(clockProvider)(),
     onResume: () {
       final now = ref.read(clockProvider)();
       final sameNight = isBedtime(now) && nightOf(now) == nightOf(_today);
@@ -68,11 +70,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               route.settings.name == MailScreen.route ||
               route.settings.name == SleepScreen.route,
         );
+        ref.read(sectionProvider.notifier).go(Section.today);
         _startDay();
       } else {
+        final left = _left;
+        _left = null;
         setState(() {
-          _today = ref.read(clockProvider)();
-          _finishedJob = false;
+          _today = now;
+          if (left != null && now.difference(left).inMinutes >= 60) {
+            _dropChange();
+          }
         });
       }
       _awaitMidnight();
@@ -82,6 +89,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ref.read(reminderProvider.notifier).plan();
     },
   );
+
+  DateTime? _left;
+
+  void _dropChange() {
+    final answered =
+        ref.read(appStateProvider).days[dayKey(_today)]?.matched != null;
+    if (!answered || !_changing && _repicked == null) return;
+    _changing = false;
+    _repicked = null;
+    _picked = null;
+    _step = 0;
+  }
 
   Timer? _midnight;
 
@@ -97,7 +116,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         final isIdle =
             !_changing &&
             _repicked == null &&
-            read?.matched != null &&
+            (read == null
+                ? _picked == null && _slept == null
+                : read.matched != null) &&
             (ModalRoute.of(context)?.isCurrent ?? false);
         if (_dayChanged && isIdle) _startDay();
         _awaitMidnight();
@@ -120,7 +141,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _slept = null;
     _repicked = null;
     _answeredAt = null;
-    _finishedJob = false;
     _step = 0;
   });
 
@@ -169,8 +189,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   DateTime? _answeredAt;
 
-  bool _finishedJob = false;
-
   bool get _justAnswered => switch (_answeredAt) {
     final at? => _today.difference(at).inMinutes < 60,
     null => false,
@@ -184,7 +202,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       _today = ref.read(clockProvider)();
       _picked = energy;
       _answeredAt = null;
-      _finishedJob = false;
       _changing = true;
     });
   }
@@ -217,7 +234,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
-    ref.listen(sleptProvider, (_, _) => setState(() => _finishedJob = false));
+    ref.watch(sleptProvider);
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
     final day = _today.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
@@ -273,14 +290,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   String get _date => MaterialLocalizations.of(context).formatFullDate(_today);
 
-  Widget get _profileButton => IconButton(
-    tooltip: 'Haritam',
-    icon: const Icon(Icons.person_rounded, size: 28),
-    onPressed: () => Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
-    ),
-  );
+  bool get _hasMet => ref
+      .read(appStateProvider)
+      .days
+      .entries
+      .any((day) => day.value.matched != null || day.key != dayKey(_today));
 
   Widget _question(BuildContext context, bool answered) {
     final text = Theme.of(context).textTheme;
@@ -368,7 +382,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               _repicked = null;
             })
           : null,
-      trailing: _profileButton,
+      trailing: const SettingsButton(),
+      bar: answered || !_hasMet ? null : const SectionBar(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -445,11 +460,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           TextButton(
             onPressed: () => openMail(context),
             child: const Text('Ay\'dan mektubun var!'),
-          )
-        else if (ref.read(appStateProvider).days.isNotEmpty)
-          TextButton(
-            onPressed: () => openStars(context),
-            child: const Text('Önce burç yorumumu oku'),
           ),
       ],
     );
@@ -584,43 +594,56 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final sky = _sky;
     final jobs = ref.watch(pocketProvider);
     final doneToday = jobs.any((job) => job.done == dayKey(_today));
-    final glad = _finishedJob && doneToday;
-    final slept = _asleep;
-    final asleep = slept && !glad;
-    final hands = !doneToday && jobsFor(jobs, entry.energy).isNotEmpty;
+    final asleep = _asleep;
+    final job = doneToday ? null : jobsFor(jobs, entry.energy).firstOrNull;
+    final natal = ref.watch(natalProvider);
+    final hasMail = ref.watch(lettersProvider).arrived(_today) != null;
+    final large = _textScale >= 1.3;
     return StepScreen(
       step: 'summary',
       energy: entry.energy,
       title: _date,
-      trailing: _profileButton,
+      trailing: const SettingsButton(),
+      bar: const SectionBar(),
       body: Column(
-        spacing: 12,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PiloSays(
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              if (sky != null) Positioned.fill(child: SkyLight(sky)),
+              Pilo(
+                asleep
+                    ? 'sleep'
+                    : _justAnswered
+                    ? (_occasion?.isParty ?? false)
+                          ? 'party'
+                          : 'cheer'
+                    : job != null
+                    ? 'give'
+                    : _falls
+                    ? 'umbrella'
+                    : entry.energy.name,
+                size: _sceneSize,
+              ),
+            ],
+          ),
+          Semantics(
+            header: true,
+            child: Text(
+              asleep
+                  ? 'Pilo uyuyor'
+                  : _justAnswered || sky == null
+                  ? 'Yarın görüşürüz!'
+                  : sky.greeting,
+              textAlign: TextAlign.center,
+              style: text.headlineMedium,
+              textScaler: headingScaler(context),
+            ),
+          ),
+          Text(
             asleep
-                ? 'Pilo uyuyor'
-                : glad
-                ? 'Bir iş eksildi!'
-                : _justAnswered || sky == null
-                ? 'Yarın görüşürüz!'
-                : sky.greeting,
-            pose: asleep
-                ? 'sleep'
-                : glad
-                ? 'cheer'
-                : _justAnswered
-                ? (_occasion?.isParty ?? false)
-                      ? 'party'
-                      : 'cheer'
-                : hands
-                ? 'give'
-                : _falls
-                ? 'umbrella'
-                : entry.energy.name,
-            detail: asleep
                 ? 'İyi geceler! Sabah görüşürüz.'
-                : glad
-                ? 'Cebim hafifledi.'
                 : !_justAnswered && sky != null
                 ? _thankful
                       ? _thanks
@@ -628,53 +651,69 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 : entry.matched!
                 ? 'Cevabını not aldım.'
                 : 'Not aldım. Yarın yeni bir kart var.',
+            textAlign: TextAlign.center,
           ),
-          if (ref.watch(lettersProvider).arrived(_today) != null)
+          const SizedBox(height: 16),
+          if (hasMail) ...[
             const Pop(order: 1, child: MailPanel()),
-          if (isBedtime(_today) && !slept)
+            const SizedBox(height: 12),
+          ] else if (isBedtime(_today) && !asleep) ...[
             const Pop(order: 1, child: SleepPanel()),
-          Pop(order: 1, child: StarsPanel(today: _today)),
-          Pop(
-            order: 1,
-            child: PocketPanel(
-              key: ValueKey(dayKey(_today)),
-              today: _today,
-              energy: entry.energy,
-              house: card.house,
-              onFinished: () => setState(() => _finishedJob = true),
+            const SizedBox(height: 12),
+          ],
+          if (natal != null)
+            Pop(
+              order: 1,
+              child: _ReadingTeaser(Reading(natal, _today), large: large),
             ),
-          ),
-          Pop(order: 2, child: TwoPanel(today: _today)),
-          Pop(order: 2, child: LookUpPanel(now: _today)),
-          Pop(
-            order: 2,
-            child: _Week(today: _today, days: days, stamp: _justAnswered),
-          ),
-          Column(
-            children: [
-              Pop(order: 3, child: SkyPanel(days: days)),
-              if (days.length > 1) const ReminderOffer(),
-            ],
-          ),
-          Pop(
-            order: 4,
-            child: Panel(
-              child: Column(
-                spacing: 8,
-                children: [
-                  Art(houseArt(card.house), size: 130),
-                  Text(card.headline, style: text.headlineSmall),
-                  Text(
-                    entry.advice ?? card.advice,
-                    textAlign: TextAlign.center,
-                    style: text.titleMedium,
-                  ),
-                  Text(card.sky, textAlign: TextAlign.center),
-                ],
+          const SizedBox(height: 16),
+          _advice(card, entry, large),
+          if (job != null)
+            SideNote(
+              'h06',
+              'Cebimde sana uyan bir iş var',
+              job.text,
+              action: TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => _openLog(0),
+                child: const Text('İşlerime bak'),
               ),
             ),
+          const SizedBox(height: 8),
+          _Week(
+            today: _today,
+            days: days,
+            stamp: _justAnswered,
+            onTap: () => _openLog(1),
           ),
+          if (_justAnswered) ...[
+            const SizedBox(height: 16),
+            Pop(order: 2, child: SkyPanel(days: days, isNew: true)),
+          ],
+          if (days.length > 1) const ReminderOffer(),
+        ],
+      ),
+    );
+  }
+
+  void _openLog(int page) {
+    ref.read(logPageProvider.notifier).turn(page);
+    ref.read(sectionProvider.notifier).go(Section.log);
+  }
+
+  Widget _advice(DailyCard card, DayEntry entry, bool large) {
+    final text = Theme.of(context).textTheme;
+    return SideNote(
+      houseArt(card.house),
+      card.headline,
+      entry.advice ?? card.advice,
+      picture: Art(houseArt(card.house), size: large ? 110 : 96),
+      action: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(card.sky, style: text.bodySmall),
           TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: () => _pickAgain(entry.energy),
             child: const Text('Seçimimi değiştir'),
           ),
@@ -684,13 +723,87 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 }
 
+class _ReadingTeaser extends ConsumerWidget {
+  const _ReadingTeaser(this.reading, {required this.large});
+
+  final Reading reading;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final sign = reading.natal.sun;
+    final weather = ref.watch(weatherProvider).value;
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(sign == null ? 'Bugünkü yorumun' : '$sign, bugün'),
+        Semantics(
+          header: true,
+          child: Text(
+            reading.title,
+            style: text.headlineSmall,
+            textScaler: headingScaler(context),
+          ),
+        ),
+      ],
+    );
+    final toy = sign == null
+        ? const Art('star', size: 84)
+        : SignToy(sign, size: 84);
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (large) ...[
+            Center(child: toy),
+            words,
+          ] else
+            Row(
+              spacing: 12,
+              children: [
+                toy,
+                Expanded(child: words),
+              ],
+            ),
+          Text(reading.text),
+          if (weather != null)
+            Row(
+              spacing: 8,
+              children: [
+                Art(skyArt[weather.sky]!, size: 40),
+                Expanded(child: Text(weather.words, style: text.bodySmall)),
+              ],
+            ),
+          const SizedBox(height: 2),
+          PushButton.text(
+            'Yorumumun tamamı',
+            onPressed: () {
+              ref.read(signPageProvider.notifier).turn(0);
+              ref.read(sectionProvider.notifier).go(Section.sign);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Week extends StatelessWidget {
-  const _Week({required this.today, required this.days, required this.stamp});
+  const _Week({
+    required this.today,
+    required this.days,
+    required this.stamp,
+    required this.onTap,
+  });
 
   final DateTime today;
   final Map<String, DayEntry> days;
 
   final bool stamp;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -702,48 +815,45 @@ class _Week extends StatelessWidget {
     return Semantics(
       button: true,
       child: GestureDetector(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const MonthScreen()),
-        ),
-        child: Panel(
-          child: Column(
-            spacing: 12,
-            children: [
-              Text(
-                'Bu hafta $met gün buluştuk',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              ExcludeSemantics(
-                child: Row(
-                  children: [
-                    for (final (i, day) in week.indexed)
-                      Expanded(
-                        child: Column(
-                          spacing: 4,
-                          children: [
-                            MediaQuery.withClampedTextScaling(
-                              maxScaleFactor: 1.4,
-                              child: Text(weekdayLetters[i]),
-                            ),
-                            _dot(
-                              context,
-                              days[dayKey(day)]?.energy,
-                              i + 1 == today.weekday,
-                            ),
-                          ],
-                        ),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          spacing: 10,
+          children: [
+            Text(
+              'Bu hafta $met gün buluştuk',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+              textScaler: headingScaler(context),
+            ),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (final (i, day) in week.indexed)
+                    Expanded(
+                      child: Column(
+                        spacing: 4,
+                        children: [
+                          MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: 1.4,
+                            child: Text(weekdayLetters[i]),
+                          ),
+                          _dot(
+                            context,
+                            days[dayKey(day)]?.energy,
+                            i + 1 == today.weekday,
+                          ),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-              const Text(
-                'Bu ayın özeti',
-                style: TextStyle(decoration: TextDecoration.underline),
-              ),
-            ],
-          ),
+            ),
+            const Text(
+              'Bu ayın özeti',
+              style: TextStyle(decoration: TextDecoration.underline),
+            ),
+          ],
         ),
       ),
     );

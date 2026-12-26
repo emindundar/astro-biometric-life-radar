@@ -171,7 +171,7 @@ class _ReminderOfferState extends ConsumerState<ReminderOffer> {
             ),
             Text(
               'Her gün ${_clock(context, ReminderNotifier.usual)}. '
-              'Saati "Haritam"da değişir.',
+              'Saati "Ayarlar"da değişir.',
               textAlign: TextAlign.center,
             ),
             PushButton.text(

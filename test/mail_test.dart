@@ -360,23 +360,15 @@ void main() {
     });
   }
 
-  testWidgets('the row tells where the letter is', (tester) async {
+  test('the mailbox tells where the letter is', () async {
     await start();
-    Future<void> row() async {
-      await tester.pumpWidget(const SizedBox());
-      await show(tester, Material(child: MailRow(now: now)));
-    }
-
-    await row();
-    expect(find.textContaining('dolunayda geri gelsin'), findsOneWidget);
+    String news() => mailNews(box.read(lettersProvider), now);
+    expect(news(), contains('dolunayda geri gelsin'));
     await box.read(lettersProvider.notifier).send('Selam', now);
-    await row();
-    expect(find.text('Mektubun Ay\'da. 29 gün sonra dönüyor.'), findsOneWidget);
+    expect(news(), 'Mektubun Ay\'da. 29 gün sonra dönüyor.');
     now = DateTime(2027, 1, 21, 23);
-    await row();
-    expect(find.text('Mektubun Ay\'da. Yarın dönüyor.'), findsOneWidget);
+    expect(news(), 'Mektubun Ay\'da. Yarın dönüyor.');
     now = DateTime(2027, 1, 22);
-    await row();
-    expect(find.text('Mektubun geri geldi.'), findsOneWidget);
+    expect(news(), 'Mektubun geri geldi.');
   });
 }

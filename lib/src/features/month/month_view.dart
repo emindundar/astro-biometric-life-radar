@@ -23,121 +23,104 @@ const _marks = {
   Energy.high: (Icons.bolt_rounded, 'Yüksek'),
 };
 
-class MonthScreen extends ConsumerStatefulWidget {
-  const MonthScreen({super.key});
+class MonthView extends ConsumerStatefulWidget {
+  const MonthView({super.key, required this.now});
+
+  final DateTime now;
 
   @override
-  ConsumerState<MonthScreen> createState() => _MonthScreenState();
+  ConsumerState<MonthView> createState() => _MonthViewState();
 }
 
-class _MonthScreenState extends ConsumerState<MonthScreen> {
-  late final _days = ref.read(appStateProvider).days;
-  late final DateTime _now = ref.read(clockProvider)();
+class _MonthViewState extends ConsumerState<MonthView> {
+  DateTime? _chosen;
 
-  late final List<DateTime> _months = {
-    DateTime(_now.year, _now.month),
-    for (final day in _days.keys.map(DateTime.parse))
-      DateTime(day.year, day.month),
-  }.toList()..sort();
-  late int _index = _months.indexOf(DateTime(_now.year, _now.month));
-
-  DateTime get _first => _months[_index];
-
-  List<({DateTime day, String text})> get _finished => [
-    for (final job in ref.read(pocketProvider))
-      if (job.done case final done?
-          when done.startsWith(dayKey(_first).substring(0, 8)))
-        (day: DateTime.parse(done), text: job.text),
-  ]..sort((a, b) => b.day.compareTo(a.day));
-
-  void _go(int by) => setState(() => _index += by);
+  DateTime get _thisMonth => DateTime(widget.now.year, widget.now.month);
 
   @override
   Widget build(BuildContext context) {
-    final month = Month(_first, _days);
-    final mood = Mood.of(context).on(month.mostly);
-    final theme = Theme.of(context);
+    final days = ref.watch(appStateProvider).days;
+    final first = _chosen ?? _thisMonth;
+    final months = {
+      _thisMonth,
+      first,
+      for (final day in days.keys.map(DateTime.parse))
+        DateTime(day.year, day.month),
+    }.toList()..sort();
+    final finished = [
+      for (final job in ref.watch(pocketProvider))
+        if (job.done case final done?
+            when done.startsWith(dayKey(first).substring(0, 8)))
+          (day: DateTime.parse(done), text: job.text),
+    ]..sort((a, b) => b.day.compareTo(a.day));
+    final month = Month(first, days);
+    final text = Theme.of(context).textTheme;
     final words = MaterialLocalizations.of(context);
-    final color = mood.background(month.mostly);
-    return Theme(
-      data: theme.copyWith(extensions: [mood]),
-      child: Scaffold(
-        backgroundColor: color,
-        appBar: AppBar(
-          backgroundColor: color,
-          scrolledUnderElevation: 0,
-          title: const Text('Ay özeti'),
-          leading: IconButton(
-            tooltip: 'Geri',
-            icon: const Icon(Icons.arrow_back_rounded, size: 28),
-            onPressed: () => Navigator.pop(context),
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PiloSays(
+          _title(month),
+          detail: _detail(month),
+          pose: month.mostly?.name ?? 'hello',
         ),
-        body: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              8,
-              20,
-              24 + MediaQuery.paddingOf(context).bottom,
-            ),
+        const SizedBox(height: 12),
+        Panel(
+          child: Column(
+            spacing: 16,
             children: [
-              PiloSays(
-                _title(month),
-                detail: _detail(month),
-                pose: month.mostly?.name ?? 'hello',
-              ),
-              const SizedBox(height: 12),
-              Panel(
-                child: Column(
-                  spacing: 16,
-                  children: [
-                    _turner(words.formatMonthYear(_first)),
-                    _Grid(month, _now),
-                    _Counts(month),
-                  ],
-                ),
-              ),
-              for (final (title, entries) in [
-                ('Bitirdiğin işler', _finished),
-                ('Sana uyan öğütler', month.liked),
-              ])
-                if (entries.isNotEmpty) ...[
-                  const SizedBox(height: 28),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: theme.textTheme.headlineSmall,
-                      textScaler: headingScaler(context),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  for (final (:day, :text) in entries)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: MergeSemantics(
-                        child: Panel(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 4,
-                            children: [
-                              Text(
-                                words.formatMediumDate(day),
-                                style: const TextStyle(fontSize: 15),
-                              ),
-                              Text(text, style: theme.textTheme.titleMedium),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              _turner(words.formatMonthYear(first), months, first),
+              _Grid(month, widget.now),
+              _Counts(month),
             ],
           ),
         ),
-      ),
+        for (final (title, art, entries) in [
+          ('Bitirdiğin işler', 'h06', finished),
+          ('Sana uyan öğütler', 'h07', month.liked),
+        ])
+          if (entries.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            Row(
+              spacing: 10,
+              children: [
+                Art(art, size: 52),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: text.headlineSmall,
+                      textScaler: headingScaler(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            for (final (i, (:day, :text)) in entries.indexed) ...[
+              if (i > 0) Divider(height: 1, color: Mood.of(context).quiet),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        words.formatMediumDate(day),
+                        style: const TextStyle(fontSize: 15),
+                      ),
+                      Text(
+                        text,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+      ],
     );
   }
 
@@ -146,7 +129,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     Energy.mid => 'En sık dengedeydin.',
     Energy.high => 'En sık enerjiktin.',
     null when month.hasEnough => 'Renkler başa baş.',
-    null when _index == _months.length - 1 => 'Bu ayın renkleri birikiyor.',
+    null when month.first == _thisMonth => 'Bu ayın renkleri birikiyor.',
     null => 'O aydan kalan renkler.',
   };
 
@@ -160,13 +143,15 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         : '${month.days.length} gün buluştuk.';
   }
 
-  Widget _turner(String name) {
+  Widget _turner(String name, List<DateTime> months, DateTime first) {
+    final index = months.indexOf(first);
+    void go(int by) => setState(() => _chosen = months[index + by]);
     return Row(
       children: [
         IconButton(
           tooltip: 'Önceki ay',
           icon: const Icon(Icons.chevron_left_rounded, size: 32),
-          onPressed: _index > 0 ? () => _go(-1) : null,
+          onPressed: index > 0 ? () => go(-1) : null,
         ),
         Expanded(
           child: Semantics(
@@ -182,7 +167,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         IconButton(
           tooltip: 'Sonraki ay',
           icon: const Icon(Icons.chevron_right_rounded, size: 32),
-          onPressed: _index < _months.length - 1 ? () => _go(1) : null,
+          onPressed: index < months.length - 1 ? () => go(1) : null,
         ),
       ],
     );
@@ -308,7 +293,7 @@ class _Counts extends StatelessWidget {
                 child: Icon(icon, size: 15, color: ink),
               ),
             ),
-            Text('$name ${month.count(energy)}'),
+            Flexible(child: Text('$name ${month.count(energy)}')),
           ],
         ),
     ],

@@ -9,7 +9,7 @@ typedef Item = ({int time, String? text});
 
 typedef Items = Map<String, Item>;
 
-const _lists = ['jobs', 'people', 'letters'];
+const _lists = ['jobs', 'people', 'letters', 'traces'];
 
 const _kinds = ['birth', 'place', 'days', ..._lists];
 
