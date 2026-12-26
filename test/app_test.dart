@@ -409,7 +409,8 @@ void main() {
     await readCard(tester, Energy.high);
     await tap(tester, find.text('Bana göre değil'));
     expect(find.text('Harekete geç'), findsOneWidget);
-    expect(find.textContaining('yeni bir kart'), findsOneWidget);
+    expect(find.textContaining('Cevabını not aldım. Yarın'), findsOneWidget);
+    expect(stateOf(tester).days['2026-12-22']!.matched, isFalse);
   });
 
   testWidgets('changing the pick can be called off', (tester) async {
@@ -1828,6 +1829,7 @@ void main() {
     expect(find.text('Çay bardağı!'), findsOneWidget);
     await tap(tester, find.byTooltip('Geri'));
     expect(find.text('Yarın görüşürüz!'), findsOneWidget);
+    expect(find.textContaining('Ne dediğini sabah söylerim.'), findsOneWidget);
   });
 
   testWidgets('only a finished picture can be shared, and a failure is told', (
