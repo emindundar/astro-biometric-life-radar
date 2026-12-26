@@ -50,6 +50,14 @@ void main() {
     expect(cards.map((c) => c.sky).toSet(), hasLength(1));
   });
 
+  test('without a birth hour the card does not claim a house of the chart', () {
+    final open = NatalChart(
+      BirthData(date: DateTime(1995, 6, 10), city: cities.first),
+    );
+    final sky = DailyCard.forDay(open, DateTime(2026, 12, 22), Energy.mid).sky;
+    expect(sky, startsWith('Ay bugün Güneş burcundan sayınca'));
+  });
+
   test('the card does not change during the day', () {
     final morning = DailyCard.forDay(
       chart,

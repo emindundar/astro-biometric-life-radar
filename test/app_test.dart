@@ -8,12 +8,14 @@ import 'package:astro/src/core/home_widget.dart';
 import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/core/where.dart';
 import 'package:astro/src/features/daily/today_screen.dart';
+import 'package:astro/src/features/chart/chart_tiles.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/daily/hoop_picker.dart';
 import 'package:astro/src/features/daily/sling_card.dart';
 import 'package:astro/src/features/daily/stamp.dart';
+import 'package:astro/src/features/two/two.dart' show Signs;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
@@ -260,6 +262,12 @@ void main() {
     await tap(tester, find.text('Saatimi bilmiyorum'));
     await tap(tester, find.text(cities.first.name));
     expect(find.text('Doğum saati gerekli'), findsOneWidget);
+    expect(find.text('Balık'), findsWidgets);
+    expect(
+      find.byWidgetPredicate((w) => w is Art && w.name == 'pisces'),
+      findsWidgets,
+    );
+    expect(find.textContaining('yaklaşık'), findsNothing);
     await tap(tester, find.text('İlk kartıma geç'));
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),
@@ -270,6 +278,29 @@ void main() {
     await tap(tester, find.text('Doğum bilgimi düzelt'));
     await tap(tester, find.text('02.03.1995, devam'));
     expect(find.text('Saati seç'), findsOneWidget);
+  });
+
+  testWidgets('a day the Moon changed sign shows both, not a guess', (
+    tester,
+  ) async {
+    BirthData day(int i) =>
+        BirthData(date: DateTime(1995, 6, i), city: cities.first);
+    final birth = [
+      for (var i = 1; i < 10; i++) day(i),
+    ].firstWhere((b) => Signs(b).moons.length == 2);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: const [Mood.day]),
+        home: Scaffold(body: ChartTiles(birth)),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(Signs(birth).moons.join(' ya da ')), findsOneWidget);
+  });
+
+  testWidgets('the first words tell of the birth sky', (tester) async {
+    await open(tester);
+    expect(find.textContaining('burç yorumunu'), findsOneWidget);
   });
 
   testWidgets('16 is old enough, one day younger is not', (tester) async {

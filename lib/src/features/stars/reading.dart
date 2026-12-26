@@ -39,11 +39,7 @@ class Natal {
 
   bool get isTimed => birth.minutes != null;
 
-  String houseName(int house) => isTimed
-      ? 'haritanın $house. evinde'
-      : chart.sunIsSure
-      ? 'Güneş burcundan sayınca $house. evde'
-      : 'Güneş burcun ${chart.sunSign} ise $house. evde';
+  String houseName(int house) => chart.houseName(house);
 
   late final Map<Point, double> points = {
     Point.sun: _place(Mover.sun, birth.utc),
