@@ -13,7 +13,7 @@ import 'src/core/home_widget.dart';
 import 'src/core/reminder.dart';
 import 'src/core/sweep.dart';
 import 'src/core/sync.dart';
-import 'src/features/daily/today_screen.dart';
+import 'src/features/home/home_screen.dart';
 import 'src/features/profile/birth_screen.dart';
 import 'src/ui/toy.dart';
 
@@ -67,7 +67,7 @@ class AstroApp extends ConsumerWidget {
       ),
       builder: (_, child) =>
           MediaQuery.withClampedTextScaling(maxScaleFactor: 2, child: child!),
-      home: hasBirth ? const TodayScreen() : const BirthScreen(),
+      home: hasBirth ? const HomeScreen() : const BirthScreen(),
     );
   }
 }

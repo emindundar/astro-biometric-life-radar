@@ -116,8 +116,10 @@ private class Where: NSObject, CLLocationManagerDelegate {
     switch call.method {
     case "once": answer(FlutterError(code: "unknown", message: nil, details: nil))
     case "quiet":
+      guard waiting == nil else {
+        return result(FlutterError(code: "busy", message: nil, details: nil))
+      }
       guard
-        waiting == nil,
         [.authorizedWhenInUse, .authorizedAlways].contains(places.authorizationStatus)
       else { return result(FlutterError(code: "denied", message: nil, details: nil)) }
     default: return result(FlutterMethodNotImplemented)

@@ -60,7 +60,7 @@ void main() {
   }
 
   Future<void> profile(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Haritam'));
+    await tester.tap(find.byTooltip('Ayarlar'));
     await tester.pumpAndSettle();
   }
 
@@ -74,7 +74,7 @@ void main() {
     await open(tester, {});
     await tap(tester, 'Daha önce kullandım');
     await tap(tester, 'Google Drive\'da');
-    expect(find.byTooltip('Haritam'), findsOneWidget);
+    expect(find.byTooltip('Ayarlar'), findsOneWidget);
   });
 
   testWidgets('a cloud without Astro says so and the start goes on', (

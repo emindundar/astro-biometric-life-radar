@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +13,7 @@ import '../features/mail/letter.dart';
 import '../features/pocket/pocket.dart';
 import '../features/sky/sky_now.dart';
 import '../features/sleep/bedtime.dart';
+import '../features/time/traces.dart';
 import '../features/two/people.dart';
 import '../features/watch/night.dart';
 import '../ui/voice.dart';
@@ -54,6 +56,17 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 
 final placeProvider = NotifierProvider<PlaceNotifier, City?>(PlaceNotifier.new);
 
+class PlaceLostNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool lost) => state = lost;
+}
+
+final placeLostProvider = NotifierProvider<PlaceLostNotifier, bool>(
+  PlaceLostNotifier.new,
+);
+
 class PlaceNotifier extends Notifier<City?> {
   static const _key = 'place';
   static const _hereKey = 'here';
@@ -71,8 +84,11 @@ class PlaceNotifier extends Notifier<City?> {
   static City? _named(String? name) =>
       cities.where((city) => city.name == name).firstOrNull;
 
+  void _isLost(bool lost) => ref.read(placeLostProvider.notifier).set(lost);
+
   Future<void> choose(City city) async {
     state = city;
+    _isLost(false);
     final prefs = ref.read(prefsProvider);
     await Future.wait([
       prefs.remove(_hereKey),
@@ -82,6 +98,7 @@ class PlaceNotifier extends Notifier<City?> {
 
   Future<void> follow(City city) async {
     state = city;
+    _isLost(false);
     await ref.read(prefsProvider).setString(_hereKey, city.name);
   }
 
@@ -98,8 +115,17 @@ class PlaceNotifier extends Notifier<City?> {
     _looking = true;
     final City? city;
     try {
-      city = nearestCity(await ref.read(whereProvider)(quiet: true));
-    } on Exception {
+      city = nearestCity(
+        await ref.read(whereProvider)(quiet: true),
+        known: _named(before),
+      );
+    } on Exception catch (error) {
+      if (ref.mounted &&
+          prefs.getString(_hereKey) == before &&
+          error is PlatformException &&
+          error.code == 'denied') {
+        _isLost(true);
+      }
       return;
     } finally {
       _looking = false;
@@ -107,11 +133,13 @@ class PlaceNotifier extends Notifier<City?> {
     if (!ref.mounted || prefs.getString(_hereKey) != before) return;
     if (city == null || cityOverhead(city, null, now) == null) return;
     _looked = now;
+    _isLost(false);
     if (city.name != before) await follow(city);
   }
 
   Future<void> forget() async {
     state = null;
+    _isLost(false);
     final prefs = ref.read(prefsProvider);
     await Future.wait([prefs.remove(_hereKey), prefs.remove(_key)]);
   }
@@ -204,6 +232,7 @@ class AppStateNotifier extends Notifier<AppState> {
     await ref.read(placeProvider.notifier).forget();
     await ref.read(peopleProvider.notifier).forget();
     await ref.read(lettersProvider.notifier).forget();
+    await ref.read(tracesProvider.notifier).forget();
     await ref.read(sleptProvider.notifier).forget();
     await ref.read(readsSleepProvider.notifier).turnOff();
     await ref.read(themeModeProvider.notifier).forget();

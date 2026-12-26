@@ -148,14 +148,14 @@ void main() {
       pick = () async => file({});
       await tap(tester, find.text('Daha önce kullandım'));
       expect(find.text('Merhaba, ben Pilo!'), findsNothing);
-      expect(find.byTooltip('Haritam'), findsOneWidget);
+      expect(find.byTooltip('Ayarlar'), findsOneWidget);
     });
 
     testWidgets('a copy is taken, and nothing is replaced without a yes', (
       tester,
     ) async {
       final prefs = await open(tester, full);
-      await tap(tester, find.byTooltip('Haritam'));
+      await tap(tester, find.byTooltip('Ayarlar'));
       await tap(tester, find.text('Dosyaya kaydet'));
       expect(saved.single.$1, 'astro-yedek-2026-12-23.json');
       await prefs.setString('place', 'Bursa');

@@ -7,6 +7,16 @@ import '../chart/cities.dart';
 import '../chart/city_list.dart';
 import 'sky_now.dart';
 
+void openPlace(BuildContext context) => Navigator.push(
+  context,
+  MaterialPageRoute<void>(
+    builder: (context) => PlaceStep(
+      onBack: () => Navigator.pop(context),
+      onChosen: () => Navigator.pop(context),
+    ),
+  ),
+);
+
 class PlaceStep extends ConsumerWidget {
   const PlaceStep({super.key, required this.onBack, required this.onChosen});
 

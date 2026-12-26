@@ -279,8 +279,9 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
 }
 
 class SkyPanel extends StatelessWidget {
-  const SkyPanel({super.key, required this.days});
+  const SkyPanel({super.key, required this.days, this.isNew = false});
 
+  final bool isNew;
   final Map<String, DayEntry> days;
 
   @override
@@ -327,7 +328,9 @@ class SkyPanel extends StatelessWidget {
                       Text(
                         page.isComplete
                             ? 'Bir şekil tamamlandı!'
-                            : 'Gökyüzüne bir yıldız eklendi',
+                            : isNew
+                            ? 'Gökyüzüne bir yıldız eklendi'
+                            : 'Yıldızların',
                         style: text.titleLarge!.copyWith(color: Colors.white),
                       ),
                       const SizedBox(height: 4),

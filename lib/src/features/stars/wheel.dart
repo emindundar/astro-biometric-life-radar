@@ -24,6 +24,51 @@ const _elements = [
   Color(0xFF9AA5F0),
 ];
 
+void paintSigns(
+  Canvas canvas,
+  Offset c,
+  double r,
+  double Function(double longitude) turn,
+  String? mine,
+  Mood mood,
+  TextStyle style,
+) {
+  for (final (i, sign) in signs.indexed) {
+    final isMine = sign == mine;
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r * 0.89),
+      turn(i * 30 + 29.2),
+      28.4 * pi / 180,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * (isMine ? 0.21 : 0.17)
+        ..color = _elements[i % 4].withValues(alpha: isMine ? 1 : 0.55),
+    );
+    final label = TextPainter(
+      text: TextSpan(
+        text: sign,
+        style: style.copyWith(
+          color: isMine ? ink : mood.text,
+          fontSize: r * 0.085,
+          fontWeight: isMine ? FontWeight.w800 : FontWeight.w600,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final way = turn(i * 30 + 15);
+    final flip = sin(way) > 0.01;
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..rotate(way + (flip ? -pi / 2 : pi / 2))
+      ..translate(0, r * (flip ? 0.89 : -0.89));
+    label.paint(canvas, Offset(-label.width / 2, -label.height / 2));
+    canvas.restore();
+    label.dispose();
+  }
+}
+
 class Wheel extends StatelessWidget {
   const Wheel(this.reading, {super.key});
 
@@ -79,41 +124,7 @@ class WheelPainter extends CustomPainter {
     Offset at(double longitude, double far) =>
         c + Offset.fromDirection(turn(longitude), r * far);
 
-    for (final (i, sign) in signs.indexed) {
-      final isMine = sign == mine;
-      canvas.drawArc(
-        Rect.fromCircle(center: c, radius: r * 0.89),
-        turn(i * 30 + 29.2),
-        28.4 * pi / 180,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = r * (isMine ? 0.21 : 0.17)
-          ..color = _elements[i % 4].withValues(alpha: isMine ? 1 : 0.55),
-      );
-      final label = TextPainter(
-        text: TextSpan(
-          text: sign,
-          style: style.copyWith(
-            color: isMine ? ink : mood.text,
-            fontSize: r * 0.085,
-            fontWeight: isMine ? FontWeight.w800 : FontWeight.w600,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final way = turn(i * 30 + 15);
-      final flip = sin(way) > 0.01;
-      canvas
-        ..save()
-        ..translate(c.dx, c.dy)
-        ..rotate(way + (flip ? -pi / 2 : pi / 2))
-        ..translate(0, r * (flip ? 0.89 : -0.89));
-      label.paint(canvas, Offset(-label.width / 2, -label.height / 2));
-      canvas.restore();
-      label.dispose();
-    }
-
+    paintSigns(canvas, c, r, turn, mine, mood, style);
     canvas.drawCircle(
       c,
       r * 0.76,
