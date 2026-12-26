@@ -15,6 +15,7 @@ import 'birth_chart_texts.dart';
 import 'birth_wheel.dart';
 import 'natal.dart';
 import 'reading_texts.dart';
+import 'rise_screen.dart';
 import 'three_card.dart';
 import 'reading_view.dart';
 
@@ -103,12 +104,17 @@ class _BirthChartViewState extends ConsumerState<BirthChartView> {
         ),
         PlanetShelf(seats.keys.toList(), held: _open, onHold: _show),
         _Seat(chart, _open, onOpen: (planet) => _show(planet, goUp: true)),
-        if (!chart.isTimed)
+        if (!chart.isTimed) ...[
           const Text(
             'Doğum saatin olmadığı için yükselenin ve evler burada yok. O gün '
             'burç değiştiren gezegenleri de yazmadık.',
             textAlign: TextAlign.center,
           ),
+          TextButton(
+            onPressed: () => openRise(context),
+            child: const Text('Yükselenini ara'),
+          ),
+        ],
         _Elements(chart),
         if (threeOf(chart).isNotEmpty) ...[
           ShareButton(

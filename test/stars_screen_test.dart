@@ -1,3 +1,6 @@
+import 'package:astro/src/features/stars/natal.dart';
+import 'package:astro/src/features/stars/rise_screen.dart';
+import 'package:astro/src/features/chart/rise.dart';
 import 'dart:convert';
 
 import 'package:astro/src/core/app_state.dart';
@@ -551,6 +554,49 @@ void main() {
     );
     expect(find.textContaining('. ev'), findsNothing);
     expect(find.text('Doğum saatimi ekle'), findsOneWidget);
+    expect(find.text('Yükselenini ara'), findsOneWidget);
+  });
+
+  testWidgets('the hour can be searched, and is never chosen for the user', (
+    tester,
+  ) async {
+    final birth = BirthData(date: DateTime(1995, 6, 10), city: istanbul);
+    await show(tester, const RiseScreen(), birth: birth);
+    final day = RiseDay(birth);
+    String? told() => tester
+        .widgetList<Text>(find.textContaining('Bu saatte doğduysan'))
+        .single
+        .data;
+    expect(told(), endsWith(day.signAt(12 * 60)));
+
+    for (final rise in day.rises) {
+      for (final minute in [rise.from, rise.to - 1]) {
+        tester.widget<Slider>(find.byType(Slider)).onChanged!(
+          minute.toDouble(),
+        );
+        await tester.pump();
+        expect(told(), endsWith(rise.sign));
+        final toy = tester.getRect(find.byKey(ValueKey(rise.sign)).first);
+        final clock = tester.getRect(find.text(clockAt(minute)).first);
+        expect(toy.top, lessThan(clock.top - 70), reason: rise.sign);
+      }
+    }
+
+    await tester.ensureVisible(find.text('Sabah'));
+    await tester.tap(find.text('Sabah'));
+    await tester.pump();
+    final left = {for (final r in day.within(360, 720)) r.sign}.length;
+    expect(find.text('On iki burçtan $left tanesi kaldı.'), findsOneWidget);
+    final row = find.text('Yengeç');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pump(const Duration(seconds: 1));
+    expect(told(), endsWith('Yengeç'));
+
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(RiseScreen)),
+    );
+    expect(box.read(natalProvider)!.birth.minutes, isNull);
   });
 }
 

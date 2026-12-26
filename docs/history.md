@@ -321,6 +321,8 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    İlk ekran artık burçtan söz eder; saatsiz doğana Ay burcu tahmin edilmez, olası iki burç yazılır. "Aşk", "iş" ve "enerji"
    sözleri 112 güne kadar aynı kalıyordu; Ay'ın evine göre her gün değişen 72 söz eklendi (`stars/today_texts.dart`).
    Yeni ekranlar Android emülatöründe gezildi, yıl resmi paylaşıldı.
+   "Yükselenini ara" (`chart/rise.dart`, `stars/rise_screen.dart`): saatini bilmeyen kişi o gün hangi burcun ne zaman yükseldiğini
+   kaydırarak görür; saat tahmin edilmez.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 ## Araştırmadan kalanlar
@@ -339,7 +341,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 543 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 548 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

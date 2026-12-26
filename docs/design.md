@@ -83,6 +83,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   geçilir. Harita baştan sona açıktır, parça parça kilitlenmez. Doğum saati yoksa ev, yükselen, derece ve o gün burç değiştiren gezegen
   yazılmaz. Uranüs, Neptün ve Plüton'un burcu yaşıtlarla ortaktır, bu söylenir.
   Haritanın altından "üçlüm" paylaşılır: Güneş, Ay ve yükselen burcun oyuncakları; doğum günü, saati ve yeri yazmaz, bilinmeyen burç konmaz.
+- **Yükselenini ara:** doğum saati olmayana Haritam'da açılır. Saat kaydırılınca o gün, o şehrin doğu ufkundan gerçekten çıkan burç
+  oyuncağı ve Güneş yükselir. Günün vakti seçilince on iki burçtan birkaçı kalır. Karaktere bakıp "saatin bu" denmez, kullanıcının
+  yerine saat yazılmaz; saatin nereden öğrenilebileceği söylenir.
 - **Ay takvimi:** yorumdaki "Ay bugün nerede?" bölümünden açılır. Kullanıcı Ay'ı parmağıyla kaydırır, günler ve Ay'ın gerçek yüzü akar.
   Her günde Ay'ın burcu, burç değiştirme saati, kişinin haritasındaki evi ve boşlukta olduğu saatler yazar; yeni ay ve dolunayda
   o eve göre küçük bir öneri vardır. İyi ya da kötü gün denmez.
