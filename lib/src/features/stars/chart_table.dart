@@ -109,7 +109,7 @@ class ChartTable {
       title: '${planetNames[planet]} ${signPlaces[seat.sign]}',
       what:
           'Haritanda ${planetNames[planet]}, ${planetTopics[planet]} demek. '
-          'Her burç 30 derecedir; "${placeWords(seat.at)}" sen doğarken '
+          'Her burç 30 derecedir. ${placeWords(seat.at)} yazısı, sen doğarken '
           'burcun neresinde durduğunu söyler.',
       why: Term.planet.why,
       yours: [
