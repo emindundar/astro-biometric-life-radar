@@ -181,6 +181,10 @@ void main() {
     ]) {
       expect(find.text(words), findsOneWidget, reason: words);
     }
+    expect(find.textContaining(reading.why), findsNothing);
+    await tester.ensureVisible(find.text('Neden böyle?'));
+    await tester.tap(find.text('Neden böyle?'));
+    await tester.pump();
     expect(find.textContaining(reading.why), findsOneWidget);
   });
 
@@ -614,6 +618,20 @@ void main() {
       tester.element(find.byType(RiseScreen)),
     );
     expect(box.read(natalProvider)!.birth.minutes, isNull);
+  });
+
+  testWidgets('the reading page has one red button, near the reading', (
+    tester,
+  ) async {
+    await show(tester, page(0));
+    final red = tester
+        .widgetList<PushButton>(find.byType(PushButton))
+        .where((button) => !button.second);
+    expect(red, hasLength(1));
+    expect(
+      tester.getTopLeft(find.text('Yorumumu paylaş')).dy,
+      lessThan(tester.getTopLeft(find.text('Ay bugün nerede?')).dy),
+    );
   });
 
   testWidgets('once the hour is known the search closes itself', (
