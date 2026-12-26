@@ -102,7 +102,15 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
         ),
         Ask(
           reading.why,
-          Term.touch.told(yours: '${reading.why} ${wheelLegend(reading)}'),
+          reading.meeting == null
+              ? houseTold(
+                  widget.natal.birth,
+                  title: 'Ay\'ın bugünkü evi',
+                  yours: '${reading.why} ${wheelLegend(reading)}',
+                )
+              : Term.touch.told(
+                  yours: '${reading.why} ${wheelLegend(reading)}',
+                ),
           isHeader: false,
           isCentered: true,
           style: text.bodySmall,
@@ -133,7 +141,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
                     Text('Bu ara: ${area.text}', textAlign: TextAlign.center),
                     Ask(
                       area.why,
-                      Term.house.meaning,
+                      houseTold(widget.natal.birth),
                       isHeader: false,
                       isCentered: true,
                       style: text.bodySmall,
@@ -189,6 +197,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
           'moon',
           'Ay bugün nerede?',
           reading.moon,
+          ask: Term.moonSign.meaning,
           picture: CustomPaint(
             size: const Size.square(72),
             painter: MoonPainter(lit: sky.moonLit, litOnRight: sky.moonGrows),

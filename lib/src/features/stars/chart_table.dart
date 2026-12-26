@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/explain.dart';
+import '../profile/birth_screen.dart';
 import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
 import '../time/touch.dart';
@@ -21,7 +22,7 @@ Meaning houseMeaning(int house, BirthChart chart) {
   final sign = signOf(chart.cusps![house - 1]);
   return (
     title: '$house. ev',
-    what: '${Term.house.what} Bu ev ${houseTopics[house - 1]} demek.',
+    what: '${Term.house.what} Konusu: ${houseTopics[house - 1]}.',
     why: Term.house.why,
     yours:
         'Bu evin $sign burcunda başlıyor: bu konulara ${manners[sign]} '
@@ -61,8 +62,8 @@ class ChartTable {
       detail: '',
       meaning: Term.top.told(
         yours:
-            'Tepe noktan ${signPlaces[_top]}: herkesin önünde '
-            '${manners[_top]} davrandığını anlatır.',
+            'Tepe noktan ${signPlaces[_top]}: iş hayatında '
+            '${manners[_top]} ilerlediğini anlatır.',
       ),
     ),
     _extra(
@@ -75,18 +76,30 @@ class ChartTable {
             '${houseTopics[_houseOf(_chiron) - 1]}.',
       ),
     ),
-    _extra('Kuzey düğümü', _node, _nodes('Kuzey düğümü')),
-    _extra('Güney düğümü', (_node + 180) % 360, _nodes('Güney düğümü')),
+    _extra('Kuzey düğümü', _node, _nodes('Kuzey düğümü', _node)),
+    _extra('Güney düğümü', _south, _nodes('Güney düğümü', _south)),
   ];
 
   late final double _node = Nodes.placeOf(chart.birth.utc);
+  late final double _south = (_node + 180) % 360;
   late final double _chiron = chironAt(chart.birth.utc);
   late final String _top = signOf(chart.cusps![9]);
 
   int _houseOf(double at) => NatalChart(chart.birth).houseOf(at);
 
-  Meaning _nodes(String title) =>
-      Term.node.told(title: title, yours: northTexts[signOf(_node)]);
+  Meaning _nodes(String title, double at) {
+    final house = _houseOf(at);
+    final isNorth = at == _node;
+    return Term.node.told(
+      title: title,
+      yours: [
+        '$title ${signPlaces[signOf(at)]} ve $house. evde. '
+            '${isNorth ? 'Büyüdüğün yön' : 'Kolayına gelen'} en çok şurada '
+            'görünür: ${houseTopics[house - 1]}.',
+        if (isNorth) northTexts[signOf(at)]!,
+      ].join('\n\n'),
+    );
+  }
 
   Meaning _planet(Planet planet, Seat seat) {
     final text = signText(planet, seat.sign);
@@ -175,14 +188,28 @@ class ChartTableScreen extends ConsumerWidget {
             _Rows('Ev başlangıçları', Term.houseStart, table.houses),
             _Rows('Açılar', Term.angle, table.links),
             const GlossaryButton(),
-            Text(
-              'Ev sistemi Placidus, burçlar tropikal, düğüm gerçek düğüm. '
-              'Açı payı: Güneş ve Ay\'da ${linkReach(Planet.sun, Planet.moon, 90).round()}, '
-              'ötekilerde ${linkReach(Planet.mars, Planet.venus, 90).round()}, '
-              'altmışlıkta ${linkReach(Planet.sun, Planet.moon, 60).round()} '
-              'dereceye kadar.',
+            Ask(
+              Term.method.title,
+              Term.method.told(
+                yours:
+                    'Açı saymak için tam açıya uzaklık en çok: Güneş ve Ay\'da '
+                    '${linkReach(Planet.sun, Planet.moon, 90).round()}, '
+                    'ötekilerde '
+                    '${linkReach(Planet.mars, Planet.venus, 90).round()}, '
+                    'altmışlıkta '
+                    '${linkReach(Planet.sun, Planet.moon, 60).round()} derece.',
+              ),
+              isHeader: false,
+              isCentered: true,
+            ),
+          ] else ...[
+            const Text(
+              'Bu tablo için doğum saatin gerekiyor.',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            PushButton.text(
+              'Doğum saatimi ekle',
+              onPressed: () => openBirth(context),
             ),
           ],
         ],
@@ -211,11 +238,11 @@ class _Rows extends StatelessWidget {
             MergeSemantics(
               child: Semantics(
                 button: true,
-                onTapHint: 'ne demek olduğunu aç',
+                hint: askHint,
                 child: InkWell(
                   onTap: () => showMeaning(context, row.meaning),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,

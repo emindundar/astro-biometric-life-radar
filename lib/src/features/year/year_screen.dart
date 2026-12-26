@@ -65,7 +65,7 @@ class YearNote extends StatelessWidget {
   }
 }
 
-typedef _Page = ({String art, String title, List<String> words, Term? ask});
+typedef _Page = ({String art, String title, List<String> words, Meaning? ask});
 
 class YearScreen extends ConsumerStatefulWidget {
   const YearScreen(this.year, {super.key});
@@ -126,13 +126,8 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       spacing: 14,
       children: [
         Pop(child: Art(page.art, size: 210)),
-        if (page.ask case final term?)
-          Ask(
-            page.title,
-            term.meaning,
-            isCentered: true,
-            style: text.headlineMedium,
-          )
+        if (page.ask case final meaning?)
+          Ask(page.title, meaning, isCentered: true, style: text.headlineMedium)
         else
           Semantics(
             header: true,
@@ -168,7 +163,12 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       (
         art: 'jupiter',
         title: 'Büyüdüğün yer',
-        ask: Term.house,
+        ask: houseTold(
+          year.birth,
+          title: 'Büyüdüğün yer',
+          yours:
+              'Jüpiter astrolojide büyümeyi ve genişlemeyi anlatır. Bu yıl haritanda en uzun durduğu ev, bunun hangi konuda öne çıktığını gösterir.',
+        ),
         words: [
           growTexts[grow - 1],
           'Jüpiter bu yıl en uzun ${year.natal.houseName(grow)} duruyor: '
@@ -180,7 +180,12 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       (
         art: 'saturn',
         title: 'Emek verdiğin yer',
-        ask: Term.house,
+        ask: houseTold(
+          year.birth,
+          title: 'Emek verdiğin yer',
+          yours:
+              'Satürn astrolojide emeği ve sınırı anlatır. Bu yıl haritanda en uzun durduğu ev, bunun hangi konuda öne çıktığını gösterir.',
+        ),
         words: [
           effortTexts[effort - 1],
           'Satürn bu yıl en uzun ${year.natal.houseName(effort)} duruyor: '
@@ -199,7 +204,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
             final years when years >= 3 => '$years yıl sonra yeniden',
             _ => 'Yılın yavaş dokunuşu',
           },
-          ask: Term.touch,
+          ask: Term.touch.meaning,
           words: [
             '${touchTitle(rare.found.touch)}: ${rare.found.days.map(day).join(', ')}.',
             touchText(rare.found.touch),
@@ -225,7 +230,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         (
           art: 'moon',
           title: '${year.eclipses.length} tutulma',
-          ask: Term.eclipse,
+          ask: Term.eclipse.meaning,
           words: [
             'Astrolojide tutulma, bir konunun altını çizen gün sayılır.',
             'Şehrinden görünenleri yaklaşınca Gökyüzü takvimi haber verir. '
@@ -241,7 +246,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         (
           art: 'mercury',
           title: 'Geri bakma günleri',
-          ask: Term.retro,
+          ask: Term.retro.meaning,
           words: [
             'Geri görünen gezegen astrolojide yeniden okumayı, eski bir konuya '
                 'dönmeyi anlatır.',

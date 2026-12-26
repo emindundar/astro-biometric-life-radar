@@ -89,4 +89,14 @@ void main() {
       }
     }
   });
+
+  test('without the hour the house is told as counted from the Sun', () {
+    final date = DateTime(1994, 6, 10);
+    final city = cities.first;
+    final timed = houseTold(BirthData(date: date, minutes: 600, city: city));
+    final untimed = houseTold(BirthData(date: date, city: city));
+    expect(timed.what, contains('saatine ve şehrine göre'));
+    expect(untimed.what, contains('Saatin olmadığı için'));
+    expect(isBanned(untimed.what), isFalse);
+  });
 }

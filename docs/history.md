@@ -344,7 +344,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    elendi: aynı kişinin yorumu, kartı ve haritası ayrı evler söylerdi. Şiron paketten gelir, 2018'de Koç'a girdiği günle sınandı.
 
 50. **Bu ne demek? (26 Aralık 2026):** kullanıcı harita tablosuna bakıp "ne olduğunu anlamıyorum" dedi. Meraklı için yazılan ekran, meraklı
-   olmayanı dışarıda bırakıyordu. On yedi terim ve tablonun her satırı artık dokununca açıklanır.
+   olmayanı dışarıda bırakıyordu. On dokuz terim ve tablonun her satırı artık dokununca açıklanır.
+   Bağımsız inceleme tablonun sayılarını 1200 doğumda doğru buldu. Düzelttirdiği en önemli kusurlar: açık kalan pencerenin ertesi günün
+   kartını örtmesi ve doğum saati olmayana evlerin saatten hesaplanmış gibi anlatılması.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -362,7 +364,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 585 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 587 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

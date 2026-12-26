@@ -41,7 +41,15 @@ class MoonPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Ask('Ay ve enerjin', Term.element.meaning),
+          Ask(
+            'Ay ve enerjin',
+            Term.element.told(
+              yours:
+                  'Ay aşağı yukarı iki buçuk günde bir burç değiştirir, '
+                  'böylece dört elementi sırayla gezer. Burada, o günlerde '
+                  'seçtiğin enerjiyi görüyorsun.',
+            ),
+          ),
           Text(moonAndYouWords(you)),
           for (final element in Element.values) _row(context, element),
           Text('Buluştuğumuz bütün günler sayılır.', style: text.bodySmall),

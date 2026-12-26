@@ -128,10 +128,9 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
               spacing: 8,
               children: [
                 if (turn != null) ...[
-                  Text(
+                  Ask(
                     '${turn.phase.title}, ${clockOf(turn.at)}',
-                    style: text.titleLarge,
-                    textScaler: headingScaler(context),
+                    (turn.eclipse == null ? Term.phase : Term.eclipse).meaning,
                   ),
                   Text(turnWords(natal, turn)),
                   if (turn.eclipse case final eclipse?)

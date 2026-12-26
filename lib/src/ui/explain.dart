@@ -2,11 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import 'toy.dart';
 
+const askHint = 'Ne demek olduğunu açar';
+
 typedef Meaning = ({String title, String what, String why, String? yours});
+
+const meaningRoute = 'meaning';
 
 Future<void> showMeaning(BuildContext context, Meaning meaning) =>
     showModalBottomSheet<void>(
       context: context,
+      routeSettings: const RouteSettings(name: meaningRoute),
       backgroundColor: Mood.of(context).panel,
       isScrollControlled: true,
       showDragHandle: true,
@@ -83,25 +88,29 @@ class Ask extends StatelessWidget {
     child: Semantics(
       header: isHeader,
       button: true,
-      onTapHint: 'ne demek olduğunu aç',
+      hint: askHint,
       child: InkWell(
         onTap: () => showMeaning(context, meaning),
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Wrap(
-            alignment: isCentered ? WrapAlignment.center : WrapAlignment.start,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runAlignment: WrapAlignment.center,
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            mainAxisAlignment: isCentered
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
             spacing: 6,
             children: [
-              Text(
-                words,
-                textAlign: isCentered ? TextAlign.center : null,
-                style:
-                    style ??
-                    (isHeader ? Theme.of(context).textTheme.titleLarge : null),
-                textScaler: isHeader ? headingScaler(context) : null,
+              Flexible(
+                child: Text(
+                  words,
+                  textAlign: isCentered ? TextAlign.center : null,
+                  style:
+                      style ??
+                      (isHeader
+                          ? Theme.of(context).textTheme.titleLarge
+                          : null),
+                  textScaler: isHeader ? headingScaler(context) : null,
+                ),
               ),
               const Icon(Icons.help_outline_rounded, size: 20),
             ],

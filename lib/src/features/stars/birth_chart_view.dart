@@ -191,7 +191,9 @@ class _Seat extends StatelessWidget {
                       '${(at % 30).floor()} derece',
                       if (house != null) '$house. ev',
                     ].join(', '),
-                    Term.degree.meaning,
+                    planet == Planet.rising
+                        ? Term.rising.meaning
+                        : Term.degree.meaning,
                     isHeader: false,
                     isCentered: true,
                     style: const TextStyle(fontSize: 15),
@@ -215,7 +217,7 @@ class _Seat extends StatelessWidget {
           if (house != null) ...[
             Ask('$house. evde', houseMeaning(house, chart)),
             Text(
-              'Bu ev ${houseTopics[house - 1]} demek. '
+              'Konusu: ${houseTopics[house - 1]}. '
               '${houseTexts[planet]![house - 1]}',
             ),
           ],

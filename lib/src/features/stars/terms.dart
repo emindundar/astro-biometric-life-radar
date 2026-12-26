@@ -1,4 +1,5 @@
 import '../../ui/explain.dart';
+import '../chart/natal_chart.dart';
 
 enum Term {
   planet(
@@ -23,10 +24,8 @@ enum Term {
   ),
   house(
     'Ev',
-    'Doğduğun anda gökyüzü on iki parçaya bölünür, her birine ev denir. Evler '
-        'doğum saatine ve şehrine göre değişir.',
-    'Ev, bir konunun hayatının neresinde göründüğünü anlatır: işte mi, yuvanda '
-        'mı, arkadaşların arasında mı?',
+    'Doğduğun anda gökyüzü on iki parçaya bölünür, her birine ev denir. Evler doğum saatine ve şehrine göre değişir.',
+    'Ev, bir gezegenin hayatının hangi alanında göründüğünü anlatır: işte mi, yuvanda mı, arkadaşların arasında mı?',
   ),
   houseStart(
     'Ev başlangıcı',
@@ -36,11 +35,8 @@ enum Term {
   ),
   angle(
     'Açı',
-    'İki gezegenin arasındaki uzaklıktır. Bazılarının adı vardır: kavuşum 0, '
-        'altmışlık 60, kare 90, üçgen 120, karşıt 180 derece.',
-    'Açı, iki yanının birbiriyle nasıl konuştuğunu anlatır. Üçgen ve altmışlık '
-        'kolay anlaşır, kare ve karşıt birbirini dürter. Zor açı kötü demek '
-        'değildir, hareket veren yer sayılır.',
+    'İki gezegenin gökyüzünde birbirinden kaç derece ayrı durduğudur. Bazılarının adı vardır: kavuşum 0, altmışlık 60, kare 90, üçgen 120, karşıt 180 derece.',
+    'Açı, iki yanının birbiriyle nasıl konuştuğunu anlatır. Kavuşumda ikisi birlikte hareket eder. Üçgen ve altmışlık kolay anlaşır. Kare birbirini dürter, karşıt karşılıklı tartar. Zor açı kötü demek değildir, seni harekete geçiren yer sayılır.',
   ),
   orb(
     'Açı payı',
@@ -56,8 +52,7 @@ enum Term {
   ),
   top(
     'Tepe noktası',
-    'Güneş\'in gökyüzündeki yolunun, doğduğun anda öğle yönünü kestiği '
-        'noktadır. Onuncu ev buradan başlar.',
+    'Burçların gökyüzündeki yolu, sen doğarken tam güneyde bu noktadan geçiyordu. Güneş de her gün öğle vakti o yöndedir. Onuncu ev buradan başlar.',
     'Herkesin gördüğü yanını ve iş hayatında neye yöneldiğini anlatır.',
   ),
   chiron(
@@ -82,29 +77,37 @@ enum Term {
   ),
   retro(
     'Retro',
-    'Dünya ve gezegenler farklı hızda döner. Bu yüzden bir gezegen bazen geri '
-        'gidiyormuş gibi görünür; aslında yönünü değiştirmez.',
-    'Eski bir konuya dönme ve yeniden bakma zamanı sayılır. Kötü gün demek '
-        'değildir.',
+    'Dünya ve gezegenler Güneş\'in çevresini farklı hızda dolanır. Bu yüzden bir gezegen bazen geri gidiyormuş gibi görünür; aslında yönünü değiştirmez.',
+    'Eski bir konuya dönme ve yeniden bakma zamanı sayılır. Kötü gün demek değildir.',
   ),
   touch(
     'Haritana dokunan gezegen',
-    'Bugün gökyüzünde duran bir gezegenin, doğduğun andaki bir yere açı '
-        'yapmasıdır. Astrologlar buna transit der.',
-    'Günlük yorumun ve zaman çarkı bununla çalışır. Ay\'ın dokunuşu saatler, '
-        'Satürn\'ünki haftalar sürer.',
+    'Gökyüzünde ilerleyen bir gezegenin, sen doğarken bir gezegenin durduğu yere açı yapmasıdır. Açı, ikisinin arasındaki belli bir uzaklıktır. Astrologlar buna transit der.',
+    'Günlük yorumun ve zaman çarkı bununla çalışır. Yanında yazan derece, tam açıya ne kadar uzak olduğunu söyler. Ay\'ın dokunuşu bir gün kadar, Satürn\'ünki haftalar, bazen aylar sürer.',
+  ),
+  moonSign(
+    'Ay\'ın burcu',
+    'Ay, on iki burcu yaklaşık yirmi yedi günde dolaşır. Bir burçta aşağı '
+        'yukarı iki buçuk gün kalır.',
+    'Bugünkü Ay günün duygusunu anlatır ve herkes için aynıdır. Doğduğun '
+        'andaki Ay ise senin neyle rahatladığını anlatır.',
+  ),
+  method(
+    'Nasıl hesapladık?',
+    'Evleri bölmenin birkaç yolu var; biz en yaygın olanı, Placidus\'u '
+        'kullanıyoruz. Burçları mevsimlere göre sayıyoruz: Koç, ilkbaharın ilk '
+        'günü başlar. Buna tropikal denir. Ay düğümünün ortalama değil, o '
+        'andaki gerçek yerini yazıyoruz.',
+    'Başka bir uygulama farklı ev gösterirse nedeni çoğunlukla budur.',
   ),
   phase(
     'Yeni ay ve dolunay',
-    'Yeni ayda Ay, Güneş\'le aynı yöndedir ve görünmez. Dolunayda tam '
-        'karşısındadır, bütün yüzü aydınlıktır.',
-    'Yeni ay niyet etme, dolunay elindekini görme ve bitirme zamanı sayılır. '
-        'Haritanda düştüğü ev, konusunu söyler.',
+    'Yeni ayda Ay, Güneş\'le aynı yöndedir ve görünmez. Dolunayda tam karşısındadır, bütün yüzü aydınlıktır. Aradaki yarım aylara ilk dördün ve son dördün denir.',
+    'Yeni ay niyet etme, dolunay elindekini görme ve bitirme zamanı sayılır. Haritanda düştüğü ev, konusunu söyler.',
   ),
   pause(
     'Boşluktaki Ay',
-    'Ay\'ın, burcundan çıkana kadar başka bir gezegenle açı yapmadığı '
-        'saatlerdir.',
+    'Ay aşağı yukarı iki buçuk günde bir burç değiştirir. Bulunduğu burçtaki son açısından yeni burca geçene kadar olan saatlere boşluk denir.',
     'Yeni bir şey başlatmak yerine elindekini bitirme zamanı sayılır.',
   ),
   eclipse(
@@ -124,9 +127,23 @@ enum Term {
       (title: title ?? this.title, what: what, why: why, yours: yours);
 }
 
+Meaning houseTold(BirthData birth, {String? title, String? yours}) {
+  final told = Term.house.told(title: title, yours: yours);
+  if (birth.minutes != null) return told;
+  return (
+    title: told.title,
+    what:
+        'Astrolojide hayat on iki konuya bölünür, her birine ev denir. Evler '
+        'aslında doğum saatine göre çizilir. Saatin olmadığı için Güneş '
+        'burcunu birinci ev sayıp sırayla ilerliyoruz.',
+    why: told.why,
+    yours: told.yours,
+  );
+}
+
 const manners = {
   'Koç': 'hızlı ve doğrudan',
-  'Boğa': 'sakin ve sabırla',
+  'Boğa': 'sakince ve sabırla',
   'İkizler': 'merakla ve konuşarak',
   'Yengeç': 'hissederek ve koruyarak',
   'Aslan': 'cömertçe ve içtenlikle',

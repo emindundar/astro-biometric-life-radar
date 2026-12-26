@@ -2,9 +2,12 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/explain.dart';
 import '../../ui/toy.dart';
+import '../chart/natal_chart.dart';
 import '../daily/content.dart';
 import '../daily/daily_card.dart';
+import '../stars/terms.dart';
 import 'load.dart';
 import 'pocket.dart';
 
@@ -15,7 +18,10 @@ class LoadRing extends StatelessWidget {
     required this.energy,
     required this.house,
     required this.today,
+    required this.birth,
   });
+
+  final BirthData birth;
 
   final List<Job> done;
   final Energy energy;
@@ -87,9 +93,11 @@ class LoadRing extends StatelessWidget {
                   Expanded(child: words),
                 ],
               ),
-        Text(
+        Ask(
           'Konuyu Ay seçti: $house. ev, ${topics[house - 1]}.',
-          textAlign: TextAlign.center,
+          houseTold(birth),
+          isHeader: false,
+          isCentered: true,
           style: const TextStyle(fontSize: 15),
         ),
       ],
