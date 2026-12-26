@@ -10,6 +10,7 @@ import '../sky/share_card.dart';
 import '../sky/sky_light.dart';
 import '../sky/sky_now.dart';
 import '../weather/weather.dart';
+import '../year/year_screen.dart';
 import 'know_screen.dart';
 import 'reading.dart';
 import 'reading_card.dart';
@@ -132,6 +133,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
             ],
           ),
         ),
+        if (now.month == 12 || now.month == 1) YearNote(now),
         if (energy != null && forEnergy != null)
           SideNote(
             energy.name,

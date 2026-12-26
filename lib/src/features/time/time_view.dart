@@ -7,6 +7,7 @@ import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../profile/birth_screen.dart';
+import '../year/year_screen.dart';
 import 'planet_shelf.dart';
 import 'time_screens.dart';
 import 'time_wheel.dart';
@@ -313,6 +314,7 @@ class _TimeViewState extends ConsumerState<TimeView>
             ],
           ),
         ),
+        YearNote(widget.now),
         SideNote(
           'book',
           traces.isEmpty ? 'Gökyüzüne iz bırak' : 'Gökyüzündeki izlerin',

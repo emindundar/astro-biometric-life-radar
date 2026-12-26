@@ -1,0 +1,322 @@
+import 'dart:isolate';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../ui/sections.dart';
+import '../../ui/toy.dart';
+import '../../ui/voice.dart';
+import '../chart/natal_chart.dart';
+import '../moon/moon_days.dart';
+import '../sky/share_card.dart';
+import '../stars/birth_chart_texts.dart';
+import '../stars/know_screen.dart';
+import '../stars/natal.dart';
+import '../stars/reading_texts.dart' show signPlaces;
+import '../time/time_screens.dart' show ageOn;
+import '../time/time_wheel.dart' show planetArt;
+import '../time/touch_texts.dart';
+import 'sky_year.dart';
+import 'year_card.dart';
+import 'year_texts.dart';
+
+final yearMakerProvider =
+    Provider<Future<SkyYear> Function(BirthData birth, int year)>(
+      (_) =>
+          (birth, year) => Isolate.run(() => SkyYear(birth, year).ready()),
+    );
+
+final skyYearProvider = FutureProvider.autoDispose.family<SkyYear?, int>(
+  (ref, year) async => switch (ref.watch(natalProvider)) {
+    final natal? => ref.watch(yearMakerProvider)(natal.birth, year),
+    null => null,
+  },
+);
+
+void openYear(BuildContext context, int year) => Navigator.push(
+  context,
+  MaterialPageRoute<void>(builder: (_) => YearScreen(year)),
+);
+
+class YearNote extends StatelessWidget {
+  const YearNote(this.now, {super.key});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final year = yearShownOn(now);
+    return SideNote(
+      'almanac',
+      '$year gökyüzün',
+      'Bu yıl haritanda hangi konular öne çıkıyor, hangi açı yıllar sonra '
+          'geri geliyor? Bir dakikada gez.',
+      action: TextButton(
+        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+        onPressed: () => openYear(context, year),
+        child: Text('$year yılımı aç'),
+      ),
+    );
+  }
+}
+
+typedef _Page = ({String art, String title, List<String> words});
+
+class YearScreen extends ConsumerStatefulWidget {
+  const YearScreen(this.year, {super.key});
+
+  final int year;
+
+  @override
+  ConsumerState<YearScreen> createState() => _YearScreenState();
+}
+
+class _YearScreenState extends ConsumerState<YearScreen> {
+  int _open = 0;
+
+  void _back() => _open == 0 ? Navigator.pop(context) : setState(() => _open--);
+
+  @override
+  Widget build(BuildContext context) {
+    final sky = ref.watch(skyYearProvider(widget.year));
+    final year = sky.value;
+    if (year == null) {
+      return StepScreen(
+        step: 'wait',
+        title: '${widget.year} gökyüzün',
+        onBack: () => Navigator.pop(context),
+        body: PiloSays(
+          sky.hasError ? 'Yılını hesaplayamadım' : 'Yılına bakıyorum...',
+          pose: 'gaze',
+          detail: sky.hasError
+              ? 'Geri dönüp yeniden açar mısın?'
+              : 'Bütün gezegenleri tek tek yerine koyuyorum.',
+        ),
+      );
+    }
+    final pages = _pagesOf(context, year);
+    final isLast = _open == pages.length;
+    return StepScreen(
+      step: _open,
+      title: '${widget.year} gökyüzün',
+      progress: (_open + 1) / (pages.length + 1),
+      onBack: _back,
+      body: isLast ? _Months(year) : _page(context, pages[_open]),
+      actions: [
+        if (isLast)
+          ShareButton('Yılımı paylaş', draw: () => drawYearCard(year))
+        else
+          PushButton.text(
+            _open == pages.length - 1 ? 'Ay ay göster' : 'Devam',
+            onPressed: () {
+              say(Sound.star);
+              setState(() => _open++);
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _page(BuildContext context, _Page page) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      spacing: 14,
+      children: [
+        Pop(child: Art(page.art, size: 210)),
+        Semantics(
+          header: true,
+          child: Text(
+            page.title,
+            textAlign: TextAlign.center,
+            style: text.headlineMedium,
+            textScaler: headingScaler(context),
+          ),
+        ),
+        for (final (i, words) in page.words.indexed)
+          Text(
+            words,
+            textAlign: TextAlign.center,
+            style: i == 0 ? text.titleMedium : null,
+          ),
+      ],
+    );
+  }
+
+  List<_Page> _pagesOf(BuildContext context, SkyYear year) {
+    final words = MaterialLocalizations.of(context);
+    String day(DateTime at) => words.formatShortMonthDay(at);
+    String house(int house) => year.isTimed
+        ? 'haritanın $house. evinde'
+        : 'Güneş burcundan sayınca $house. evde';
+    String moves(String name, List<Stay> stays) => [
+      for (final stay in stays.skip(1))
+        '$name ${day(stay.from)} günü ${stay.house}. eve geçiyor: '
+            '${houseTopics[stay.house - 1]}.',
+    ].join(' ');
+    final grow = SkyYear.mainHouse(year.jupiter);
+    final effort = SkyYear.mainHouse(year.saturn);
+    final rare = year.rare;
+    return [
+      (
+        art: 'jupiter',
+        title: 'Büyüdüğün yer',
+        words: [
+          growTexts[grow - 1],
+          'Jüpiter yılın çoğunda ${house(grow)}: ${houseTopics[grow - 1]}. '
+              'Astrolojide genişlemeyi anlatır.',
+          if (year.jupiter.length > 1) moves('Jüpiter', year.jupiter),
+        ],
+      ),
+      (
+        art: 'saturn',
+        title: 'Emek verdiğin yer',
+        words: [
+          effortTexts[effort - 1],
+          'Satürn yılın çoğunda ${house(effort)}: ${houseTopics[effort - 1]}. '
+              'Astrolojide emeği ve sınırı anlatır.',
+          if (year.saturn.length > 1) moves('Satürn', year.saturn),
+        ],
+      ),
+      if (rare != null)
+        (
+          art: planetArt[rare.found.touch.mover]!,
+          title: switch (rare.before) {
+            null => 'Hayatında ilk kez',
+            final before when year.year - before.year < 3 =>
+              'Yılın yavaş dokunuşu',
+            final before => '${year.year - before.year} yıl sonra yeniden',
+          },
+          words: [
+            '${touchTitle(rare.found.touch)}: ${rare.found.days.map(day).join(', ')}.',
+            touchText(rare.found.touch),
+            if (rare.before case final before?)
+              'En son ${words.formatFullDate(before)} günü tam olmuştu. O gün '
+                  '${ageOn(year.birth.date, before)} yaşındaydın.',
+          ],
+        ),
+      if (year.eclipses.isNotEmpty)
+        (
+          art: 'moon',
+          title: '${year.eclipses.length} tutulma',
+          words: [
+            'Astrolojide tutulma, bir konunun altını çizen gün sayılır.',
+            for (final turn in year.eclipses)
+              '${day(turn.at)}: ${signPlaces[turn.sign]} '
+                  '${turn.phase == Phase.fresh ? 'Güneş' : 'Ay'} tutulması, '
+                  '${house(year.houseOfTurn(turn))}. '
+                  'Konusu ${houseTopics[year.houseOfTurn(turn) - 1]}.',
+          ],
+        ),
+      if (year.retros.isNotEmpty)
+        (
+          art: 'mercury',
+          title: 'Geri bakma günleri',
+          words: [
+            'Geri görünen gezegen astrolojide yeniden okumayı, eski bir konuya '
+                'dönmeyi anlatır.',
+            for (final retro in year.retros)
+              '${planetNames[retro.planet]}: ${day(retro.from)} - '
+                  '${day(retro.to)}, ${house(retro.house)}.',
+          ],
+        ),
+    ];
+  }
+}
+
+typedef _Entry = ({DateTime day, String art, String title});
+
+class _Months extends StatelessWidget {
+  const _Months(this.year);
+
+  final SkyYear year;
+
+  List<_Entry> get _entries => [
+    for (final (:touch, :days) in year.touches)
+      if (!touch.point.isSlow || touch.isReturn)
+        for (final day in days)
+          (day: day, art: planetArt[touch.mover]!, title: touchTitle(touch)),
+    for (final turn in year.eclipses)
+      (
+        day: DateUtils.dateOnly(turn.at),
+        art: turn.phase == Phase.fresh ? 'sun' : 'moon',
+        title: turn.phase == Phase.fresh ? 'Güneş tutulması' : 'Ay tutulması',
+      ),
+    for (final retro in year.retros) ...[
+      if (retro.from.year == year.year)
+        (
+          day: retro.from,
+          art: planetArt[retro.planet]!,
+          title: '${planetNames[retro.planet]} retrosu başlıyor',
+        ),
+      if (retro.to.year == year.year)
+        (
+          day: retro.to,
+          art: planetArt[retro.planet]!,
+          title: '${planetNames[retro.planet]} retrosu bitiyor',
+        ),
+    ],
+  ]..sort((a, b) => a.day.compareTo(b.day));
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final words = MaterialLocalizations.of(context);
+    final entries = _entries;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        const PiloSays(
+          'Yılın ay ay',
+          pose: 'give',
+          detail: 'Günler hesaplandı. Ne yaşayacağını kimse hesaplayamaz.',
+        ),
+        if (!year.isTimed)
+          const Text(
+            'Doğum saatin olmadığı için yavaş gezegenlerin haritana dokunduğu '
+            'günler burada yok.',
+            textAlign: TextAlign.center,
+          ),
+        for (var month = 1; month <= 12; month++)
+          if ([
+                for (final entry in entries)
+                  if (entry.day.month == month) entry,
+              ]
+              case final mine when mine.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  words.formatMonthYear(DateTime(year.year, month)),
+                  style: text.titleLarge,
+                  textScaler: headingScaler(context),
+                ),
+              ),
+            ),
+            for (final entry in mine)
+              MergeSemantics(
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Art('tab_${entry.art}', size: 36),
+                    Expanded(
+                      child: Text(
+                        '${words.formatShortMonthDay(entry.day)}: ${entry.title}',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        const KnowButton(),
+        Text(
+          'Resimde yalnızca iki konun yazar. Burcun, doğum günün ve tarihler '
+          'yazmaz.',
+          textAlign: TextAlign.center,
+          style: text.bodySmall,
+        ),
+      ],
+    );
+  }
+}

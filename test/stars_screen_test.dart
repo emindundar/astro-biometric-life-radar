@@ -19,6 +19,8 @@ import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/sign_section.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/weather/weather.dart';
+import 'package:astro/src/features/year/sky_year.dart';
+import 'package:astro/src/features/year/year_screen.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +55,9 @@ void main() {
         clockProvider.overrideWithValue(() => now),
         downloadProvider.overrideWithValue(
           () => download?.call() ?? Future.error('offline'),
+        ),
+        yearMakerProvider.overrideWithValue(
+          (birth, year) async => SkyYear(birth, year),
         ),
         shareProvider.overrideWithValue((png, _) async {
           shared.add(png.length);
@@ -369,6 +374,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining(eclipseWords), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final minutes in [14 * 60, null]) {
+    testWidgets('a year is walked page by page, hour $minutes', (tester) async {
+      now = DateTime(2026, 12, 27, 9);
+      await show(
+        tester,
+        page(0),
+        scale: minutes == null ? 1 : 2,
+        birth: BirthData(date: koc.date, minutes: minutes, city: istanbul),
+      );
+      final link = find.text('2027 yılımı aç');
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.text('Büyüdüğün yer'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      while (find.text('Devam').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Devam'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      await tester.tap(find.text('Ay ay göster'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yılın ay ay'), findsOneWidget);
+      expect(find.textContaining('August 2027'), findsOneWidget);
+      expect(
+        find.textContaining('Doğum saatin olmadığı için'),
+        minutes == null ? findsOneWidget : findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      for (var i = 0; i < 9; i++) {
+        if (find.byTooltip('Geri').evaluate().isEmpty) break;
+        await tester.tap(find.byTooltip('Geri'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(YearScreen), findsNothing);
     });
   }
 
