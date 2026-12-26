@@ -1,3 +1,6 @@
+import 'package:astro/src/features/stars/natal.dart';
+import 'package:astro/src/features/stars/rise_screen.dart';
+import 'package:astro/src/features/chart/rise.dart';
 import 'dart:convert';
 
 import 'package:astro/src/core/app_state.dart';
@@ -551,6 +554,91 @@ void main() {
     );
     expect(find.textContaining('. ev'), findsNothing);
     expect(find.text('Doğum saatimi ekle'), findsOneWidget);
+    expect(find.text('Yükselenini ara'), findsOneWidget);
+  });
+
+  testWidgets('the hour can be searched, and is never chosen for the user', (
+    tester,
+  ) async {
+    final birth = BirthData(date: DateTime(1995, 6, 10), city: istanbul);
+    await show(tester, const RiseScreen(), birth: birth);
+    final day = RiseDay(birth);
+    String? told() => tester
+        .widgetList<Text>(find.textContaining('Bu saatte doğduysan'))
+        .single
+        .data;
+    expect(told(), endsWith(day.signAt(12 * 60)));
+
+    for (final rise in day.rises) {
+      for (final minute in [rise.from, rise.to - 1]) {
+        final next = signs[(signs.indexOf(rise.sign) + 1) % 12];
+        tester.widget<Slider>(find.byType(Slider)).onChanged!(
+          minute.toDouble(),
+        );
+        await tester.pump();
+        expect(told(), endsWith(rise.sign));
+        expect(find.byKey(ValueKey(next)), findsNothing, reason: rise.sign);
+        if (day.east[minute] % 30 < 4) continue;
+        final toy = tester.getRect(find.byKey(ValueKey(rise.sign)).first);
+        final clock = tester.getRect(find.text(clockAt(minute)).first);
+        expect(toy.top, lessThan(clock.top - 70), reason: rise.sign);
+      }
+    }
+
+    await tester.ensureVisible(find.text('Sabah'));
+    await tester.tap(find.text('Sabah'));
+    await tester.pump();
+    final left = {for (final r in day.within(300, 720)) r.sign}.length;
+    expect(find.textContaining('on iki burçtan $left tanesi'), findsOneWidget);
+    await tester.ensureVisible(find.text('Gece'));
+    await tester.tap(find.text('Gece'));
+    await tester.pump();
+    expect(find.text('Oğlak'), findsOneWidget);
+    expect(told(), endsWith(day.signAt(180)));
+    await tester.ensureVisible(find.text('Sabah'));
+    await tester.tap(find.text('Sabah'));
+    await tester.pump();
+    final early = find.text('İkizler');
+    await tester.ensureVisible(early);
+    await tester.tap(early);
+    await tester.pump(const Duration(seconds: 1));
+    final at = tester.widget<Slider>(find.byType(Slider)).value;
+    expect(at, greaterThanOrEqualTo(300));
+    final row = find.text('Yengeç');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pump(const Duration(seconds: 1));
+    expect(told(), endsWith('Yengeç'));
+
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(RiseScreen)),
+    );
+    expect(box.read(natalProvider)!.birth.minutes, isNull);
+  });
+
+  testWidgets('once the hour is known the search closes itself', (
+    tester,
+  ) async {
+    final birth = BirthData(date: DateTime(1995, 6, 10), city: istanbul);
+    await show(tester, page(1), birth: birth);
+    await tester.ensureVisible(find.text('Yükselenini ara'));
+    await tester.tap(find.text('Yükselenini ara'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(RiseScreen)),
+    );
+    await tester.tap(find.text('Saatimi öğrendim'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await box
+        .read(appStateProvider.notifier)
+        .saveBirth(BirthData(date: birth.date, city: istanbul, minutes: 480));
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.byType(RiseScreen), findsNothing);
   });
 }
 

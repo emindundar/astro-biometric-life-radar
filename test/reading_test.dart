@@ -119,8 +119,9 @@ void main() {
   test('the words of the day follow the rules', () {
     for (final texts in [loveToday, workToday, driveToday]) {
       expect(texts, hasLength(12));
+      expect(texts.map((t) => t.length).toSet(), {3});
       final all = [for (final pair in texts) ...pair];
-      expect(all.toSet(), hasLength(24));
+      expect(all.toSet(), hasLength(36));
       for (final text in all) {
         expect(isBanned(text), isFalse, reason: text);
       }

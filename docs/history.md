@@ -254,7 +254,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İletişim
    adresi `WEATHER_CONTACT` gizli ayarındadır; zamanlanmış iş yalnızca `main`'den, üç saatte bir çalışır. Dosya `hava` dalındadır.
    İlk gerçek dosya 97 şehrin hepsini getirdi, simülatörde görüldü. GitHub'ın dosya adresi çok kullanıcı için değildir:
-   lansmandan önce GitHub Pages gibi dağıtıma uygun bir yere taşınmalı. GitHub, 60 gün hareketsiz depoda zamanlanmış işi durdurur.
+   lansmandan önce dağıtıma uygun bir yere taşınmalı. GitHub Pages olmaz: kuralları ticari iş için kullanımı yasaklıyor (26 Aralık'ta bakıldı). GitHub, 60 gün hareketsiz depoda zamanlanmış işi durdurur.
    Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
    retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
 
@@ -319,8 +319,15 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    İkinci inceleme, yıl sayfasında hızlı çift dokunuşta çökmeyi ve ev geçişlerinin bir gün geç yazılmasını buldu; düzeltildi, testleri var.
    Haritadan "üçlüm" resmi paylaşılır (`three_card.dart`).
    İlk ekran artık burçtan söz eder; saatsiz doğana Ay burcu tahmin edilmez, olası iki burç yazılır. "Aşk", "iş" ve "enerji"
-   sözleri 112 güne kadar aynı kalıyordu; Ay'ın evine göre her gün değişen 72 söz eklendi (`stars/today_texts.dart`).
+   sözleri 112 güne kadar aynı kalıyordu; Ay'ın evine göre her gün değişen sözler eklendi (`stars/today_texts.dart`).
    Yeni ekranlar Android emülatöründe gezildi, yıl resmi paylaşıldı.
+   "Yükselenini ara" (`chart/rise.dart`, `stars/rise_screen.dart`): saatini bilmeyen kişi o gün hangi burcun ne zaman yükseldiğini
+   kaydırarak görür; saat tahmin edilmez.
+   Günün burç bilmecesi (`stars/riddle.dart`): var olan burç sözlerinden 36 soru, sırayla döner.
+   Ay düğümleri (`stars/nodes.dart`): burç ve ev gerçek düğümden, dönüş tarihi ortalama düğümden hesaplanır.
+   Bağımsız inceleme yükselen saatlerini PyEphem'le 970 anda doğru buldu; on bir kusur düzeltildi. En önemlileri: 1970'ten önce doğana
+   öğlen gece çizilmesi (`SkyNow._day` eksi sayıyı yanlış yuvarlıyordu), saatlerin ileri alındığı gün burçların iki kez yazılması,
+   "Gece" seçilince 21-24 arasının elenmesi. Günlük sözler 108 oldu, enerji sözleri her enerjiye uyar.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 ## Araştırmadan kalanlar
@@ -339,7 +346,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 543 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 562 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -384,7 +391,7 @@ Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 A
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
 0. **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), usta görünümü
-   (ev sistemi, açı payı), yıl sonu özeti, ay düğümleri. Abonelik adayı derin geçmiştir; kararı deneme verecek.
+   (ev sistemi, açı payı), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
 1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
 2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
@@ -396,4 +403,6 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
    Google Play hesabı.
 6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
    beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
-7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
+7. Hava dosyasına lansmandan önce yer bulunmalı (örneğin Cloudflare; hesabı kullanıcı açar). Adres uygulamanın içinde yazar
+   (`weather.dart`), eski sürümler eski adrese bakmayı sürdürür; 50-100 kişilik denemeye bugünkü adres yeter.
+8. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

@@ -16,7 +16,7 @@ import 'sync_panel.dart';
 
 enum _Step { hello, date, time, city, chart }
 
-void openBirth(BuildContext context) => Navigator.push(
+Future<void> openBirth(BuildContext context) => Navigator.push(
   context,
   MaterialPageRoute<void>(
     settings: const RouteSettings(name: BirthScreen.route),
