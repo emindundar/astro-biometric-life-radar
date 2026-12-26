@@ -1,22 +1,22 @@
 Kısaca: Bilgilerin telefonunda durur. İstersen bir kopyası kendi Google Drive'ında durur. Bize hiçbir şey gelmez.
 
 Telefonunda ne saklanır?
-Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin ya da konumundan bulunan şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, Ay'a gönderdiğin mektuplar, Pilo'yu en son uyuttuğun gecenin tarihi, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm, ses ve hatırlatma seçimin.
+Doğum tarihin, istersen doğum saatin, doğduğun şehir, seçtiğin ya da konumundan bulunan şehir, seçtiğin enerji, kartlara verdiğin cevaplar, sana uyan öğütler, Pilo'nun cebine attığın ya da yaptığını yazdığın işler ve ne kadar yordukları, Ay'a gönderdiğin mektuplar, zaman çarkında bıraktığın izler (yazdığın birkaç kelime ve günü), Pilo'yu en son uyuttuğun gecenin tarihi, İkiniz'e eklediğin kişilerin adı ve doğum günü (yazarsan doğum saati ve yeri), görünüm, ses ve hatırlatma seçimin.
 
 Ne için kullanılır?
-Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak, günün yükünü göstermek, İkiniz'e eklediğin kişiyle haritalarınızı yan yana koymak, ortak günlerinizi saymak ve ona küçük bir öneri göstermek ve Ay'a gönderdiğin mektubu dolunayda sana geri vermek için. Yazdığın işi ve mektubu uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
+Yalnızca haritanı hesaplamak, doğum gününü kutlamak, günün kartını, gökyüzünü ve ay özetini göstermek, cebindeki işlerden gününe uyanı çıkarmak, günün yükünü göstermek, İkiniz'e eklediğin kişiyle haritalarınızı yan yana koymak, ortak günlerinizi saymak ve ona küçük bir öneri göstermek ve Ay'a gönderdiğin mektubu dolunayda, bıraktığın izi aynı açı geri geldiğinde sana göstermek için. Yazdığın işi, mektubu ve izi uygulama yorumlamaz, sana aynen geri verir. Hesap telefonunda yapılır.
 
 Kime gönderilir?
 Bize gelmez. Yalnızca sen "Google ile devam et" dersen bir kopya kendi Google Drive'ına gider; bunun dışında bilgilerin internete çıkmaz. Reklam, analiz ya da takip aracı içermez.
 
 Google Drive'ındaki kopya
-Bağlanırsan doğum bilgin, cevapların, işlerin, mektupların, seçtiğin şehir ve İkiniz'e eklediğin kişilerin bilgileri, Drive'ında yalnızca Astro'nun açabildiği gizli bir klasöre yazılır ve telefonların arasında eşitlenir. Başka dosyalarını göremeyiz. Google'ın giriş penceresi adını ve e-postanı telefonundaki uygulamaya verebilir; Astro bunları kullanmaz, saklamaz, kimseye göndermez. Kopyayı Google saklar; bilgisayarları yurt dışında olabilir. "Eşitlemeyi durdur" dersen ya da uygulamayı kaldırırsan kopya Drive'ında kalır. Drive ayarlarındaki "Uygulamaları yönet" bölümünden kendin de silebilirsin.
+Bağlanırsan doğum bilgin, cevapların, işlerin, mektupların, izlerin, seçtiğin şehir ve İkiniz'e eklediğin kişilerin bilgileri, Drive'ında yalnızca Astro'nun açabildiği gizli bir klasöre yazılır ve telefonların arasında eşitlenir. Başka dosyalarını göremeyiz. Google'ın giriş penceresi adını ve e-postanı telefonundaki uygulamaya verebilir; Astro bunları kullanmaz, saklamaz, kimseye göndermez. Kopyayı Google saklar; bilgisayarları yurt dışında olabilir. "Eşitlemeyi durdur" dersen ya da uygulamayı kaldırırsan kopya Drive'ında kalır. Drive ayarlarındaki "Uygulamaları yönet" bölümünden kendin de silebilirsin.
 
 Telefonunun yedeği
 iPhone'da iCloud ya da bilgisayar yedeğin açıksa bu bilgiler telefonunun yedeğinde de bulunabilir. Android'de telefonunun Google yedeği açıksa bir kopya, telefonunda şifrelenerek kendi Google hesabına konur; şifrelenemiyorsa konmaz. Bu yedekleri telefonun yönetir, biz göremeyiz. Bilgilerini Astro'dan silersen bu kopyalar telefonun bir sonraki yedeğine kadar kalabilir.
 
 Yedek dosyan
-"Dosyaya kaydet"e dokunursan doğum bilgin, cevapların, işlerin, mektupların, İkiniz'e eklediklerin ve listeden seçtiğin şehir tek bir dosyaya yazılır ve senin seçtiğin yere gider. Dosya şifreli değildir: açan okuyabilir. Onu nereye koyduğunu biz bilmeyiz.
+"Dosyaya kaydet"e dokunursan doğum bilgin, cevapların, işlerin, mektupların, izlerin, İkiniz'e eklediklerin ve listeden seçtiğin şehir tek bir dosyaya yazılır ve senin seçtiğin yere gider. Dosya şifreli değildir: açan okuyabilir. Onu nereye koyduğunu biz bilmeyiz.
 
 Paylaşırsan
 Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Resimde doğum bilgin, tarih ve enerjin yazmaz. Doğduğun an gökyüzü resminde de tarih yazmaz, ama gökyüzünü iyi bilen biri yıldızların yerinden doğum tarihini, saatini ve yaklaşık yerini hesaplayabilir. İkiniz resminde, eklediğin kişi için yazdığın ad görünür; doğum günü ve burcu yazmaz. Günün yorumunu paylaştığında resimde kendi burcun ve yorumun yazar, doğum günün yazmaz. Yorumun doğum gününe bağlı olduğu birkaç gün burcun da yazmaz; yine de astrolojiyi iyi bilen biri o günlerde doğum gününü tahmin edebilir.

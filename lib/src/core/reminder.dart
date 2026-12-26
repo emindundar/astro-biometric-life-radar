@@ -7,7 +7,6 @@ import '../features/mail/letter.dart';
 import '../features/sky/sky_events.dart';
 import '../features/sky/sky_now.dart';
 import '../features/stars/reading.dart';
-import '../features/time/touch.dart';
 import '../features/time/traces.dart';
 import '../features/weather/weather.dart';
 import 'app_state.dart';
@@ -234,8 +233,7 @@ class ReminderNotifier extends Notifier<int?> {
         bornOn: birth.date,
         natal: Natal(birth),
         forecast: ref.read(forecastProvider).value,
-        echoes: (day) =>
-            echoOn(LifeSky(birth), ref.read(tracesProvider), day) != null,
+        echoes: (day) => ref.read(echoProvider(dayKey(day))) != null,
         mail: {
           for (final letter in ref.read(lettersProvider))
             if (!letter.read) letter.opens,

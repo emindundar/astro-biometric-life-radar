@@ -36,7 +36,7 @@ gelirse geri döneriz.
 **Pilo**, küçük bir ay, uygulamanın yüzüdür. Belindeki çember enerjisini gösterir:
 yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü kartla uzatır.
 
-- **Dört bölüm:** altta sabit bir çubuk vardır. *Bugün* günlük kart ve özettir. *Burcum* yorumu, haritayı ve
+- **Dört bölüm:** altta sabit bir çubuk vardır. *Bugün* günlük kart ve özettir. *Burcum* yorumu, haritayı, zaman çarkını ve
   İkiniz'i taşır; çubukta kişinin kendi burç oyuncağı durur. *Gökyüzü* şehrin üstündeki gerçek gökyüzünü çizer;
   gökyüzüne tut, takvim, mektup ve anı onun altındadır. *Günlüğüm* işleri ve günleri tutar. Dişli düğmesi
   yalnızca ayarları açar. Kart çevrilirken ve ilk kartta çubuk görünmez. Yeni özellik ana ekrana kart olarak
@@ -81,6 +81,13 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Burç oyuncakları:** on iki burcun her biri Pilo'nun akrabası gibi yuvarlak, yüzü olan bir oyuncaktır (Başak bir buğday
   başağıdır). Yorumda ve "Burcun" ekranında kişinin burcu, Ay'ı, yükseleni ve gezegenleri onunla görünür; dokununca zıplar.
   Günün yorumu burç oyuncağıyla hikâye boyunda bir resim olarak paylaşılır: burç yazar; tarih, doğum günü ve gezegen açısı yazmaz.
+- **Zaman çarkı:** Burcum'un "Zaman" sayfası. Kullanıcı on gezegenden birini tutup çevirir, zaman o gezegenin hızıyla akar:
+  Güneş'in bir turu bir yıl, Satürn'ünki yirmi dokuz yıldır. Gezegenler o günkü gerçek yerlerindedir. Haritaya tam açı yapınca
+  telefon tık eder, bırakınca çark o güne oturur. Her dokunuşun hayattaki öteki günleri de listelenir. Aralık doğumdan yüz yaşa kadardır.
+  Kullanıcı bir güne kısa bir iz bırakır; aynı dokunuş geri gelince yazdığı ona aynen gösterilir ("bunu yazmıştın"). Kurallar: ne
+  yaşanacağı söylenmez, iyi ya da kötü gün denmez, gelecek güne iz bırakılmaz, iz yorumlanmaz ve bildirimde içinden kelime yazmaz.
+  Doğum saati yoksa Ay, yükselen ve yavaş gezegenler gösterilmez, nedeni yazar. Bu bir oyuncak kadar araçtır: astrolojiyle uğraşan
+  insan cevabı okumaz, kendi eliyle bulur. Nedeni `docs/pazar-arastirmasi.md`'de.
 - **Hava:** herkes bütün şehirlerin havasını içeren aynı dosyayı indirir, şehrini telefon seçer; konum kimseye
   gitmez. Söz burcun karakterine göre değişir (yağmur Yengeç'e ev, Yay'a macera). Dosya yoksa ya da eskiyse hava hiç
   söylenmez. Sabah bildirimi yalnızca yağmur, kar, fırtına ve aşırı sıcağı, yalnızca elindeki 60 saatlik tahmin o sabaha yetiyorsa
@@ -191,7 +198,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük burç yorumu, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük burç yorumu, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, zaman çarkı, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri (yazıldı):* uyku, iPhone'da Apple Sağlık'tan, Android 14 ve sonrasında Health Connect'ten

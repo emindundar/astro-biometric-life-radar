@@ -7,6 +7,7 @@ import '../daily/daily_card.dart';
 import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../sky/birth_sky_screen.dart';
+import '../time/time_view.dart';
 import '../two/two_view.dart';
 import 'natal.dart';
 import 'reading.dart';
@@ -45,13 +46,14 @@ class SignSection extends ConsumerWidget {
         spacing: 12,
         children: [
           Segments(
-            const ['Yorumum', 'Haritam', 'İkiniz'],
+            const ['Yorumum', 'Haritam', 'Zaman', 'İkiniz'],
             open: page,
             onOpen: ref.read(signPageProvider.notifier).turn,
           ),
           switch (page) {
             0 => ReadingView(natal, now: now),
             1 => _Chart(natal),
+            2 => TimeView(now: now),
             _ => TwoView(today: now),
           },
         ],

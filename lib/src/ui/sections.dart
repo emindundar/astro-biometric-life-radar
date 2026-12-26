@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/mail/letter.dart';
 import '../features/stars/natal.dart';
 import '../features/stars/reading_texts.dart';
+import '../features/time/traces.dart';
 import '../core/app_state.dart';
 import 'toy.dart';
 
@@ -42,6 +43,8 @@ class SectionBar extends ConsumerWidget {
     final sign = signArt[ref.watch(natalProvider)?.sun];
     final hasMail =
         ref.watch(lettersProvider).arrived(ref.read(clockProvider)()) != null;
+    final hasEcho =
+        ref.watch(echoProvider(dayKey(ref.read(clockProvider)()))) != null;
     return Material(
       color: mood.panel,
       child: SafeArea(
@@ -56,7 +59,11 @@ class SectionBar extends ConsumerWidget {
                       ? sign ?? section.art
                       : section.art,
                   isOpen: section == open,
-                  hasNews: section == Section.sky && hasMail,
+                  news: switch (section) {
+                    Section.sky when hasMail => 'mektubun var',
+                    Section.sign when hasEcho => 'bir izin geri döndü',
+                    _ => null,
+                  },
                   onTap: () {
                     HapticFeedback.selectionClick();
                     ref.read(sectionProvider.notifier).go(section);
@@ -75,13 +82,14 @@ class _Tab extends StatelessWidget {
     this.section, {
     required this.art,
     required this.isOpen,
-    required this.hasNews,
+    required this.news,
     required this.onTap,
   });
 
   final Section section;
   final String art;
-  final bool isOpen, hasNews;
+  final bool isOpen;
+  final String? news;
   final VoidCallback onTap;
 
   @override
@@ -90,7 +98,7 @@ class _Tab extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isOpen,
-      label: hasNews ? '${section.label}, mektubun var' : section.label,
+      label: [section.label, ?news].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: InkResponse(
@@ -125,7 +133,7 @@ class _Tab extends StatelessWidget {
                     ),
                     child: Art('tab_$art', size: 36),
                   ),
-                  if (hasNews)
+                  if (news != null)
                     Positioned(
                       right: -3,
                       top: -2,

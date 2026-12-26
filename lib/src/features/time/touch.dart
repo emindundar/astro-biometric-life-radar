@@ -31,7 +31,7 @@ double daysFor(Planet planet, double degrees) => degrees / 360 * planet.round;
 double reachOf(Planet mover) => switch (mover) {
   Planet.moon => 6,
   _ when mover.isSlow => 1.5,
-  _ => 1,
+  _ => 1.2,
 };
 
 class Touch {
@@ -95,6 +95,83 @@ class LifeSky {
   double missOf(Touch touch, DateTime at) =>
       _miss(placeOf(touch.mover, at), points[touch.point]!, touch.angle);
 
+  (DateTime, DateTime) get span => (
+    DateTime(birth.date.year, birth.date.month, birth.date.day),
+    DateTime(birth.date.year + 100, birth.date.month, birth.date.day),
+  );
+
+  Touch? crossedOnTheWay(Planet mover, DateTime from, DateTime to) {
+    final (before, after) = (placeOf(mover, from), placeOf(mover, to));
+    for (final MapEntry(key: point, value: home) in points.entries) {
+      for (final angle in angles) {
+        if (crossed(_miss(before, home, angle), _miss(after, home, angle))) {
+          return Touch(mover, point, angle);
+        }
+      }
+    }
+    return null;
+  }
+
+  Felt? nearest(Planet mover, DateTime day) =>
+      touchesOn(day).where((felt) => felt.touch.mover == mover).firstOrNull;
+
+  DateTime? nextFrom(Planet mover, DateTime day, {bool back = false}) {
+    final (first, last) = span;
+    final step = stepOf(mover);
+    var at = back
+        ? DateTime(day.year, day.month, day.day)
+        : DateTime(day.year, day.month, day.day + 1);
+    while (back ? at.isAfter(first) : at.isBefore(last)) {
+      final next = back ? at.subtract(step) : at.add(step);
+      final (from, to) = back ? (next, at) : (at, next);
+      if (crossedOnTheWay(mover, from, to) != null) {
+        final days = [
+          for (final point in points.keys)
+            for (final angle in angles)
+              ...datesOf(Touch(mover, point, angle), from, to),
+        ]..sort();
+        final found = back ? days.lastOrNull : days.firstOrNull;
+        if (found != null) {
+          return found.isBefore(first) || found.isAfter(last) ? null : found;
+        }
+      }
+      at = next;
+    }
+    return null;
+  }
+
+  List<DateTime> datesAround(Touch touch, DateTime day) {
+    final (first, last) = span;
+    final reach = touch.mover.isSlow
+        ? null
+        : Duration(days: touch.mover == Planet.moon ? 170 : 12 * 365);
+    DateTime within(DateTime at) => at.isBefore(first)
+        ? first
+        : at.isAfter(last)
+        ? last
+        : at;
+    final all = datesOf(
+      touch,
+      reach == null ? first : within(day.subtract(reach)),
+      reach == null ? last : within(day.add(reach)),
+    );
+    if (reach == null) return all;
+    final split = all.indexWhere((at) => !at.isBefore(day));
+    final middle = split < 0 ? all.length : split;
+    return all.sublist(
+      middle < 5 ? 0 : middle - 5,
+      middle + 6 > all.length ? all.length : middle + 6,
+    );
+  }
+
+  static Duration stepOf(Planet mover) => Duration(
+    hours: mover == Planet.moon
+        ? 24
+        : mover.isSlow
+        ? 96
+        : 48,
+  );
+
   bool crosses(Touch touch, DateTime from, DateTime to) =>
       crossed(missOf(touch, from), missOf(touch, to));
 
@@ -126,34 +203,28 @@ class LifeSky {
   List<DateTime> datesOf(Touch touch, DateTime from, DateTime to) {
     final home = points[touch.point];
     if (home == null) return const [];
-    final step = Duration(
-      hours: touch.mover == Planet.moon
-          ? 24
-          : touch.mover.isSlow
-          ? 96
-          : 48,
-    );
+    final step = stepOf(touch.mover);
     final sides = {touch.angle, (360 - touch.angle) % 360};
+    double ahead(DateTime at) => placeOf(touch.mover, at) - home;
     final found = <DateTime>[];
-    for (final side in sides) {
-      double gap(DateTime at) => _short(placeOf(touch.mover, at) - home - side);
-      var (before, was) = (from, gap(from));
-      while (before.isBefore(to)) {
-        final after = before.add(step);
-        final now = gap(after);
-        if (crossed(was, now)) {
-          var (low, high) = (before, after);
-          while (high.difference(low).inMinutes > 10) {
-            final middle = low.add(high.difference(low) ~/ 2);
-            (gap(middle) <= 0) == (was <= 0) ? low = middle : high = middle;
-          }
-          if (high.isBefore(to)) {
-            final local = high.toLocal();
-            found.add(DateTime(local.year, local.month, local.day));
-          }
+    var (before, was) = (from, ahead(from));
+    while (before.isBefore(to)) {
+      final after = before.add(step);
+      final now = ahead(after);
+      for (final side in sides) {
+        if (!crossed(_short(was - side), _short(now - side))) continue;
+        var (low, high) = (before, after);
+        while (high.difference(low).inMinutes > 10) {
+          final middle = low.add(high.difference(low) ~/ 2);
+          (_short(ahead(middle) - side) <= 0) == (_short(was - side) <= 0)
+              ? low = middle
+              : high = middle;
         }
-        (before, was) = (after, now);
+        if (high.isAfter(to)) continue;
+        final local = high.toLocal();
+        found.add(DateTime(local.year, local.month, local.day));
       }
+      (before, was) = (after, now);
     }
     return found..sort();
   }

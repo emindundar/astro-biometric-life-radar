@@ -73,18 +73,44 @@ class TracesNotifier extends Notifier<List<Trace>> {
 
 typedef Echo = ({Trace trace, Touch touch});
 
-Echo? echoOn(LifeSky sky, List<Trace> traces, DateTime day) {
+typedef Memory = List<({Trace trace, List<Touch> touches})>;
+
+Memory remember(LifeSky sky, List<Trace> traces) => [
+  for (final trace in traces)
+    (
+      trace: trace,
+      touches: [
+        for (final (:touch, miss: _) in sky.touchesOn(trace.date))
+          if (touch.mover != Planet.moon) touch,
+      ],
+    ),
+];
+
+Echo? echoOn(LifeSky sky, Memory memory, DateTime day) {
   final start = DateTime(day.year, day.month, day.day);
   final end = DateTime(day.year, day.month, day.day + 1);
   final found = [
-    for (final trace in traces)
+    for (final (:trace, :touches) in memory)
       if (start.difference(trace.date).inDays > 30)
-        for (final (:touch, miss: _) in sky.touchesOn(trace.date))
-          if (touch.mover != Planet.moon && sky.crosses(touch, start, end))
-            (trace: trace, touch: touch),
+        for (final touch in touches)
+          if (sky.crosses(touch, start, end)) (trace: trace, touch: touch),
   ];
   if (found.isEmpty) return null;
   return found.reduce(
     (a, b) => b.touch.mover.round > a.touch.mover.round ? b : a,
   );
 }
+
+final memoryProvider = Provider<Memory>(
+  (ref) => switch (ref.watch(lifeSkyProvider)) {
+    final sky? => remember(sky, ref.watch(tracesProvider)),
+    null => const [],
+  },
+);
+
+final echoProvider = Provider.autoDispose.family<Echo?, String>(
+  (ref, day) => switch (ref.watch(lifeSkyProvider)) {
+    final sky? => echoOn(sky, ref.watch(memoryProvider), DateTime.parse(day)),
+    null => null,
+  },
+);

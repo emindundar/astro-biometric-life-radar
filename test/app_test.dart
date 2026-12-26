@@ -32,6 +32,7 @@ import 'package:astro/src/features/sleep/swing.dart';
 import 'package:astro/src/features/watch/night.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/reading_view.dart';
+import 'package:astro/src/features/time/traces.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/ui/confetti.dart';
 import 'package:astro/src/ui/sections.dart';
@@ -2719,6 +2720,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bugün enerjin nasıl?'), findsNothing);
     expect(find.byType(SlingCard), findsOneWidget);
+  });
+
+  testWidgets('a trace that echoes today puts a dot on the sign tab', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await box
+        .read(tracesProvider.notifier)
+        .leave('Yeni ev', DateTime(2019, 3, 12));
+    var day = now;
+    while (box.read(echoProvider(dayKey(day))) == null) {
+      day = DateTime(day.year, day.month, day.day + 1, 8);
+    }
+    now = day;
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(
+      find.bySemanticsLabel('Burcum, bir izin geri döndü'),
+      findsOneWidget,
+    );
+    await go(tester, Section.sign);
+    await tap(tester, find.text('Zaman'));
+    expect(find.text('Bir dokunuş geri döndü'), findsOneWidget);
+    expect(find.textContaining('"Yeni ev"'), findsOneWidget);
   });
 
   testWidgets('names under the toys are never shrunk to fit', (tester) async {

@@ -108,7 +108,7 @@ void main() {
 
   test('an echo comes only on a day the same touch is exact again', () {
     final day = DateTime(2019, 3, 12);
-    final traces = [const Trace('Yeni ev', '2019-03-12')];
+    final traces = remember(sky, [const Trace('Yeni ev', '2019-03-12')]);
     final echoes = [
       for (var i = 0; i < 365 * 3; i++)
         if (echoOn(sky, traces, DateTime(2024, 1, 1 + i)) case final echo?)
@@ -127,6 +127,20 @@ void main() {
     expect(echoOn(sky, traces, day), isNull);
     expect(echoOn(sky, traces, DateTime(2019, 3, 20)), isNull);
     expect(echoOn(sky, const [], DateTime(2024, 1, 1)), isNull);
+  });
+
+  test('the reminder of a day with an echo says so', () async {
+    final box = open();
+    await box.read(appStateProvider.notifier).saveBirth(birth);
+    await box.read(tracesProvider.notifier).leave('A', DateTime(2019, 3, 12));
+    final days = [
+      for (var i = 0; i < 400; i++)
+        if (box.read(echoProvider(dayKey(DateTime(2026, 12, 26 + i))))
+            case final echo?)
+          echo,
+    ];
+    expect(days, isNotEmpty);
+    expect(days.every((echo) => echo.trace.text == 'A'), isTrue);
   });
 
   test('the notice of an echo carries nothing the user wrote', () {

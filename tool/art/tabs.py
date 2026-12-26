@@ -6,7 +6,7 @@ import sys
 
 from PIL import Image
 
-NAMES = ['sun', 'moon', 'scope', 'book', 'star', 'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
+NAMES = ['sun', 'moon', 'rising', 'scope', 'book', 'star', 'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
          'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces', 'mercury', 'venus', 'mars',
          'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
 
