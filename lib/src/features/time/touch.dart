@@ -1,6 +1,7 @@
 import 'package:astro_ephemeris/astro_ephemeris.dart' as eph;
 
 import '../chart/natal_chart.dart';
+import '../two/two.dart';
 
 enum Planet {
   sun(eph.Body.sun, 365.2422),
@@ -29,7 +30,7 @@ const angles = [0, 60, 90, 120, 180];
 double daysFor(Planet planet, double degrees) => degrees / 360 * planet.round;
 
 double reachOf(Planet mover) => switch (mover) {
-  Planet.moon => 6,
+  Planet.moon => 8,
   _ when mover.isSlow => 1.5,
   _ => 1.2,
 };
@@ -91,6 +92,8 @@ class LifeSky {
   Iterable<Planet> get movers => Planet.values.where(
     (planet) => planet != Planet.rising && (isTimed || !planet.isSlow),
   );
+
+  late final String? sign = Signs(birth).sun;
 
   double missOf(Touch touch, DateTime at) =>
       _miss(placeOf(touch.mover, at), points[touch.point]!, touch.angle);
@@ -155,6 +158,9 @@ class LifeSky {
       reach == null ? first : within(day.subtract(reach)),
       reach == null ? last : within(day.add(reach)),
     );
+    if (touch.isReturn) {
+      all.removeWhere((at) => at.difference(first).inDays < 2);
+    }
     if (reach == null) return all;
     final split = all.indexWhere((at) => !at.isBefore(day));
     final middle = split < 0 ? all.length : split;
@@ -214,7 +220,7 @@ class LifeSky {
       for (final side in sides) {
         if (!crossed(_short(was - side), _short(now - side))) continue;
         var (low, high) = (before, after);
-        while (high.difference(low).inMinutes > 10) {
+        while (high.difference(low).inSeconds > 1) {
           final middle = low.add(high.difference(low) ~/ 2);
           (_short(ahead(middle) - side) <= 0) == (_short(was - side) <= 0)
               ? low = middle

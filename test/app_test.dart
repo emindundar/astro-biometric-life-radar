@@ -32,6 +32,7 @@ import 'package:astro/src/features/sleep/swing.dart';
 import 'package:astro/src/features/watch/night.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/reading_view.dart';
+import 'package:astro/src/features/time/time_wheel.dart';
 import 'package:astro/src/features/time/traces.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/ui/confetti.dart';
@@ -51,7 +52,7 @@ import 'heard.dart';
 
 class FakeBell implements PhoneBell {
   @override
-  VoidCallback? onTap;
+  void Function(String? about)? onTap;
   bool allowed = true;
   Object? breaks;
   List<Morning> planned = const [];
@@ -2680,9 +2681,17 @@ void main() {
   testWidgets('touching the reminder opens the question', (tester) async {
     await yesterday(tester, const DayEntry(Energy.mid, true));
     await go(tester, Section.log);
-    bell.onTap!();
+    bell.onTap!(null);
     await tester.pumpAndSettle();
     expect(find.text('Bugün enerjin nasıl?').hitTestable(), findsOneWidget);
+    bell.onTap!(echoPayload);
+    await tester.pumpAndSettle();
+    expect(find.byType(TimeWheel).hitTestable(), findsOneWidget);
+    await tap(tester, find.text('Bugüne iz bırak'));
+    await tester.enterText(find.byType(TextField), 'Yarım kalan');
+    bell.onTap!(null);
+    await tester.pumpAndSettle();
+    expect(find.text('Yarım kalan'), findsOneWidget);
   });
 
   testWidgets(
@@ -2740,7 +2749,7 @@ void main() {
     comeBack(tester);
     await tester.pumpAndSettle();
     expect(
-      find.bySemanticsLabel('Burcum, bir izin geri döndü'),
+      find.bySemanticsLabel('Burcum, bıraktığın bir iz geri döndü'),
       findsOneWidget,
     );
     await go(tester, Section.sign);

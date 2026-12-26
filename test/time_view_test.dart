@@ -198,6 +198,7 @@ void main() {
     await tester.tap(day.first);
     await tester.pumpAndSettle();
     expect(find.byType(TouchScreen), findsNothing);
+    expect(wheel(tester).held, touch.mover);
     expect(dayKey(wheel(tester).at), isNot('2026-12-26'));
   });
 
@@ -223,6 +224,67 @@ void main() {
     await tester.tap(find.text('Geri al'));
     await tester.pumpAndSettle();
     expect(find.text('Denize girdim'), findsOneWidget);
+  });
+
+  testWidgets('losing the hour lets go of a planet that is gone', (
+    tester,
+  ) async {
+    await open(tester);
+    await hold(tester, 'Satürn');
+    await box
+        .read(appStateProvider.notifier)
+        .saveBirth(BirthData(date: DateTime(2000, 5, 2), city: cities.first));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(wheel(tester).held, Planet.sun);
+  });
+
+  testWidgets('touching a planet picks it and leaves time alone', (
+    tester,
+  ) async {
+    await open(tester);
+    final before = wheel(tester).at;
+    for (final planet in ['neptune', 'pluto', 'uranus']) {
+      final toy = find.descendant(
+        of: find.byType(TimeWheel),
+        matching: find.byWidgetPredicate(
+          (w) => w is Art && w.name == 'tab_$planet' && w.size > 25,
+        ),
+      );
+      await tester.tapAt(tester.getCenter(toy));
+      await tester.pumpAndSettle();
+      expect(wheel(tester).held.name, planet);
+      expect(wheel(tester).at, before);
+    }
+  });
+
+  testWidgets('two quick taps on the arrow pass two touches', (tester) async {
+    await open(tester);
+    final sky = box.read(lifeSkyProvider)!;
+    final one = sky.nextFrom(Planet.sun, now)!;
+    final two = sky.nextFrom(Planet.sun, one)!;
+    final next = find.byTooltip('Sonraki Güneş dokunuşu');
+    await tester.tap(next);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(dayKey(wheel(tester).at), dayKey(two));
+  });
+
+  testWidgets('a trace far down brings the wheel back into view', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      size: const Size(360, 640),
+      traces: const [Trace('Yeni ev', '2019-03-12')],
+    );
+    await tester.ensureVisible(find.text('Yeni ev'));
+    await tester.tap(find.text('Yeni ev'));
+    await tester.pumpAndSettle();
+    expect(dayKey(wheel(tester).at), '2019-03-12');
+    expect(find.byType(TimeWheel).hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(TimeWheel)).dy, greaterThan(0));
   });
 
   testWidgets('no trace can be left on a day that has not come', (

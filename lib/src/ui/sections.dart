@@ -61,7 +61,7 @@ class SectionBar extends ConsumerWidget {
                   isOpen: section == open,
                   news: switch (section) {
                     Section.sky when hasMail => 'mektubun var',
-                    Section.sign when hasEcho => 'bir izin geri döndü',
+                    Section.sign when hasEcho => 'bıraktığın bir iz geri döndü',
                     _ => null,
                   },
                   onTap: () {
@@ -178,10 +178,12 @@ class Segments extends StatelessWidget {
     super.key,
     required this.open,
     required this.onOpen,
+    this.news,
   });
 
   final List<String> names;
   final int open;
+  final int? news;
   final ValueChanged<int> onOpen;
 
   @override
@@ -225,6 +227,7 @@ class Segments extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     selected: i == open,
+                    hint: i == news ? 'Yenisi var' : null,
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
@@ -244,7 +247,12 @@ class Segments extends StatelessWidget {
                               fontWeight: FontWeight.w900,
                               color: i == open ? mood.sky : mood.text,
                             ),
-                            child: Text(name, maxLines: 1),
+                            child: Badge(
+                              isLabelVisible: i == news && i != open,
+                              backgroundColor: coral,
+                              smallSize: 9,
+                              child: Text(name, maxLines: 1),
+                            ),
                           ),
                         ),
                       ),

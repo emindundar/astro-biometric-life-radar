@@ -48,6 +48,7 @@ class TimeWheel extends StatefulWidget {
 
 class _TimeWheelState extends State<TimeWheel> {
   double _last = 0;
+  bool _moved = false;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -67,6 +68,7 @@ class _TimeWheelState extends State<TimeWheel> {
               (grab) => grab
                 ..isOnRing = face.isOnRing
                 ..onStart = (drag) {
+                  _moved = false;
                   if (face.toyAt(drag.localPosition) case final toy?) {
                     onHold(toy);
                   }
@@ -76,10 +78,12 @@ class _TimeWheelState extends State<TimeWheel> {
                   final now = (drag.localPosition - face.centre).direction;
                   final moved = (_last - now + 3 * pi) % (2 * pi) - pi;
                   _last = now;
+                  if (moved != 0) _moved = true;
                   onTurn(moved * 180 / pi);
                 }
-                ..onEnd = ((_) => onLetGo())
-                ..onCancel = onLetGo,
+                ..onEnd = (_) {
+                  if (_moved) onLetGo();
+                },
             ),
           },
           child: SizedBox.square(
@@ -151,8 +155,8 @@ class _Face {
 
   late final Offset centre = Offset(side / 2, side / 2);
   late final double r = side / 2;
-  late final String mine = signOf(sky.points[Planet.sun]!);
-  late final double _start = signs.indexOf(mine) * 30 + 15;
+  late final double _start =
+      signs.indexOf(signOf(sky.points[Planet.sun]!)) * 30 + 15;
 
   double turn(double longitude) => -pi / 2 - (longitude - _start) * pi / 180;
 
@@ -211,7 +215,7 @@ class _TimePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final (c, r) = (face.centre, face.r);
-    paintSigns(canvas, c, r, face.turn, face.mine, mood, style);
+    paintSigns(canvas, c, r, face.turn, face.sky.sign, mood, style);
     canvas.drawCircle(
       c,
       r * 0.77,

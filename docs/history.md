@@ -304,6 +304,10 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    gelsin?" Cevap: metin kopyalanır, elle keşif ve yıllarca biriken kişisel iz kopyalanmaz. Tarihler `LifeSky.datesOf` ile telefonda
    bulunur. Uranüs, Neptün ve Plüton ilk kez burada kullanılır. Simülatörde görülen hata: çark parmaktan beş kat hızlı dönüyordu; testi var.
    Sekiz gezegen oyuncağı `tool/art/planets.py` ile üretilir.
+   Bağımsız inceleme tarihleri PyEphem'le karşılaştırdı: 33.957 tarihte geçiş sayısı hep aynı, %98,4'ü aynı gün, gerisi bir gün
+   (biri iki gün) farklı. On dört kusur buldu, hepsi düzeltildi. En önemlileri: doğum saati silinince sayfanın çökmesi, gezegene
+   yalnızca dokunmanın zamanı oynatması, yeni izin eşitlenmemesi, bildirime dokununca yarım yazının kaybolması. Geri dönen iz
+   bildirimi yalnızca yavaş gezegenlerde gelir, yoksa burç yorumunun bildirimini sık sık bastırırdı.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -321,7 +325,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 480 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 488 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

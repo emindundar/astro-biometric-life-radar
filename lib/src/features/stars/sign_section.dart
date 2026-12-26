@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_state.dart';
 import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../daily/daily_card.dart';
@@ -8,11 +9,14 @@ import '../profile/birth_screen.dart';
 import '../profile/profile_screen.dart';
 import '../sky/birth_sky_screen.dart';
 import '../time/time_view.dart';
+import '../time/traces.dart';
 import '../two/two_view.dart';
 import 'natal.dart';
 import 'reading.dart';
 import 'reading_texts.dart';
 import 'reading_view.dart';
+
+const timePage = 2;
 
 class SignPageNotifier extends Notifier<int> {
   @override
@@ -48,12 +52,15 @@ class SignSection extends ConsumerWidget {
           Segments(
             const ['Yorumum', 'Haritam', 'Zaman', 'İkiniz'],
             open: page,
+            news: ref.watch(echoProvider(dayKey(now))) == null
+                ? null
+                : timePage,
             onOpen: ref.read(signPageProvider.notifier).turn,
           ),
           switch (page) {
             0 => ReadingView(natal, now: now),
             1 => _Chart(natal),
-            2 => TimeView(now: now),
+            timePage => TimeView(now: now),
             _ => TwoView(today: now),
           },
         ],

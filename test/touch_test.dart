@@ -99,6 +99,51 @@ void main() {
     );
   });
 
+  test('the arrows never stick and always stop on an exact day', () {
+    for (final mover in sky.movers) {
+      var day = DateTime(1995, 6);
+      for (var i = 0; i < (mover.isSlow ? 25 : 80); i++) {
+        final next = sky.nextFrom(mover, day);
+        if (next == null) break;
+        expect(next.isAfter(day), isTrue, reason: '$mover $day');
+        expect(
+          sky.crossedOnTheWay(
+            mover,
+            next,
+            DateTime(next.year, next.month, next.day + 1),
+          ),
+          isNotNull,
+          reason: '$mover $next',
+        );
+        expect(
+          sky.touchesOn(next).any((felt) => felt.touch.mover == mover),
+          isTrue,
+          reason: '$mover $next',
+        );
+        final back = sky.nextFrom(mover, next, back: true);
+        expect(back!.isBefore(next), isTrue, reason: '$mover $next');
+        day = next;
+      }
+    }
+  });
+
+  test('birth itself is not counted as a return', () {
+    const back = Touch(Planet.saturn, Planet.saturn, 0);
+    final past = sky
+        .datesAround(back, DateTime(2026, 12, 26))
+        .where((day) => day.year < 2027);
+    expect(past.map((day) => day.year), everyElement(2019));
+    expect(past, hasLength(3));
+  });
+
+  test('on the edge of two signs without the hour no sign is claimed', () {
+    LifeSky born(int? minutes) => LifeSky(
+      BirthData(date: DateTime(1990, 3, 20), minutes: minutes, city: istanbul),
+    );
+    expect(born(null).sign, isNull);
+    expect(born(60).sign, 'Balık');
+  });
+
   test('turning a planet once turns its own round of time', () {
     expect(daysFor(Planet.moon, 360), closeTo(27.3, 0.1));
     expect(daysFor(Planet.sun, 360), closeTo(365.2, 0.1));

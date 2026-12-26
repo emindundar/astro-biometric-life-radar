@@ -13,7 +13,7 @@ import 'touch.dart';
 import 'touch_texts.dart';
 import 'traces.dart';
 
-class TouchScreen extends ConsumerWidget {
+class TouchScreen extends ConsumerStatefulWidget {
   const TouchScreen(this.sky, this.touch, this.from, {super.key});
 
   final LifeSky sky;
@@ -21,11 +21,46 @@ class TouchScreen extends ConsumerWidget {
   final DateTime from;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TouchScreen> createState() => _TouchScreenState();
+}
+
+class _TouchScreenState extends ConsumerState<TouchScreen> {
+  List<DateTime>? _days;
+  Animation<double>? _arrival;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_arrival != null) return;
+    _arrival = ModalRoute.of(context)!.animation!..addStatusListener(_find);
+    _find(_arrival!.status);
+  }
+
+  void _find(AnimationStatus status) {
+    if (status != AnimationStatus.completed || _days != null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _days != null) return;
+      final days = widget.sky.datesAround(
+        widget.touch,
+        DateUtils.dateOnly(widget.from),
+      );
+      setState(() => _days = days);
+    });
+  }
+
+  @override
+  void dispose() {
+    _arrival?.removeStatusListener(_find);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TouchScreen(:sky, :touch) = widget;
     final text = Theme.of(context).textTheme;
     final words = MaterialLocalizations.of(context);
     final today = DateUtils.dateOnly(ref.read(clockProvider)());
-    final days = sky.datesAround(touch, DateUtils.dateOnly(from));
+    final days = _days ?? const <DateTime>[];
     final past = days.where((day) => !day.isAfter(today)).length;
     final traces = [
       for (final trace in ref.watch(tracesProvider))
@@ -68,6 +103,7 @@ class TouchScreen extends ConsumerWidget {
                   textScaler: headingScaler(context),
                 ),
                 Text(switch (days.length) {
+                  _ when _days == null => 'Günler aranıyor...',
                   0 => 'Yüz yıllık ömürde bu açı hiç tam olmuyor.',
                   _ when touch.mover.isSlow && past > 0 =>
                     'Doğduğundan beri $past kez tam oldu. Güne dokun, çark '

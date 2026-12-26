@@ -38,10 +38,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.initState();
     _minute;
     _lifecycle;
-    ref.read(bellProvider).onTap = () {
+    ref.read(bellProvider).onTap = (about) {
       if (!mounted) return;
-      Navigator.of(context).popUntil((route) => route.isFirst);
-      ref.read(sectionProvider.notifier).go(Section.today);
+      final isEcho = about == echoPayload;
+      if (isEcho) ref.read(signPageProvider.notifier).turn(timePage);
+      ref
+          .read(sectionProvider.notifier)
+          .go(isEcho ? Section.sign : Section.today);
     };
   }
 

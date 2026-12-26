@@ -29,6 +29,8 @@ class _TimeViewState extends ConsumerState<TimeView>
   late DateTime _at = _noon(widget.now);
   Planet _held = Planet.sun;
   ({Trace trace, int place})? _removed;
+  bool _isLast = false;
+  final _wheel = GlobalKey();
 
   late DateTime _from = _at, _to = _at;
   late final AnimationController _flight =
@@ -62,7 +64,18 @@ class _TimeViewState extends ConsumerState<TimeView>
     return at.isAfter(last) ? _noon(last) : at;
   }
 
-  void _fly(LifeSky sky, DateTime day) {
+  void _fly(LifeSky sky, DateTime day, {bool show = false}) {
+    if (show) {
+      Scrollable.ensureVisible(
+        _wheel.currentContext!,
+        alignment: 0.2,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    _isLast = false;
     _from = _at;
     _to = _within(sky, _noon(day));
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -87,7 +100,10 @@ class _TimeViewState extends ConsumerState<TimeView>
     if (sky.crossedOnTheWay(_held, early, late) != null) {
       HapticFeedback.selectionClick();
     }
-    setState(() => _at = to);
+    setState(() {
+      _isLast = false;
+      _at = to;
+    });
   }
 
   void _letGo(LifeSky sky) {
@@ -103,18 +119,24 @@ class _TimeViewState extends ConsumerState<TimeView>
   }
 
   void _step(LifeSky sky, {required bool back}) {
-    final day = sky.nextFrom(_held, _at, back: back);
-    if (day == null) return;
+    final day = sky.nextFrom(
+      _held,
+      _flight.isAnimating ? _to : _at,
+      back: back,
+    );
+    if (day == null) return setState(() => _isLast = true);
     HapticFeedback.selectionClick();
     _fly(sky, day);
   }
 
-  Future<void> _open(LifeSky sky, Widget page) async {
+  Future<void> _open(LifeSky sky, Widget page, {Planet? hold}) async {
     final day = await Navigator.push(
       context,
       MaterialPageRoute<DateTime>(builder: (_) => page),
     );
-    if (day != null && mounted) _fly(sky, day);
+    if (day == null || !mounted) return;
+    if (hold != null) setState(() => _held = hold);
+    _fly(sky, day, show: true);
   }
 
   Future<void> _remove(Trace trace) async {
@@ -128,6 +150,8 @@ class _TimeViewState extends ConsumerState<TimeView>
   Widget build(BuildContext context) {
     final sky = ref.watch(lifeSkyProvider);
     if (sky == null) return const SizedBox.shrink();
+    if (!sky.movers.contains(_held)) _held = Planet.sun;
+    _at = _within(sky, _at);
     final text = Theme.of(context).textTheme;
     final words = MaterialLocalizations.of(context);
     final traces = ref.watch(tracesProvider);
@@ -164,7 +188,7 @@ class _TimeViewState extends ConsumerState<TimeView>
             action: TextButton(
               onPressed: () {
                 setState(() => _held = echo.touch.mover);
-                _fly(sky, echo.trace.date);
+                _fly(sky, echo.trace.date, show: true);
               },
               child: const Text('O güne git'),
             ),
@@ -177,6 +201,7 @@ class _TimeViewState extends ConsumerState<TimeView>
               'Gezegeni ve günü alttaki düğmelerle de değiştirebilirsin.',
           child: ExcludeSemantics(
             child: TimeWheel(
+              key: _wheel,
               sky: sky,
               at: _at,
               held: _held,
@@ -215,12 +240,18 @@ class _TimeViewState extends ConsumerState<TimeView>
             ),
           ],
         ),
-        Text(
-          held == null
-              ? '${planetNames[_held]} şimdi dokunmuyor, çevir.'
-              : touchTitle(held),
-          textAlign: TextAlign.center,
-          style: text.titleMedium,
+        Semantics(
+          liveRegion: true,
+          label: date,
+          child: Text(
+            _isLast
+                ? 'Bu yönde başka dokunuş yok.'
+                : held == null
+                ? '${planetNames[_held]} şimdi dokunmuyor, çevir.'
+                : touchTitle(held),
+            textAlign: TextAlign.center,
+            style: text.titleMedium,
+          ),
         ),
         _Planets(
           sky.movers.toList(),
@@ -252,13 +283,18 @@ class _TimeViewState extends ConsumerState<TimeView>
                   touch,
                   isExact: exact.contains(touch),
                   miss: miss,
-                  onTap: () => _open(sky, TouchScreen(sky, touch, _at)),
+                  onTap: () => _open(
+                    sky,
+                    TouchScreen(sky, touch, _at),
+                    hold: touch.mover,
+                  ),
                 ),
               if (!sky.isTimed) ...[
                 const Text(
                   'Doğum saatin olmadığı için doğduğun andaki Ay, yükselenin '
                   've Jüpiter\'den Plüton\'a yavaş gezegenler burada yok: '
-                  'günlerini bilemeyiz.',
+                  'günlerini bilemeyiz. Öteki günler de bir gün kadar, bazen '
+                  'daha çok kayabilir.',
                   style: TextStyle(fontSize: 15),
                 ),
                 TextButton(
@@ -292,7 +328,7 @@ class _TimeViewState extends ConsumerState<TimeView>
                 child: _Line(
                   trace.text,
                   words.formatFullDate(trace.date),
-                  onTap: () => _fly(sky, trace.date),
+                  onTap: () => _fly(sky, trace.date, show: true),
                 ),
               ),
               IconButton(

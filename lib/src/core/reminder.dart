@@ -25,6 +25,8 @@ const reminderTexts = [
   'Küçük bir öğüt, sonra gün senin.',
 ];
 
+const echoPayload = 'echo';
+
 const echoReminder =
     'Gökyüzündeki bir dokunuş geri döndü. İzine bakmak ister misin?';
 
@@ -88,7 +90,7 @@ String? _news(List<SkyEvent> events, DateTime at) => events
     ?.news(at);
 
 class PhoneBell {
-  void Function()? onTap;
+  void Function(String? about)? onTap;
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _isOpen = false;
 
@@ -103,7 +105,7 @@ class PhoneBell {
           requestBadgePermission: false,
         ),
       ),
-      onDidReceiveNotificationResponse: (_) => onTap?.call(),
+      onDidReceiveNotificationResponse: (tap) => onTap?.call(tap.payload),
     );
     _isOpen = true;
   }
@@ -149,6 +151,7 @@ class PhoneBell {
         id: id,
         title: 'Pilo',
         body: text,
+        payload: text == echoReminder ? echoPayload : null,
         scheduledDate: tz.TZDateTime.from(at, tz.UTC),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         notificationDetails: const NotificationDetails(
@@ -233,7 +236,8 @@ class ReminderNotifier extends Notifier<int?> {
         bornOn: birth.date,
         natal: Natal(birth),
         forecast: ref.read(forecastProvider).value,
-        echoes: (day) => ref.read(echoProvider(dayKey(day))) != null,
+        echoes: (day) =>
+            ref.read(echoProvider(dayKey(day)))?.touch.mover.isSlow ?? false,
         mail: {
           for (final letter in ref.read(lettersProvider))
             if (!letter.read) letter.opens,

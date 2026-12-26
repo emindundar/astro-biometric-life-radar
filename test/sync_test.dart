@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/cloud.dart';
+import 'package:astro/src/features/time/traces.dart';
 import 'package:astro/src/core/merge.dart';
 import 'package:astro/src/core/sync.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
@@ -136,6 +137,14 @@ void main() {
     expect(a.read(appStateProvider).days, hasLength(1));
     await of(a).run();
     expect(sky.files.single, contains('high'));
+  });
+
+  test('a new trace goes up by itself', () async {
+    final a = await phone({'birth': birth});
+    await join(a);
+    await a.read(tracesProvider.notifier).leave('Yeni ev', DateTime(2019, 3));
+    await Future<void>.delayed(const Duration(milliseconds: 3200));
+    expect(sky.files.single, contains('Yeni ev'));
   });
 
   test('without a connection nothing breaks, and it is made good', () async {
