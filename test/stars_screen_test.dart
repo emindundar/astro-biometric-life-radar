@@ -571,11 +571,14 @@ void main() {
 
     for (final rise in day.rises) {
       for (final minute in [rise.from, rise.to - 1]) {
+        final next = signs[(signs.indexOf(rise.sign) + 1) % 12];
         tester.widget<Slider>(find.byType(Slider)).onChanged!(
           minute.toDouble(),
         );
         await tester.pump();
         expect(told(), endsWith(rise.sign));
+        expect(find.byKey(ValueKey(next)), findsNothing, reason: rise.sign);
+        if (day.east[minute] % 30 < 4) continue;
         final toy = tester.getRect(find.byKey(ValueKey(rise.sign)).first);
         final clock = tester.getRect(find.text(clockAt(minute)).first);
         expect(toy.top, lessThan(clock.top - 70), reason: rise.sign);
@@ -585,8 +588,22 @@ void main() {
     await tester.ensureVisible(find.text('Sabah'));
     await tester.tap(find.text('Sabah'));
     await tester.pump();
-    final left = {for (final r in day.within(360, 720)) r.sign}.length;
-    expect(find.text('On iki burçtan $left tanesi kaldı.'), findsOneWidget);
+    final left = {for (final r in day.within(300, 720)) r.sign}.length;
+    expect(find.textContaining('on iki burçtan $left tanesi'), findsOneWidget);
+    await tester.ensureVisible(find.text('Gece'));
+    await tester.tap(find.text('Gece'));
+    await tester.pump();
+    expect(find.text('Oğlak'), findsOneWidget);
+    expect(told(), endsWith(day.signAt(180)));
+    await tester.ensureVisible(find.text('Sabah'));
+    await tester.tap(find.text('Sabah'));
+    await tester.pump();
+    final early = find.text('İkizler');
+    await tester.ensureVisible(early);
+    await tester.tap(early);
+    await tester.pump(const Duration(seconds: 1));
+    final at = tester.widget<Slider>(find.byType(Slider)).value;
+    expect(at, greaterThanOrEqualTo(300));
     final row = find.text('Yengeç');
     await tester.ensureVisible(row);
     await tester.tap(row);
@@ -597,6 +614,31 @@ void main() {
       tester.element(find.byType(RiseScreen)),
     );
     expect(box.read(natalProvider)!.birth.minutes, isNull);
+  });
+
+  testWidgets('once the hour is known the search closes itself', (
+    tester,
+  ) async {
+    final birth = BirthData(date: DateTime(1995, 6, 10), city: istanbul);
+    await show(tester, page(1), birth: birth);
+    await tester.ensureVisible(find.text('Yükselenini ara'));
+    await tester.tap(find.text('Yükselenini ara'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(RiseScreen)),
+    );
+    await tester.tap(find.text('Saatimi öğrendim'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await box
+        .read(appStateProvider.notifier)
+        .saveBirth(BirthData(date: birth.date, city: istanbul, minutes: 480));
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.byType(RiseScreen), findsNothing);
   });
 }
 

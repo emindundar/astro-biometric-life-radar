@@ -1,3 +1,5 @@
+import 'package:timezone/timezone.dart' as tz;
+
 import 'natal_chart.dart';
 
 const dayMinutes = 24 * 60;
@@ -12,10 +14,42 @@ class RiseDay {
   BirthData at(int minutes) =>
       BirthData(date: birth.date, city: birth.city, minutes: minutes);
 
-  late final List<double> east = [
-    for (var i = 0; i < dayMinutes; i++)
-      houseCusps(at(i).utc, birth.city.latitude, birth.city.longitude).first,
-  ];
+  late final List<double> east = _east();
+
+  List<double> _east() {
+    final all = List.filled(dayMinutes, 0.0);
+    for (var i = dayMinutes - 1; i >= 0; i--) {
+      all[i] = _happened(i) || i == dayMinutes - 1
+          ? houseCusps(
+              at(i).utc,
+              birth.city.latitude,
+              birth.city.longitude,
+            ).first
+          : all[i + 1];
+    }
+    return all;
+  }
+
+  bool _happened(int minutes) {
+    final local = tz.TZDateTime.from(
+      at(minutes).utc,
+      tz.getLocation(birth.city.zone),
+    );
+    return local.hour * 60 + local.minute == minutes;
+  }
+
+  late final ({int from, int to})? skipped = _skipped();
+
+  ({int from, int to})? _skipped() {
+    final lost = [
+      for (var i = 0; i < dayMinutes; i++)
+        if (!_happened(i)) i,
+    ];
+    return lost.isEmpty ? null : (from: lost.first, to: lost.last + 1);
+  }
+
+  bool get hasRepeat =>
+      at(dayMinutes - 1).utc.difference(at(0).utc).inMinutes >= dayMinutes;
 
   String signAt(int minutes) => signOf(east[minutes]);
 

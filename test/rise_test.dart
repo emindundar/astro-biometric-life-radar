@@ -1,6 +1,7 @@
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/chart/rise.dart';
+import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -45,6 +46,55 @@ void main() {
       BirthData(date: DateTime(1995, 6, 10), city: city('İstanbul')),
     );
     expect(day.signAt(5 * 60 + 32), 'İkizler');
+  });
+
+  test('an hour the clocks jumped over is not listed as a second sky', () {
+    var changed = 0;
+    for (var year = 1986; year < 2011; year++) {
+      for (var i = 0; i < 366; i++) {
+        final date = DateTime(year, 1, 1 + i);
+        if (date.weekday != DateTime.sunday ||
+            ![3, 4, 10].contains(date.month)) {
+          continue;
+        }
+        final day = RiseDay(BirthData(date: date, city: city('İstanbul')));
+        final order = [for (final rise in day.rises) signs.indexOf(rise.sign)];
+        for (var j = 1; j < order.length; j++) {
+          expect((order[j] - order[j - 1]) % 12, 1, reason: '$date $order');
+        }
+        if (day.skipped case final lost?) {
+          changed++;
+          expect(lost.to - lost.from, 60, reason: '$date');
+        }
+      }
+    }
+    expect(changed, greaterThan(20));
+    final autumn = RiseDay(
+      BirthData(date: DateTime(1996, 10, 27), city: city('İstanbul')),
+    );
+    expect(autumn.hasRepeat, isTrue);
+    expect(autumn.skipped, isNull);
+    final plain = RiseDay(
+      BirthData(date: DateTime(1995, 6, 10), city: city('İstanbul')),
+    );
+    expect(plain.hasRepeat, isFalse);
+    expect(plain.skipped, isNull);
+  });
+
+  test('the Sun rises on the birth day itself, before 1970 too', () {
+    for (final year in [1935, 1965, 1969, 1970, 1995]) {
+      final day = RiseDay(
+        BirthData(date: DateTime(year, 6, 10), city: city('İstanbul')),
+      );
+      final noon = day.at(720).utc;
+      final sky = SkyNow(
+        noon,
+        day.birth.city,
+        offset: SkyNow.offsetOf(day.birth.city, noon),
+      );
+      expect(sky.isDay, isTrue, reason: '$year');
+      expect(noon.difference(sky.sunrise!).inHours, inInclusiveRange(5, 8));
+    }
   });
 
   test('midnight is written as 00:00', () {

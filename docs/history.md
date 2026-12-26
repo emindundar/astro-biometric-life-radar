@@ -319,12 +319,15 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    İkinci inceleme, yıl sayfasında hızlı çift dokunuşta çökmeyi ve ev geçişlerinin bir gün geç yazılmasını buldu; düzeltildi, testleri var.
    Haritadan "üçlüm" resmi paylaşılır (`three_card.dart`).
    İlk ekran artık burçtan söz eder; saatsiz doğana Ay burcu tahmin edilmez, olası iki burç yazılır. "Aşk", "iş" ve "enerji"
-   sözleri 112 güne kadar aynı kalıyordu; Ay'ın evine göre her gün değişen 72 söz eklendi (`stars/today_texts.dart`).
+   sözleri 112 güne kadar aynı kalıyordu; Ay'ın evine göre her gün değişen sözler eklendi (`stars/today_texts.dart`).
    Yeni ekranlar Android emülatöründe gezildi, yıl resmi paylaşıldı.
    "Yükselenini ara" (`chart/rise.dart`, `stars/rise_screen.dart`): saatini bilmeyen kişi o gün hangi burcun ne zaman yükseldiğini
    kaydırarak görür; saat tahmin edilmez.
    Günün burç bilmecesi (`stars/riddle.dart`): var olan burç sözlerinden 36 soru, sırayla döner.
    Ay düğümleri (`stars/nodes.dart`): burç ve ev gerçek düğümden, dönüş tarihi ortalama düğümden hesaplanır.
+   Bağımsız inceleme yükselen saatlerini PyEphem'le 970 anda doğru buldu; on bir kusur düzeltildi. En önemlileri: 1970'ten önce doğana
+   öğlen gece çizilmesi (`SkyNow._day` eksi sayıyı yanlış yuvarlıyordu), saatlerin ileri alındığı gün burçların iki kez yazılması,
+   "Gece" seçilince 21-24 arasının elenmesi. Günlük sözler 108 oldu, enerji sözleri her enerjiye uyar.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 ## Araştırmadan kalanlar
@@ -343,7 +346,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 559 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 562 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

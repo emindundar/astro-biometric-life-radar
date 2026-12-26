@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,13 +18,25 @@ void openRise(BuildContext context) => Navigator.push(
   MaterialPageRoute<void>(builder: (_) => const RiseScreen()),
 );
 
-const _parts = [
-  (name: 'Bilmiyorum', from: 0, to: dayMinutes),
-  (name: 'Gece', from: 0, to: 6 * 60),
-  (name: 'Sabah', from: 6 * 60, to: 12 * 60),
-  (name: 'Öğleden sonra', from: 12 * 60, to: 18 * 60),
-  (name: 'Akşam', from: 18 * 60, to: dayMinutes),
+typedef _Span = ({int from, int to});
+
+const List<({String name, List<_Span> spans})> _parts = [
+  (name: 'Bilmiyorum', spans: [(from: 0, to: dayMinutes)]),
+  (
+    name: 'Gece',
+    spans: [(from: 0, to: 6 * 60), (from: 21 * 60, to: dayMinutes)],
+  ),
+  (name: 'Sabah', spans: [(from: 5 * 60, to: 12 * 60)]),
+  (name: 'Öğleden sonra', spans: [(from: 12 * 60, to: 18 * 60)]),
+  (name: 'Akşam', spans: [(from: 17 * 60, to: 23 * 60)]),
 ];
+
+const _hours = {
+  'Gece': '21:00 - 06:00',
+  'Sabah': '05:00 - 12:00',
+  'Öğleden sonra': '12:00 - 18:00',
+  'Akşam': '17:00 - 23:00',
+};
 
 class RiseScreen extends ConsumerStatefulWidget {
   const RiseScreen({super.key});
@@ -55,6 +69,13 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
     _dusk = minuteOf(sky.sunset);
   }
 
+  static const _nudge = 10;
+
+  String _said(double at) {
+    final minute = at.clamp(0.0, dayMinutes - 1.0).floor();
+    return '${clockAt(minute)}, ${_day!.signAt(minute)}';
+  }
+
   void _go(double at) {
     final day = _day!;
     final before = day.signAt(_at.floor());
@@ -63,8 +84,28 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
     setState(() => _at = next);
   }
 
+  Future<void> _learned() async {
+    await openBirth(context);
+    if (!mounted || ref.read(natalProvider)?.birth.minutes == null) return;
+    Navigator.pop(context);
+  }
+
+  static double _middle(int from, int to) => (from + to) / 2;
+
+  void _choose(({String name, List<_Span> spans}) part) {
+    _part = part;
+    if (part.spans.any((span) => _at >= span.from && _at < span.to)) {
+      setState(() {});
+    } else {
+      _go(_middle(part.spans.first.from, part.spans.first.to));
+    }
+  }
+
   void _open(Rise rise) {
-    _go((rise.from + rise.to) / 2);
+    final span = _part.spans.firstWhere(
+      (span) => rise.from < span.to && rise.to > span.from,
+    );
+    _go(_middle(max(rise.from, span.from), min(rise.to, span.to)));
     Scrollable.ensureVisible(
       _window.currentContext!,
       duration: MediaQuery.disableAnimationsOf(context)
@@ -83,7 +124,10 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
     final text = Theme.of(context).textTheme;
     final minute = _at.floor();
     final sign = day.signAt(minute);
-    final left = day.within(_part.from, _part.to);
+    final left = {
+      for (final span in _part.spans) ...day.within(span.from, span.to),
+    };
+    final lost = day.skipped;
     final count = {for (final rise in left) rise.sign}.length;
     final (dawn, dusk) = (_dawn, _dusk);
     return StepScreen(
@@ -91,10 +135,7 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
       title: 'Yükselenini ara',
       onBack: () => Navigator.pop(context),
       actions: [
-        PushButton(
-          child: const Text('Saatimi öğrendim'),
-          onPressed: () => openBirth(context),
-        ),
+        PushButton(onPressed: _learned, child: const Text('Saatimi öğrendim')),
       ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,12 +166,17 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
               ),
             ),
           ),
-          Slider(
-            value: _at,
-            max: dayMinutes - 1,
-            onChanged: _go,
-            semanticFormatterCallback: (at) =>
-                '${clockAt(at.floor())}, ${day.signAt(at.floor())}',
+          Semantics(
+            slider: true,
+            label: 'Doğum saati',
+            value: _said(_at),
+            increasedValue: _said(_at + _nudge),
+            decreasedValue: _said(_at - _nudge),
+            onIncrease: () => _go(_at + _nudge),
+            onDecrease: () => _go(_at - _nudge),
+            child: ExcludeSemantics(
+              child: Slider(value: _at, max: dayMinutes - 1, onChanged: _go),
+            ),
           ),
           Semantics(
             liveRegion: true,
@@ -165,7 +211,7 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
                       ChoiceChip(
                         label: Text(part.name),
                         selected: part == _part,
-                        onSelected: (_) => setState(() => _part = part),
+                        onSelected: (_) => _choose(part),
                       ),
                   ],
                 ),
@@ -174,7 +220,8 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
                   child: Text(
                     _part == _parts.first
                         ? 'O gün on iki burcun hepsi sırayla çıkmış.'
-                        : 'On iki burçtan $count tanesi kaldı.',
+                        : '${_hours[_part.name]} arası: on iki burçtan $count '
+                              'tanesi kaldı.',
                     style: text.titleMedium,
                   ),
                 ),
@@ -187,6 +234,16 @@ class _RiseScreenState extends ConsumerState<RiseScreen> {
               ],
             ),
           ),
+          if (lost != null || day.hasRepeat)
+            SideNote(
+              'h11',
+              'O gün saatler değişmiş',
+              lost != null
+                  ? 'Saatler ileri alındığı için ${clockAt(lost.from)} ile '
+                        '${clockAt(lost.to)} arası hiç yaşanmamış.'
+                  : 'Saatler geri alındığı için bir saat iki kez yaşanmış. O '
+                        'sırada doğduysan listedeki saatler biraz kayabilir.',
+            ),
           if (dawn != null && dusk != null)
             SideNote(
               'sun',
@@ -233,6 +290,8 @@ class _Horizon extends StatelessWidget {
 
   static const _height = 250.0, _ground = 74.0, _step = 4.2;
 
+  static double _lift(double risen) => risen < 3 ? risen * 4 - 12 : risen - 3;
+
   static double _above(double from, double to) => (from - to + 180) % 360 - 180;
 
   @override
@@ -271,10 +330,10 @@ class _Horizon extends StatelessWidget {
                       when above > -30 && above < 60)
                     rising(above, 60, const Art('sun', size: 60)),
                   for (final (i, sign) in signs.indexed)
-                    if (_above(east, i * 30 + 2) case final above
-                        when above > -40 && above < 60)
+                    if (_above(east, i * 30) case final risen
+                        when risen >= 0 && risen < 66)
                       rising(
-                        above,
+                        _lift(risen),
                         104,
                         Art(signArt[sign]!, key: ValueKey(sign), size: 104),
                       ),
@@ -287,7 +346,7 @@ class _Horizon extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Color.lerp(
                           const Color(0xFF1C2A4A),
-                          const Color(0xFF5FA777),
+                          const Color(0xFF478A60),
                           light,
                         ),
                         borderRadius: const BorderRadius.all(

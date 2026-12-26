@@ -92,8 +92,9 @@ class NodesPanel extends ConsumerWidget {
     final words = MaterialLocalizations.of(context);
     final (:last, :next) = nodes.returnsAround(ref.read(clockProvider)());
     final house = nodes.house;
-    Widget end(String sign, String label, double size) => Expanded(
-      child: Column(
+    final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
+    Widget end(String sign, String label, double size) {
+      final column = Column(
         children: [
           SignToy(sign, size: size),
           Text(sign, style: text.titleMedium, textAlign: TextAlign.center),
@@ -103,8 +104,10 @@ class NodesPanel extends ConsumerWidget {
             style: const TextStyle(fontSize: 15),
           ),
         ],
-      ),
-    );
+      );
+      return large ? column : Expanded(child: column);
+    }
+
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,12 +121,20 @@ class NodesPanel extends ConsumerWidget {
               textScaler: headingScaler(context),
             ),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Flex(
+            direction: large ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: large
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.end,
             children: [
               end(south, 'Güney düğümün: kolayına gelen', 84),
-              const ExcludeSemantics(
-                child: Icon(Icons.arrow_forward_rounded, size: 32),
+              ExcludeSemantics(
+                child: Icon(
+                  large
+                      ? Icons.arrow_downward_rounded
+                      : Icons.arrow_forward_rounded,
+                  size: 32,
+                ),
               ),
               end(north, 'Kuzey düğümün: büyüdüğün yön', 112),
             ],
