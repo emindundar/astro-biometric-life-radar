@@ -331,6 +331,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    öğlen gece çizilmesi (`SkyNow._day` eksi sayıyı yanlış yuvarlıyordu), saatlerin ileri alındığı gün burçların iki kez yazılması,
    "Gece" seçilince 21-24 arasının elenmesi. Günlük sözler 108 oldu, enerji sözleri her enerjiye uyar.
    "Yorumum" sadeleşti: tek kırmızı düğme "Yorumumu paylaş" ve yorumun hemen altında, "Neden böyle?" dokununca açılır.
+   Kart cevaplanınca yarının gerçek açısı söylenir (`Reading.onTheEve`): yarın dönmek için dürüst bir neden.
    Bilerek kalan: bir günde iki boşluk varsa yalnızca ilki yazar (üç yılda iki gün).
 
 ## Araştırmadan kalanlar
@@ -349,7 +350,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 566 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 567 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

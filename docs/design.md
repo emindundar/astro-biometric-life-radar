@@ -45,7 +45,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   Beyaz buton ikinci seçenektir; öğüt sorusunda iki cevap da
   beyazdır, çünkü yönlendirme cevabı bozar. Buton ne yapacağını yazar.
 - **Günlük akış:** seç → tempo → günün konusu → öğüt → özet. Özette günün
-  yorumunun başı, öğüt ve hafta durur, cepte uygun bir iş varsa adı söylenir; uygulama "yarın görüşürüz" der; bir saat sonra yeniden açılırsa saate göre selam verir.
+  yorumunun başı, öğüt ve hafta durur, cepte uygun bir iş varsa adı söylenir; uygulama "yarın görüşürüz" der ve yarın gökyüzünde kişinin haritasına neyin dokunacağını söyler, anlamını sabaha bırakır (ne olacağını söylemez); bir saat sonra yeniden açılırsa saate göre selam verir.
 - **Varsayılan değer cevap sayılmaz:** tarih ve saat seçilmeden devam edilemez.
 - **Dokunulan şey tepki verir.** Enerji, Pilo'nun çemberindeki boncuk kaydırılarak
   seçilir; günün kartı sapan gibi çekilip bırakılır; cevap verilince haftaya damga
