@@ -10,6 +10,7 @@ import '../chart/natal_chart.dart';
 import '../moon/moon_days.dart';
 import '../moon/moon_texts.dart' show eclipseNames;
 import '../sky/share_card.dart';
+import '../sky/sky_events.dart' show clockOf;
 import '../stars/birth_chart_texts.dart';
 import '../stars/know_screen.dart';
 import '../stars/natal.dart';
@@ -190,6 +191,18 @@ class _YearScreenState extends ConsumerState<YearScreen> {
             if (rare.before case final before?)
               'En son ${words.formatFullDate(before)} günü tam olmuştu. O gün '
                   '${ageOn(year.birth.date, before)} yaşındaydın.',
+          ],
+        ),
+      if (year.sunBack case final at?)
+        (
+          art: 'party',
+          title: 'Gerçek doğum günün',
+          words: [
+            '${day(at)}, saat ${clockOf(at)} sularında',
+            'Güneş o sırada, gökyüzünde doğduğun andaki yerine dönüyor. '
+                'Astrolojide yeni yaşın o an başlar.',
+            'Takvimdeki gününle bir gün oynayabilir: Güneş\'in turu 365 gün '
+                've yaklaşık altı saat sürer.',
           ],
         ),
       if (year.eclipses.isNotEmpty)

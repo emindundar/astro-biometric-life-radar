@@ -97,10 +97,27 @@ void main() {
     }
   });
 
+  test(
+    'the Sun comes back to its birth place within a day of the birthday',
+    () {
+      for (var y = 2020; y < 2035; y++) {
+        final back = SkyYear(birth, y).sunBack!;
+        final away = back.difference(DateTime(y, 6, 10, 10)).inHours.abs();
+        expect(away, lessThan(30), reason: '$back');
+        final miss = sunLongitude(back.toUtc()) - sunLongitude(birth.utc);
+        expect(miss.abs(), lessThan(0.0001));
+      }
+      final ahead = SkyYear(birth, 2027).sunBack!;
+      final then = SkyYear(birth, 2026).sunBack!;
+      expect(ahead.difference(then).inMinutes / 1440, closeTo(365.242, 0.02));
+    },
+  );
+
   test('without the hour no slow touch is claimed', () {
     final open = SkyYear(BirthData(date: birth.date, city: birth.city), 2027);
     expect(open.touches, isEmpty);
     expect(open.rare, isNull);
+    expect(open.sunBack, isNull);
     expect(open.jupiter, isNotEmpty);
   });
 

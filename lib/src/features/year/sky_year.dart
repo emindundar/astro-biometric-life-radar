@@ -153,6 +153,28 @@ class SkyYear {
     return rarest;
   }
 
+  late final DateTime? sunBack = _sunBack();
+
+  DateTime? _sunBack() {
+    if (!isTimed) return null;
+    final born = sunLongitude(birth.utc);
+    double miss(DateTime at) =>
+        (sunLongitude(at.toUtc()) - born + 180) % 360 - 180;
+    var low = _first;
+    while (low.isBefore(_last)) {
+      final next = DateTime(low.year, low.month, low.day + 1);
+      if (LifeSky.crossed(miss(low), miss(next))) break;
+      low = next;
+    }
+    if (!low.isBefore(_last)) return null;
+    var high = DateTime(low.year, low.month, low.day + 1);
+    while (high.difference(low).inSeconds > 1) {
+      final middle = low.add(high.difference(low) ~/ 2);
+      miss(middle) > 0 ? high = middle : low = middle;
+    }
+    return high;
+  }
+
   SkyYear ready() {
     jupiter;
     saturn;
@@ -160,6 +182,7 @@ class SkyYear {
     retros;
     touches;
     rare;
+    sunBack;
     return this;
   }
 }
