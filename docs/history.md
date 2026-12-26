@@ -254,7 +254,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Hava `lib/src/features/weather/`: dosyayı `tool/weather.py` hazırlar, `weather.yml` yayınlar. İletişim
    adresi `WEATHER_CONTACT` gizli ayarındadır; zamanlanmış iş yalnızca `main`'den, üç saatte bir çalışır. Dosya `hava` dalındadır.
    İlk gerçek dosya 97 şehrin hepsini getirdi, simülatörde görüldü. GitHub'ın dosya adresi çok kullanıcı için değildir:
-   lansmandan önce GitHub Pages gibi dağıtıma uygun bir yere taşınmalı. GitHub, 60 gün hareketsiz depoda zamanlanmış işi durdurur.
+   lansmandan önce dağıtıma uygun bir yere taşınmalı. GitHub Pages olmaz: kuralları ticari iş için kullanımı yasaklıyor (26 Aralık'ta bakıldı). GitHub, 60 gün hareketsiz depoda zamanlanmış işi durdurur.
    Burç yorumunu ayrı bir ajan PyEphem'le karşılaştırdı: gezegen yerleri doğru. Bulduğu yanlış sözler düzeltildi: Merkür
    retrosunun bir gün geç bitmesi, saatsiz doğumda Satürn ve Jüpiter'in gününün bilinememesi, Ay'ın gün içinde burç değiştirmesi.
 
@@ -399,4 +399,6 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
    Google Play hesabı.
 6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
    beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
-7. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
+7. Hava dosyasına lansmandan önce yer bulunmalı (örneğin Cloudflare; hesabı kullanıcı açar). Adres uygulamanın içinde yazar
+   (`weather.dart`), eski sürümler eski adrese bakmayı sürdürür; 50-100 kişilik denemeye bugünkü adres yeter.
+8. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
