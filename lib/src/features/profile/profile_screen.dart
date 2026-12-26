@@ -4,9 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_state.dart';
 import '../../core/sync.dart';
 import '../../ui/toy.dart';
-import '../chart/chart_tiles.dart';
-import '../sky/birth_sky_screen.dart';
-import '../stars/sign_screen.dart';
 import '../watch/night_panel.dart';
 import 'birth_screen.dart';
 import 'look_picker.dart';
@@ -14,6 +11,20 @@ import 'privacy_screen.dart';
 import 'reminder_panel.dart';
 import 'sync_panel.dart';
 import 'voice_panel.dart';
+
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Ayarlar',
+    icon: const Icon(Icons.settings_rounded, size: 28),
+    onPressed: () => Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+    ),
+  );
+}
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -79,15 +90,15 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final chart = ref.watch(appStateProvider.select((s) => s.chart));
-    if (chart == null) return const SizedBox.shrink();
+    final hasBirth = ref.watch(appStateProvider.select((s) => s.birth != null));
+    if (!hasBirth) return const SizedBox.shrink();
     final erasing = ref.watch(syncProvider) == SyncState.erasing;
     return Scaffold(
       backgroundColor: Mood.of(context).sky,
       appBar: AppBar(
         backgroundColor: Mood.of(context).sky,
         scrolledUnderElevation: 0,
-        title: const Text('Haritam'),
+        title: const Text('Ayarlar'),
         leading: IconButton(
           tooltip: 'Geri',
           icon: const Icon(Icons.arrow_back_rounded, size: 28),
@@ -106,16 +117,6 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BirthSkyPanel(ref.read(appStateProvider).birth!),
-              const SizedBox(height: 12),
-              ChartTiles(chart),
-              const SizedBox(height: 12),
-              PushButton.text(
-                'Burcumu yakından tanı',
-                second: true,
-                onPressed: () => openSign(context),
-              ),
-              const SizedBox(height: 24),
               const ReminderPanel(),
               const SizedBox(height: 12),
               const NightPanel(),
@@ -147,13 +148,7 @@ class ProfileScreen extends ConsumerWidget {
               PushButton.text(
                 'Doğum bilgimi düzelt',
                 second: true,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: BirthScreen.route),
-                    builder: (_) => const BirthScreen(),
-                  ),
-                ),
+                onPressed: () => openBirth(context),
               ),
               const SizedBox(height: 12),
               TextButton(

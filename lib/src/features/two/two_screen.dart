@@ -14,7 +14,7 @@ import '../sky/share_card.dart';
 import 'people.dart';
 import 'two.dart';
 import 'two_card.dart';
-import 'two_panel.dart';
+import 'two_view.dart';
 import 'two_texts.dart';
 
 enum _Step { all, name, date, place, time, two }
@@ -537,7 +537,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
       ...words,
       'Doğum saati olmadan hangisi olduğu bilinmez.',
       if (two.mine.sun == null || two.mine.moon == null)
-        'Kendi saatini "Haritam"da ekleyebilirsin.',
+        'Kendi saatini "Burcum" bölümündeki "Haritam"da ekleyebilirsin.',
     ].join(' ');
   }
 }

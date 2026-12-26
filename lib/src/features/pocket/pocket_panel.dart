@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../daily/daily_card.dart';
 import '../daily/stamp.dart';
@@ -19,9 +20,9 @@ class PocketPanel extends ConsumerStatefulWidget {
   });
 
   final DateTime today;
-  final Energy energy;
+  final Energy? energy;
 
-  final int house;
+  final int? house;
   final VoidCallback onFinished;
 
   @override
@@ -58,7 +59,9 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
   @override
   Widget build(BuildContext context) {
     final jobs = ref.watch(pocketProvider);
-    final fitting = jobsFor(jobs, widget.energy);
+    final energy = widget.energy;
+    final house = widget.house;
+    final fitting = energy == null ? const <Job>[] : jobsFor(jobs, energy);
     final done = [
       for (final job in jobs)
         if (job.done == dayKey(widget.today)) job,
@@ -85,6 +88,21 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
           )
         : fitting.isNotEmpty
         ? _offer(fitting)
+        : jobs.any((job) => job.done == null) && energy == null
+        ? (
+            'Bugün hangisi sana uyar?',
+            [
+              const Text(
+                'Enerjini söyle, cebimden ona göre bir iş çıkarayım.',
+                textAlign: TextAlign.center,
+              ),
+              PushButton.text(
+                'Günün kartına git',
+                onPressed: () =>
+                    ref.read(sectionProvider.notifier).go(Section.today),
+              ),
+            ],
+          )
         : jobs.any((job) => job.done == null)
         ? (
             'Cebimdekiler bugüne ağır',
@@ -120,11 +138,11 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
             ),
           ),
           ...children,
-          if (done.isNotEmpty)
+          if (energy != null && house != null && done.isNotEmpty)
             LoadRing(
               done: done,
-              energy: widget.energy,
-              house: widget.house,
+              energy: energy,
+              house: house,
               today: widget.today,
             ),
           if (jobs.isEmpty)
