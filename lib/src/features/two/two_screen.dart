@@ -10,7 +10,11 @@ import '../../ui/voice.dart';
 import '../../ui/wheel.dart';
 import '../chart/cities.dart';
 import '../chart/city_list.dart';
+import '../chart/natal_chart.dart';
 import '../sky/share_card.dart';
+import '../time/time_wheel.dart' show planetArt;
+import '../time/touch_texts.dart';
+import 'between.dart';
 import 'people.dart';
 import 'two.dart';
 import 'two_card.dart';
@@ -40,6 +44,9 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
 
   City? _city;
   bool _sharing = false;
+
+  (BirthData, Person)? _bondKey;
+  List<Bond> _told = const [];
 
   late final _opened = ref.read(clockProvider)();
 
@@ -366,6 +373,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     final days = two.daysTogether(today);
     final round = two.nextRound(today);
     final gesture = two.gesture(today);
+    final bonds = _bondsOf(two);
     return (
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -388,6 +396,8 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
           ],
           for (final (i, trait) in two.traits.indexed)
             Pop(order: i + 1, child: _trait(trait, person.name)),
+          if (bonds.isNotEmpty)
+            Pop(order: 3, child: _bonds(bonds, person.name)),
           if (_unknown(two) case final words?)
             Panel(
               child: Column(
@@ -481,6 +491,66 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
             onPressed: _sharing ? null : () => _share(two),
           ),
       ],
+    );
+  }
+
+  List<Bond> _bondsOf(Two two) {
+    final key = (two.chartBirth, two.person);
+    if (_bondKey != key) {
+      _bondKey = key;
+      _told = toldBonds(bondsOf(two));
+    }
+    return _told;
+  }
+
+  Widget _bonds(List<Bond> bonds, String name) {
+    final text = Theme.of(context).textTheme;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'Haritalarınız buluşuyor',
+              style: text.titleLarge,
+              textScaler: headingScaler(context),
+            ),
+          ),
+          for (final bond in bonds)
+            MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Row(
+                    children: [
+                      Art('tab_${planetArt[bond.mine]}', size: 48),
+                      Container(
+                        width: 28,
+                        height: 3,
+                        color: Mood.of(context).text.withValues(alpha: 0.4),
+                      ),
+                      Art('tab_${planetArt[bond.theirs]}', size: 48),
+                    ],
+                  ),
+                  Text(
+                    'Sen ${planetNames[bond.mine]}, $name '
+                    '${planetNames[bond.theirs]}: ${angleNames[bond.angle]}',
+                    style: text.titleMedium,
+                  ),
+                  Text(bondText(bond)),
+                ],
+              ),
+            ),
+          const Text(
+            'Doğduğunuz günlerdeki gerçek gezegen açıları. Anlamı astroloji '
+            'geleneğinden.',
+            style: TextStyle(fontSize: 15),
+          ),
+        ],
+      ),
     );
   }
 

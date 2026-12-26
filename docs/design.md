@@ -145,6 +145,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   gece görüntüsü kararır, yani yanlış yeri doğru gibi gösterirdi.
 - **İkiniz:** kullanıcı bir yakınının adını ve doğum gününü yazar; iki haritanın benzer ve
   farklı yanları yan yana gelir, ikiliye bir ad düşer ("Demli çay") ve resmi paylaşılır.
+  İki haritanın gezegenleri arasındaki gerçek açılardan en belirgin üçü de anlatılır; saat yoksa yalnızca bütün gün geçerli olan açı yazılır.
   Saat yalnızca sonucu değiştiriyorsa sorulur; bilinmeyen burç yazılmaz. Birlikte geçen
   günler sayılır, bininci günlerde konfeti yağar. Ana ekranda her gün o kişi için küçük bir
   öneri vardır. Puan, yüzde ve "uyumsuzsunuz" yoktur. Resimde doğum günü, burç ve gün

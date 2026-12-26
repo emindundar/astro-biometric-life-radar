@@ -65,8 +65,16 @@ class BirthChart {
 
   List<double> _misses(Planet a, Planet b, int angle) => [
     for (final (i, spot) in _seen[a]!.indexed)
-      (180 - ((spot.at - _seen[b]![i].at) % 360 - 180).abs() - angle).abs(),
+      _miss(spot.at, _seen[b]![i].at, angle),
   ];
+
+  List<double> missesWith(BirthChart other, Planet a, Planet b, int angle) => [
+    for (final spot in _seen[a]!)
+      for (final theirs in other._seen[b]!) _miss(spot.at, theirs.at, angle),
+  ];
+
+  static double _miss(double a, double b, int angle) =>
+      (180 - ((a - b) % 360 - 180).abs() - angle).abs();
 
   List<Link> linksOf(Planet planet) => [
     for (final link in links)

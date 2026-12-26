@@ -12,6 +12,12 @@ class Person {
   final int? minutes;
 
   final City? city;
+
+  BirthData get birth => BirthData(
+    date: born,
+    minutes: minutes,
+    city: city ?? cities.firstWhere((c) => c.name == 'Ankara'),
+  );
 }
 
 enum Element { fire, earth, air, water }
@@ -23,14 +29,7 @@ int rhythmOf(String sign) => signs.indexOf(sign) % 3;
 class Signs {
   Signs(BirthData birth) : this._(_moments(birth));
 
-  Signs.of(Person person)
-    : this(
-        BirthData(
-          date: person.born,
-          minutes: person.minutes,
-          city: person.city ?? cities.firstWhere((c) => c.name == 'Ankara'),
-        ),
-      );
+  Signs.of(Person person) : this(person.birth);
 
   Signs._(List<DateTime> moments)
     : suns = {for (final t in moments) signOf(sunLongitude(t))},
