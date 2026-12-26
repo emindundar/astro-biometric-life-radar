@@ -13,6 +13,7 @@ import '../time/touch_texts.dart';
 import 'birth_chart.dart';
 import 'birth_chart_texts.dart';
 import 'birth_wheel.dart';
+import 'chart_table.dart';
 import 'natal.dart';
 import 'reading_texts.dart';
 import 'nodes.dart';
@@ -118,6 +119,11 @@ class _BirthChartViewState extends ConsumerState<BirthChartView> {
         ],
         _Elements(chart),
         NodesPanel(chart),
+        if (chart.isTimed)
+          TextButton(
+            onPressed: () => openChartTable(context),
+            child: const Text('Bütün sayıları gör'),
+          ),
         if (threeOf(chart).isNotEmpty) ...[
           ShareButton(
             threeOf(chart).length == 3 ? 'Üçlümü paylaş' : 'Burcumu paylaş',

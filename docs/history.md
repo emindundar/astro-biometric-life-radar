@@ -340,6 +340,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    28 günlük kendi ritmi olan biri Ay'la bağ görebilir, metin bunu söyler. Yıl sonu özeti elendi: ilk
    kullanıcıların elinde birkaç günlük kayıt olur, gelecek aralıkta yeniden düşünülmeli.
 
+49. **Harita tablosu (26 Aralık 2026):** `stars/chart_table.dart`. Pazar araştırmasındaki "Türkçe ve derin araç" isteği. Ev sistemi seçtirmek
+   elendi: aynı kişinin yorumu, kartı ve haritası ayrı evler söylerdi. Şiron paketten gelir, 2018'de Koç'a girdiği günle sınandı.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -356,7 +359,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 577 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 583 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -400,8 +403,7 @@ mkdir -p /tmp/kare
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
-0. **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), usta görünümü
-   (ev sistemi, açı payı), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
+0. **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
 1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
 2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;

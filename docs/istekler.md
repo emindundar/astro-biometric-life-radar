@@ -36,6 +36,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | (Claude) Ay düğümleri haritada olsun | Yazıldı (26 Aralık): Haritam |
 | (Claude) Kart bitince yarının gökyüzünden küçük bir ipucu | Yazıldı (26 Aralık) |
 | (Claude) Ay gerçekten beni etkiliyor mu? Kişinin kendi kayıtlarıyla cevap | Yazıldı (26 Aralık): Günlüğüm > Günlerim |
+| (Claude) Uğraşanlar için dereceler, ev başlangıçları ve açı payları tablosu | Yazıldı (26 Aralık): Haritam > Bütün sayıları gör |
 | Bir iş bitince rapor yazma, sıradakine geç | Kalıcı kural (26 Aralık) |
 | İşler bitince bilgisayar uyusun, çalışırken kapanmasın | Bir seferlik istek (26 Aralık) |
 | Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |
