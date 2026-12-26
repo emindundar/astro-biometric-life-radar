@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/explain.dart';
+import 'terms.dart';
 import '../../ui/toy.dart';
 import '../profile/birth_screen.dart';
 import '../sky/birth_sky_screen.dart';
@@ -14,6 +16,7 @@ import 'birth_chart.dart';
 import 'birth_chart_texts.dart';
 import 'birth_wheel.dart';
 import 'chart_table.dart';
+import 'glossary_screen.dart';
 import 'natal.dart';
 import 'reading_texts.dart';
 import 'nodes.dart';
@@ -124,6 +127,7 @@ class _BirthChartViewState extends ConsumerState<BirthChartView> {
             onPressed: () => openChartTable(context),
             child: const Text('Bütün sayıları gör'),
           ),
+        const GlossaryButton(),
         if (threeOf(chart).isNotEmpty) ...[
           ShareButton(
             threeOf(chart).length == 3 ? 'Üçlümü paylaş' : 'Burcumu paylaş',
@@ -160,14 +164,6 @@ class _Seat extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final (:at, :sign, :house, :isBack) = chart.seats[planet]!;
     final links = chart.linksOf(planet);
-    Widget heading(String words) => Semantics(
-      header: true,
-      child: Text(
-        words,
-        style: text.titleLarge,
-        textScaler: headingScaler(context),
-      ),
-    );
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,12 +186,16 @@ class _Seat extends StatelessWidget {
                   textScaler: headingScaler(context),
                 ),
                 if (chart.isTimed)
-                  Text(
+                  Ask(
                     [
                       '${(at % 30).floor()} derece',
                       if (house != null) '$house. ev',
                     ].join(', '),
-                    textAlign: TextAlign.center,
+                    planet == Planet.rising
+                        ? Term.rising.meaning
+                        : Term.degree.meaning,
+                    isHeader: false,
+                    isCentered: true,
                     style: const TextStyle(fontSize: 15),
                   ),
                 Text(
@@ -213,20 +213,16 @@ class _Seat extends StatelessWidget {
             Text('En güzel yanın: ${signTexts[sign]!.gift}'),
             Text('Seni zorlayan: ${signTexts[sign]!.knot}'),
           ],
-          if (isBack)
-            const Text(
-              'Doğduğunda geri gidiyor gibi görünüyordu. Astrolojide bu, onu '
-              'önce içinden yaşadığını anlatır.',
-            ),
+          if (isBack) const Text(bornBack),
           if (house != null) ...[
-            heading('$house. evde'),
+            Ask('$house. evde', houseMeaning(house, chart)),
             Text(
-              'Bu ev ${houseTopics[house - 1]} demek. '
+              'Konusu: ${houseTopics[house - 1]}. '
               '${houseTexts[planet]![house - 1]}',
             ),
           ],
           if (links.isNotEmpty) ...[
-            heading('Konuştuğu gezegenler'),
+            Ask('Konuştuğu gezegenler', Term.angle.meaning),
             for (final link in links)
               _LinkRow(
                 link,
@@ -297,14 +293,7 @@ class _Elements extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            'Dört elementin',
-            style: text.titleLarge,
-            textScaler: headingScaler(context),
-          ),
-        ),
+        Ask('Dört elementin', Term.element.meaning),
         if (chart.strongest case final strongest?)
           Text(elementTexts[strongest]!),
         for (final MapEntry(key: element, value: planets)

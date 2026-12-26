@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Element;
 
+import '../../ui/explain.dart';
+import '../stars/terms.dart';
 import '../../ui/toy.dart';
 import '../stars/birth_chart_texts.dart' show elementNames;
 import '../two/two.dart';
@@ -39,12 +41,13 @@ class MoonPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Ay ve enerjin',
-              style: text.titleLarge,
-              textScaler: headingScaler(context),
+          Ask(
+            'Ay ve enerjin',
+            Term.element.told(
+              yours:
+                  'Ay aşağı yukarı iki buçuk günde bir burç değiştirir, '
+                  'böylece dört elementi sırayla gezer. Burada, o günlerde '
+                  'seçtiğin enerjiyi görüyorsun.',
             ),
           ),
           Text(moonAndYouWords(you)),

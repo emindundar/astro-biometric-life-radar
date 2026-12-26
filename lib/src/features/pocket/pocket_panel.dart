@@ -144,6 +144,7 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
               energy: energy,
               house: house,
               today: widget.today,
+              birth: ref.watch(appStateProvider).birth!,
             ),
           if (jobs.isEmpty)
             PushButton.text('Cebe iş at', onPressed: _openPocket),

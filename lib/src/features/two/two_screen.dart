@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../ui/confetti.dart';
+import '../../ui/explain.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../../ui/wheel.dart';
@@ -509,14 +510,16 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Haritalarınız buluşuyor',
-              style: text.titleLarge,
-              textScaler: headingScaler(context),
-            ),
-          ),
+          const Ask('Haritalarınız buluşuyor', (
+            title: 'Haritalarınız buluşuyor',
+            what:
+                'Senin bir gezegeninle onun bir gezegeni arasındaki açıdır. '
+                'İki doğum haritası üst üste konunca görülür.',
+            why:
+                'Birbirinizle nerede kolay anlaştığınızı, nerede birbirinizi '
+                'şaşırttığınızı anlatır. Zor açı uyumsuzluk demek değildir.',
+            yours: null,
+          )),
           for (final bond in bonds)
             MergeSemantics(
               child: Column(

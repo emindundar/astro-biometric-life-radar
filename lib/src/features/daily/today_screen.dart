@@ -7,6 +7,7 @@ import '../../core/app_state.dart';
 import '../../core/reminder.dart';
 import '../../ui/confetti.dart';
 import '../../ui/sections.dart';
+import '../../ui/explain.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../chart/natal_chart.dart';
@@ -27,6 +28,7 @@ import '../stars/natal.dart';
 import '../stars/reading.dart';
 import '../stars/reading_view.dart';
 import '../stars/sign_section.dart';
+import '../stars/terms.dart';
 import '../two/two_screen.dart';
 import '../watch/night.dart';
 import '../weather/weather.dart';
@@ -63,7 +65,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Navigator.of(context).popUntil(
           (route) =>
               route.isFirst ||
-              route is PopupRoute ||
+              (route is PopupRoute && route.settings.name != meaningRoute) ||
               route.settings.name == BirthScreen.route ||
               route.settings.name == PocketScreen.route ||
               route.settings.name == TwoScreen.route ||
@@ -472,23 +474,30 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Widget _cardStep(BuildContext context, DailyCard card, Energy energy) {
     final text = Theme.of(context).textTheme;
-    Widget scene(String art, String title, String detail) => Column(
-      children: [
-        Pop(child: Art(art, size: 320)),
-        const SizedBox(height: 12),
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: text.displaySmall,
-            textScaler: headingScaler(context),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(detail, textAlign: TextAlign.center, style: text.titleMedium),
-      ],
-    );
+    Widget scene(String art, String title, String detail, BirthData birth) =>
+        Column(
+          children: [
+            Pop(child: Art(art, size: 320)),
+            const SizedBox(height: 12),
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: text.displaySmall,
+                textScaler: headingScaler(context),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Ask(
+              detail,
+              houseTold(birth),
+              isHeader: false,
+              isCentered: true,
+              style: text.titleMedium,
+            ),
+          ],
+        );
     void answer(bool matched) {
       if (!_dayChanged) _today = ref.read(clockProvider)();
       _answeredAt = _today;
@@ -527,7 +536,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ],
       ),
       1 => (
-        scene(houseArt(card.house), 'Günün konusu: ${card.topic}', card.sky),
+        scene(
+          houseArt(card.house),
+          'Günün konusu: ${card.topic}',
+          card.sky,
+          ref.read(appStateProvider).birth!,
+        ),
         [
           PushButton.text(
             'Öğüdümü göster',
@@ -718,7 +732,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       action: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(card.sky, style: text.bodySmall),
+          Ask(
+            card.sky,
+            houseTold(ref.read(appStateProvider).birth!),
+            isHeader: false,
+            style: text.bodySmall,
+          ),
           TextButton(
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: () => _pickAgain(entry.energy),

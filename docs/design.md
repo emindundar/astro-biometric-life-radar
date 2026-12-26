@@ -84,7 +84,10 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   yazılmaz. Uranüs, Neptün ve Plüton'un burcu yaşıtlarla ortaktır, bu söylenir.
   Haritanın altından "üçlüm" paylaşılır: Güneş, Ay ve yükselen burcun oyuncakları; doğum günü, saati ve yeri yazmaz, bilinmeyen burç konmaz.
 - **Harita tablosu:** Haritam'dan "Bütün sayıları gör" ile açılır; uğraşan insan içindir. Gezegenler, yükselen, tepe noktası, Şiron ve düğümler
-  dakikasıyla, on iki evin başlangıcı, açılar ve payları, kullanılan ev sistemi yazar. Yorum yoktur. Doğum saati yoksa görünmez.
+  dakikasıyla, on iki evin başlangıcı, açılar ve payları, kullanılan ev sistemi yazar. Her satır dokununca açıklanır. Doğum saati yoksa görünmez.
+- **Bu ne demek?** Astroloji terimi geçen başlıkta küçük bir soru işareti durur; dokununca alttan bir pencere açılır: nedir, neden bakılır, sende
+  ne anlatıyor. Hepsi "Astroloji sözlüğü"nde toplanır (Haritam, tablo ve "Nereden biliyoruz?"). Yeni bir terim ekrana girerse açıklaması da
+  (`stars/terms.dart`, `ui/explain.dart`) onunla girer.
 - **Ay düğümlerin:** Haritam'da. Güney düğümü "kolayına gelen", kuzey düğümü "büyüdüğün yön" diye anlatılır; "kader" ve "karma" denmez.
   Düğümlerin doğulan yere döndüğü ay hesaplanıp yazılır. Saat yoksa ev, o gün burç değiştiyse bölümün tamamı görünmez.
 - **Yükselenini ara:** doğum saati olmayana Haritam'da açılır. Saat kaydırılınca o gün, o şehrin doğu ufkundan gerçekten çıkan burç

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/explain.dart';
 import '../../ui/sections.dart';
 import '../../ui/toy.dart';
 import '../chart/natal_chart.dart';
@@ -15,6 +16,7 @@ import '../stars/birth_chart_texts.dart';
 import '../stars/know_screen.dart';
 import '../stars/natal.dart';
 import '../stars/reading_texts.dart' show signPlaces;
+import '../stars/terms.dart';
 import '../time/time_screens.dart' show ageOn;
 import '../time/time_wheel.dart' show planetArt;
 import '../time/touch_texts.dart';
@@ -63,7 +65,7 @@ class YearNote extends StatelessWidget {
   }
 }
 
-typedef _Page = ({String art, String title, List<String> words});
+typedef _Page = ({String art, String title, List<String> words, Meaning? ask});
 
 class YearScreen extends ConsumerStatefulWidget {
   const YearScreen(this.year, {super.key});
@@ -124,15 +126,18 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       spacing: 14,
       children: [
         Pop(child: Art(page.art, size: 210)),
-        Semantics(
-          header: true,
-          child: Text(
-            page.title,
-            textAlign: TextAlign.center,
-            style: text.headlineMedium,
-            textScaler: headingScaler(context),
+        if (page.ask case final meaning?)
+          Ask(page.title, meaning, isCentered: true, style: text.headlineMedium)
+        else
+          Semantics(
+            header: true,
+            child: Text(
+              page.title,
+              textAlign: TextAlign.center,
+              style: text.headlineMedium,
+              textScaler: headingScaler(context),
+            ),
           ),
-        ),
         for (final (i, words) in page.words.indexed)
           Text(
             words,
@@ -158,6 +163,12 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       (
         art: 'jupiter',
         title: 'Büyüdüğün yer',
+        ask: houseTold(
+          year.birth,
+          title: 'Büyüdüğün yer',
+          yours:
+              'Jüpiter astrolojide büyümeyi ve genişlemeyi anlatır. Bu yıl haritanda en uzun durduğu ev, bunun hangi konuda öne çıktığını gösterir.',
+        ),
         words: [
           growTexts[grow - 1],
           'Jüpiter bu yıl en uzun ${year.natal.houseName(grow)} duruyor: '
@@ -169,6 +180,12 @@ class _YearScreenState extends ConsumerState<YearScreen> {
       (
         art: 'saturn',
         title: 'Emek verdiğin yer',
+        ask: houseTold(
+          year.birth,
+          title: 'Emek verdiğin yer',
+          yours:
+              'Satürn astrolojide emeği ve sınırı anlatır. Bu yıl haritanda en uzun durduğu ev, bunun hangi konuda öne çıktığını gösterir.',
+        ),
         words: [
           effortTexts[effort - 1],
           'Satürn bu yıl en uzun ${year.natal.houseName(effort)} duruyor: '
@@ -187,6 +204,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
             final years when years >= 3 => '$years yıl sonra yeniden',
             _ => 'Yılın yavaş dokunuşu',
           },
+          ask: Term.touch.meaning,
           words: [
             '${touchTitle(rare.found.touch)}: ${rare.found.days.map(day).join(', ')}.',
             touchText(rare.found.touch),
@@ -199,6 +217,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         (
           art: 'party',
           title: 'Gerçek doğum günün',
+          ask: null,
           words: [
             '${day(at)}, saat ${clockOf(at)} sularında',
             'Güneş o sırada, gökyüzünde doğduğun andaki yerine dönüyor. '
@@ -211,6 +230,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         (
           art: 'moon',
           title: '${year.eclipses.length} tutulma',
+          ask: Term.eclipse.meaning,
           words: [
             'Astrolojide tutulma, bir konunun altını çizen gün sayılır.',
             'Şehrinden görünenleri yaklaşınca Gökyüzü takvimi haber verir. '
@@ -226,6 +246,7 @@ class _YearScreenState extends ConsumerState<YearScreen> {
         (
           art: 'mercury',
           title: 'Geri bakma günleri',
+          ask: Term.retro.meaning,
           words: [
             'Geri görünen gezegen astrolojide yeniden okumayı, eski bir konuya '
                 'dönmeyi anlatır.',

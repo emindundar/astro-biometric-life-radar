@@ -405,6 +405,10 @@ String linkText(Link link) {
   return texts[isTense ? 1 : 0];
 }
 
+const bornBack =
+    'Doğduğunda geri gidiyor gibi görünüyordu. Astrolojide bu, onu önce '
+    'içinden yaşadığını anlatır.';
+
 const elementNames = {
   Element.fire: 'Ateş',
   Element.earth: 'Toprak',
