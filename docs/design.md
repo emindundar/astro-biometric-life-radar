@@ -73,7 +73,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Burç yorumu:** uygulamanın kalbidir. Telefon, o gün gökyüzünde gerçekten duran gezegenlerin kişinin doğduğu
   andaki gezegenleriyle yaptığı açıları hesaplar ve en belirginini anlatır; aynı burçtan iki kişi aynı yorumu
   görmez. Hangi gezegenin neyle açı yaptığı her zaman yazar. Altında Ay'ın burcu, "aşk", "iş" ve "enerji" için
-  gezegenlerin haritada durduğu evler, burcun karakterine ve seçilen enerjiye göre bir söz vardır. Merkür,
+  gezegenlerin haritada durduğu evler ve Ay'ın evine göre her gün değişen bir söz, burcun karakterine ve seçilen enerjiye göre bir söz vardır. Merkür,
   Venüs ve Mars retrosu gerçek tarihleriyle söylenir. Doğum saati yoksa Ay ve yükselen kullanılmaz. Gelecek söylenmez:
   "bugün şu öne çıkıyor" denir, "şu olacak" denmez. Kartı cevaplamadan da okunur; bildirim onun başlığını söyler.
 - **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl

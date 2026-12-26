@@ -114,13 +114,14 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
               Semantics(
                 liveRegion: true,
                 child: Column(
-                  spacing: 4,
+                  spacing: 8,
                   children: [
                     Text(
-                      area.text,
+                      area.today,
                       textAlign: TextAlign.center,
                       style: text.titleMedium,
                     ),
+                    Text('Bu ara: ${area.text}', textAlign: TextAlign.center),
                     Text(
                       area.why,
                       textAlign: TextAlign.center,
