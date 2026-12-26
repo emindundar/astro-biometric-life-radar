@@ -15,6 +15,7 @@ import 'know_screen.dart';
 import 'reading.dart';
 import 'reading_card.dart';
 import 'reading_texts.dart';
+import 'riddle.dart';
 import 'wheel.dart';
 
 class SignToy extends StatelessWidget {
@@ -186,6 +187,7 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
             '${MaterialLocalizations.of(context).formatShortMonthDay(until)} '
                 'tarihine kadar sürüyor. ${retroTexts[mover]}',
           ),
+        RiddlePanel(Riddle(now), key: ValueKey(DateUtils.dateOnly(now))),
         SideNote(
           'scope',
           'Neden böyle?',

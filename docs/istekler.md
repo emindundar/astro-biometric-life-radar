@@ -32,6 +32,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Astrolojiye eleştirel bak: yeterli mi, gelecek göstermek ne kadar doğru, ayırt edici ne eklenebilir | Yapılıyor (26 Aralık): eleştiri ve sıra `docs/astroloji-elestirisi.md`'de. Tam doğum haritası, Ay takvimi, kişiye özel yıl ve "Nereden biliyoruz?" yazıldı |
 | (Claude) Aşk, iş ve enerji sözü haftalarca aynı kalmasın; Güneş, Ay ve yükselen tek resimde paylaşılsın | Yazıldı (26 Aralık) |
 | (Claude) Doğum saatini bilmeyen de yükselenini arayabilsin | Yazıldı (26 Aralık): Haritam > Yükselenini ara |
+| (Claude) Arkadaşa sorulan günlük burç bilmecesi | Yazıldı (26 Aralık): Burcum > Yorumum |
 | Bir iş bitince rapor yazma, sıradakine geç | Kalıcı kural (26 Aralık) |
 | İşler bitince bilgisayar uyusun, çalışırken kapanmasın | Bir seferlik istek (26 Aralık) |
 | Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |

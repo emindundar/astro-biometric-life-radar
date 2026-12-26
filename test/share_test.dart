@@ -9,6 +9,7 @@ import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/sky/sky.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_card.dart';
+import 'package:astro/src/features/stars/riddle.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/birth_chart.dart';
 import 'package:astro/src/features/stars/three_card.dart';
@@ -60,6 +61,14 @@ void main() {
         ..addFont(rootBundle.load('assets/fonts/$file.ttf'));
       await tester.runAsync(loader.load);
     }
+    final riddles = [
+      for (var i = 0; i < 36; i++) Riddle(DateTime(2027, 1, 1 + i)),
+    ];
+    final wordyRiddle = riddles.reduce(
+      (a, b) => a.words.length > b.words.length ? a : b,
+    );
+    final asked = await tester.runAsync(() => drawRiddleCard(wordyRiddle));
+    File('$out/bilmece.png').writeAsBytesSync(asked!);
     final year = SkyYear(
       BirthData(
         date: DateTime(1995, 6, 10),
