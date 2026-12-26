@@ -133,7 +133,8 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Her sabah enerjini seç, gününe küçük bir öğüt al. 20 saniye sürer.',
+          'Doğduğun andaki gökyüzüne bakar, sana özel burç yorumunu her gün '
+          'söylerim. Enerjini de sorarım, kartın ona göre gelir.',
           textAlign: TextAlign.center,
         ),
       ],
@@ -250,7 +251,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
       children: [
         const PiloSays('Haritan hazır!', pose: 'high'),
         Pop(child: BirthSkyPanel(_birth)),
-        ChartTiles(NatalChart(_birth)),
+        ChartTiles(_birth),
       ],
     ),
     [

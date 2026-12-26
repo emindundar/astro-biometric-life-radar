@@ -30,7 +30,7 @@ class DailyCard {
       house,
       energy.headline,
       topics[house - 1],
-      'Ay bugün haritanın $house. evinde. ${skies[number % skies.length]}',
+      'Ay bugün ${chart.houseName(house)}. ${skies[number % skies.length]}',
       advices[number % advices.length],
     );
   }

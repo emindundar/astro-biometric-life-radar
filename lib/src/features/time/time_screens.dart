@@ -8,6 +8,7 @@ import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../../ui/wheel.dart';
 import '../daily/daily_card.dart';
+import '../stars/know_screen.dart';
 import 'time_wheel.dart';
 import 'touch.dart';
 import 'touch_texts.dart';
@@ -127,6 +128,7 @@ class _TouchScreenState extends ConsumerState<TouchScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15),
           ),
+          const KnowButton(),
         ],
       ),
     );

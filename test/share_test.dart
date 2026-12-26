@@ -10,6 +10,10 @@ import 'package:astro/src/features/sky/sky.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_card.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
+import 'package:astro/src/features/stars/birth_chart.dart';
+import 'package:astro/src/features/stars/three_card.dart';
+import 'package:astro/src/features/year/sky_year.dart';
+import 'package:astro/src/features/year/year_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,6 +60,29 @@ void main() {
         ..addFont(rootBundle.load('assets/fonts/$file.ttf'));
       await tester.runAsync(loader.load);
     }
+    final year = SkyYear(
+      BirthData(
+        date: DateTime(1995, 6, 10),
+        minutes: 600,
+        city: cities.firstWhere((c) => c.name == 'İstanbul'),
+      ),
+      2027,
+    );
+    for (final minutes in [600, null]) {
+      final chart = BirthChart(
+        BirthData(
+          date: DateTime(1995, 6, 10),
+          minutes: minutes,
+          city: year.birth.city,
+        ),
+      );
+      File(
+        '$out/uclu$minutes.png',
+      ).writeAsBytesSync((await tester.runAsync(() => drawThreeCard(chart)))!);
+    }
+    File(
+      '$out/yil.png',
+    ).writeAsBytesSync((await tester.runAsync(() => drawYearCard(year)))!);
     for (final (i, figure) in figures.indexed) {
       File('$out/$i.png').writeAsBytesSync(await draw(tester, figure));
     }

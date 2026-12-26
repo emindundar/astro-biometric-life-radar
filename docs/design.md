@@ -73,11 +73,25 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Burç yorumu:** uygulamanın kalbidir. Telefon, o gün gökyüzünde gerçekten duran gezegenlerin kişinin doğduğu
   andaki gezegenleriyle yaptığı açıları hesaplar ve en belirginini anlatır; aynı burçtan iki kişi aynı yorumu
   görmez. Hangi gezegenin neyle açı yaptığı her zaman yazar. Altında Ay'ın burcu, "aşk", "iş" ve "enerji" için
-  gezegenlerin haritada durduğu evler, burcun karakterine ve seçilen enerjiye göre bir söz vardır. Merkür
-  retrosu gerçek tarihleriyle söylenir. Doğum saati yoksa Ay ve yükselen kullanılmaz. Gelecek söylenmez:
+  gezegenlerin haritada durduğu evler, burcun karakterine ve seçilen enerjiye göre bir söz vardır. Merkür,
+  Venüs ve Mars retrosu gerçek tarihleriyle söylenir. Doğum saati yoksa Ay ve yükselen kullanılmaz. Gelecek söylenmez:
   "bugün şu öne çıkıyor" denir, "şu olacak" denmez. Kartı cevaplamadan da okunur; bildirim onun başlığını söyler.
 - **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl
   seversin, nasıl harekete geçersin. Kötüleyen söz yoktur, zorlanılan yan sevgiyle söylenir.
+- **Tam harita:** Haritam sayfasında on gezegen ve yükselen gerçek yerlerinde, on iki ev ve aralarındaki açılarla çizilir. Bir
+  gezegene dokununca çizgileri yanar, burcu, evi, derecesi ve öteki gezegenlerle konuşması anlatılır; satıra dokununca o gezegene
+  geçilir. Harita baştan sona açıktır, parça parça kilitlenmez. Doğum saati yoksa ev, yükselen, derece ve o gün burç değiştiren gezegen
+  yazılmaz. Uranüs, Neptün ve Plüton'un burcu yaşıtlarla ortaktır, bu söylenir.
+  Haritanın altından "üçlüm" paylaşılır: Güneş, Ay ve yükselen burcun oyuncakları; doğum günü, saati ve yeri yazmaz, bilinmeyen burç konmaz.
+- **Ay takvimi:** yorumdaki "Ay bugün nerede?" bölümünden açılır. Kullanıcı Ay'ı parmağıyla kaydırır, günler ve Ay'ın gerçek yüzü akar.
+  Her günde Ay'ın burcu, burç değiştirme saati, kişinin haritasındaki evi ve boşlukta olduğu saatler yazar; yeni ay ve dolunayda
+  o eve göre küçük bir öneri vardır. İyi ya da kötü gün denmez.
+- **Gökyüzü yılın:** aralıktan ocağa yorumda, bütün yıl Zaman sayfasında açılır. Kişinin haritasına göre yılı sayfa sayfa gezdirir:
+  Jüpiter'in evi (büyüdüğün yer), Satürn'ün evi (emek verdiğin yer), yılın en özel açısı (Satürn ve Jüpiter dönüşü, Uranüs karşıtlığı; yoksa en uzun aradan sonra dönen: "hayatında ilk kez tam"
+  ya da en son kaç yaşında olduğu), Güneş'in doğum anındaki yerine döndüğü an ("gerçek doğum günün"), tutulmalar, retrolar ve ay ay günler. "İyi yıl, kötü yıl" ve olay tahmini yoktur. Paylaşılan resimde
+  yalnızca iki konu yazar; burç, doğum günü ve tarih yazmaz. Doğum saati yoksa yavaş gezegenlerin dokunuşları gösterilmez.
+- **Nereden biliyoruz?** Yorumda ve zaman çarkında açılır: neyin hesap, neyin gelenek olduğu ve neyi kimsenin bilemeyeceği yazar.
+  Zaman çarkında ileri bir günde de bu söylenir.
 - **Burç oyuncakları:** on iki burcun her biri Pilo'nun akrabası gibi yuvarlak, yüzü olan bir oyuncaktır (Başak bir buğday
   başağıdır). Yorumda ve "Burcun" ekranında kişinin burcu, Ay'ı, yükseleni ve gezegenleri onunla görünür; dokununca zıplar.
   Günün yorumu burç oyuncağıyla hikâye boyunda bir resim olarak paylaşılır: burç yazar; tarih, doğum günü ve gezegen açısı yazmaz.
@@ -132,6 +146,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   gece görüntüsü kararır, yani yanlış yeri doğru gibi gösterirdi.
 - **İkiniz:** kullanıcı bir yakınının adını ve doğum gününü yazar; iki haritanın benzer ve
   farklı yanları yan yana gelir, ikiliye bir ad düşer ("Demli çay") ve resmi paylaşılır.
+  İki haritanın gezegenleri arasındaki gerçek açılardan en belirgin üçü de anlatılır; saat yoksa yalnızca bütün gün geçerli olan açı yazılır.
   Saat yalnızca sonucu değiştiriyorsa sorulur; bilinmeyen burç yazılmaz. Birlikte geçen
   günler sayılır, bininci günlerde konfeti yağar. Ana ekranda her gün o kişi için küçük bir
   öneri vardır. Puan, yüzde ve "uyumsuzsunuz" yoktur. Resimde doğum günü, burç ve gün
@@ -198,7 +213,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük burç yorumu, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, zaman çarkı, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük burç yorumu, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, zaman çarkı, tam harita, Ay takvimi, gökyüzü yılın, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri (yazıldı):* uyku, iPhone'da Apple Sağlık'tan, Android 14 ve sonrasında Health Connect'ten

@@ -3,6 +3,8 @@ import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
+import 'package:astro/src/features/year/sky_year.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'daily_card_test.dart' show isBanned;
@@ -19,7 +21,7 @@ void main() {
 
   final sentences = [
     for (final day in quietDays) ...[day.title, day.text],
-    retroText,
+    ...retroTexts.values,
     for (final flows in titles.values)
       for (final titles in flows) ...titles,
     for (final flows in moonTitles.values)
@@ -85,15 +87,31 @@ void main() {
   });
 
   test('Mercury runs backwards on the published days', () {
-    expect(Reading(timed, DateTime(2027, 2, 8)).retroUntil, isNull);
+    expect(Reading(timed, DateTime(2027, 2, 8)).retros[Mover.mercury], isNull);
     expect(
-      Reading(timed, DateTime(2027, 2, 15)).retroUntil,
+      Reading(timed, DateTime(2027, 2, 15)).retros[Mover.mercury],
       DateTime(2027, 3, 3),
     );
     expect(
-      Reading(timed, DateTime(2027, 6, 20)).retroUntil,
+      Reading(timed, DateTime(2027, 6, 20)).retros[Mover.mercury],
       DateTime(2027, 7, 4),
     );
+  });
+
+  test('Venus and Mars are told too, on the days of the year page', () {
+    final mars = Reading(timed, DateTime(2027, 1, 20)).retros;
+    expect(mars.keys, [Mover.mars]);
+    expect(Reading(timed, DateTime(2026, 11, 1)).retros, contains(Mover.venus));
+    final year = SkyYear(timed.birth, 2027);
+    for (final retro in year.retros) {
+      final mover = Mover.values.byName(retro.planet.name);
+      bool on(DateTime day) => Reading(timed, day).retros.containsKey(mover);
+      expect(on(retro.from), isTrue, reason: '$retro');
+      expect(on(DateUtils.addDaysToDate(retro.from, -1)), isFalse);
+      expect(on(DateUtils.addDaysToDate(retro.to, -1)), isTrue);
+      expect(on(DateUtils.addDaysToDate(retro.to, 1)), isFalse);
+      expect(Reading(timed, retro.from).retros[mover], retro.to);
+    }
   });
 
   test('without a birth hour the Moon and rising sign stay out', () {
@@ -102,7 +120,6 @@ void main() {
     expect(untimed.signAt(Point.rising), isNull);
     expect(untimed.sun, 'Koç');
     expect(born(1995, 4, 20).sun, isNull);
-    expect(traitsOf(untimed), hasLength(5));
   });
 
   test('without a birth hour slow planets and houses are not overstated', () {

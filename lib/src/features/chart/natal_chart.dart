@@ -112,6 +112,12 @@ class NatalChart {
 
   String? get risingSign => _cusps == null ? null : signOf(_cusps[0]);
 
+  String houseName(int house) => _cusps != null
+      ? 'haritanın $house. evinde'
+      : sunIsSure
+      ? 'Güneş burcundan sayınca $house. evde'
+      : 'Güneş burcun $sunSign ise $house. evde';
+
   int houseOf(double longitude) {
     final cusps = _cusps;
     if (cusps == null) return (longitude ~/ 30 - _sun ~/ 30) % 12 + 1;
