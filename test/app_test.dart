@@ -1269,6 +1269,8 @@ void main() {
       tester.view.physicalSize = const Size(375 * 3, 667 * 3);
       tester.view.devicePixelRatio = 3;
       tester.platformDispatcher.textScaleFactorTestValue = 2;
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       final semantics = tester.ensureSemantics();

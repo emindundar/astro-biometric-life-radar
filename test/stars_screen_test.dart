@@ -461,7 +461,7 @@ void main() {
       }
     });
     expect(shared, hasLength(1));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('a year survives hasty taps and a birth that changes', (

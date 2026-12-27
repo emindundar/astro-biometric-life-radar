@@ -197,14 +197,6 @@ void main() {
       }
     }
   });
-}
-
-String _iso(String text) {
-  final [day, time] = text.split(' ');
-  String two(String n) => n.padLeft(2, '0');
-  final [y, m, d] = day.split('-');
-  final [h, min] = time.split(':');
-  return '$y-${two(m)}-${two(d)}T${two(h)}:${two(min)}:00';
 
   test('only what is deep under the ground is called under our feet', () {
     final city = cities.firstWhere((c) => c.name == 'İstanbul');
@@ -219,4 +211,12 @@ String _iso(String text) {
     }
     expect(said, {true, false});
   });
+}
+
+String _iso(String text) {
+  final [day, time] = text.split(' ');
+  String two(String n) => n.padLeft(2, '0');
+  final [y, m, d] = day.split('-');
+  final [h, min] = time.split(':');
+  return '$y-${two(m)}-${two(d)}T${two(h)}:${two(min)}:00';
 }

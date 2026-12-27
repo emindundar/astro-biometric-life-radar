@@ -357,6 +357,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Gökyüzüne tut baştan yazıldı: yön yazısı, yere bakınca büyük ok, isteğe bağlı kamera (`camera` paketi, görüntü kaydedilmez), burçların
    yolu, 896 sönük yıldız ve ufkun altı. Paylaşılan resimler posta pulu oldu (`sky/stamp.dart`).
    Sabah boncuğunu artık moral belirler.
+   Bağımsız inceleme on beş kusur buldu, on dördü düzeltildi. En önemlileri: aynı anda iki kez açılabilen kamera, şehir değişince
+   eski şehre göre çalan gökyüzü haberi ve hatırlatma kapatılınca Ay'a mektubun da susması. Bilerek kalan: uyku sorusu
+   çıktıktan sonra moral cevabı değişmez, boncuk elle düzeltilir.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -374,12 +377,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 588 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 613 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 19 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 56 MB (yüksek çözünürlük ve hareket haritaları). Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -397,7 +400,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
   çözülmeli.
 
 ## 3B görselleri yeniden üretmek
-Python 3.13 gerekir. Bir poz M4 işlemcide yaklaşık iki dakika sürer; hepsi bir saat kadar.
+Python 3.13 gerekir. Çizimler tek tek yapılır: üçü birden çalışınca bilgisayar belleksiz kalıp yeniden başladı. Bir poz M4 işlemcide yaklaşık iki dakika sürer; hepsi bir saat kadar.
 
 ```bash
 python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow numpy scipy OpenEXR
