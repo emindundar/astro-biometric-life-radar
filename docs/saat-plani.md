@@ -1,6 +1,6 @@
 # Saatte Pilo: plan
 
-27 Aralık 2026. Kullanıcı istedi: saat işi sonraya kalmasın. Bu dosya kararları ve sırayı tutar. 1. adım yazıldı, saat uygulaması yazılmadı.
+27 Aralık 2026. Kullanıcı istedi: saat işi sonraya kalmasın. Bu dosya kararları ve sırayı tutar. 1. ve 2. adım yazıldı, saat uygulaması yazılmadı.
 
 ## Söz
 "Telefonu çıkarmadan, on saniyede: Pilo'nun çemberini çevir, günün öğüdünü al."
@@ -59,6 +59,10 @@ uygulamasına yazar, Astro oradan okur.
 - **Yerler:** `lib/src/core/wrist.dart` (köprü), `ios/PiloWatch/` (SwiftUI) ve kadran parçası, `android/wear/` (Kotlin).
 - **Görseller:** Pilo'nun var olan pozlarından küçük boy kareler. Hedef saat başına en çok 10 MB.
 
+- **Sahip kodu:** pakette rastgele bir kod durur, saatten gelen cevap onu geri getirir. "Bütün bilgilerimi sil" kodu da siler; eski kodla
+  gelen cevap yazılmaz. Paket yalnızca saatte Astro kuruluysa hazırlanır.
+- **Cevap saati:** telefonda bir günün ne zaman seçildiği yalnızca o telefonda, son on dört gün için tutulur (`touched`); yedeğe ve Drive'a girmez.
+
 ## Bilinen tuzaklar
 - iPhone'dan yollanan yeni bilgi, saat uygulaması açılmadan kadrana her zaman yansımıyor; Apple bu hatayı doğruladı. On dört günlük
   paket bu yüzden önden gider ve kadran günü kendi çevirir. Yalnızca "bugün seçtiğin enerji" geç görünebilir, o yüzden kadrana konmaz.
@@ -75,7 +79,7 @@ uygulamasına yazar, Astro oradan okur.
 | Adım | İş | Bitti sayılır |
 |---|---|---|
 | 1 (yazıldı) | Düğmeli sabah bildirimi, iki platform. Gerçek telefonda ve saatte denenmedi | Uygulama kapalıyken seçim kaydolur, öğüt gelir, açık uygulamayla çakışmaz |
-| 2 | Paket ve köprü (`wrist.dart`), testleri | On dört gün, üç enerji; çakışma, silme ve eski gün testleri geçer |
+| 2 (yazıldı) | Paket ve köprü (`wrist.dart`), testleri. iPhone tarafı derlendi, karşısında saat uygulaması olmadığı için gerçek alışveriş denenmedi | On dört gün, üç enerji; çakışma, silme ve eski gün testleri geçer |
 | 3 | Apple Watch: Bugün ve kadranda Ay | Saat simülatöründe akış baştan sona, telefon uzaktayken de |
 | 4 | Gerçek Apple Watch'ta deneme | Titreşim, okunurluk, pil |
 | 5 | Wear OS: aynı iki parça | Emülatörde akış, CI derlemesi |

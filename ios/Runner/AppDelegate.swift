@@ -4,6 +4,7 @@ import CoreMotion
 import Flutter
 import HealthKit
 import UIKit
+import WatchConnectivity
 import flutter_local_notifications
 import WidgetKit
 
@@ -17,6 +18,7 @@ import WidgetKit
     FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
     }
+    wrist.start()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -44,6 +46,10 @@ import WidgetKit
     NotificationCenter.default.addObserver(forName: .shook, object: nil, queue: .main) { _ in
       shake.invokeMethod("shook", arguments: nil)
     }
+    let wristChannel = FlutterMethodChannel(
+      name: "astro/wrist", binaryMessenger: registrar.messenger())
+    wristChannel.setMethodCallHandler(wrist.answer)
+    wrist.onChange = { wristChannel.invokeMethod("changed", arguments: nil) }
     FlutterEventChannel(name: "astro/compass", binaryMessenger: registrar.messenger())
       .setStreamHandler(compass)
     FlutterMethodChannel(name: "astro/where", binaryMessenger: registrar.messenger())
@@ -61,6 +67,7 @@ import WidgetKit
       }
   }
 
+  private let wrist = Wrist()
   private let compass = Compass()
   private let place = Where()
   private let sleep = Sleep()
@@ -79,6 +86,67 @@ import WidgetKit
     }
     result(nil)
   }
+}
+
+private class Wrist: NSObject, WCSessionDelegate {
+  var onChange: (() -> Void)?
+
+  private let queue = "wristReplies"
+
+  func start() {
+    guard WCSession.isSupported() else { return }
+    WCSession.default.delegate = self
+    WCSession.default.activate()
+  }
+
+  func answer(_ call: FlutterMethodCall, result: FlutterResult) {
+    switch call.method {
+    case "send":
+      do {
+        try WCSession.default.updateApplicationContext(call.arguments as? [String: Any] ?? [:])
+        result(nil)
+      } catch {
+        result(FlutterError(code: "no-watch", message: error.localizedDescription, details: nil))
+      }
+    case "isThere": result(isThere)
+    case "replies": result(waiting)
+    case "done":
+      waiting = Array(waiting.dropFirst(call.arguments as? Int ?? 0))
+      result(nil)
+    default: result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private var waiting: [[String: Any]] {
+    get { UserDefaults.standard.array(forKey: queue) as? [[String: Any]] ?? [] }
+    set { UserDefaults.standard.set(newValue, forKey: queue) }
+  }
+
+  private var isThere: Bool {
+    WCSession.isSupported() && WCSession.default.activationState == .activated
+      && WCSession.default.isWatchAppInstalled
+  }
+
+  func session(_ session: WCSession, didReceiveUserInfo reply: [String: Any] = [:]) {
+    DispatchQueue.main.async {
+      self.waiting.append(reply)
+      self.onChange?()
+    }
+  }
+
+  func session(
+    _ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?
+  ) {
+    DispatchQueue.main.async { self.onChange?() }
+  }
+
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    DispatchQueue.main.async { self.onChange?() }
+  }
+
+  func sessionDidBecomeInactive(_ session: WCSession) {}
+
+  func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 }
 
 private class Compass: NSObject, FlutterStreamHandler {

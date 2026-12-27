@@ -21,6 +21,7 @@ import '../ui/voice.dart';
 import 'picks.dart';
 import 'sweep.dart';
 import 'where.dart';
+import 'wrist.dart';
 
 final prefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(),
@@ -172,6 +173,7 @@ String dayKey(DateTime day) => day.toIso8601String().substring(0, 10);
 class AppStateNotifier extends Notifier<AppState> {
   static const _birthKey = 'birth';
   static const _daysKey = 'days';
+  static const _touchedKey = 'touched';
 
   @override
   AppState build() {
@@ -218,7 +220,34 @@ class AppStateNotifier extends Notifier<AppState> {
         .setString(_birthKey, jsonEncode(birth.toJson()));
   }
 
-  Future<void> saveDay(DateTime day, DayEntry entry) async {
+  Map<String, int> get _touched =>
+      switch (ref.read(prefsProvider).getString(_touchedKey)) {
+        final saved? => (jsonDecode(saved) as Map<String, dynamic>).cast(),
+        null => const {},
+      };
+
+  Future<void> _touch(DateTime day, DateTime at) async {
+    final all = {..._touched, dayKey(day): at.millisecondsSinceEpoch};
+    final kept = (all.keys.toList()..sort()).reversed.take(wristDays);
+    await ref
+        .read(prefsProvider)
+        .setString(_touchedKey, jsonEncode({for (final k in kept) k: all[k]}));
+  }
+
+  Future<void> takeWrist(WristReply reply) async {
+    final key = dayKey(reply.day);
+    final mine = state.days[key];
+    if (state.birth == null) return;
+    if (mine != null) {
+      final (here, there) = (mine.matched != null, reply.entry.matched != null);
+      final at = _touched[key];
+      final isLater = at == null ? !here : reply.at.millisecondsSinceEpoch > at;
+      if (here && !there || here == there && !isLater) return;
+    }
+    await saveDay(reply.day, reply.entry, at: reply.at);
+  }
+
+  Future<void> saveDay(DateTime day, DayEntry entry, {DateTime? at}) async {
     final prefs = ref.read(prefsProvider);
     state = AppState(
       birth: state.birth,
@@ -235,6 +264,7 @@ class AppStateNotifier extends Notifier<AppState> {
           },
       }),
     );
+    await _touch(day, at ?? ref.read(clockProvider)());
     await Picks().drop(dayKey(day));
   }
 
@@ -243,6 +273,8 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
+    await prefs.remove(_touchedKey);
+    await prefs.remove(wristKey);
     await Picks().forget();
     await prefs.remove('weather');
     await ref.read(pocketProvider.notifier).forget();
