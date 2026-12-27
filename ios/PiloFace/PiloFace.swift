@@ -72,7 +72,7 @@ struct FaceView: View {
           MoonFace(day: night.day).frame(width: 34)
           VStack(alignment: .leading, spacing: 1) {
             Text(moon).font(.system(size: 13, weight: .semibold)).opacity(0.8).lineLimit(1)
-            Text(night.day?.title ?? "Telefonunda hazırlanıyor").font(
+            Text(night.day?.title ?? "Telefonunda aç, dolsun").font(
               .custom("PiloTitle", size: 16)
             )
             .lineLimit(2).minimumScaleFactor(0.7)

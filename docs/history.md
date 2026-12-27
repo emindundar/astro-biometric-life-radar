@@ -393,6 +393,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 57. **Apple Watch uygulaması (28 Aralık 2026):** saat planının üçüncü adımı, `ios/PiloWatch/` ve kadran için `ios/PiloFace/`. Çember saatin kenarındadır,
    tekerlekle ya da dokunarak çevrilir; kart, öğüt, cevap ve damga saatte. Hesap yoktur, telefonun paketi gösterilir. Gerçek saatte denenmedi.
+   Bağımsız inceleme on iki bulgu verdi, on biri düzeltildi. En önemlileri: Pilo'nun hareketleri açılırken ekranın donabilmesi, telefonda cevaplanan günün saatte
+   yeniden açılabilmesi ve Pilo'ya dokunmanın seçim sayılması. Bilerek kalan: açılışta boş gelen paket silme sayılmaz, çünkü henüz hiçbir şey gelmemiş
+   olabilir; denenince saklı kartı sildi. Bu ekran davranışlarının testi yok, simülatörde elle bakıldı; hafıza kuralları CI'da sınanır.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için

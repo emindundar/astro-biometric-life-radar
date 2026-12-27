@@ -49,7 +49,10 @@ struct Memory: Codable, Equatable {
     if let first = new?.days.first?.day { answers = answers.filter { $0.key >= first } }
   }
 
-  func day(_ date: Date) -> Day? { packet?.days.first { $0.day == Memory.key(date) } }
+  func day(_ date: Date) -> Day? {
+    let key = Memory.key(date)
+    return packet?.days.first { $0.day == key }
+  }
 
   func energy(_ day: Day) -> String? { answers[day.day]?.energy ?? day.energy }
 

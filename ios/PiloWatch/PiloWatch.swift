@@ -39,7 +39,19 @@ final class Phone: NSObject, ObservableObject, WCSessionDelegate {
     guard let owner = memory.packet?.owner else { return }
     memory.answers[answer.day] = answer
     memory.save()
-    WCSession.default.transferUserInfo(answer.reply(to: owner))
+    if WCSession.default.activationState == .activated {
+      WCSession.default.transferUserInfo(answer.reply(to: owner))
+    }
+  }
+
+  private func sendAgain() {
+    guard let owner = memory.packet?.owner else { return }
+    let going = WCSession.default.outstandingUserInfoTransfers.compactMap {
+      $0.userInfo["at"] as? Int
+    }
+    for answer in memory.answers.values where !going.contains(answer.at) {
+      WCSession.default.transferUserInfo(answer.reply(to: owner))
+    }
   }
 
   private func take(_ context: [String: Any]) {
@@ -68,7 +80,11 @@ final class Phone: NSObject, ObservableObject, WCSessionDelegate {
   func session(
     _ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?
   ) {
+    guard state == .activated else { return }
     let context = session.receivedApplicationContext
-    if !context.isEmpty { DispatchQueue.main.async { self.take(context) } }
+    DispatchQueue.main.async {
+      if !context.isEmpty { self.take(context) }
+      self.sendAgain()
+    }
   }
 }

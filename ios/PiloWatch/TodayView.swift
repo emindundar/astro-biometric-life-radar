@@ -53,7 +53,7 @@ struct TodayView: View {
       page(day, energy).frame(maxWidth: .infinity, maxHeight: .infinity)
         .containerBackground(for: .navigation) { sky(energy) }
     }
-    .onChange(of: phase) { _, phase in if phase == .active { turnPage() } }
+    .onChange(of: phase) { turnPage() }
     .onReceive(
       NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)
     ) {
@@ -63,8 +63,9 @@ struct TodayView: View {
 
   @ViewBuilder private func page(_ day: Day?, _ energy: String?) -> some View {
     if let day {
-      if let energy, !isChanging {
-        if phone.memory.matched(day) == nil {
+      let isAnswered = phone.memory.matched(day) != nil
+      if let energy, isAnswered || !isChanging {
+        if !isAnswered {
           CardView(
             day: day, headline: phone.memory.headline(day) ?? "",
             advice: phone.memory.advice(day) ?? "",
@@ -106,7 +107,9 @@ struct TodayView: View {
   }
 
   private func turnPage() {
-    if Memory.key(now) != Memory.key(Date()) { (isChanging, isFresh) = (false, false) }
+    if Memory.key(now) != Memory.key(Date()) || Date().timeIntervalSince(now) > 3600 {
+      (isChanging, isFresh) = (false, false)
+    }
     now = Date()
   }
 }
@@ -156,7 +159,9 @@ struct AskView: View {
       }
       .contentShape(Rectangle())
       .gesture(
-        DragGesture(minimumDistance: 0).onChanged { touch in slide(to: touch.location, center) }
+        DragGesture(minimumDistance: 0).onChanged { touch in
+          slide(to: touch.location, center, side / 2 - 13)
+        }
       )
       .focusable()
       .focused($isHeld)
@@ -185,6 +190,8 @@ struct AskView: View {
       }
       .padding(.bottom, 8)
     }
+    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    .task { for name in Memory.energies { _ = await Reel.named(name) } }
     .ignoresSafeArea()
     .onAppear { isHeld = true }
   }
@@ -199,11 +206,17 @@ struct AskView: View {
     return CGPoint(x: center.x + cos(angle) * far, y: center.y + sin(angle) * far)
   }
 
-  private func slide(to touch: CGPoint, _ center: CGPoint) {
+  private func slide(to touch: CGPoint, _ center: CGPoint, _ far: Double) {
     let (x, y) = (touch.x - center.x, touch.y - center.y)
-    guard hypot(x, y) > 24 else { return }
+    guard abs(hypot(x, y) - far) < 30 else { return }
     let angle = (atan2(y, x) * 180 / .pi - Self.from + 720).truncatingRemainder(dividingBy: 360)
-    turn = angle <= Self.sweep ? angle / Self.sweep : angle < (Self.sweep + 360) / 2 ? 1 : 0
+    if angle <= Self.sweep {
+      turn = angle / Self.sweep
+    } else if min(angle - Self.sweep, 360 - angle) < 15 {
+      turn = angle < 300 ? 1 : 0
+    } else {
+      return
+    }
     hasTurned = true
   }
 }
@@ -228,8 +241,11 @@ struct CardView: View {
           .padding(.top, 4)
         Button("Bana göre değil") { answer(false) }
           .buttonStyle(Solid(color: .cream, ink: .night))
-        Button("Seçimimi değiştir", action: change).buttonStyle(.plain).font(.words(14))
-          .frame(minHeight: 40).opacity(0.85)
+        Button(action: change) {
+          Text("Seçimimi değiştir").font(.words(14)).opacity(0.85)
+            .frame(maxWidth: .infinity, minHeight: 40).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
       }
       .multilineTextAlignment(.center).foregroundStyle(Color.cream).padding(.horizontal, 8)
     }
