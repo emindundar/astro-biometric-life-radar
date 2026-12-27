@@ -4,6 +4,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/bell_pick.dart';
 import 'package:astro/src/core/home_widget.dart';
 import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/core/where.dart';
@@ -55,6 +56,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -72,6 +75,9 @@ class FakeBell implements PhoneBell {
 
   @override
   Future<bool> mayRing() async => allowed;
+
+  @override
+  Future<void> reply(BellReply reply) async {}
 
   @override
   Future<void> plan(List<Morning> mornings) async {
@@ -2902,6 +2908,59 @@ void main() {
     expect(find.text('Nedir?'), findsNothing);
     expect(find.byType(ChartTableScreen), findsNothing);
     expect(find.text('Bugün enerjin nasıl?').hitTestable(), findsOneWidget);
+  });
+
+  Future<void> press(WidgetTester tester, Energy energy) async {
+    final other = SharedPreferencesStorePlatform.instance;
+    await other.setValue(
+      'String',
+      'flutter.$pickKey',
+      '${dayKey(now)} ${energy.name}',
+    );
+  }
+
+  testWidgets('an energy chosen on the notification waits as the card', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    await press(tester, Energy.low);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(Energy.low.headline), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(pickKey), isNull);
+    expect(prefs.getString('days'), contains('low'));
+  });
+
+  testWidgets('a choice on the notification never undoes an answer', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appStateProvider.notifier);
+    await notifier.saveDay(now, const DayEntry(Energy.high, true, 'Öğüt'));
+    await press(tester, Energy.low);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    final day = notifier.state.days[dayKey(now)]!;
+    expect((day.energy, day.matched), (Energy.high, true));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(pickKey), isNull);
+  });
+
+  testWidgets('a later choice in the app beats the notification', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appStateProvider.notifier);
+    await press(tester, Energy.low);
+    await notifier.saveDay(now, const DayEntry(Energy.high));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(notifier.state.days[dayKey(now)]!.energy, Energy.high);
   });
 
   testWidgets('touching the reminder opens the question', (tester) async {

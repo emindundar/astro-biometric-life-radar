@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../features/daily/hoop_picker.dart';
 import '../features/daily/occasion.dart';
 import '../features/mail/letter.dart';
 import '../features/sky/sky_events.dart';
@@ -11,6 +13,7 @@ import '../features/stars/reading.dart';
 import '../features/time/traces.dart';
 import '../features/weather/weather.dart';
 import 'app_state.dart';
+import 'bell_pick.dart';
 
 const mailReminder = 'Ay\'dan bir mektubun var.';
 
@@ -26,7 +29,7 @@ const reminderTexts = [
   'Küçük bir öğüt, sonra gün senin.',
 ];
 
-const echoPayload = 'echo', skyPayload = 'sky';
+const echoPayload = 'echo', skyPayload = 'sky', askPayload = 'ask';
 
 const echoReminder =
     'Gökyüzündeki bir dokunuş geri döndü. İzine bakmak ister misin?';
@@ -53,23 +56,28 @@ List<Morning> morningsFrom(
   return [
     for (var i = first; i < first + 14; i++)
       if (DateTime(now.year, now.month, now.day + i, 0, minutes) case final at)
-        _morning(
-          at,
-          switch (occasionOf(at, bornOn)) {
-                _ when letters.contains(at) => mailReminder,
-                final occasion? when occasion.isParty => occasion.reminder,
-                final occasion => _news(events, at) ?? occasion?.reminder,
-              } ??
-              (echoes?.call(at) ?? false ? echoReminder : null) ??
-              _starNews(natal, at, forecast?.at(at)?.warning) ??
-              reminderTexts[DateTime.utc(
-                    at.year,
-                    at.month,
-                    at.day,
-                  ).millisecondsSinceEpoch ~/
-                  Duration.millisecondsPerDay %
-                  reminderTexts.length],
-        ),
+        if (switch (occasionOf(at, bornOn)) {
+                  _ when letters.contains(at) => mailReminder,
+                  final occasion? when occasion.isParty => occasion.reminder,
+                  final occasion => _news(events, at) ?? occasion?.reminder,
+                } ??
+                (echoes?.call(at) ?? false ? echoReminder : null)
+            case final special?)
+          _morning(at, special)
+        else
+          (
+            at: at,
+            text:
+                _starNews(natal, at, forecast?.at(at)?.warning) ??
+                reminderTexts[DateTime.utc(
+                      at.year,
+                      at.month,
+                      at.day,
+                    ).millisecondsSinceEpoch ~/
+                    Duration.millisecondsPerDay %
+                    reminderTexts.length],
+            about: askPayload,
+          ),
     for (final at in letters)
       if (at.isAfter(end)) _morning(at, mailReminder),
   ];
@@ -88,8 +96,12 @@ Morning _morning(DateTime at, String text) => (
 String? _starNews(Natal? natal, DateTime at, String? weather) {
   if (natal == null) return null;
   final title = Reading(natal, at).title;
-  return '${at.hour < 12 ? 'Günaydın! ' : ''}$title'
-      '${title.endsWith('?') ? '' : '.'} ${weather ?? 'Yorumun hazır.'}';
+  return [
+    if (at.hour < 12) 'Günaydın!',
+    title.endsWith('?') ? title : '$title.',
+    ?weather,
+    'Enerjin nasıl?',
+  ].join(' ');
 }
 
 String? _news(List<SkyEvent> events, DateTime at) => events
@@ -99,6 +111,44 @@ String? _news(List<SkyEvent> events, DateTime at) => events
     .firstOrNull
     ?.news(at);
 
+const _replyId = 1000;
+
+final _settings = InitializationSettings(
+  android: const AndroidInitializationSettings('ic_notification'),
+  iOS: DarwinInitializationSettings(
+    requestAlertPermission: false,
+    requestSoundPermission: false,
+    requestBadgePermission: false,
+    notificationCategories: [
+      DarwinNotificationCategory(
+        askPayload,
+        actions: [
+          for (final MapEntry(key: energy, value: label)
+              in energyLabels.entries)
+            DarwinNotificationAction.plain(energy.name, label),
+        ],
+      ),
+    ],
+  ),
+);
+
+NotificationDetails _look(
+  String text, {
+  bool asks = false,
+}) => NotificationDetails(
+  android: AndroidNotificationDetails(
+    'morning',
+    'Günlük hatırlatma',
+    styleInformation: BigTextStyleInformation(text),
+    actions: [
+      if (asks)
+        for (final MapEntry(key: energy, value: label) in energyLabels.entries)
+          AndroidNotificationAction(energy.name, label),
+    ],
+  ),
+  iOS: DarwinNotificationDetails(categoryIdentifier: asks ? askPayload : null),
+);
+
 class PhoneBell {
   void Function(String? about)? onTap;
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -107,21 +157,28 @@ class PhoneBell {
   Future<void> _open() async {
     if (_isOpen) return;
     await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('ic_notification'),
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestSoundPermission: false,
-          requestBadgePermission: false,
-        ),
-      ),
+      settings: _settings,
       onDidReceiveNotificationResponse: (tap) => onTap?.call(tap.payload),
+      onDidReceiveBackgroundNotificationResponse: pickedOnBell,
     );
     _isOpen = true;
     final launch = await _plugin.getNotificationAppLaunchDetails();
     if (launch?.didNotificationLaunchApp ?? false) {
       onTap?.call(launch!.notificationResponse?.payload);
     }
+  }
+
+  Future<void> reply(BellReply reply) async {
+    await _plugin.initialize(
+      settings: _settings,
+      onDidReceiveBackgroundNotificationResponse: pickedOnBell,
+    );
+    await _plugin.show(
+      id: _replyId,
+      title: reply.title,
+      body: reply.text,
+      notificationDetails: _look(reply.text),
+    );
   }
 
   Future<bool> ask() async {
@@ -158,7 +215,11 @@ class PhoneBell {
 
   Future<void> plan(List<Morning> mornings) async {
     await _open();
-    await _plugin.cancelAll();
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      await _plugin.cancelAll();
+    } else {
+      await _plugin.cancelAllPendingNotifications();
+    }
     for (final (id, (:at, :text, :about)) in mornings.indexed) {
       if (!at.isAfter(DateTime.now())) continue;
       await _plugin.zonedSchedule(
@@ -168,10 +229,7 @@ class PhoneBell {
         payload: about,
         scheduledDate: tz.TZDateTime.from(at, tz.UTC),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails('morning', 'Günlük hatırlatma'),
-          iOS: DarwinNotificationDetails(),
-        ),
+        notificationDetails: _look(text, asks: about == askPayload),
       );
     }
   }

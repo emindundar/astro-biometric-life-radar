@@ -1,6 +1,6 @@
 # Saatte Pilo: plan
 
-27 Aralık 2026. Kullanıcı istedi: saat işi sonraya kalmasın. Bu dosya kararları ve sırayı tutar; kod henüz yazılmadı.
+27 Aralık 2026. Kullanıcı istedi: saat işi sonraya kalmasın. Bu dosya kararları ve sırayı tutar. 1. adım yazıldı, saat uygulaması yazılmadı.
 
 ## Söz
 "Telefonu çıkarmadan, on saniyede: Pilo'nun çemberini çevir, günün öğüdünü al."
@@ -74,7 +74,7 @@ uygulamasına yazar, Astro oradan okur.
 ## Sıra
 | Adım | İş | Bitti sayılır |
 |---|---|---|
-| 1 | Düğmeli sabah bildirimi, iki platform | Uygulama kapalıyken seçim kaydolur, öğüt gelir, açık uygulamayla çakışmaz |
+| 1 (yazıldı) | Düğmeli sabah bildirimi, iki platform. Android'de ve gerçek saatte denenmedi | Uygulama kapalıyken seçim kaydolur, öğüt gelir, açık uygulamayla çakışmaz |
 | 2 | Paket ve köprü (`wrist.dart`), testleri | On dört gün, üç enerji; çakışma, silme ve eski gün testleri geçer |
 | 3 | Apple Watch: Bugün ve kadranda Ay | Saat simülatöründe akış baştan sona, telefon uzaktayken de |
 | 4 | Gerçek Apple Watch'ta deneme | Titreşim, okunurluk, pil |

@@ -61,6 +61,8 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | "Powered by Flutter" gerekli mi? | Yapıldı (27 Aralık): gerekli değil, kendi lisans sayfamız var |
 | İkiniz'de geri düğmesi doğrudan Burcum'a dönsün | Yapıldı (27 Aralık) |
 | Apple Watch ve saatte Pilo: hangi saatler, hangi özellikler, bildirim mi uygulama mı, ayrı depo mu; sonraya kalmasın | Planlandı (27 Aralık): `docs/saat-plani.md`. Önce düğmeli bildirim, sonra Apple Watch, sonra Wear OS; aynı depoda. Kod yazılmadı. Uyku okuma yazılı, gerçek saatle denenmedi |
+| Saat işinden sonra regresyon analizi | Yapılıyor (27 Aralık) |
+| Rakiplerle kıyaslama: onlar ne yapmış, bizde ne var ne yok, artılar ve eksiler | Sırada (27 Aralık), regresyondan sonra |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
 ## Hava nasıl gelecek

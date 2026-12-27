@@ -28,7 +28,7 @@ Hava durumu
 Astro, bütün şehirlerin havasını içeren tek bir dosyayı internetten indirir; herkes aynı dosyayı alır. Şehrini telefonun kendi içinde seçer, hangi şehirde olduğun kimseye gönderilmez. Dosya GitHub'da durur; her internet bağlantısında olduğu gibi GitHub telefonunun internet adresini (IP) görür. Hava bilgisi MET Norway'den gelir.
 
 Hatırlatma
-Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin.
+Açarsan telefonun kendi hatırlatır. İstediğin an kapatabilirsin. Bildirimdeki "Düşük", "Orta" ya da "Yüksek" düğmesine dokunursan seçimin telefonuna yazılır, günün öğüdü de bildirim olarak gelir; kilit ekranında başkası da okuyabilir. Akıllı saatin varsa telefonun bildirimleri ona da iletebilir.
 
 Gökyüzüne tut
 Gökyüzü penceresi açıkken telefonunun pusulası ve duruşu okunur, saklanmaz. Kamera yalnızca sen açarsan çalışır; görüntü kaydedilmez ve telefondan çıkmaz.

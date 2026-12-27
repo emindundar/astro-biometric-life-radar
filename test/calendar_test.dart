@@ -219,11 +219,14 @@ void main() {
     final small = File('${folder.path}/scaled_IMG.jpg')..createSync();
     final backup = File('${folder.path}/1/astro-yedek.json')..createSync();
     final other = File('${folder.path}/1/notes.db')..createSync();
+    final buttons = File('${folder.path}/flutter_callback_cache.json')
+      ..createSync();
     await sweepCopies(folder);
     expect(original.existsSync(), isFalse);
     expect(small.existsSync(), isFalse);
     expect(backup.existsSync(), isFalse);
     expect(other.existsSync(), isTrue);
+    expect(buttons.existsSync(), isTrue);
   });
 
   testWidgets('giving up is silent, a closed camera is told', (tester) async {

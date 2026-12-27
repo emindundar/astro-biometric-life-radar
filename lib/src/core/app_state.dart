@@ -166,6 +166,8 @@ class AppState {
   final Map<String, DayEntry> days;
 }
 
+const pickKey = 'pick';
+
 String dayKey(DateTime day) => day.toIso8601String().substring(0, 10);
 
 class AppStateNotifier extends Notifier<AppState> {
@@ -174,8 +176,26 @@ class AppStateNotifier extends Notifier<AppState> {
 
   @override
   AppState build() {
-    final prefs = ref.watch(prefsProvider);
-    return read(prefs.getString(_birthKey), prefs.getString(_daysKey));
+    return stored(ref.watch(prefsProvider));
+  }
+
+  static AppState stored(SharedPreferences prefs) =>
+      read(prefs.getString(_birthKey), prefs.getString(_daysKey));
+
+  Future<void> takePick() async {
+    final prefs = ref.read(prefsProvider);
+    await prefs.reload();
+    if (!ref.mounted) return;
+    final pick = prefs.getString(pickKey)?.split(' ');
+    if (pick == null) return;
+    final [day, name] = pick;
+    final energy = Energy.values.byName(name);
+    final entry = state.days[day];
+    if (state.birth == null || entry?.matched != null) {
+      await prefs.remove(pickKey);
+    } else {
+      await saveDay(DateTime.parse(day), DayEntry(energy));
+    }
   }
 
   static AppState read(String? birth, String? days) {
@@ -204,23 +224,23 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   Future<void> saveDay(DateTime day, DayEntry entry) async {
+    final prefs = ref.read(prefsProvider);
     state = AppState(
       birth: state.birth,
       days: {...state.days, dayKey(day): entry},
     );
-    await ref
-        .read(prefsProvider)
-        .setString(
-          _daysKey,
-          jsonEncode({
-            for (final MapEntry(:key, :value) in state.days.entries)
-              key: {
-                'energy': value.energy.name,
-                'matched': value.matched,
-                'advice': ?value.advice,
-              },
-          }),
-        );
+    await prefs.setString(
+      _daysKey,
+      jsonEncode({
+        for (final MapEntry(:key, :value) in state.days.entries)
+          key: {
+            'energy': value.energy.name,
+            'matched': value.matched,
+            'advice': ?value.advice,
+          },
+      }),
+    );
+    await prefs.remove(pickKey);
   }
 
   Future<void> deleteEverything() async {
@@ -228,6 +248,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
+    await prefs.remove(pickKey);
     await prefs.remove('weather');
     await ref.read(pocketProvider.notifier).forget();
     await ref.read(placeProvider.notifier).forget();

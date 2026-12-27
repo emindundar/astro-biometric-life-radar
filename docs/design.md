@@ -131,6 +131,9 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   takımyıldız, önünde oyuncak, altta karşıdakine bir soru. Renk burcun elementinden gelir. Yeni resim `sky/stamp.dart` ile kurulur.
 - **Paylaşım:** biten şekil hikâye boyunda bir resim olur ve telefonun kendi paylaşım
   menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
+- **Düğmeli sabah bildirimi:** gökyüzü haberi, mektup ve özel gün dışında sabah bildirimi "Enerjin nasıl?" diye sorar; "Düşük, Orta, Yüksek"
+  düğmesi seçimi kaydeder ve öğüt ikinci bildirimle gelir. Uygulama açılınca kart o enerjiyle bekler, cevap yine orada verilir. Cevaplanmış gün
+  değişmez. Bileğe düşen bildirimde de aynıdır.
 - **Hatırlatma:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
   denince istenir. Telefonun kendisi çalar, sunucu yoktur. İki hafta açılmayan uygulama susar; tek istisna, kullanıcının kendi yazdığı mektubun döndüğü gündür.
 - **Açılış saati:** Pilo saate göre selam verir ve o anın gerçek gökyüzünden tek bir şey

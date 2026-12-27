@@ -361,6 +361,11 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    eski şehre göre çalan gökyüzü haberi ve hatırlatma kapatılınca Ay'a mektubun da susması. Bilerek kalan: uyku sorusu
    çıktıktan sonra moral cevabı değişmez, boncuk elle düzeltilir.
 
+52. **Düğmeli bildirim (27 Aralık 2026):** saat planının ilk adımı (`core/bell_pick.dart`). Düğmeye basınca uygulama açılmaz, ayrı bir arka plan
+   parçası çalışır; seçimi günlere değil `pick` anahtarına yazar, uygulama açılınca kendisi alır. Böylece ikisi birbirinin kaydını ezemez.
+   Simülatör, testlerin göremediği bir hatayı gösterdi: açılıştaki temizlik (`sweep.dart`) geçici klasördeki bütün `.json` dosyalarını siliyordu,
+   Flutter'ın düğmeler için sakladığı `flutter_callback_cache.json` da gidiyordu ve kapalı uygulamada seçim kayboluyordu. Testi var.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
