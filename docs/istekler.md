@@ -60,7 +60,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | İkiniz için ana ekran aracı (arkadaşla etkileşim) | Beklemede (27 Aralık): "Ayşe bugün iki iş bitirdi" demek, arkadaşın verisinin onun telefonundan çıkması demektir; bugünkü sözümüzü bozar, sunucu ister. Veri çıkmadan olabilecek hâli, araçta o kişi için günün önerisi, denemeden sonra yeniden bakılacak |
 | "Powered by Flutter" gerekli mi? | Yapıldı (27 Aralık): gerekli değil, kendi lisans sayfamız var |
 | İkiniz'de geri düğmesi doğrudan Burcum'a dönsün | Yapıldı (27 Aralık) |
-| Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |
+| Apple Watch ve saatte Pilo: hangi saatler, hangi özellikler, bildirim mi uygulama mı, ayrı depo mu; sonraya kalmasın | Planlandı (27 Aralık): `docs/saat-plani.md`. Önce düğmeli bildirim, sonra Apple Watch, sonra Wear OS; aynı depoda. Kod yazılmadı. Uyku okuma yazılı, gerçek saatle denenmedi |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
 ## Hava nasıl gelecek

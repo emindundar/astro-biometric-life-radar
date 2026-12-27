@@ -429,7 +429,7 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
 6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
-   beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
+   beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. **Saatte Pilo** (ikinci adım) öne alındı: sıradaki iş `docs/saat-plani.md`, 1. adım.
 7. Hava dosyasına lansmandan önce yer bulunmalı (örneğin Cloudflare; hesabı kullanıcı açar). Adres uygulamanın içinde yazar
    (`weather.dart`), eski sürümler eski adrese bakmayı sürdürür; 50-100 kişilik denemeye bugünkü adres yeter.
 8. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.
