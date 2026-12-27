@@ -31,6 +31,73 @@ bool isMilestone(Touch touch) => _milestones.contains(touch);
 
 const _weight = {0: 5, 180: 4, 90: 3, 120: 2, 60: 1};
 
+int _houseAt(Natal natal, Planet planet, DateTime at) =>
+    natal.chart.houseOf(LifeSky.placeOf(planet, at));
+
+List<Stay> staysBetween(
+  Natal natal,
+  Planet planet,
+  DateTime first,
+  DateTime last,
+) {
+  final stays = <Stay>[];
+  for (
+    var day = first;
+    day.isBefore(last);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    final house = _houseAt(natal, planet, day);
+    final next = DateTime(day.year, day.month, day.day + 1);
+    if (stays.lastOrNull case final open? when open.house == house) {
+      stays.last = (house: house, from: open.from, to: next);
+    } else {
+      final entered = stays.isEmpty
+          ? day
+          : DateTime(day.year, day.month, day.day - 1);
+      if (stays.lastOrNull case final open?) {
+        stays.last = (house: open.house, from: open.from, to: entered);
+      }
+      stays.add((house: house, from: entered, to: next));
+    }
+  }
+  return stays;
+}
+
+List<Retro> retrosBetween(
+  Natal natal,
+  Planet planet,
+  DateTime first,
+  DateTime last,
+) {
+  bool isBack(DateTime day) =>
+      eph.position(planet.body!, eph.julianDayUt(day.toUtc())).isRetrograde;
+  final found = <Retro>[];
+  for (
+    var day = first;
+    day.isBefore(last);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    if (!isBack(DateTime(day.year, day.month, day.day + 1))) continue;
+    var from = day;
+    while (isBack(from)) {
+      from = DateTime(from.year, from.month, from.day - 1);
+    }
+    var to = DateTime(day.year, day.month, day.day + 1);
+    while (isBack(DateTime(to.year, to.month, to.day + 1))) {
+      to = DateTime(to.year, to.month, to.day + 1);
+    }
+    found.add((
+      planet: planet,
+      from: from,
+      to: to,
+      house: _houseAt(natal, planet, from),
+      isOneHouse: _houseAt(natal, planet, from) == _houseAt(natal, planet, to),
+    ));
+    day = to;
+  }
+  return found;
+}
+
 class SkyYear {
   SkyYear(this.birth, this.year) : natal = Natal(birth), _sky = LifeSky(birth);
 
@@ -44,32 +111,8 @@ class SkyYear {
   DateTime get _first => DateTime(year);
   DateTime get _last => DateTime(year + 1);
 
-  int _houseAt(Planet planet, DateTime at) =>
-      natal.chart.houseOf(LifeSky.placeOf(planet, at));
-
-  List<Stay> staysOf(Planet planet) {
-    final stays = <Stay>[];
-    for (
-      var day = _first;
-      day.isBefore(_last);
-      day = DateTime(day.year, day.month, day.day + 1)
-    ) {
-      final house = _houseAt(planet, day);
-      final next = DateTime(day.year, day.month, day.day + 1);
-      if (stays.lastOrNull case final last? when last.house == house) {
-        stays.last = (house: house, from: last.from, to: next);
-      } else {
-        final entered = stays.isEmpty
-            ? day
-            : DateTime(day.year, day.month, day.day - 1);
-        if (stays.lastOrNull case final last?) {
-          stays.last = (house: last.house, from: last.from, to: entered);
-        }
-        stays.add((house: house, from: entered, to: next));
-      }
-    }
-    return stays;
-  }
+  List<Stay> staysOf(Planet planet) =>
+      staysBetween(natal, planet, _first, _last);
 
   static int mainHouse(List<Stay> stays) {
     final days = <int, int>{};
@@ -87,42 +130,12 @@ class SkyYear {
       if (turn.eclipse != null) turn,
   ];
 
-  int houseOfTurn(Turn turn) => _houseAt(Planet.moon, turn.at);
+  int houseOfTurn(Turn turn) => _houseAt(natal, Planet.moon, turn.at);
 
   late final List<Retro> retros = [
     for (final planet in const [Planet.mercury, Planet.venus, Planet.mars])
-      ..._retrosOf(planet),
+      ...retrosBetween(natal, planet, _first, _last),
   ]..sort((a, b) => a.from.compareTo(b.from));
-
-  List<Retro> _retrosOf(Planet planet) {
-    bool isBack(DateTime day) =>
-        eph.position(planet.body!, eph.julianDayUt(day.toUtc())).isRetrograde;
-    final found = <Retro>[];
-    for (
-      var day = _first;
-      day.isBefore(_last);
-      day = DateTime(day.year, day.month, day.day + 1)
-    ) {
-      if (!isBack(DateTime(day.year, day.month, day.day + 1))) continue;
-      var from = day;
-      while (isBack(from)) {
-        from = DateTime(from.year, from.month, from.day - 1);
-      }
-      var to = DateTime(day.year, day.month, day.day + 1);
-      while (isBack(DateTime(to.year, to.month, to.day + 1))) {
-        to = DateTime(to.year, to.month, to.day + 1);
-      }
-      found.add((
-        planet: planet,
-        from: from,
-        to: to,
-        house: _houseAt(planet, from),
-        isOneHouse: _houseAt(planet, from) == _houseAt(planet, to),
-      ));
-      day = to;
-    }
-    return found;
-  }
 
   late final List<YearTouch> touches = _touches();
 
