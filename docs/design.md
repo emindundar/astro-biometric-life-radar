@@ -244,8 +244,8 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
      yazılmaz, yedeğe, Drive'a ve paylaşıma girmez; uykunun iyi ya da kötü olduğu söylenmez.
    - *Saati olmayana:* sabah beş ile on iki arasında önce "Moralin nasıl?" (Keyifsiz, İdare eder, Yerinde), ardından "Nasıl
      uyudun?" (Az, Her zamanki gibi, Uzun) sorulur. Cevaplar hiçbir yere yazılmaz, boş bırakılabilir.
-   - *Saatte Pilo:* bilekten enerji seçmek ve günün öğüdünü görmek. Flutter Apple Watch'ta
-     çalışmaz; saat uygulaması ayrıca (Swift ve Kotlin) yazılır. Önce ilk adım sınanır.
+   - *Saatte Pilo:* bilekten enerji seçmek, günün öğüdünü görmek, kadranda gerçek Ay. Kullanıcı 27 Aralık'ta öne aldı.
+     Önce düğmeli bildirim, sonra Apple Watch, sonra Wear OS; aynı depoda. Kararlar ve sıra: `docs/saat-plani.md`.
 
 ## Yapmayacaklarımız
 Sohbet botu, fal, gelecek tahmini, teşhis, reklam, kullanıcı verisi satışı.
