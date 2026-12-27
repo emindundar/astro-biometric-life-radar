@@ -388,6 +388,8 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 56. **Saat paketi (28 Aralık 2026):** saat planının ikinci adımı, `core/wrist.dart` ve `AppDelegate.swift` içindeki `Wrist`. Saatten gelen cevap telefonda
    sıraya yazılır, uygulama açılınca alınır; işlenmeden silinmez. Saat uygulaması henüz yok, bu yüzden hiçbir şey yollanmıyor.
+   Bağımsız inceleme on kusur buldu, yedisi düzeltildi. En önemlileri: öteki telefondan gelen cevabın eski saat yüzünden ezilmesi ve batıya uçanın
+   cevabının "gelecek gün" sayılıp atılması. Kalan iki sınır `docs/saat-plani.md`'de.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -405,7 +407,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 654 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 659 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

@@ -39,7 +39,7 @@ void main() {
     final reply = await keepPick(prefs, Energy.low, now);
     final card = DailyCard.forDay(NatalChart(birth), now, Energy.low);
     expect(reply, (title: card.headline, text: card.advice));
-    expect(await Picks().read(), {'2026-12-28': Energy.low});
+    expect(await Picks().read(), {'2026-12-28': (energy: Energy.low, at: now)});
     expect(prefs.getString('days'), isNull);
   });
 
@@ -86,7 +86,7 @@ void main() {
     await box
         .read(appStateProvider.notifier)
         .saveDay(now.add(const Duration(days: 1)), const DayEntry(Energy.mid));
-    expect(await Picks().read(), {dayKey(now): Energy.low});
+    expect(await Picks().read(), {dayKey(now): (energy: Energy.low, at: now)});
   });
 
   test('a button plans the next two weeks again', () async {

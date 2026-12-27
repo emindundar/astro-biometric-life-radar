@@ -184,14 +184,11 @@ class AppStateNotifier extends Notifier<AppState> {
       read(prefs.getString(_birthKey), prefs.getString(_daysKey));
 
   Future<void> takePick() async {
-    for (final MapEntry(key: day, value: energy)
+    for (final MapEntry(key: day, value: pick)
         in (await Picks().read()).entries) {
       if (!ref.mounted) return;
-      if (state.birth == null || state.days[day]?.matched != null) {
-        await Picks().drop(day);
-      } else {
-        await saveDay(DateTime.parse(day), DayEntry(energy));
-      }
+      await takeFromAfar(DateTime.parse(day), DayEntry(pick.energy), pick.at);
+      await Picks().drop(day);
     }
   }
 
@@ -220,31 +217,48 @@ class AppStateNotifier extends Notifier<AppState> {
         .setString(_birthKey, jsonEncode(birth.toJson()));
   }
 
-  Map<String, int> get _touched =>
-      switch (ref.read(prefsProvider).getString(_touchedKey)) {
+  static Map<String, int> _touched(SharedPreferences prefs) =>
+      switch (prefs.getString(_touchedKey)) {
         final saved? => (jsonDecode(saved) as Map<String, dynamic>).cast(),
         null => const {},
       };
 
   Future<void> _touch(DateTime day, DateTime at) async {
-    final all = {..._touched, dayKey(day): at.millisecondsSinceEpoch};
+    final all = {
+      ..._touched(ref.read(prefsProvider)),
+      dayKey(day): at.millisecondsSinceEpoch,
+    };
     final kept = (all.keys.toList()..sort()).reversed.take(wristDays);
     await ref
         .read(prefsProvider)
         .setString(_touchedKey, jsonEncode({for (final k in kept) k: all[k]}));
   }
 
-  Future<void> takeWrist(WristReply reply) async {
-    final key = dayKey(reply.day);
-    final mine = state.days[key];
+  static Future<void> forgetTimes(SharedPreferences prefs, String? days) async {
+    Map<String, dynamic> read(String? days) =>
+        days == null ? const {} : jsonDecode(days) as Map<String, dynamic>;
+    final (before, after) = (read(prefs.getString(_daysKey)), read(days));
+    await prefs.setString(
+      _touchedKey,
+      jsonEncode({
+        for (final MapEntry(:key, :value) in _touched(prefs).entries)
+          if (jsonEncode(before[key]) == jsonEncode(after[key])) key: value,
+      }),
+    );
+  }
+
+  Future<void> takeFromAfar(DateTime day, DayEntry entry, DateTime at) async {
     if (state.birth == null) return;
-    if (mine != null) {
-      final (here, there) = (mine.matched != null, reply.entry.matched != null);
-      final at = _touched[key];
-      final isLater = at == null ? !here : reply.at.millisecondsSinceEpoch > at;
+    final key = dayKey(day);
+    if (state.days[key] case final mine?) {
+      final (here, there) = (mine.matched != null, entry.matched != null);
+      final touched = _touched(ref.read(prefsProvider))[key];
+      final isLater = touched == null
+          ? !here
+          : at.millisecondsSinceEpoch >= touched;
       if (here && !there || here == there && !isLater) return;
     }
-    await saveDay(reply.day, reply.entry, at: reply.at);
+    await saveDay(day, entry, at: at);
   }
 
   Future<void> saveDay(DateTime day, DayEntry entry, {DateTime? at}) async {

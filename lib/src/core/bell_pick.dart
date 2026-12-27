@@ -54,7 +54,7 @@ Future<BellReply?> keepPick(
   final today = state.days[dayKey(now)];
   final answered = today?.matched != null;
   if (!answered) {
-    await Picks().put(dayKey(now), energy);
+    await Picks().put(dayKey(now), energy, now);
   }
   final card = DailyCard.forDay(chart, now, answered ? today!.energy : energy);
   return (title: card.headline, text: today?.advice ?? card.advice);

@@ -61,7 +61,10 @@ uygulamasına yazar, Astro oradan okur.
 
 - **Sahip kodu:** pakette rastgele bir kod durur, saatten gelen cevap onu geri getirir. "Bütün bilgilerimi sil" kodu da siler; eski kodla
   gelen cevap yazılmaz. Paket yalnızca saatte Astro kuruluysa hazırlanır.
-- **Cevap saati:** telefonda bir günün ne zaman seçildiği yalnızca o telefonda, son on dört gün için tutulur (`touched`); yedeğe ve Drive'a girmez.
+- **Cevap saati:** telefonda bir günün ne zaman seçildiği yalnızca o telefonda, son on dört gün için tutulur (`touched`); yedek dosyasına ve Drive'a girmez,
+  telefonun kendi yedeğinde bulunabilir. Drive'dan ya da yedekten değişen günün saati silinir: bilinmeyen saat, telefondaki cevabı korur.
+- **Bilinen sınırlar:** pakette burç yazmaz, ama Ay'ın burcu ile konuyu yan yana koyan uzman bir göz Güneş burcunu ya da yükseleni çıkarabilir.
+  Uzun süre bekleyen saat cevabı, henüz eşitlenmemiş ikinci telefondaki daha yeni cevabı geçebilir.
 
 ## Bilinen tuzaklar
 - iPhone'dan yollanan yeni bilgi, saat uygulaması açılmadan kadrana her zaman yansımıyor; Apple bu hatayı doğruladı. On dört günlük

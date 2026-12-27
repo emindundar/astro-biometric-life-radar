@@ -184,11 +184,12 @@ class WristSync extends Notifier<void> {
     final wrist = ref.read(wristProvider);
     final replies = await wrist.replies();
     if (replies.isEmpty || !ref.mounted) return;
+    await ref.read(appStateProvider.notifier).takePick();
     for (final reply in replies) {
+      if (!ref.mounted) return;
       await _guard(() async {
         await _keep(WristReply.read(reply as Map<Object?, Object?>));
       });
-      if (!ref.mounted) return;
     }
     await wrist.done(replies.length);
   }
@@ -196,10 +197,13 @@ class WristSync extends Notifier<void> {
   Future<void> _keep(WristReply reply) async {
     final prefs = ref.read(prefsProvider);
     final now = ref.read(clockProvider)();
-    if (reply.owner != prefs.getString(wristKey) || reply.day.isAfter(now)) {
+    if (reply.owner != prefs.getString(wristKey) ||
+        reply.day.isAfter(now.add(const Duration(days: 1)))) {
       return;
     }
-    await ref.read(appStateProvider.notifier).takeWrist(reply);
+    await ref
+        .read(appStateProvider.notifier)
+        .takeFromAfar(reply.day, reply.entry, reply.at);
   }
 
   Future<void> _guard(Future<void> Function() work) async {

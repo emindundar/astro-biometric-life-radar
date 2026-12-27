@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/backup.dart';
+import 'package:astro/src/core/picks.dart';
 import 'package:astro/src/core/wrist.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
@@ -239,8 +241,75 @@ void main() {
 
   test('a day that has not come is not written', () async {
     final box = await phone();
-    final day = '2026-12-29';
+    final day = '2026-12-30';
     expect(await hear(box, [reply('low', day: day)], day: day), isNull);
+  });
+
+  test('an answer from a time zone ahead is kept', () async {
+    final box = await phone();
+    const day = '2026-12-29';
+    final entry = await hear(box, [
+      reply('low', day: day, matched: true),
+    ], day: day);
+    expect(entry?.matched, isTrue);
+  });
+
+  test('an answer that came from the other phone is not replaced', () async {
+    final box = await phone();
+    await box
+        .read(appStateProvider.notifier)
+        .saveDay(now, const DayEntry(Energy.low));
+    await box.read(backupProvider).put({
+      'birth': jsonEncode(birth.toJson()),
+      'days': jsonEncode({
+        '2026-12-28': {'energy': 'mid', 'matched': true},
+      }),
+    });
+    final entry = await hear(box, [
+      reply('high', matched: true, at: now.add(const Duration(minutes: 30))),
+    ]);
+    expect(entry?.energy, Energy.mid);
+  });
+
+  test('a day the other phone did not change keeps its time', () async {
+    final box = await phone();
+    await box
+        .read(appStateProvider.notifier)
+        .saveDay(now, const DayEntry(Energy.low, true));
+    final backup = box.read(backupProvider);
+    await backup.put(backup.snapshot());
+    final entry = await hear(box, [
+      reply('high', matched: true, at: now.add(const Duration(minutes: 30))),
+    ]);
+    expect(entry?.energy, Energy.high);
+  });
+
+  test('of a wrist pick and a notification pick the later one stays', () async {
+    for (final (wristAt, bellAt, stays) in [
+      (0, 30, Energy.mid),
+      (30, 0, Energy.high),
+    ]) {
+      for (final bellFirst in [true, false]) {
+        final box = await phone();
+        final notifier = box.read(appStateProvider.notifier);
+        await Picks().put(
+          '2026-12-28',
+          Energy.mid,
+          now.add(Duration(minutes: bellAt)),
+        );
+        if (bellFirst) await notifier.takePick();
+        await hear(box, [
+          reply('high', at: now.add(Duration(minutes: wristAt))),
+        ]);
+        await notifier.takePick();
+        expect(
+          box.read(appStateProvider).days['2026-12-28']?.energy,
+          stays,
+          reason: '$wristAt $bellAt $bellFirst',
+        );
+        expect(await Picks().read(), isEmpty);
+      }
+    }
   });
 
   test('a broken reply is reported and does not block the next', () async {

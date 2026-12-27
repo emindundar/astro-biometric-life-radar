@@ -128,10 +128,8 @@ private class Wrist: NSObject, WCSessionDelegate {
   }
 
   func session(_ session: WCSession, didReceiveUserInfo reply: [String: Any] = [:]) {
-    DispatchQueue.main.async {
-      self.waiting.append(reply)
-      self.onChange?()
-    }
+    DispatchQueue.main.sync { waiting.append(reply) }
+    DispatchQueue.main.async { self.onChange?() }
   }
 
   func session(
