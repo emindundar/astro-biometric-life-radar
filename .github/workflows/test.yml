@@ -23,7 +23,8 @@ jobs:
         env:
           TZ: Europe/Istanbul
   watch:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: swiftc ios/PiloWatch/Memory.swift tool/watch_check.swift -o "$RUNNER_TEMP/watch" && "$RUNNER_TEMP/watch"
