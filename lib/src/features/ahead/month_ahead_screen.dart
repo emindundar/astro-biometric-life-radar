@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/explain.dart';
@@ -8,18 +9,32 @@ import '../moon/moon_screen.dart' show turnWords;
 import '../sky/sky_light.dart' show MoonPainter;
 import '../stars/birth_chart_texts.dart';
 import '../stars/know_screen.dart';
+import '../stars/natal.dart';
 import '../stars/reading.dart';
 import '../stars/terms.dart';
 import '../stars/week.dart';
 import '../time/time_wheel.dart' show planetArt;
+import '../time/touch.dart';
 import '../time/touch_texts.dart';
+import '../year/sky_year.dart' show SkyYear, Stay;
 import 'month_ahead.dart';
 import 'month_ahead_texts.dart';
 
 void openMonthAhead(BuildContext context, Natal natal, DateTime today) =>
     Navigator.push(
       context,
-      MaterialPageRoute<void>(builder: (_) => MonthAheadScreen(natal, today)),
+      MaterialPageRoute<void>(
+        builder: (_) => Consumer(
+          builder: (_, ref, _) {
+            final current = ref.watch(natalProvider) ?? natal;
+            return MonthAheadScreen(
+              current,
+              today,
+              key: ValueKey(current.birth),
+            );
+          },
+        ),
+      ),
     );
 
 class MonthAheadScreen extends StatefulWidget {
@@ -55,8 +70,15 @@ class _MonthAheadScreenState extends State<MonthAheadScreen> {
     final natal = widget.natal;
     final theme = monthThemes[_month.theme - 1];
     String day(DateTime at) => words.formatShortMonthDay(at);
-    String house(int house) =>
-        '${natal.houseName(house)}: ${houseTopics[house - 1]}';
+    String moves(Planet planet, List<Stay> stays) => [
+      '${planetNames[planet]} şimdi ${stays.first.house}. evde: '
+          '${houseTopics[stays.first.house - 1]}.',
+      for (final stay in stays.skip(1))
+        '${day(stay.from)}: ${stay.house}. eve geçiyor, konusu '
+            '${houseTopics[stay.house - 1]}.',
+      if (stays.length > 1)
+        'En uzun ${SkyYear.mainHouse(stays)}. evde duruyor.',
+    ].join(' ');
     Widget heading(String title) => Semantics(
       header: true,
       child: Text(
@@ -93,11 +115,7 @@ class _MonthAheadScreenState extends State<MonthAheadScreen> {
             style: text.titleMedium,
           ),
           Text(
-            [
-              'Güneş en uzun ${house(_month.theme)}.',
-              for (final stay in _month.sun.skip(1))
-                '${day(stay.from)} günü ${stay.house}. eve geçiyor.',
-            ].join(' '),
+            moves(Planet.sun, _month.sun),
             textAlign: TextAlign.center,
             style: text.bodySmall,
           ),
@@ -123,6 +141,9 @@ class _MonthAheadScreenState extends State<MonthAheadScreen> {
                     children: [
                       DayWords(
                         _month.days.firstWhere((d) => d.reading.day == _open),
+                        isMarked: _month
+                            .marksOn(_open)
+                            .any((mark) => mark.touch != null),
                       ),
                       for (final mark in _month.marksOn(_open))
                         if (mark.turn == null)
@@ -140,6 +161,12 @@ class _MonthAheadScreenState extends State<MonthAheadScreen> {
             ),
           ),
           heading('Öne çıkan günler'),
+          Text(
+            'Haritana en seyrek dokunan gezegenler, yeni ay, dolunay ve '
+            'retrolar. Öteki günler boş değil, dokununca açılır.',
+            textAlign: TextAlign.center,
+            style: text.bodySmall,
+          ),
           for (final mark in _month.marks)
             Row(
               spacing: 12,
@@ -171,16 +198,7 @@ class _MonthAheadScreenState extends State<MonthAheadScreen> {
                     ],
                   ),
                   Text(topic.text),
-                  Text(
-                    [
-                      '${planetNames[topic.planet]} şimdi '
-                          '${house(topic.stays.first.house)}.',
-                      for (final stay in topic.stays.skip(1))
-                        '${day(stay.from)}: ${stay.house}. eve geçiyor, '
-                            'konusu ${houseTopics[stay.house - 1]}.',
-                    ].join(' '),
-                    style: text.bodySmall,
-                  ),
+                  Text(moves(topic.planet, topic.stays), style: text.bodySmall),
                 ],
               ),
             ),
@@ -213,6 +231,8 @@ class _Days extends StatelessWidget {
   Widget build(BuildContext context) {
     final mood = Mood.of(context);
     final words = MaterialLocalizations.of(context);
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    final height = 36 + scaler.scale(24);
     Widget cell(DateTime day) {
       final marks = month.marksOn(day);
       final isOpen = day == open;
@@ -230,7 +250,7 @@ class _Days extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => onOpen(day),
           child: Container(
-            height: 60,
+            height: height,
             margin: const EdgeInsets.all(1),
             decoration: BoxDecoration(
               color: isOpen ? mood.text : null,
@@ -242,7 +262,9 @@ class _Days extends StatelessWidget {
                 if (marks.isNotEmpty) _MarkToy(marks.first, size: 28),
                 Text(
                   '${day.day}',
-                  textScaler: TextScaler.noScaling,
+                  maxLines: 1,
+                  softWrap: false,
+                  textScaler: scaler,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: marks.isEmpty
@@ -259,11 +281,11 @@ class _Days extends StatelessWidget {
     }
 
     final cells = [
-      for (var i = 1; i < month.first.weekday; i++) const SizedBox(height: 60),
+      for (var i = 1; i < month.first.weekday; i++) SizedBox(height: height),
       for (final ahead in month.days) cell(ahead.reading.day),
     ];
     while (cells.length % 7 != 0) {
-      cells.add(const SizedBox(height: 60));
+      cells.add(SizedBox(height: height));
     }
     return Column(
       children: [
@@ -275,7 +297,7 @@ class _Days extends StatelessWidget {
                   child: Text(
                     name,
                     textAlign: TextAlign.center,
-                    textScaler: TextScaler.noScaling,
+                    textScaler: scaler,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
@@ -306,9 +328,12 @@ class _MarkToy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (mark.turn) {
-    final turn? => CustomPaint(
-      size: Size.square(size),
-      painter: MoonPainter(lit: litAt(turn.at), litOnRight: growsAt(turn.at)),
+    final turn? => DecoratedBox(
+      decoration: const ShapeDecoration(color: night, shape: CircleBorder()),
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: MoonPainter(lit: litAt(turn.at), litOnRight: growsAt(turn.at)),
+      ),
     ),
     null => Art(
       'tab_${planetArt[mark.touch?.mover ?? mark.retro!.planet]}',

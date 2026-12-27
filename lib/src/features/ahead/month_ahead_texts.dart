@@ -50,8 +50,8 @@ const monthThemes = [
   (
     title: 'Ufuk ayı',
     text:
-        'Öne çıkan konu uzaklar ve öğrenmek. Bir harita, bir kitap ya da '
-        'bambaşka bir fikir aç.',
+        'Öne çıkan konu uzaklar ve öğrenmek. Bir haritaya, bir kitaba '
+        'ya da bambaşka bir fikre bak.',
   ),
   (
     title: 'Hedef ayı',
@@ -66,7 +66,7 @@ const monthThemes = [
         'insanlara yaklaş.',
   ),
   (
-    title: 'Sakin ay',
+    title: 'Dinlenme ayı',
     text:
         'Öne çıkan konu dinlenmek ve iç dünyan. Boş bırakılan saat de '
         'planın bir parçası.',

@@ -66,6 +66,8 @@ class DayAhead {
 }
 
 class Week {
+  Week.of(this.days);
+
   Week(Natal natal, DateTime today)
     : days = [
         for (var ahead = 1; ahead <= 7; ahead++)
@@ -177,9 +179,10 @@ class _WeekPanelState extends State<WeekPanel> {
 }
 
 class DayWords extends StatelessWidget {
-  const DayWords(this.ahead, {super.key});
+  const DayWords(this.ahead, {super.key, this.isMarked = false});
 
   final DayAhead ahead;
+  final bool isMarked;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +221,7 @@ class DayWords extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           Text(
-            '${touchWords(reading)} '
+            '${isMarked && reading.meeting == null ? '' : '${touchWords(reading)} '}'
             'Ay ${turn == null ? 'öğlen' : 'o saatte'} '
             '${moon.shownSign} burcunda, '
             '${natal.houseName(ahead.moonHouse)}: '

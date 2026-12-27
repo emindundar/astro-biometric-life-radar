@@ -57,6 +57,72 @@ void main() {
     }
   });
 
+  test('the return of the Sun and the starred day are never hidden', () {
+    for (var year = 1950; year < 2010; year += 4) {
+      final natal = Natal(
+        BirthData(
+          date: DateTime(year, 1 + year % 12, 3 + year % 23),
+          minutes: year % 24 * 60,
+          city: istanbul,
+        ),
+      );
+      final sky = LifeSky(natal.birth);
+      for (var start = 0; start < 12; start++) {
+        final today = DateTime(2027, 1, 1 + start * 30);
+        final month = MonthAhead(natal, today);
+        const back = Touch(Planet.sun, Planet.sun, 0);
+        final touches = {for (final mark in month.marks) ?mark.touch};
+        expect(
+          touches.contains(back),
+          sky
+              .datesOf(back, month.first, month.last)
+              .any((day) => day.isBefore(month.last)),
+        );
+        final week = Week(natal, today);
+        if (week.standout case final at?) {
+          expect(
+            month.marksOn(week.days[at].reading.day).map((m) => m.touch),
+            contains(isNotNull),
+          );
+        }
+      }
+    }
+  });
+
+  test('what changes on the first and the last day is still told', () {
+    final all = retrosBetween(
+      timed,
+      Planet.mercury,
+      DateTime(2027),
+      DateTime(2028),
+    );
+    final end = all.first.to;
+    final sameDay = retrosBetween(
+      timed,
+      Planet.mercury,
+      end,
+      DateTime(end.year, end.month, end.day + 30),
+    );
+    expect(sameDay.first.to, end);
+
+    final year = SkyYear(timed.birth, 2027).staysOf(Planet.sun);
+    final entry = year[1].from;
+    final stays = staysBetween(
+      timed,
+      Planet.sun,
+      DateTime(entry.year, entry.month, entry.day - 10),
+      DateTime(entry.year, entry.month, entry.day + 1),
+    );
+    expect(stays.last.from, entry);
+    expect(stays.last.house, year[1].house);
+  });
+
+  test('an eclipse is named', () {
+    final month = MonthAhead(timed, DateTime(2027, 1, 20));
+    final titles = [for (final mark in month.marks) markTitle(mark)];
+    expect(titles, contains('Yeni ay, Güneş tutulması'));
+  });
+
   test('without the birth hour no slow planet is promised', () {
     for (var start = 0; start < 12; start++) {
       final month = MonthAhead(untimed, DateTime(2027, 1, 1 + start * 30));
@@ -146,7 +212,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(cells.at(i));
       await tester.pumpAndSettle();
-      expect(find.text(markTitle(mark)), findsOneWidget);
+      expect(find.text(markTitle(mark)), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }

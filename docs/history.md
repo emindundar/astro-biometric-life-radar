@@ -382,6 +382,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 55. **Önündeki otuz gün (28 Aralık 2026):** `lib/src/features/ahead/`. Abonelik adayı. Ev geçişleri ve retrolar yıl sayfasıyla (`staysBetween`, `retrosBetween`),
    günler haftayla (`DayAhead`) aynı koddan gelir, bu yüzden ekranlar çelişmez. Ödeme yok; ne zaman paralı olacağı denemeden sonra kararlaştırılır.
+   Bağımsız inceleme on bir kusur buldu, dokuzu düzeltildi. En önemlisi: beş dokunuş sınırı bazen kişinin kendi Güneş dönüşünü gizliyordu; dönüşler ve haftanın
+   yıldızlı günü artık hep görünür. Aynı düzeltmeyle yıl sayfası da yılın ilk ve son gününde olan geçişleri kaçırmıyor. Bilerek kalan: 320 genişlikte takvim
+   kutuları 38 nokta kalır, yedi sütun oraya 44'lük sığmaz; sayfa açıkken gece yarısı geçerse yeniden açılana kadar eski gün durur.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
@@ -399,7 +402,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 638 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 641 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

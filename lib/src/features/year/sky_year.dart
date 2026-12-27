@@ -40,25 +40,23 @@ List<Stay> staysBetween(
   DateTime first,
   DateTime last,
 ) {
-  final stays = <Stay>[];
+  final stays = <Stay>[
+    (house: _houseAt(natal, planet, first), from: first, to: last),
+  ];
   for (
     var day = first;
     day.isBefore(last);
     day = DateTime(day.year, day.month, day.day + 1)
   ) {
-    final house = _houseAt(natal, planet, day);
-    final next = DateTime(day.year, day.month, day.day + 1);
-    if (stays.lastOrNull case final open? when open.house == house) {
-      stays.last = (house: house, from: open.from, to: next);
-    } else {
-      final entered = stays.isEmpty
-          ? day
-          : DateTime(day.year, day.month, day.day - 1);
-      if (stays.lastOrNull case final open?) {
-        stays.last = (house: open.house, from: open.from, to: entered);
-      }
-      stays.add((house: house, from: entered, to: next));
-    }
+    final house = _houseAt(
+      natal,
+      planet,
+      DateTime(day.year, day.month, day.day + 1),
+    );
+    final open = stays.last;
+    if (house == open.house) continue;
+    stays.last = (house: open.house, from: open.from, to: day);
+    stays.add((house: house, from: day, to: last));
   }
   return stays;
 }
@@ -73,7 +71,7 @@ List<Retro> retrosBetween(
       eph.position(planet.body!, eph.julianDayUt(day.toUtc())).isRetrograde;
   final found = <Retro>[];
   for (
-    var day = first;
+    var day = DateTime(first.year, first.month, first.day - 1);
     day.isBefore(last);
     day = DateTime(day.year, day.month, day.day + 1)
   ) {

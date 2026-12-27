@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import '../moon/moon_days.dart';
+import '../moon/moon_texts.dart' show eclipseNames;
 import '../stars/reading.dart';
 import '../stars/reading_texts.dart';
 import '../stars/week.dart';
@@ -54,7 +57,7 @@ class MonthAhead {
         (
           title: title,
           planet: planet,
-          text: texts[stays.first.house - 1],
+          text: texts[SkyYear.mainHouse(stays) - 1],
           stays: stays,
         ),
   ];
@@ -72,7 +75,28 @@ class MonthAhead {
             (day: day, touch: null, turn: null, retro: retro),
   ]..sort((a, b) => a.day.compareTo(b.day));
 
+  Mark? get _starred {
+    final week = Week.of(days.take(7).toList());
+    if (week.standout case final at?) {
+      final reading = week.days[at].reading;
+      final (day, meeting) = (reading.day, reading.meeting!);
+      final names = Planet.values.asNameMap();
+      return (
+        day: day,
+        touch: Touch(
+          names[meeting.mover.name]!,
+          names[meeting.point.name]!,
+          meeting.angle,
+        ),
+        turn: null,
+        retro: null,
+      );
+    }
+    return null;
+  }
+
   Iterable<Mark> get _touches {
+    final starred = _starred;
     final found = [
       for (final mover in _rank)
         if (_sky.movers.contains(mover))
@@ -82,10 +106,16 @@ class MonthAhead {
                 if (Touch(mover, point, angle) case final touch
                     when !point.isSlow || touch.isReturn || isMilestone(touch))
                   for (final day in _sky.datesOf(touch, first, last))
-                    if (day.isBefore(last))
+                    if (day.isBefore(last) && touch != starred?.touch)
                       (day: day, touch: touch, turn: null, retro: null),
     ];
-    return found.take(_loudest);
+    final kept = [...found.where((mark) => mark.touch.isReturn), ?starred];
+    return [
+      ...kept,
+      ...found
+          .where((mark) => !mark.touch.isReturn)
+          .take(max(0, _loudest - kept.length)),
+    ];
   }
 
   List<Mark> marksOn(DateTime day) => [
@@ -96,7 +126,10 @@ class MonthAhead {
 
 String markTitle(Mark mark) => switch (mark) {
   (touch: final touch?, day: _, turn: _, retro: _) => touchTitle(touch),
-  (turn: final turn?, day: _, touch: _, retro: _) => turn.phase.title,
+  (turn: final turn?, day: _, touch: _, retro: _) => [
+    turn.phase.title,
+    ?eclipseNames[turn.eclipse],
+  ].join(', '),
   (retro: final retro?, :final day, touch: _, turn: _) =>
     '${planetNames[retro.planet]} retrosu '
         '${day == retro.from ? 'başlıyor' : 'bitiyor'}',
