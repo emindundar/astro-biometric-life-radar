@@ -127,6 +127,8 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Hafta şeridi** gelinen günleri gösterir. Kaçan gün, bozulan seri ya da kayıp yoktur.
 - **Gökyüzü:** cevap verilen her gün bir yıldız olur, yedi yıldız sürpriz bir şekil
   çizer. Yıldıza dokununca o gün anlatılır. Yıldız kaybolmaz, kaçan gün gösterilmez.
+- **Gökyüzü pulu:** paylaşılan her resim aynı aileden bir posta puludur: tırtıklı kenar, "Gökyüzü Postası" damgası, arkasında gerçek
+  takımyıldız, önünde oyuncak, altta karşıdakine bir soru. Renk burcun elementinden gelir. Yeni resim `sky/stamp.dart` ile kurulur.
 - **Paylaşım:** biten şekil hikâye boyunda bir resim olur ve telefonun kendi paylaşım
   menüsü açılır. Resimde doğum bilgisi, tarih ve enerji yoktur; yıldızlar bu yüzden tek renktir.
 - **Hatırlatma:** ikinci günde bir kez teklif edilir, izin ancak "Haber ver"
@@ -139,7 +141,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   saat dilimindeyse şehir adı ve konum gösterilmez.
 - **Gökyüzüne tut:** telefon gökyüzüne çevrilince o yönde gerçekten duran gezegen ve yıldızlar
   görünür; Pilo aranan ışığa yön gösterir, bulununca sevinir ve onunla ilgili tek bir doğru
-  bilgi söyler. Kamera yoktur. Şehir listeden seçilir ya da istenirse "Konumumdan bul" ile
+  bilgi söyler. İsteyen arka kamerayı açar: takımyıldızlar, gezegenler ve burçların yolu gerçek görüntünün üstüne çizilir. Pusula 10-15 derece şaşabildiği için kullanıcı çizgileri parmağıyla yerine iter; görüntü kaydedilmez. Ufkun altı da çizilir: ayağının altında duran Güneş, Ay ve gezegenler aranıp bulunabilir. Yolun üstünde o an yükselen burç ve kişinin doğduğu günkü Güneş'in yeri işaretlidir. Telefon yere bakıyorsa "yukarı kaldır" denir, nereye bakıldığı hep yazar. Şehir listeden seçilir ya da istenirse "Konumumdan bul" ile
   yaklaşık konumdan bulunur, yalnızca şehrin adı kalır (ayrıntı "Şehir" maddesinde). Uydurma yıldız
   çizilmez, gündüz yalnızca Ay aranır, Güneş'e bakılmaması söylenir. Pusulası olmayan
   telefonda gökyüzü parmakla kaydırılır.
@@ -154,7 +156,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Gökyüzü anısı:** kullanıcı gökyüzünün fotoğrafını çeker ya da seçer; fotoğraf yavaşça beliren, Pilo'lu
   bir hatıra kartına dönüşür ve paylaşılır. Fotoğraf saklanmaz, telefondan yalnızca kullanıcı
   paylaşırsa çıkar; karttaki resimde konum bilgisi kalmaz. Yazı, seçilen fotoğrafta "bu gece" demez: ne zaman
-  çekildiğini bilmeyiz. Kameranın üstüne canlı yıldız çizilmez: pusula 10-15 derece şaşar ve
+  çekildiğini bilmeyiz. Bu karta canlı yıldız çizilmez: pusula 10-15 derece şaşar ve
   gece görüntüsü kararır, yani yanlış yeri doğru gibi gösterirdi.
 - **İkiniz:** kullanıcı bir yakınının adını ve doğum gününü yazar; iki haritanın benzer ve
   farklı yanları yan yana gelir, ikiliye bir ad düşer ("Demli çay") ve resmi paylaşılır.
@@ -201,7 +203,7 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
   bağırmaz. Canlı renk yalnızca Pilo'da, onun eşyalarında ve ana butondadır. Gece
   kutular zeminin aydınlanmış hâlidir ve Pilo ışık verir.
 - **3B görseller** `tool/art/` içinde Blender ile üretilir (`pilo.py`, `props.py`, `signs.py`,
-  `pack.py`, `icon.py`) ve hazır animasyon olarak pakete girer. Telefonda 3B motor
+  `planets.py`, `icon.py`), anahtar kareler olarak pakete girer; aradaki hareketi telefon tamamlar (`ui/film.dart`), böylece ekranın hızında akar. Telefonda 3B motor
   yoktur: hızlı açılır, pil yemez. Hepsi bizim; dışarıdan görsel alınmaz.
 - **Kod:** renkler ve ortak parçalar `lib/src/ui/mood.dart` ve `toy.dart` içinde;
   ekranda sabit renk yerine `Mood.of(context)` kullanılır. Yeni ekran
@@ -233,14 +235,15 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri (yazıldı):* uyku, iPhone'da Apple Sağlık'tan, Android 14 ve sonrasında Health Connect'ten
      okunur. Çoğu saat markası bu ikisine yazar, bu yüzden marka marka bağlantı gerekmez.
-     Dün gece, kişinin kendi son iki haftasıyla karşılaştırılır: 45 dakika kısaysa boncuk "Düşük"te,
-     uzunsa "Yüksek"te, değilse "Orta"da başlar. Beş gecelik kayıt yoksa yalnızca süre söylenir, boncuk
-     yerinden oynamaz. Bölünen gece toplanır; saat ve telefon farklı yazarsa yalnızca kaydı en çok
+     Dün gece, kişinin kendi son iki haftasıyla karşılaştırılır: 45 dakikadan çok fark varsa kısa ya da uzun sayılır. **Uyku tek
+     başına boncuğu oynatmaz**, yalnızca süresi söylenir: iyi uyuyanın da morali bozuk olabilir. Sabah "Moralin nasıl?" sorulur,
+     boncuğun yerini moral belirler, uyku yalnızca yumuşatır (keyifsiz ama uzun uyuyan "Orta"da başlar). Beş gecelik kayıt yoksa
+     uyku hiç karışmaz. Bölünen gece toplanır; saat ve telefon farklı yazarsa yalnızca kaydı en çok
      olan sayılır. Sabah beşten önce ve doğum günü, yılbaşı, dolunay gibi günlerde boncuğa dokunulmaz: o günün sözü önde gelir.
      Son sözü kullanıcı söyler. "Ayarlar"da açılır, onay ayrıca sorulur. Uyku süresi hiçbir yere
      yazılmaz, yedeğe, Drive'a ve paylaşıma girmez; uykunun iyi ya da kötü olduğu söylenmez.
-   - *Saati olmayana:* sabah beş ile on iki arasında "Nasıl uyudun?" sorulur: Az, Her zamanki gibi, Uzun. Boncuk
-     ona göre yerine gelir, cevap hiçbir yere yazılmaz. Boş bırakılabilir.
+   - *Saati olmayana:* sabah beş ile on iki arasında önce "Moralin nasıl?" (Keyifsiz, İdare eder, Yerinde), ardından "Nasıl
+     uyudun?" (Az, Her zamanki gibi, Uzun) sorulur. Cevaplar hiçbir yere yazılmaz, boş bırakılabilir.
    - *Saatte Pilo:* bilekten enerji seçmek ve günün öğüdünü görmek. Flutter Apple Watch'ta
      çalışmaz; saat uygulaması ayrıca (Swift ve Kotlin) yazılır. Önce ilk adım sınanır.
 

@@ -100,6 +100,15 @@ enum Term {
         'andaki gerçek yerini yazıyoruz.',
     'Başka bir uygulama farklı ev gösterirse nedeni çoğunlukla budur.',
   ),
+  path(
+    'Burçların yolu',
+    'Güneş, Ay ve gezegenler gökyüzünde hep aynı yolda ilerler. Bu yol on iki '
+        'eşit parçadır, her parçası bir burçtur. Bir yarısı ufkun üstünde, '
+        'öteki yarısı ayağının altındadır.',
+    'Doğudan çıkan parça o anın yükselen burcudur. Gökyüzündeki yıldızlar aynı '
+        'adı taşır ama biraz kaymıştır: burçlar mevsimle sayılır, yıldızlar '
+        'binlerce yılda yavaşça yer değiştirir.',
+  ),
   phase(
     'Yeni ay ve dolunay',
     'Yeni ayda Ay, Güneş\'le aynı yöndedir ve görünmez. Dolunayda tam karşısındadır, bütün yüzü aydınlıktır. Aradaki yarım aylara ilk dördün ve son dördün denir.',

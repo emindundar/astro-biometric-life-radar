@@ -6,14 +6,20 @@ import '../../ui/toy.dart';
 import 'sky_events.dart';
 
 class EventPicture extends StatelessWidget {
-  const EventPicture(this.event, {super.key, this.size = 76});
+  const EventPicture(
+    this.event, {
+    super.key,
+    this.size = 76,
+    this.plays = true,
+  });
 
   final SkyEvent event;
   final double size;
+  final bool plays;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder(
-    tween: Tween(begin: 0.0, end: 1.0),
+    tween: Tween(begin: plays ? 0.0 : 1.0, end: 1.0),
     duration: Duration(
       milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 1600,
     ),

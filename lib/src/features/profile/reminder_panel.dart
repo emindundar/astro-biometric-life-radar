@@ -15,10 +15,10 @@ Future<void> turnReminderOn(
   final allowed = await ref.read(reminderProvider.notifier).turnOn(minutes);
   if (context.mounted) ref.invalidate(mayRingProvider);
   if (allowed) return;
-  messenger.showSnackBar(const SnackBar(content: Text(_blocked)));
+  messenger.showSnackBar(const SnackBar(content: Text(bellBlocked)));
 }
 
-const _blocked =
+const bellBlocked =
     'Telefonun bildirime izin vermiyor. '
     'Ayarlar\'da Astro için bildirimleri açabilirsin.';
 
@@ -124,7 +124,7 @@ class _ReminderPanelState extends ConsumerState<ReminderPanel> {
             ),
           ),
           if (silenced)
-            const Text(_blocked)
+            const Text(bellBlocked)
           else if (minutes == null)
             const Text('Kartın hazır olunca Pilo haber verir.')
           else ...[

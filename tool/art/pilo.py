@@ -1,13 +1,16 @@
 """Pilo, the mascot: a small moon whose ring shows how much energy it has.
 
-python pilo.py <out-dir> <hello|low|mid|high|give|cheer|gaze|party|doze|sleep|pet|dizzy|yawn|umbrella|duo> [frame ...]
+python pilo.py <asset-dir> <beads,hello,low,mid,high,give,cheer,gaze,party,doze,sleep,pet,dizzy,yawn,umbrella,duo>
 """
 import math
+import os
 import sys
 
 import bpy
 from mathutils import Vector
+from PIL import Image
 
+from film import film
 from scene import arc, ball, box, clay, clear, empty, finish, plate, render, ring, rod, stage, tube
 
 FRAMES = 40
@@ -117,13 +120,14 @@ class Pilo:
         ball(clay(CORAL), (0, 0, 0.68), 0.085, dome)
 
         self.hoop = empty((0, 0, 0.95), self.root)
-        ring(clay(CORAL, rough=0.3, coat=0.6), (0, 0, 0), 1.42, 0.095, self.hoop)
+        self.belt = ring(clay(CORAL, rough=0.3, coat=0.6), (0, 0, 0), 1.42, 0.095, self.hoop)
         self.spin = empty(parent=self.hoop)
-        ball(clay(TEAL, rough=0.25, coat=0.8), (0, -1.42, 0), 0.2, self.spin)
+        self.beads = [ball(clay(TEAL, rough=0.25, coat=0.8), (0, -1.42, 0), 0.2, self.spin)]
         for a in (140, 235):
-            ball(clay('FFFFFF', rough=0.3),
-                 (1.42 * math.sin(math.radians(a)), -1.42 * math.cos(math.radians(a)), 0),
-                 0.125, self.spin)
+            self.beads.append(ball(
+                clay('FFFFFF', rough=0.3),
+                (1.42 * math.sin(math.radians(a)), -1.42 * math.cos(math.radians(a)), 0),
+                0.125, self.spin))
 
         self.hat = empty((0.30, -0.12, 0.93), self.body)
         self.hat.rotation_euler = (math.radians(6), math.radians(19), 0)
@@ -280,17 +284,44 @@ def duo(pilo, friend, t):
     pilo.hoop.scale = (1.78, 1.45, 1.45)
 
 
+KEYS = {'high': 64}
+MILLIS = {'high': 31, 'low': 80, 'sleep': 100, 'yawn': 80, 'pet': 60}
+RESTS = ('low', 'gaze', 'sleep')
+
+
+def bead_pictures(out):
+    """The two beads on their own, lit like the ones on the hoop."""
+    for name, colour, rough, coat in (('bead', TEAL, 0.25, 0.8), ('pearl', 'FFFFFF', 0.3, 0.25)):
+        clear()
+        stage(160, 2.04, look=(0, 0, 1.2), samples=64, shadow=False)
+        ball(clay(colour, rough=rough, coat=coat), (0, 0, 1.2), 1)
+        render(f'{out}/{name}.png')
+        Image.open(f'{out}/{name}.png').save(f'{out}/{name}.webp', quality=92)
+        os.remove(f'{out}/{name}.png')
+
+
 if __name__ == '__main__':
-    out, name, *only = sys.argv[1:]
-    clear()
-    two = name == 'duo'
-    stage(480, 6.0 if two else 4.15, look=(0, 0, 1.15 if two else 1.52),
-          shadow=name not in ('doze', 'sleep'))
-    pilo = Pilo()
-    friend = Pilo(FRIEND, FRIEND_DARK, TEAL) if two else None
-    for i in map(int, only) if only else range(FRAMES):
+    out, names = sys.argv[1:]
+    for name in names.split(','):
+        if name == 'beads':
+            bead_pictures(out)
+            continue
+        clear()
+        two = name == 'duo'
+        ortho = 6.0 if two else 4.15
+        shadow = name not in ('doze', 'sleep')
+        stage(800, ortho, look=(0, 0, 1.15 if two else 1.52), shadow=shadow)
+        pilo = Pilo()
         if two:
-            duo(pilo, friend, i / FRAMES)
-        else:
-            pilo.pose(**frame_pose(name, i / FRAMES))
-        render(f'{out}/{name}_{i:03}.png')
+            friend = Pilo(FRIEND, FRIEND_DARK, TEAL)
+        if name == 'doze':
+            for i in range(8):
+                pilo.pose(**frame_pose(name, i / FRAMES))
+                render(f'{out}/{name}{i}.png')
+                Image.open(f'{out}/{name}{i}.png').save(f'{out}/{name}{i}.webp', quality=85, method=6)
+                os.remove(f'{out}/{name}{i}.png')
+            continue
+        film(name, KEYS.get(name, FRAMES),
+             (lambda t: duo(pilo, friend, t)) if two else (lambda t: pilo.pose(**frame_pose(name, t))),
+             out, millis=MILLIS.get(name, 50), ortho=ortho, shadow=shadow,
+             beads=() if name in RESTS else pilo.beads, belt=pilo.belt)

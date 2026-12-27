@@ -131,6 +131,7 @@ class _BirthSkyScreenState extends ConsumerState<BirthSkyScreen>
           ),
           const ExcludeSemantics(
             child: Text(
+              'Sırtüstü yatıp yukarı bakar gibi: doğu solda, batı sağda. '
               'Parmağınla çevir, gökyüzü döner.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15),

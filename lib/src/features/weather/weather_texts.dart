@@ -70,7 +70,7 @@ const weatherTexts = {
         'Yürüyüşünü plana yaz, yoksa liste seni içeride tutar. Yirmi dakika yeter.',
     Sky.cloudy: 'Dikkat dağıtacak güneş yok. Ertelediğin düzeni bugün kur.',
     Sky.rain:
-        'Yedek çorabı bile olan sensin. Bugün çantana iki şemsiye koy, biri lazım olur.',
+        'Yedek çorabı bile olan sensin. Bugün yanına iki şemsiye al, biri lazım olur.',
     Sky.snow: 'Kaymayan ayakkabı, erken çıkış. Kar sana sürpriz yapamaz.',
     Sky.hot: 'Su şişeni doldur, işleri sabaha topla, öğleni boş bırak.',
     Sky.cold: 'Kat kat giyinmenin de bir yöntemi var, en iyisini sen bilirsin.',

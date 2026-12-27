@@ -107,7 +107,8 @@ class SkySection extends ConsumerWidget {
                     isHere
                         ? lost
                               ? 'Konum iznin kapalı. En son ${city.name} biliyordum.'
-                              : 'Parmağınla çevir, saat ilerlesin.'
+                              : 'Sırtüstü yatmış yukarı bakıyorsun: doğu bu yüzden '
+                                    'solda. Çevir, saat ilerlesin.'
                         : 'Bu, doğduğun şehrin gökyüzü. Başka yerdeysen söyle.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 15),

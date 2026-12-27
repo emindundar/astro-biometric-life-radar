@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../ui/toy.dart';
 import '../../ui/voice.dart';
+import '../stars/reading.dart';
+import '../stars/terms.dart';
+import '../../ui/explain.dart';
+import 'eye.dart';
 import 'look_up.dart';
 import 'place_step.dart';
 import 'sky_now.dart';
@@ -42,10 +47,32 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   String _where = '';
   bool _atSun = false;
   bool _disturbed = false;
+  String _facing = '';
+  bool _isLow = false;
+
+  CameraController? _eye;
+  bool _wantsEye = false, _isHidden = false, _isTurning = false;
+  Timer? _refusal;
+  double _nudge = 0;
+  late final _lifecycle = AppLifecycleListener(
+    onHide: () {
+      _isHidden = true;
+      _turnEye();
+    },
+    onShow: () {
+      _isHidden = false;
+      _turnEye();
+    },
+  );
+  late final double? _bornSun = switch (ref.read(appStateProvider).birth) {
+    null => null,
+    final birth => Natal(birth).points[Point.sun],
+  };
 
   @override
   void initState() {
     super.initState();
+    _lifecycle;
     _look();
 
     _clock = Timer.periodic(const Duration(seconds: 30), (_) => _look());
@@ -56,10 +83,45 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
 
   @override
   void dispose() {
+    _wantsEye = false;
+    _lifecycle.dispose();
+    _refusal?.cancel();
+    _eye?.dispose();
     _compass?.cancel();
     _clock?.cancel();
     _hold.dispose();
     super.dispose();
+  }
+
+  bool get _shouldSee => _wantsEye && !_isHidden && !_choosing;
+
+  Future<void> _turnEye() async {
+    if (_isTurning) return;
+    _isTurning = true;
+    while (mounted && _shouldSee != (_eye != null)) {
+      if (_eye case final eye?) {
+        setState(() => _eye = null);
+        await eye.dispose();
+        continue;
+      }
+      final eye = await ref.read(eyeProvider)();
+      if (!mounted) {
+        await eye?.dispose();
+        return;
+      }
+      if (eye == null) {
+        _wantsEye = false;
+        _refusal?.cancel();
+        _refusal = Timer(const Duration(seconds: 6), () => setState(() {}));
+      }
+      setState(() => _eye = eye);
+    }
+    _isTurning = false;
+  }
+
+  void _choose(bool isChoosing) {
+    setState(() => _choosing = isChoosing);
+    _turnEye();
   }
 
   void _look() {
@@ -69,11 +131,11 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       setState(() => _sky = null);
       return;
     }
-    final sky = Overhead(now, city);
+    final sky = Overhead(now, city, bornSun: _bornSun);
     final opens = _sky == null;
     setState(() {
       _sky = sky;
-      if (sky.visible.every((s) => s.name != _target)) {
+      if (sky.all.every((s) => s.name != _target)) {
         _target = sky.visible.firstOrNull?.name;
         _found = false;
       }
@@ -101,7 +163,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     final magnet = _magnet = smooth(_magnet, (x: mx, y: my, z: mz));
     final sky = _sky;
     if (sky == null) return;
-    final hold = Hold.felt(_up!, magnet, sky.compassError);
+    final hold = Hold.felt(_up!, magnet, sky.compassError + _nudge);
     if (hold == null) return;
     final pull = sqrt(
       magnet.x * magnet.x + magnet.y * magnet.y + magnet.z * magnet.z,
@@ -119,10 +181,19 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
   }
 
   void _drag(DragUpdateDetails drag) {
-    if (_feels) return;
-    final scale = windowAngle / MediaQuery.sizeOf(context).height;
+    final height = MediaQuery.sizeOf(context).height;
     final hold = _hold.value;
-    final altitude = (hold.altitude + drag.delta.dy * scale).clamp(-10.0, 85.0);
+    if (_feels) {
+      if (_eye == null) return;
+      _nudge -=
+          drag.delta.dx *
+          cameraAngle /
+          height /
+          max(0.2, cos(hold.altitude * pi / 180));
+      return;
+    }
+    final scale = windowAngle / height;
+    final altitude = (hold.altitude + drag.delta.dy * scale).clamp(-85.0, 85.0);
     _hold.value = Hold.towards(
       hold.azimuth - drag.delta.dx * scale / max(0.2, cos(altitude * pi / 180)),
       altitude,
@@ -130,8 +201,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     _judge();
   }
 
-  Sight? get _sight =>
-      _sky?.visible.where((s) => s.name == _target).firstOrNull;
+  Sight? get _sight => _sky?.all.where((s) => s.name == _target).firstOrNull;
 
   void _judge() {
     final sky = _sky;
@@ -150,7 +220,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
             180 - ((sight.place.azimuth - hold.azimuth) % 360 - 180).abs();
         final (x, y) = (seen.x.abs(), seen.y.abs());
         _sideways = _sideways ? x * 1.4 > y : x > y * 1.4;
-        where = hold.altitude < -20
+        where = hold.altitude < -20 && sight.place.altitude > 0
             ? 'Telefonunu yukarı kaldır.'
             : off > 70 && turn > 100 && hold.altitude < 60
             ? 'Arkanda kalıyor, dön.'
@@ -164,13 +234,35 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       HapticFeedback.heavyImpact();
       say(Sound.star);
     }
-    if (found != _found || where != _where || atSun != _atSun) {
+    final facing = _facingOf(hold);
+    final isLow =
+        _feels &&
+        hold.altitude < (_isLow ? -30 : -38) &&
+        (_sight?.place.altitude ?? 1) > 0;
+    if (found != _found ||
+        where != _where ||
+        atSun != _atSun ||
+        facing != _facing ||
+        isLow != _isLow) {
       setState(() {
         _found = found;
         _where = where;
         _atSun = atSun;
+        _facing = facing;
+        _isLow = isLow;
       });
     }
+  }
+
+  static String _facingOf(Hold hold) {
+    final way = compassNames[(hold.azimuth / 45).round() % 8];
+    return switch (hold.altitude) {
+      > 70 => 'Tam tepene bakıyorsun',
+      > 12 => '$way, gökyüzü',
+      > -12 => '$way, ufuk çizgisi',
+      > -70 => '$way, ufkun altı',
+      _ => 'Ayağının altına bakıyorsun',
+    };
   }
 
   void _seek(String name) {
@@ -188,11 +280,9 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
     final sky = _sky;
     if (sky == null || _choosing) {
       return PlaceStep(
-        onBack: () => _choosing
-            ? setState(() => _choosing = false)
-            : Navigator.pop(context),
+        onBack: () => _choosing ? _choose(false) : Navigator.pop(context),
         onChosen: () {
-          _choosing = false;
+          _choose(false);
           _look();
         },
       );
@@ -216,6 +306,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
           textStyle: theme.textTheme.bodyMedium!.copyWith(color: dark.text),
           child: Stack(
             children: [
+              if (_eye case final eye?) Positioned.fill(child: EyeView(eye)),
               Positioned.fill(
                 child: GestureDetector(
                   excludeFromSemantics: true,
@@ -228,6 +319,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                         target: _sight,
                         found: _found,
                         textScaler: headingScaler(context),
+                        seesThrough: _eye != null,
                       ),
                     ),
                   ),
@@ -259,15 +351,61 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                                   horizontal: 18,
                                 ),
                               ),
-                              onPressed: () => setState(() => _choosing = true),
+                              onPressed: () => _choose(true),
                               child: Text('${sky.city.name} gökyüzü'),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        if (_feels || _wantsEye)
+                          IconButton(
+                            tooltip: _wantsEye
+                                ? 'Kamerayı kapat'
+                                : 'Kamerayı aç',
+                            color: Colors.white,
+                            icon: Icon(
+                              _wantsEye
+                                  ? Icons.videocam_rounded
+                                  : Icons.videocam_outlined,
+                              size: 28,
+                            ),
+                            onPressed: () {
+                              setState(() => _wantsEye = !_wantsEye);
+                              _turnEye();
+                            },
+                          ),
+                        IconButton(
+                          tooltip: 'Sarı çizgi ne demek?',
+                          color: Colors.white,
+                          icon: const Icon(
+                            Icons.help_outline_rounded,
+                            size: 28,
+                          ),
+                          onPressed: () =>
+                              showMeaning(context, Term.path.meaning),
+                        ),
+                        const SizedBox(width: 8),
                       ],
                     ),
-                    const Spacer(),
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      decoration: const ShapeDecoration(
+                        color: Color(0x99141A33),
+                        shape: StadiumBorder(),
+                      ),
+                      child: Text(
+                        _facing,
+                        style: const TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                    Expanded(
+                      child: _isLow
+                          ? const Center(child: _Lift())
+                          : const SizedBox.shrink(),
+                    ),
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: size.height * 0.5),
                       child: SingleChildScrollView(
@@ -276,7 +414,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    if (sky.visible.isNotEmpty) _choices(sky),
+                    if (sky.all.isNotEmpty) _choices(sky),
                     const SizedBox(height: 12),
                   ],
                 ),
@@ -297,6 +435,22 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
         pose: 'hello',
       );
     }
+    if (_refusal?.isActive ?? false) {
+      return const PiloSays(
+        'Kamerayı açamadım',
+        detail:
+            'İznini telefonunun ayarlarından verebilirsin. Çizdiğim gökyüzü '
+            'onsuz da çalışır.',
+        pose: 'hello',
+      );
+    }
+    if (_isLow) {
+      return const PiloSays(
+        'Telefonunu yukarı kaldır',
+        detail: 'Bir pencere gibi tut, arkası gökyüzüne baksın.',
+        pose: 'gaze',
+      );
+    }
     if (sight == null) {
       return PiloSays(
         sky.isDark ? 'Şu an öne çıkan bir ışık yok' : 'Yıldızlar şimdi saklı',
@@ -307,13 +461,22 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       );
     }
     if (_found) {
-      return PiloSays('İşte ${sight.name}!', detail: sight.fact, pose: 'cheer');
+      return PiloSays(
+        'İşte ${sight.name}!',
+        detail: switch (sight.body) {
+          final body? when sight.place.altitude > 0 =>
+            '${sight.fact} ${sky.meaningOf(body)}',
+          _ => sight.fact,
+        },
+        pose: 'cheer',
+      );
     }
     return PiloSays(
       'Aradığımız: ${sight.name}',
       detail: [
         _where,
         if (!_feels) 'Gökyüzünü parmağınla kaydır.',
+        if (_eye != null) 'Çizgiler kaydıysa parmağınla yerine it.',
         if (_disturbed)
           'Yakında metal ya da mıknatıs var, yön şaşıyor.'
         else if (_feels && _trust < 2)
@@ -329,7 +492,7 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       children: [
-        for (final sight in sky.visible)
+        for (final sight in sky.all)
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Semantics(
@@ -371,5 +534,60 @@ class _LookUpScreenState extends ConsumerState<LookUpScreen> {
 
   String _spoken(Place at) =>
       '${compassNames[(at.azimuth / 45).round() % 8].toLowerCase()}, '
-      'ufuktan ${at.altitude.round()} derece yukarıda';
+      'ufkun ${at.altitude.abs().round()} derece '
+      '${at.altitude < 0 ? 'altında' : 'üstünde'}';
+}
+
+class _Lift extends StatefulWidget {
+  const _Lift();
+
+  @override
+  State<_Lift> createState() => _LiftState();
+}
+
+class _LiftState extends State<_Lift> with SingleTickerProviderStateMixin {
+  late final _rise = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _rise.value = 0.5;
+    } else if (!_rise.isAnimating) {
+      _rise.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _rise.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: AnimatedBuilder(
+      animation: _rise,
+      builder: (_, child) {
+        final t = Curves.easeInOut.transform(_rise.value);
+        return Opacity(
+          opacity: sin(t * pi),
+          child: Transform.translate(
+            offset: Offset(0, 50 - 100 * t),
+            child: child,
+          ),
+        );
+      },
+      child: const FittedBox(
+        child: Icon(
+          Icons.keyboard_double_arrow_up_rounded,
+          size: 130,
+          color: pathColor,
+        ),
+      ),
+    ),
+  );
 }

@@ -126,6 +126,24 @@ void main() {
     }
   });
 
+  test('mood outweighs sleep, and sleep alone decides nothing', () {
+    Energy? bead(Energy? mood, Energy? slept) =>
+        beadFor(mood: mood, slept: slept);
+    for (final slept in [null, ...Energy.values]) {
+      expect(bead(null, slept), isNull);
+      expect(bead(Energy.mid, slept), Energy.mid);
+    }
+    for (final mood in Energy.values) {
+      expect(bead(mood, null), mood);
+      expect(bead(mood, Energy.mid), mood);
+    }
+    expect(bead(Energy.low, Energy.high), Energy.mid);
+    expect(bead(Energy.high, Energy.low), Energy.mid);
+    for (final words in [...moodWords.values, ...sleptWords.values]) {
+      expect(isBanned(words), isFalse, reason: words);
+    }
+  });
+
   test('eighteen begins on the birthday', () {
     final born = DateTime(2008, 12, 24);
     expect(isAdult(born, DateTime(2026, 12, 23, 23)), isFalse);

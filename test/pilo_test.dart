@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:astro/src/ui/film.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +11,19 @@ import 'package:material_ui/material_ui.dart';
 import 'heard.dart';
 
 void main() {
+  testWidgets('a tap bounces Pilo without starting the film again', (
+    tester,
+  ) async {
+    Widget toy(int beat) => MaterialApp(
+      home: Bounce(beat: beat, child: const Film('hello', size: 100)),
+    );
+    await tester.pumpWidget(toy(0));
+    final film = tester.state(find.byType(Film));
+    await tester.pumpWidget(toy(1));
+    expect(tester.state(find.byType(Film)), same(film));
+    await tester.pumpAndSettle();
+  });
+
   Finder art(String name) =>
       find.byWidgetPredicate((w) => w is Art && w.name == name);
 
@@ -166,5 +184,67 @@ void main() {
     await shakePhone(tester);
     expect(art('leo'), findsOneWidget);
     expect(heard, isEmpty);
+  });
+
+  testWidgets('a sign toy hops without a sound', (tester) async {
+    final heard = listen(tester);
+    await show(tester, pilo: const Pilo('leo', happy: 'leo', size: 200));
+    await tester.tap(art('leo'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(heard, isEmpty);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a Pilo scrolled out of sight stays quiet when shaken', (
+    tester,
+  ) async {
+    final heard = listen(tester);
+    await show(
+      tester,
+      pilo: const Column(
+        children: [SizedBox(height: 2000), Pilo('mid', size: 100)],
+      ),
+    );
+    await shakePhone(tester);
+    expect(heard, isEmpty);
+    expect(art('dizzy'), findsNothing);
+  });
+
+  testWidgets('every film is whole: motion fits, no hole where a bead was', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      Future<ui.Image> first(String file) async {
+        final codec = await ui.instantiateImageCodec(
+          await File('assets/art/$file.webp').readAsBytes(),
+        );
+        final image = (await codec.getNextFrame()).image;
+        codec.dispose();
+        return image;
+      }
+
+      final told = jsonDecode(File('assets/art/films.json').readAsStringSync());
+      for (final name in (told as Map<String, dynamic>).keys) {
+        final picture = await first(name), move = await first('$name.move');
+        expect(
+          (move.width, move.height),
+          (picture.width ~/ 5, picture.width ~/ 5 * 2),
+          reason: name,
+        );
+        final bytes = (await picture.toByteData())!.buffer.asUint8List();
+        var holes = 0;
+        for (var i = 0; i < bytes.length; i += 4) {
+          if (bytes[i + 3] > 250 &&
+              bytes[i] < 6 &&
+              bytes[i + 1] < 6 &&
+              bytes[i + 2] < 6) {
+            holes++;
+          }
+        }
+        expect(holes, lessThan(150), reason: name);
+        picture.dispose();
+        move.dispose();
+      }
+    });
   });
 }

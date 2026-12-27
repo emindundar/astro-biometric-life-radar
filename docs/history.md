@@ -1,6 +1,6 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 26 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
+Son güncelleme: 27 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
 onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 ## Kullanıcının istedikleri
@@ -350,6 +350,17 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Aynı gün yeni ekranlar Android emülatöründe gezildi: harita tablosu, sözlük, açıklamalar, Ay takvimi, yıl, Zaman ve Yükselenini ara
    çalışıyor. Bulunan kusur: büyük yazıda Burcum'un bölüm adları ayrı ayrı boylarda görünüyordu; düzeltildi, testi var.
 
+51. **Telefon denemesi (27 Aralık 2026):** kullanıcı uygulamayı ilk kez kendi iPhone'unda denedi, yirmi dört geri bildirim verdi;
+   hepsi `docs/istekler.md`'de. En önemlisi Pilo'nun bulanık ve takılan hareketiydi. Eski dosyalar küçük ve saniyede az kareydi. Şimdi oyuncaklar
+   yüksek çözünürlükte birkaç anahtar kare ve bir hareket haritası olarak saklanır; aradaki her kareyi ekran kartı hesaplar
+   (`shaders/film.frag`, `ui/film.dart`, `tool/art/film.py`). Boncuk ve inci hızlı döndüğü için ayrı çizilir.
+   Gökyüzüne tut baştan yazıldı: yön yazısı, yere bakınca büyük ok, isteğe bağlı kamera (`camera` paketi, görüntü kaydedilmez), burçların
+   yolu, 896 sönük yıldız ve ufkun altı. Paylaşılan resimler posta pulu oldu (`sky/stamp.dart`).
+   Sabah boncuğunu artık moral belirler.
+   Bağımsız inceleme on beş kusur buldu, on dördü düzeltildi. En önemlileri: aynı anda iki kez açılabilen kamera, şehir değişince
+   eski şehre göre çalan gökyüzü haberi ve hatırlatma kapatılınca Ay'a mektubun da susması. Bilerek kalan: uyku sorusu
+   çıktıktan sonra moral cevabı değişmez, boncuk elle düzeltilir.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -366,12 +377,12 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 588 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
-- Arayüz iPhone 17 simülatöründe gezildi. **Gerçek telefonda
+- 614 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
 - 320 genişlikte ekranda (iPhone SE 1) biraz büyütülmüş yazı kelimeleri bölebilir.
-- Görseller yaklaşık 19 MB. Pilo dosyalarını küçültmek için saydamlık kalitesini
+- Görseller yaklaşık 56 MB (yüksek çözünürlük ve hareket haritaları). Pilo dosyalarını küçültmek için saydamlık kalitesini
   düşürmek gölgeyi halkalı yapıyor; denendi, vazgeçildi.
 - `.github/workflows/test.yml` her PR'da çalışıyor.
 - Android bu bilgisayarda derlenemiyor (Java yok); CI her PR'da derler. Emülatörde
@@ -389,17 +400,14 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
   çözülmeli.
 
 ## 3B görselleri yeniden üretmek
-Python 3.13 gerekir. Pilo'nun 320 karesi dört çekirdekte yaklaşık
-30 dakika sürer; 40 karelik bir poz M4 işlemcide birkaç dakikadır.
+Python 3.13 gerekir. Çizimler tek tek yapılır: üçü birden çalışınca bilgisayar belleksiz kalıp yeniden başladı. Bir poz M4 işlemcide yaklaşık iki dakika sürer; hepsi bir saat kadar.
 
 ```bash
-python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow
-mkdir -p /tmp/kare
-/tmp/art/bin/python tool/art/pilo.py /tmp/kare high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, pet, dizzy, yawn, umbrella, duo
-/tmp/art/bin/python tool/art/props.py /tmp/kare h05     # ya da: all
-/tmp/art/bin/python tool/art/signs.py /tmp/kare aries   # ya da: all (on dakika)
-/tmp/art/bin/python tool/art/planets.py /tmp/kare saturn   # ya da: all (bir buçuk dakika)
-/tmp/art/bin/python tool/art/pack.py /tmp/kare assets/art
+python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow numpy scipy OpenEXR
+/tmp/art/bin/python tool/art/pilo.py assets/art high     # hello, low, mid, high, give, cheer, gaze, party, doze, sleep, pet, dizzy, yawn, umbrella, duo; ya da: all
+/tmp/art/bin/python tool/art/props.py assets/art h05     # ya da: all
+/tmp/art/bin/python tool/art/signs.py assets/art aries   # ya da: all
+/tmp/art/bin/python tool/art/planets.py assets/art saturn   # ya da: all
 /tmp/art/bin/python tool/art/tabs.py assets/art   # alt çubuk ve zaman çarkı için küçük, durağan resimler
 /tmp/art/bin/python tool/art/icon.py .
 ```

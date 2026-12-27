@@ -1,9 +1,11 @@
 import 'dart:math';
 
+import 'package:astro_ephemeris/astro_ephemeris.dart' as eph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../chart/cities.dart';
+import '../chart/natal_chart.dart';
 import 'sky_now.dart';
 import 'star_data.dart';
 
@@ -61,6 +63,17 @@ class Hold {
       acos((-see(at.azimuth, at.altitude).z).clamp(-1, 1)) / _rad;
 }
 
+const ownSun = 'Senin Güneş\'in';
+
+const _meanings = {
+  'sun': 'özünü',
+  'moon': 'duygularını',
+  'venus': 'sevgiyi',
+  'mars': 'harekete geçişini',
+  'jupiter': 'büyüdüğün yeri',
+  'saturn': 'sabrını ve emeğini',
+};
+
 class Sight {
   const Sight(this.name, this.fact, this.place, {this.body});
 
@@ -114,12 +127,13 @@ const _wanted = [
 ];
 
 class Overhead {
-  Overhead(DateTime now, this.city)
+  Overhead(DateTime now, this.city, {this.bornSun})
     : _utc = now.toUtc(),
       now = SkyNow(now, city);
 
   final DateTime _utc;
   final City city;
+  final double? bornSun;
 
   final SkyNow now;
 
@@ -142,11 +156,92 @@ class Overhead {
 
   bool get isDark => sun.altitude < -6;
 
+  Place onPath(double longitude) {
+    final (l, tilt) = (
+      longitude * _rad,
+      eph.trueObliquity(eph.julianDayUt(_utc)) * _rad,
+    );
+    return starPlace(
+      atan2(sin(l) * cos(tilt), cos(l)) / _rad,
+      asin(sin(l) * sin(tilt)) / _rad,
+      _utc,
+      city,
+    );
+  }
+
+  late final List<Place> path = [
+    for (var i = 0; i < 360; i++) onPath(i.toDouble()),
+  ];
+
+  late final Place? bornAt = switch (bornSun) {
+    null => null,
+    final longitude => onPath(longitude),
+  };
+
+  late final double rising = houseCusps(
+    _utc,
+    city.latitude,
+    city.longitude,
+  ).first;
+
+  late final Place risingAt = onPath(rising);
+
+  late final Map<String, Place> zodiac = {
+    for (final (i, sign) in signs.indexed) sign: onPath(i * 30 + 15),
+  };
+
+  String signNow(String body) => signOf(
+    eph.position(eph.Body.values.byName(body), eph.julianDayUt(_utc)).longitude,
+  );
+
+  String meaningOf(String body) =>
+      'Şimdi ${signNow(body)} burcunda. Astrolojide ${_meanings[body]} anlatır.';
+
+  late final List<Sight> beneath = [
+    for (final (name, id, _) in [('Güneş', 'sun', ''), ..._wanted])
+      if (bodies[id] case final at? when at.altitude < -8)
+        Sight(
+          name,
+          '${at.altitude < -45 ? 'Şu an ayağının altında, Dünya\'nın öbür yanında.' : 'Şu an ufkun altında, Dünya onu örtüyor.'} ${meaningOf(id)}',
+          at,
+          body: id,
+        ),
+  ];
+
+  late final List<Sight> own = [
+    if (bornSun case final longitude?)
+      for (final sight in [
+        Sight(
+          ownSun,
+          'Sen doğduğun gün Güneş, burçların yolunda tam bu noktadaydı. '
+          'Her yıl doğum gününde buraya döner.',
+          bornAt!,
+        ),
+        if (figures[signOf(longitude)] case final figure?)
+          Sight(
+            '${signOf(longitude)} yıldızları',
+            'Burcun adını bu yıldızlardan alır. Burçlar mevsimle sayıldığı '
+                'için ikisi gökyüzünde artık aynı yerde durmaz.',
+            starPlaces[figure.first[figure.first.length ~/ 2]]!,
+          ),
+      ])
+        if (sight.place.altitude < -8 ||
+            sun.altitude < -11 && sight.place.altitude > 8)
+          sight,
+  ];
+
+  List<Sight> get all => [...visible, ...own, ...beneath];
+
   late final Map<String, Place> starPlaces = {
     for (final MapEntry(:key, value: (ascension, declination, _))
         in stars.entries)
       key: starPlace(ascension, declination, _utc, city),
   };
+
+  late final List<Place> faint = [
+    for (final (ascension, declination, _) in faintStars)
+      starPlace(ascension, declination, _utc, city),
+  ];
 
   late final List<Sight> sights = [
     for (final (name, id, fact) in _wanted)
@@ -189,6 +284,133 @@ const figures = {
   ],
   'Kasiyopeya': [
     ['Caph', 'Schedar', 'Navi', 'Ruchbah', 'Segin'],
+  ],
+  'Koç': [
+    ['41 Ari', 'Hamal', 'bet Ari', 'gam Ari'],
+  ],
+  'Boğa': [
+    [
+      'Elnath',
+      'eps Tau',
+      'del Tau',
+      'gam Tau',
+      'tet Tau',
+      'Aldebaran',
+      'zet Tau',
+    ],
+  ],
+  'İkizler': [
+    ['Castor', 'eps Gem', 'mu Gem'],
+    ['Pollux', 'del Gem', 'zet Gem', 'Alhena'],
+    ['Castor', 'Pollux'],
+  ],
+  'Yengeç': [
+    ['iot Cnc', 'gam Cnc', 'del Cnc', 'alf Cnc'],
+    ['del Cnc', 'bet Cnc'],
+  ],
+  'Aslan': [
+    [
+      'eps Leo',
+      'mu Leo',
+      'zet Leo',
+      'Algieba',
+      'eta Leo',
+      'Regulus',
+      'tet Leo',
+      'Denebola',
+      'del Leo',
+      'Algieba',
+    ],
+    ['del Leo', 'tet Leo'],
+  ],
+  'Başak': [
+    ['bet Vir', 'eta Vir', 'gam Vir', 'Spica'],
+    ['gam Vir', 'del Vir', 'Vindemiatrix'],
+    ['del Vir', 'zet Vir', 'Spica'],
+  ],
+  'Terazi': [
+    ['sig Lib', 'Zubenelgenubi', 'bet Lib', 'gam Lib'],
+    ['Zubenelgenubi', 'gam Lib'],
+  ],
+  'Akrep': [
+    ['bet Sco', 'del Sco', 'pi Sco'],
+    [
+      'del Sco',
+      'sig Sco',
+      'Antares',
+      'tau Sco',
+      'eps Sco',
+      'mu Sco',
+      'zet Sco',
+      'eta Sco',
+      'tet Sco',
+      'iot Sco',
+      'kap Sco',
+      'Shaula',
+    ],
+  ],
+  'Yay': [
+    ['gam Sgr', 'del Sgr', 'Kaus Australis', 'gam Sgr'],
+    ['del Sgr', 'lam Sgr', 'phi Sgr', 'Nunki', 'tau Sgr', 'zet Sgr', 'phi Sgr'],
+    ['Kaus Australis', 'zet Sgr'],
+  ],
+  'Oğlak': [
+    [
+      'alf Cap',
+      'bet Cap',
+      'psi Cap',
+      'ome Cap',
+      'zet Cap',
+      'del Cap',
+      'gam Cap',
+      'tet Cap',
+      'alf Cap',
+    ],
+  ],
+  'Kova': [
+    [
+      'bet Aqr',
+      'Sadalmelik',
+      'gam Aqr',
+      'zet Aqr',
+      'eta Aqr',
+      'lam Aqr',
+      'del Aqr',
+    ],
+  ],
+  'Balık': [
+    ['gam Psc', 'kap Psc', 'lam Psc', 'iot Psc', 'tet Psc', 'gam Psc'],
+    [
+      'iot Psc',
+      'ome Psc',
+      'del Psc',
+      'eps Psc',
+      'alf Psc',
+      'omi Psc',
+      'eta Psc',
+    ],
+  ],
+  'Kuğu': [
+    ['Deneb', 'Sadr', 'Albereo'],
+    ['eps Cyg', 'Sadr', 'del Cyg'],
+  ],
+  'Küçük Ayı': [
+    [
+      'Polaris',
+      'del UMi',
+      'eps UMi',
+      'zet UMi',
+      'Kochab',
+      'gam UMi',
+      'eta UMi',
+      'zet UMi',
+    ],
+  ],
+  'Kanatlı At': [
+    ['Scheat', 'Markab', 'Algenib', 'Alpheratz', 'Scheat'],
+  ],
+  'Andromeda': [
+    ['Alpheratz', 'Mirach', 'Almach'],
   ],
 };
 

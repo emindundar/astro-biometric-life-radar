@@ -15,3 +15,6 @@ yasaktır, "hissetmek" fiili serbesttir.
 5. **Korkutma ve suçluluk yok.** Uygulamaya dönmediği için kimse suçlanmaz.
 6. **Seçimin ne işe yaradığı açıkça yazar.** Kullanıcıdan gizlice veri çıkarılmaz.
 7. **"Fal" kelimesi, jeton ve canlı falcı yok.**
+8. **Kimsenin hayatı varsayılmaz.** Masa, ofis, toplantı, çanta, araba, eş ya da çocuk herkeste yoktur.
+   Öğüt bir inşaatta, tezgâhta, evde ya da ofiste çalışan herkese aynı anda uymalıdır; uymuyorsa daha
+   genel söylenir ("çalıştığın yer", "en çok elinin altında olan şey").

@@ -20,8 +20,10 @@
 	<string>Gökyüzünü ve havayı göstermek için yaklaşık konumundan şehrini bulur. Konumun saklanmaz ve gönderilmez.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Yalnızca uyku saatlerini okur ve sabah boncuğu yerine koyar. Uykun saklanmaz ve gönderilmez.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Astro mikrofonunu kullanmaz ve senden bu izni istemez.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Çektiğin gökyüzü fotoğrafı telefonunda bir hatıra kartına dönüşür. Saklanmaz.</string>
+	<string>Yıldızların adını kameranın gördüğü gökyüzünün üstüne yazmak ve gökyüzü fotoğrafını hatıra kartına çevirmek için. Görüntü saklanmaz, telefondan çıkmaz.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Yalnızca seçtiğin gökyüzü fotoğrafı bir hatıra kartına dönüşür. Saklanmaz.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

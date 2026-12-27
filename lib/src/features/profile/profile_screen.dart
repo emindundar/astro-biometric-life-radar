@@ -6,6 +6,7 @@ import '../../core/sync.dart';
 import '../../ui/toy.dart';
 import '../watch/night_panel.dart';
 import 'birth_screen.dart';
+import 'licences_screen.dart';
 import 'look_picker.dart';
 import 'privacy_screen.dart';
 import 'reminder_panel.dart';
@@ -185,7 +186,12 @@ class ProfileScreen extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
-                  onPressed: () => showLicensePage(context: context),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LicencesScreen(),
+                    ),
+                  ),
                   child: const Text('Lisanslar'),
                 ),
               ),
