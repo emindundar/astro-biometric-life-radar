@@ -63,6 +63,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Apple Watch ve saatte Pilo: hangi saatler, hangi özellikler, bildirim mi uygulama mı, ayrı depo mu; sonraya kalmasın | Planlandı (27 Aralık): `docs/saat-plani.md`. Önce düğmeli bildirim, sonra Apple Watch, sonra Wear OS; aynı depoda. Düğmeli bildirim yazıldı, saat uygulaması yazılmadı. Uyku okuma yazılı, gerçek saatle denenmedi |
 | Saat işinden sonra regresyon analizi | Yapıldı (27 Aralık): çökme yok, bulunan kusurlar düzeltildi, `docs/history.md` 52. madde |
 | Rakiplerle kıyaslama: onlar ne yapmış, bizde ne var ne yok, artılar ve eksiler | Yapıldı (27 Aralık): `docs/rakip-analizi.md` |
+| (Claude) Rakiplerdeki haftalık yorumun bizdeki hâli: kendi haritana göre önündeki yedi gün | Yazıldı (28 Aralık): Burcum > Yorumum |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
 ## Hava nasıl gelecek
