@@ -64,6 +64,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Saat işinden sonra regresyon analizi | Yapıldı (27 Aralık): çökme yok, bulunan kusurlar düzeltildi, `docs/history.md` 52. madde |
 | Rakiplerle kıyaslama: onlar ne yapmış, bizde ne var ne yok, artılar ve eksiler | Yapıldı (27 Aralık): `docs/rakip-analizi.md` |
 | (Claude) Rakiplerdeki haftalık yorumun bizdeki hâli: kendi haritana göre önündeki yedi gün | Yazıldı (28 Aralık): Burcum > Yorumum |
+| (Claude) Önündeki otuz gün: ayın konusu, öne çıkan günler, aşk, iş ve enerji; abonelik adayı | Yazıldı (28 Aralık): Burcum > Yorumum > Önündeki otuz günü aç |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
 ## Hava nasıl gelecek

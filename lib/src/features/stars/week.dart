@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/explain.dart';
 import '../../ui/toy.dart';
+import '../ahead/month_ahead_screen.dart';
 import '../moon/moon_days.dart';
 import '../moon/moon_screen.dart' show turnWords;
 import '../moon/moon_texts.dart';
@@ -65,6 +66,8 @@ class DayAhead {
 }
 
 class Week {
+  Week.of(this.days);
+
   Week(Natal natal, DateTime today)
     : days = [
         for (var ahead = 1; ahead <= 7; ahead++)
@@ -110,7 +113,6 @@ class _WeekPanelState extends State<WeekPanel> {
     final text = Theme.of(context).textTheme;
     final words = MaterialLocalizations.of(context);
     final ahead = _week.days[_open];
-    final (reading, moon, turn) = (ahead.reading, ahead.moon, ahead.moon.turn);
     final natal = widget.natal;
     final column = max(44, 12 + MediaQuery.textScalerOf(context).scale(32));
     Widget inset(Widget child) => Padding(
@@ -157,50 +159,7 @@ class _WeekPanelState extends State<WeekPanel> {
               ],
             ),
           ),
-          inset(
-            Semantics(
-              liveRegion: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  Text(
-                    words.formatFullDate(reading.day),
-                    textAlign: TextAlign.center,
-                    style: text.titleLarge,
-                    textScaler: headingScaler(context),
-                  ),
-                  Text(
-                    ahead.plan,
-                    textAlign: TextAlign.center,
-                    style: text.titleMedium,
-                  ),
-                  if (turn != null)
-                    Text(
-                      '${turn.phase.title}, saat ${clockOf(turn.at)}. '
-                      '${turnWords(natal, turn)}',
-                      textAlign: TextAlign.center,
-                    ),
-                  if (turn?.eclipse case final eclipse?)
-                    Text(eclipseWords[eclipse]!, textAlign: TextAlign.center),
-                  if (moon.fullTonight != null)
-                    const Text(
-                      'O akşam gökyüzünde dolunay var.',
-                      textAlign: TextAlign.center,
-                    ),
-                  Text(
-                    '${touchWords(reading)} '
-                    'Ay ${turn == null ? 'öğlen' : 'o saatte'} '
-                    '${moon.shownSign} burcunda, '
-                    '${natal.houseName(ahead.moonHouse)}: '
-                    '${houseTopics[ahead.moonHouse - 1]}.',
-                    textAlign: TextAlign.center,
-                    style: text.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          inset(DayWords(ahead)),
           inset(
             Text(
               '${natal.isTimed ? '' : 'Doğum saatin olmadığı için günler biraz kayabilir. '}'
@@ -209,13 +168,74 @@ class _WeekPanelState extends State<WeekPanel> {
               style: text.bodySmall,
             ),
           ),
+          TextButton(
+            onPressed: () => openMonthAhead(context, natal, widget.today),
+            child: const Text('Önündeki otuz günü aç'),
+          ),
         ],
       ),
     );
   }
 }
 
-const _short = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+class DayWords extends StatelessWidget {
+  const DayWords(this.ahead, {super.key, this.isMarked = false});
+
+  final DayAhead ahead;
+  final bool isMarked;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final words = MaterialLocalizations.of(context);
+    final (reading, moon, turn) = (ahead.reading, ahead.moon, ahead.moon.turn);
+    final natal = reading.natal;
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(
+            words.formatFullDate(reading.day),
+            textAlign: TextAlign.center,
+            style: text.titleLarge,
+            textScaler: headingScaler(context),
+          ),
+          Text(
+            ahead.plan,
+            textAlign: TextAlign.center,
+            style: text.titleMedium,
+          ),
+          if (turn != null)
+            Text(
+              '${turn.phase.title}, saat ${clockOf(turn.at)}. '
+              '${turnWords(natal, turn)}',
+              textAlign: TextAlign.center,
+            ),
+          if (turn?.eclipse case final eclipse?)
+            Text(eclipseWords[eclipse]!, textAlign: TextAlign.center),
+          if (moon.fullTonight != null)
+            const Text(
+              'O akşam gökyüzünde dolunay var.',
+              textAlign: TextAlign.center,
+            ),
+          Text(
+            '${isMarked && reading.meeting == null ? '' : '${touchWords(reading)} '}'
+            'Ay ${turn == null ? 'öğlen' : 'o saatte'} '
+            '${moon.shownSign} burcunda, '
+            '${natal.houseName(ahead.moonHouse)}: '
+            '${houseTopics[ahead.moonHouse - 1]}.',
+            textAlign: TextAlign.center,
+            style: text.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const weekdayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 class _DayToy extends StatelessWidget {
   const _DayToy(
@@ -268,7 +288,7 @@ class _DayToy extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  _short[day.reading.day.weekday - 1],
+                  weekdayNames[day.reading.day.weekday - 1],
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: 15,
