@@ -47,7 +47,7 @@ const loveToday = [
   [
     'Bugün verdiğin küçük bir sözü tut. En sade sevgi dili budur.',
     'Birinin emeğini bugün başkalarının yanında an.',
-    'Bugün sevdiğin kişiye ayırdığın saati bir toplantı kadar ciddiye al.',
+    'Bugün sevdiğin kişiye ayırdığın saati önemli bir randevu kadar ciddiye al.',
   ],
   [
     'Bugün bir arkadaşını ara. Yakınlık yalnızca aşkta aranmaz.',
@@ -64,7 +64,7 @@ const loveToday = [
 const workToday = [
   [
     'Bugün ilk işi sen seç, kutuna düşen ilk mesaj değil.',
-    'Bugün bir toplantıda ya da sohbette ilk cümleyi sen kur.',
+    'Bugün bir sohbette ilk cümleyi sen kur.',
     'Bugün bir işi kendi tarzınla yap ve fikrin olduğunu söyle.',
   ],
   [
@@ -78,7 +78,7 @@ const workToday = [
     'Bugün iyi bir soru sor, cevabını acele etmeden dinle.',
   ],
   [
-    'Bugün masanı ya da çalıştığın köşeyi iki dakikada topla.',
+    'Bugün çalıştığın yeri iki dakikada topla.',
     'Bugün işin içine biraz rahatlık kat: sevdiğin bardak, sevdiğin şarkı.',
     'Bugün işle evin arasına küçük bir kapı koy: bir şarkı, bir çay.',
   ],
@@ -113,7 +113,7 @@ const workToday = [
     'Bugün bir hedefini tek cümleye sığdır, görebileceğin yere yaz.',
   ],
   [
-    'Bugün işi paylaş: iki kişi aynı masada daha çok fikir bulur.',
+    'Bugün işi paylaş: iki kişi yan yana daha çok fikir bulur.',
     'Bugün bir iş arkadaşına yardım teklif et ya da ondan iste.',
     'Bugün bir fikrini arkadaşına anlat, ilk tepkisini not al.',
   ],

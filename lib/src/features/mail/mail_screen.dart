@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/reminder.dart';
 import '../../ui/toy.dart';
+import '../profile/reminder_panel.dart' show bellBlocked;
 import '../sky/sky_now.dart';
 import 'letter.dart';
 import 'mail_flight.dart';
@@ -284,11 +285,23 @@ class _MailScreenState extends ConsumerState<MailScreen> {
     ],
   );
 
+  Future<void> _ringForMail() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final allowed = await ref.read(reminderProvider.notifier).ringForMail();
+    if (!mounted) return;
+    ref.invalidate(mayRingProvider);
+    setState(() {});
+    if (!allowed) {
+      messenger.showSnackBar(const SnackBar(content: Text(bellBlocked)));
+    }
+  }
+
   (Widget, List<Widget>) _away(List<Letter> letters) {
     final letter = _sent ?? letters.away(_now)!;
     final kept = letters.kept.length;
+    ref.watch(reminderProvider);
     final rings =
-        ref.watch(reminderProvider) != null &&
+        ref.read(reminderProvider.notifier).ringsForMail &&
         ref.watch(mayRingProvider).value == true;
     return (
       Column(
@@ -304,8 +317,11 @@ class _MailScreenState extends ConsumerState<MailScreen> {
         ],
       ),
       [
+        if (!rings)
+          PushButton.text('Dönünce haber ver', onPressed: () => _ringForMail()),
         PushButton.text(
           'Tamam',
+          second: !rings,
           onPressed: () {
             if (_landing?.isActive ?? false) return;
             Navigator.pop(context);

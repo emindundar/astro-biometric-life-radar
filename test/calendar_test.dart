@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:astro/src/features/sky/event_picture.dart';
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/core/sweep.dart';
@@ -297,5 +298,26 @@ void main() {
       final text = File(path).readAsStringSync().replaceAll('G', 'g');
       expect(short.firstMatch(text), isNull, reason: path);
     }
+  });
+
+  testWidgets('only the event that opens plays its picture', (tester) async {
+    await open(tester);
+    List<bool> playing() => [
+      for (final picture in tester.widgetList<EventPicture>(
+        find.byType(EventPicture),
+      ))
+        picture.plays,
+    ];
+    expect(playing().where((plays) => plays), hasLength(1));
+    expect(playing().first, isTrue);
+    await tester.scrollUntilVisible(
+      find.text('Orionid gök taşı yağmuru'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Orionid gök taşı yağmuru'));
+    await tester.pumpAndSettle();
+    expect(playing().where((plays) => plays), hasLength(1));
+    expect(playing().first, isFalse);
   });
 }

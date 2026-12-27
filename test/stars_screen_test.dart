@@ -139,6 +139,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), there.name);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(there.name).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text(there.name).last);
     await tester.pumpAndSettle();
     expect(
@@ -497,6 +499,30 @@ void main() {
     await box.read(appStateProvider.notifier).deleteEverything();
     await tester.pumpAndSettle();
     expect(find.text('Yılına bakıyorum...'), findsNothing);
+  });
+
+  testWidgets('the last page of the year closes with one tap', (tester) async {
+    now = DateTime(2026, 12, 27, 9);
+    await show(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => openYear(context, 2027),
+          child: const Text('aç'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('aç'));
+    await tester.pumpAndSettle();
+    while (find.text('Devam').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Devam'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Ay ay göster'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bitir'));
+    await tester.pumpAndSettle();
+    expect(find.text('aç'), findsOneWidget);
   });
 
   testWidgets('another day never says this evening', (tester) async {

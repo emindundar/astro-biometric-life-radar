@@ -45,7 +45,7 @@ Bir satır sana gereksiz ya da yanlış görünürse silmeden önce buraya bak.
 - iPhone konum yöneticisi izin sorulmadan önce de bir kez haber verir; bu yok sayılır.
 - iPhone aracında renkli ana ekran Pilo'yu tek beyaz lekeye çevirirdi; tam renkli çizilir.
 - Apple saydam simgeyi reddeder (`icon.py`).
-- Render zemininde 7/255'e kadar bir sis kalır ve soluk kutu gibi görünür; `pack.py` temizler.
+- Render zemininde 7/255'e kadar bir sis kalır ve soluk kutu gibi görünür; `film.py` temizler.
 - `compileSdk = 37`: `flutter_local_notifications` ister.
 - `props.py` içindeki h01-h12 on iki evdir: ayna, taş, mektup, ev, rüzgârgülü, liste, iki kalp,
   anahtar, balon, bayrak, üç ay, bulutta ay.

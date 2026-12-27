@@ -42,7 +42,6 @@ class _SleepScreenState extends ConsumerState<SleepScreen>
     for (var i = 0; i < 8; i++) {
       precacheImage(AssetImage('assets/art/doze$i.webp'), context);
     }
-    precacheImage(const AssetImage('assets/art/sleep.webp'), context);
     if (!_touched && !_still && _swing.isAtRest) {
       _swing.push(0.45);
       _start();

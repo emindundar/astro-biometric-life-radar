@@ -1,6 +1,6 @@
 """Eight clay planets, Pilo's cousins.
 
-python planets.py <out-dir> <name|all> [frame ...]
+python planets.py <asset-dir> <name|all>
 """
 import math
 

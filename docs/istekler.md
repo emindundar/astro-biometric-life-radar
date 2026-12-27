@@ -15,7 +15,7 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Geçmişte yapılanlarda eleştirel gözle açık ara, bulunan her senaryoya test yaz | Yapıldı (25 Aralık): on açık kapandı, `docs/history.md` 43. madde |
 | Yapay zekâ bütün bilgilerle öneri versin | Hazırlıkta kullanılıyor, uygulamada canlı çalışmıyor; nedeni aşağıda |
 | Uyku saatten ya da telefonun sağlık uygulamasından, izinle gelsin | Yazıldı (Apple Sağlık, Health Connect). Gerçek telefonda denenmedi |
-| Saati olmayan uykusunu elle, tek dokunuşla söylesin | Yazıldı: sabahları "Nasıl uyudun?", saklanmaz |
+| Saati olmayan uykusunu elle, tek dokunuşla söylesin | Yazıldı: sabahları "Moralin nasıl?"dan sonra, saklanmaz |
 | Ana ekran aracı yalnızca 4 uygulama kadar yer kaplasın, basit ve acemi durmasın, profesyonel olsun | Baştan tasarlandı (24 Aralık): Pilo bir gökyüzü sahnesinde, sabah, öğle, akşam ve gece değişir; büyük boy kalktı, geniş boy isteyene |
 | Her sabah bildirim: günaydın, bugün nasılsın, nasıl uyudun | Var; o günün yorumunu söylüyor. Dokununca enerji ve "Nasıl uyudun?" sorusu açılır |
 | Dokununca oyuncak sesi, boncukta titreşim | Yazıldı. Gerçek telefonda denenmedi |
@@ -40,26 +40,26 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Harita tablosu ve öteki bölümlerdeki terimler anlaşılsın: nedir, ne işe yarar, neden bakılır, anlamı ne; dokununca açılsın | Yapıldı (26 Aralık): tabloda her satır, öteki bölümlerde soru işaretli başlıklar, "Astroloji sözlüğü" |
 | Bir iş bitince rapor yazma, sıradakine geç | Kalıcı kural (26 Aralık) |
 | İşler bitince bilgisayar uyusun, çalışırken kapanmasın | Bir seferlik istek (26 Aralık) |
-| (Telefon denemesi, 27 Aralık) Pilo ve bütün animasyonlar bulanık ve takılıyor; çok net ve gerçek hayat gibi akıcı olsun | Yapılıyor |
-| Pilo görünmeyen ekranda dokunma sesi ve sallayınca baş dönmesi olmasın | Yapılıyor |
-| "Neredesin" ile doğum yeri karışıyor: hava bulunulan yerden, harita doğulan yerden; ayrım açık olsun | Yapılıyor |
-| Öğütler masa, çanta gibi herkeste olmayan şeyi varsaymasın (örnek: beden işçisi) | Yapılıyor |
-| Paylaşılan resimler acemi duruyor: profesyonel ve uygulamaya özgü olsun. Karşıdakine soru sorması güzel | Yapılıyor |
-| Yıl sayfası: "Ne yaşayacağını kimse hesaplayamaz" garip duruyor, son sayfadan tek dokunuşla çıkılsın | Yapılıyor |
-| Burcum'un en altında kaydırınca takılma | Yapılıyor |
-| Gökyüzü haritasında doğu solda: doğru mu? | Bakılıyor |
-| Gökyüzüne tut: telefon yere bakarken "yukarı kaldır" desin, nereye bakıldığı görünsün, yönler telefonun arkasına göre doğru olsun | Yapılıyor |
-| Gökyüzüne tut: isteyen arka kamerayı açsın; takımyıldızlar gerçek görüntünün üstüne çizilsin | Yapılıyor |
-| Ufkun altındaki, ayağımızın altındaki gezegenler de görünsün; gökyüzünde daha çok astroloji bilgisi | Yapılıyor |
-| Gökyüzü olayları bildirimle hatırlatılsın; gereksiz bildirim olmasın. Ay'a mektup kesinlikle bildirimle dönsün | Yapılıyor |
-| Gökyüzü takviminde iki animasyon birden oynuyor | Yapılıyor |
-| Cebin ne işe yaradığı anlaşılsın | Yapılıyor |
-| Sabah boncuğu yalnızca uykuya bakmasın: moral ayrı bir etken | Yapılıyor |
-| Sağlık uygulamasından başka hangi veri alınabilir? | Düşünülüyor |
-| "Uykum saatten gelsin" anlaşılmıyor, "Sağlık verilerime eriş" gibi olsun | Yapılıyor |
-| İkiniz için ana ekran aracı (arkadaşla etkileşim) | Düşünülüyor |
-| "Powered by Flutter" gerekli mi? | Yapılıyor |
-| İkiniz'de geri düğmesi doğrudan Burcum'a dönsün | Yapılıyor |
+| (Telefon denemesi, 27 Aralık) Pilo ve bütün animasyonlar bulanık ve takılıyor; çok net ve gerçek hayat gibi akıcı olsun | Yazıldı (27 Aralık): bütün oyuncaklar yüksek çözünürlükte yeniden çizildi, aradaki kareleri telefon tamamlıyor. Gerçek telefonda bakılmalı |
+| Pilo görünmeyen ekranda dokunma sesi ve sallayınca baş dönmesi olmasın | Yapıldı (27 Aralık) |
+| "Neredesin" ile doğum yeri karışıyor: hava bulunulan yerden, harita doğulan yerden; ayrım açık olsun | Yapıldı (27 Aralık): hesap zaten ayrıydı, ekranlar artık hangisinin ne için sorulduğunu söylüyor |
+| Öğütler masa, çanta gibi herkeste olmayan şeyi varsaymasın (örnek: beden işçisi) | Yapıldı (27 Aralık): 27 öğüt değişti, kural ve testi var |
+| Paylaşılan resimler acemi duruyor: profesyonel ve uygulamaya özgü olsun. Karşıdakine soru sorması güzel | Yapıldı (27 Aralık): gökyüzü pulları |
+| Yıl sayfası: "Ne yaşayacağını kimse hesaplayamaz" garip duruyor, son sayfadan tek dokunuşla çıkılsın | Yapıldı (27 Aralık) |
+| Burcum'un en altında kaydırınca takılma | Yapıldı (27 Aralık) |
+| Gökyüzü haritasında doğu solda: doğru mu? | Doğru: harita sırtüstü yatıp yukarı bakana göredir. Ekranda artık yazıyor (27 Aralık) |
+| Gökyüzüne tut: telefon yere bakarken "yukarı kaldır" desin, nereye bakıldığı görünsün, yönler telefonun arkasına göre doğru olsun | Yazıldı (27 Aralık). Gerçek telefonda denenmeli |
+| Gökyüzüne tut: isteyen arka kamerayı açsın; takımyıldızlar gerçek görüntünün üstüne çizilsin | Yazıldı (27 Aralık). Gerçek telefonda denenmeli |
+| Ufkun altındaki, ayağımızın altındaki gezegenler de görünsün; gökyüzünde daha çok astroloji bilgisi | Yazıldı (27 Aralık): burçların yolu, yükselen burç, on iki takımyıldız, ayağının altındaki gezegenler |
+| Gökyüzü olayları bildirimle hatırlatılsın; gereksiz bildirim olmasın. Ay'a mektup kesinlikle bildirimle dönsün | Yazıldı (27 Aralık): takvimde her olayda "Haber ver"; mektup sabah hatırlatması kapalıyken de haber verir |
+| Gökyüzü takviminde iki animasyon birden oynuyor | Yapıldı (27 Aralık) |
+| Cebin ne işe yaradığı anlaşılsın | Yapıldı (27 Aralık) |
+| Sabah boncuğu yalnızca uykuya bakmasın: moral ayrı bir etken | Yapıldı (27 Aralık): önce moral sorulur, uyku yalnızca yumuşatır |
+| Sağlık uygulamasından başka hangi veri alınabilir? | Karar (27 Aralık): şimdilik yalnızca uyku. Sıradaki aday dünkü adım sayısı; denemede uykunun işe yaradığı görülürse eklenir. Nabız, döngü ve ruh hâli kaydı okunmaz: sağlık yorumuna girer, mağaza reddi riskini artırır |
+| "Uykum saatten gelsin" anlaşılmıyor, "Sağlık verilerime eriş" gibi olsun | Yapıldı (27 Aralık) |
+| İkiniz için ana ekran aracı (arkadaşla etkileşim) | Beklemede (27 Aralık): "Ayşe bugün iki iş bitirdi" demek, arkadaşın verisinin onun telefonundan çıkması demektir; bugünkü sözümüzü bozar, sunucu ister. Veri çıkmadan olabilecek hâli, araçta o kişi için günün önerisi, denemeden sonra yeniden bakılacak |
+| "Powered by Flutter" gerekli mi? | Yapıldı (27 Aralık): gerekli değil, kendi lisans sayfamız var |
+| İkiniz'de geri düğmesi doğrudan Burcum'a dönsün | Yapıldı (27 Aralık) |
 | Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 

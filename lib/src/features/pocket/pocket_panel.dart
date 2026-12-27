@@ -117,7 +117,7 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
             'Aklında bir iş mi var?',
             const [
               Text(
-                'Bana ver, cebimde dursun. Enerjinin yettiği gün çıkarırım.',
+                'Yapacağın işleri bana ver. Her gün enerjine uyan birini hatırlatırım, yapınca "Bitti"ye dokunursun.',
                 textAlign: TextAlign.center,
               ),
             ],
@@ -172,7 +172,7 @@ class _PocketPanelState extends ConsumerState<PocketPanel> {
     final turn = _skipped % fitting.length;
     final job = fitting[turn];
     return (
-      'Cebimden bugün bu çıktı',
+      'Bugün bunu yapabilirsin',
       [
         Pop(key: ValueKey((_skipped, job.text)), child: Note(job.text)),
         PushButton.text('Bitti', onPressed: () => _finish(job)),

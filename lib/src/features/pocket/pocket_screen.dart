@@ -163,7 +163,7 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                   child: Semantics(
                     liveRegion: true,
                     child: Bounce(
-                      key: ValueKey(_catches),
+                      beat: _catches,
                       child: PiloSays(
                         switch ((did, _caught)) {
                           (true, true) => 'Eline sağlık!',
@@ -177,9 +177,10 @@ class _PocketScreenState extends ConsumerState<PocketScreen>
                             'Günün yükü ${pointsOf(doneToday)} puan oldu.',
                           (true, false) =>
                             'Yaz, ne kadar yorduğuna dokun: 1, 2 ya da 3 puan.',
-                          (false, true) => 'Uygun bir gün sana uzatırım.',
+                          (false, true) =>
+                            'Enerjin bu işe yettiği gün hatırlatırım. Yapınca "Bitti"ye dokunursun.',
                           (false, false) =>
-                            'Enerjinin yettiği gün cebimden çıkarırım.',
+                            'Yapacaklarını ben tutarım, sana gücünün yettiği gün hatırlatırım.',
                         },
                         pose: _caught ? 'cheer' : 'hello',
                       ),

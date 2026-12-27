@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/daily/daily_card.dart';
 import '../core/shake.dart';
+import 'film.dart';
 import 'mood.dart';
 import 'voice.dart';
 
@@ -24,16 +25,19 @@ class Art extends StatelessWidget {
 
   final Color? tint;
 
+  static bool isStill(String name) =>
+      name.startsWith('tab_') || name.startsWith('doze');
+
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/art/$name.webp',
-    width: size,
-    height: size,
-    gaplessPlayback: true,
-    excludeFromSemantics: true,
-    color: tint,
-    colorBlendMode: BlendMode.modulate,
-  );
+  Widget build(BuildContext context) => isStill(name)
+      ? Image.asset(
+          'assets/art/$name.webp',
+          width: size,
+          height: size,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+        )
+      : Film(name, size: size, tint: tint);
 }
 
 class Pilo extends StatefulWidget {
@@ -108,9 +112,15 @@ class _PiloState extends State<Pilo> {
     });
   }
 
-  bool get _isSeen =>
-      TickerMode.valuesOf(context).enabled &&
-      (ModalRoute.of(context)?.isCurrent ?? true);
+  bool get _isSeen {
+    if (!TickerMode.valuesOf(context).enabled ||
+        !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return false;
+    }
+    final box = context.findRenderObject()! as RenderBox;
+    final middle = box.localToGlobal(box.size.center(Offset.zero));
+    return (Offset.zero & MediaQuery.sizeOf(context)).contains(middle);
+  }
 
   void _yawn() {
     if (MediaQuery.disableAnimationsOf(context) ||
@@ -138,6 +148,11 @@ class _PiloState extends State<Pilo> {
   }
 
   void _cheer() {
+    if (!_isPilo) {
+      HapticFeedback.selectionClick();
+      setState(() => _touches++);
+      return;
+    }
     _row = _mood == widget.happy ? _row + 1 : 1;
     if (_row % 4 == 0) {
       HapticFeedback.mediumImpact();
@@ -168,7 +183,7 @@ class _PiloState extends State<Pilo> {
         ),
       ),
       child: Bounce(
-        key: ValueKey(_touches),
+        beat: _touches,
         child: Art(_mood ?? widget.pose, size: widget.size),
       ),
     ),
@@ -198,24 +213,52 @@ class Pop extends StatelessWidget {
   }
 }
 
-class Bounce extends StatelessWidget {
-  const Bounce({super.key, required this.child});
+class Bounce extends StatefulWidget {
+  const Bounce({super.key, required this.beat, required this.child});
 
+  final Object? beat;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0.86, end: 1),
-    duration: Duration(
-      milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 600,
-    ),
-    curve: Curves.elasticOut,
-    builder: (_, t, child) => Transform.scale(
-      scale: t,
-      alignment: Alignment.bottomCenter,
-      child: child,
-    ),
-    child: child,
+  State<Bounce> createState() => _BounceState();
+}
+
+class _BounceState extends State<Bounce> with SingleTickerProviderStateMixin {
+  late final _spring = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  );
+  late final _scale = _spring
+      .drive(CurveTween(curve: Curves.elasticOut))
+      .drive(Tween<double>(begin: 0.86, end: 1));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_spring.value == 0) _jump();
+  }
+
+  @override
+  void didUpdateWidget(Bounce old) {
+    super.didUpdateWidget(old);
+    if (old.beat != widget.beat) _jump();
+  }
+
+  void _jump() => MediaQuery.disableAnimationsOf(context)
+      ? _spring.value = 1
+      : _spring.forward(from: 0);
+
+  @override
+  void dispose() {
+    _spring.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(
+    scale: _scale,
+    alignment: Alignment.bottomCenter,
+    child: widget.child,
   );
 }
 
@@ -612,6 +655,7 @@ class StepScreen extends StatelessWidget {
         child: scrolls
             ? LayoutBuilder(
                 builder: (_, box) => SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
                     20,
                     0,

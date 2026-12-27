@@ -15,14 +15,17 @@ import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/daily/hoop_picker.dart';
 import 'package:astro/src/features/daily/sling_card.dart';
 import 'package:astro/src/features/daily/stamp.dart';
-import 'package:astro/src/features/two/two.dart' show Signs;
+import 'package:astro/src/features/two/people.dart';
+import 'package:astro/src/features/two/two.dart' show Person, Signs;
+import 'package:astro/src/features/two/two_screen.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astro/src/features/sky/share_card.dart';
 import 'package:astro/src/features/log/log_section.dart';
 import 'package:astro/src/features/sky/sky_events.dart'
-    show skyEvents, skyEventsProvider;
+    show SkyEventKind, skyEvents, skyEventsProvider;
 import 'package:astro/src/features/sky/sky_light.dart';
+import 'package:astro/src/features/sky/wanted.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/mail/letter.dart';
 import 'package:astro/src/features/mail/mail_screen.dart';
@@ -838,6 +841,103 @@ void main() {
     },
   );
 
+  testWidgets('leaving a person goes straight back to the people of Burcum', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    final people = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    ).read(peopleProvider.notifier);
+    await people.save(Person('Ece', DateTime(1995, 6, 10)));
+    await people.save(Person('Deniz', DateTime(1990, 1, 3)));
+    await readCard(tester, Energy.low);
+    await tap(tester, find.text('Uygun'));
+    await go(tester, Section.sign);
+    await tap(tester, find.text('İkiniz'));
+    await tap(tester, find.textContaining('Ece:'));
+    expect(find.text('Ben ve Ece'), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.byType(TwoScreen), findsNothing);
+    expect(find.text('Birini ekle'), findsOneWidget);
+  });
+
+  testWidgets('a letter rings on its night even without the morning reminder', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 20);
+    await openWithBirth(tester);
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    Navigator.push(
+      tester.element(find.byType(TodayScreen)),
+      MaterialPageRoute<void>(builder: (_) => const MailScreen()),
+    ).ignore();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Sevgili ben, gül.');
+    await tester.pump();
+    await tap(tester, find.text('Ay\'a gönder'));
+    expect(bell.planned, isEmpty);
+    await tap(tester, find.text('Dönünce haber ver'));
+    final letter = box.read(lettersProvider).single;
+    expect(bell.planned.single.text, mailReminder);
+    expect(bell.planned.single.about, skyPayload);
+    expect(dayKey(bell.planned.single.at), letter.opens);
+    expect(find.textContaining('haber veririm'), findsOneWidget);
+    expect(box.read(reminderProvider), isNull);
+    await box.read(reminderProvider.notifier).turnOn();
+    await box.read(reminderProvider.notifier).turnOff();
+    expect(bell.planned.single.text, mailReminder);
+    await box.read(lettersProvider.notifier).remove(letter);
+    await tester.pumpAndSettle();
+    expect(bell.planned, isEmpty);
+  });
+
+  testWidgets('an event that was asked for rings, and only that one', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 22, 20);
+    await openWithBirth(tester);
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    final events = skyEvents(now, cities.first, days: 60);
+    final showers = events.firstWhere((e) => e.kind == SkyEventKind.meteors);
+    await box.read(wantedProvider.notifier).want(showers);
+    await tester.pumpAndSettle();
+    final ring = bell.planned.single;
+    expect(ring.about, skyPayload);
+    expect(ring.text, contains(showers.title));
+    expect(ring.at.isBefore(showers.at), isTrue);
+    expect(ring.at.add(showers.offset).hour, 21);
+    final away = cities.firstWhere((c) => c.name == 'İzmir');
+    await box.read(placeProvider.notifier).choose(away);
+    await tester.pumpAndSettle();
+    expect(box.read(wantedProvider).single.id, startsWith(showers.title));
+    final eclipse = skyEvents(
+      DateTime(2027, 7, 20),
+      cities.first,
+      days: 30,
+    ).firstWhere((e) => e.kind == SkyEventKind.sunEclipse);
+    await box.read(wantedProvider.notifier).want(eclipse);
+    final before = box.read(wantedProvider).last;
+    await box
+        .read(placeProvider.notifier)
+        .choose(cities.firstWhere((c) => c.name == 'Trabzon'));
+    await tester.pumpAndSettle();
+    expect(box.read(wantedProvider).last.id, before.id);
+    expect(box.read(wantedProvider).last.text, isNot(before.text));
+    await box.read(wantedProvider.notifier).drop(eclipse);
+    await box.read(wantedProvider.notifier).drop(showers);
+    await tester.pumpAndSettle();
+    expect(bell.planned, isEmpty);
+    await box.read(wantedProvider.notifier).want(showers);
+    await box.read(appStateProvider.notifier).deleteEverything();
+    await tester.pumpAndSettle();
+    expect(bell.planned, isEmpty);
+    expect(box.read(wantedProvider), isEmpty);
+  });
+
   testWidgets('midnight does not throw away a letter being written', (
     tester,
   ) async {
@@ -1037,6 +1137,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('readsSleep', true);
     await open(tester);
+    await tap(tester, find.text('İdare eder'));
     expect(find.text('Nasıl uyudun?'), findsOneWidget);
   });
 
@@ -1275,36 +1376,52 @@ void main() {
     ];
     await openWithBirth(tester);
     await tap(tester, find.byTooltip('Ayarlar'));
-    await tester.ensureVisible(find.text('Uykum saatten gelsin'));
-    await tap(tester, switchOf('Uykum saatten gelsin'));
+    await tester.ensureVisible(find.text('Sağlık verilerime eriş'));
+    await tap(tester, switchOf('Sağlık verilerime eriş'));
     await tap(tester, find.text('Kabul ediyorum'));
     expect(find.textContaining('Son uykun: $hours saat'), findsOneWidget);
     await tap(tester, find.byTooltip('Geri'));
+    if (now.day != 22) return;
+    await stateNotifier(
+      tester,
+    ).saveDay(DateTime(2026, 12, 20), const DayEntry(Energy.mid, true));
+    await tester.pumpAndSettle();
   }
 
-  testWidgets('a short night puts the bead in place, the button confirms it', (
-    tester,
-  ) async {
+  testWidgets('sleep alone never places the bead, mood does', (tester) async {
     await sleepFor(tester, 5);
     expect(find.textContaining('her zamankinden kısa'), findsOneWidget);
+    expect(find.text('Enerjini seç'), findsOneWidget);
+    expect(find.text('Nasıl uyudun?'), findsNothing);
+    await tap(tester, find.text('Yerinde'));
+    expect(beadOf(tester), 1);
+    await tap(tester, find.text('Keyifsiz'));
     expect(beadOf(tester), 0);
-    expect(stateOf(tester).days, isEmpty);
+    expect(find.text('Nasıl uyudun?'), findsNothing);
+    expect(stateOf(tester).days, hasLength(1));
     await tap(tester, find.text('Kartımı hazırla'));
-    expect(stateOf(tester).days.values.single.energy, Energy.low);
+    expect(stateOf(tester).days['2026-12-22']!.energy, Energy.low);
   });
 
-  testWidgets('the bead is in place on every later morning too', (
+  testWidgets('a long night does not hide a low mood', (tester) async {
+    await sleepFor(tester, 9);
+    await tap(tester, find.text('Keyifsiz'));
+    expect(beadOf(tester), 1);
+  });
+
+  testWidgets('the length of the night is told on every later morning', (
     tester,
   ) async {
     await sleepFor(tester, 5);
     await tester.pumpWidget(const SizedBox());
     await open(tester);
     expect(find.textContaining('her zamankinden kısa'), findsOneWidget);
-    expect(beadOf(tester), 0);
+    expect(find.text('Moralin nasıl?'), findsOneWidget);
   });
 
   testWidgets('tapping the suggested energy is a choice', (tester) async {
     await sleepFor(tester, 5);
+    await tap(tester, find.text('Keyifsiz'));
     await tap(tester, find.text('Düşük'));
     expect(find.textContaining('her zamankinden kısa'), findsNothing);
     health.nights = [
@@ -1325,7 +1442,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     await tap(tester, find.text('Kartımı hazırla'));
-    expect(stateOf(tester).days.values.single.energy, Energy.low);
+    expect(stateOf(tester).days['2026-12-22']!.energy, Energy.low);
   });
 
   Future<void> openLater(WidgetTester tester) async {
@@ -1336,7 +1453,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('without a watch one tap tells how the night was', (
+  testWidgets('without a watch mood comes first, then the night', (
     tester,
   ) async {
     await openLater(tester);
@@ -1352,14 +1469,18 @@ void main() {
         tester.getTopLeft(find.byType(HoopPicker)) -
         tester.getTopLeft(find.text('Bugün enerjin nasıl?'));
     final before = hoop();
+    expect(find.text('Nasıl uyudun?'), findsNothing);
+    await tap(tester, find.text('İdare eder'));
+    expect(beadOf(tester), 1);
+    expect(hoop(), before);
     await tap(tester, find.text('Az'));
     expect(find.textContaining('Az uyudun'), findsOneWidget);
-    expect(beadOf(tester), 0);
+    expect(beadOf(tester), 1);
     expect(hoop(), before);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getKeys().where((k) => k.contains('leep')), isEmpty);
     await tap(tester, find.text('Uzun'));
-    expect(beadOf(tester), 2);
+    expect(beadOf(tester), 1);
     await tap(tester, find.text('Düşük'));
     await tap(tester, find.text('Kartımı hazırla'));
     expect(stateOf(tester).days['2026-12-22']!.energy, Energy.low);
@@ -1368,7 +1489,7 @@ void main() {
   testWidgets('the night is asked only in the morning', (tester) async {
     now = DateTime(2026, 12, 22, 14);
     await openLater(tester);
-    expect(find.text('Nasıl uyudun?'), findsNothing);
+    expect(find.text('Moralin nasıl?'), findsNothing);
   });
 
   testWidgets('before five the night is not over yet', (tester) async {
@@ -1406,18 +1527,20 @@ void main() {
 
   testWidgets('the hand has the last word over the watch', (tester) async {
     await sleepFor(tester, 5);
+    await tap(tester, find.text('Keyifsiz'));
     await tap(tester, find.text('Yüksek'));
     await tap(tester, find.text('Kartımı hazırla'));
-    expect(stateOf(tester).days.values.single.energy, Energy.high);
+    expect(stateOf(tester).days['2026-12-22']!.energy, Energy.high);
   });
 
   testWidgets('last night\'s sleep is not used for the next day', (
     tester,
   ) async {
     await sleepFor(tester, 5);
+    await tap(tester, find.text('Keyifsiz'));
     now = DateTime(2026, 12, 23, 0, 5);
     await tap(tester, find.text('Kartımı hazırla'));
-    expect(stateOf(tester).days, isEmpty);
+    expect(stateOf(tester).days, hasLength(1));
     expect(find.text('Enerjini seç'), findsOneWidget);
   });
 
@@ -1901,6 +2024,20 @@ void main() {
     await tap(tester, switchOf('Hatırlatma'));
     expect(bell.planned, isEmpty);
     expect(find.text('Her gün 08:30'), findsNothing);
+  });
+
+  testWidgets('turning the morning off leaves the letter ringing', (
+    tester,
+  ) async {
+    await openWithBirth(tester);
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(TodayScreen)),
+    );
+    await box.read(reminderProvider.notifier).turnOn();
+    await box.read(lettersProvider.notifier).send('Selam', now);
+    await box.read(reminderProvider.notifier).turnOff();
+    await tester.pumpAndSettle();
+    expect(bell.planned.single.text, mailReminder);
   });
 
   testWidgets('once answered, today does not ring any more', (tester) async {
@@ -2586,6 +2723,25 @@ void main() {
     await tester.pumpAndSettle();
     final licenses = find.widgetWithText(TextButton, 'Lisanslar');
     expect(tester.getRect(licenses).bottom, lessThanOrEqualTo(874 - 34));
+  });
+
+  testWidgets('the licence list is ours and opens each licence', (
+    tester,
+  ) async {
+    LicenseRegistry.addLicense(
+      () => Stream.value(
+        const LicenseEntryWithLineBreaks(['aa_deneme'], 'Serbestçe kullan.'),
+      ),
+    );
+    await openWithBirth(tester);
+    await tap(tester, find.byTooltip('Ayarlar'));
+    await tester.ensureVisible(find.text('Lisanslar'));
+    await tap(tester, find.text('Lisanslar'));
+    await tester.runAsync(() => Future<void>.delayed(Durations.long1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Powered by'), findsNothing);
+    await tap(tester, find.text('aa_deneme'));
+    expect(find.text('Serbestçe kullan.'), findsOneWidget);
   });
 
   testWidgets('VoiceOver reads the chart one tile at a time and the header '

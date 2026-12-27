@@ -126,6 +126,17 @@ void main() {
     }
   });
 
+  test('no advice assumes a desk, an office or a bag', () {
+    final assumed = RegExp(
+      '(?<![a-zçğıöşü])(masa|çanta|toplantı|sunum|yönetici|ekibin|ekipten|ofis|e-posta|'
+      'iş ortağı|özgeçmiş|dosyalar|patron|araban)',
+      caseSensitive: false,
+    );
+    for (final advice in adviceTexts.expand((h) => h).expand((e) => e)) {
+      expect(assumed.hasMatch(advice), isFalse, reason: advice);
+    }
+  });
+
   test('reminders and special days follow the same rules', () {
     for (final text in [
       ...reminderTexts,

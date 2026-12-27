@@ -1,13 +1,14 @@
 """Clay objects: one per astrological house, the big three, and an app icon.
 
-python props.py <out-dir> <name|all> [frame ...]
+python props.py <asset-dir> <name|all>
 """
 import math
 import sys
 
 import bpy
 
-from scene import (arc, ball, box, clay, clear, empty, plate, render, ring, rod,
+from film import film
+from scene import (arc, ball, box, clay, clear, empty, plate, ring, rod,
                    stage, tube)
 
 FRAMES = 32
@@ -337,14 +338,14 @@ PROPS = {f.__name__.strip('_'): f for f in (h01, h02, h03, h04, h05, h06, h07, h
                                 rain, snow, storm, fog, mug)}
 
 if __name__ == '__main__':
-    out, name, *only = sys.argv[1:]
+    out, name = sys.argv[1:]
     for key in PROPS if name == 'all' else name.split(','):
         clear()
-        stage(320, 3.3, shadow=False)
+        stage(800 if key[0] == 'h' else 640, 3.3, shadow=False)
         root = empty()
         spinner = PROPS[key](root)
-        for i in map(int, only) if only else range(FRAMES):
-            t = i / FRAMES
+
+        def pose(t):
             root.rotation_euler = (0, 0, math.radians(24) * math.sin(2 * math.pi * t))
             root.location.z = 0.07 * math.sin(4 * math.pi * t)
             if callable(spinner):
@@ -352,4 +353,5 @@ if __name__ == '__main__':
             elif spinner:
                 step = math.pi / 2 if key == 'h05' else math.pi / 5
                 spinner.rotation_euler = (0, step * 2 * t, 0)
-            render(f'{out}/{key}_{i:03}.png')
+
+        film(key, FRAMES, pose, out, millis=50, ortho=3.3, shadow=False)

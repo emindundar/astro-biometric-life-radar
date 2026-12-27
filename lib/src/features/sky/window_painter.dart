@@ -4,12 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui/toy.dart';
+import '../chart/natal_chart.dart';
 import 'look_up.dart';
 import 'sky_light.dart';
 import 'sky_now.dart';
 import 'star_data.dart';
 
-const windowAngle = 62.0;
+const windowAngle = 62.0, cameraAngle = 67.0;
 
 const compassNames = [
   'Kuzey',
@@ -21,6 +22,8 @@ const compassNames = [
   'Batı',
   'Kuzeybatı',
 ];
+
+const pathColor = Color(0xFFFFCF7A);
 
 const planetLooks = {
   'mercury': ('Merkür', Color(0xFFD9CDBF), 4.0),
@@ -50,6 +53,7 @@ class WindowPainter extends CustomPainter {
     required this.target,
     required this.found,
     required this.textScaler,
+    this.seesThrough = false,
   }) : super(repaint: hold);
 
   final Overhead sky;
@@ -57,12 +61,19 @@ class WindowPainter extends CustomPainter {
   final Sight? target;
   final bool found;
   final TextScaler textScaler;
+  final bool seesThrough;
 
   @override
   void paint(Canvas canvas, Size size) {
     final now = hold.value;
-    final focus = size.height / 2 / tan(windowAngle / 2 * pi / 180);
-    final middle = Offset(size.width / 2, size.height * 0.4);
+    final focus =
+        size.height /
+        2 /
+        tan((seesThrough ? cameraAngle : windowAngle) / 2 * pi / 180);
+    final middle = Offset(
+      size.width / 2,
+      size.height * (seesThrough ? 0.5 : 0.4),
+    );
     canvas.clipRect(Offset.zero & size);
 
     Offset? spot(double azimuth, double altitude) {
@@ -75,11 +86,14 @@ class WindowPainter extends CustomPainter {
     bool shows(Offset? at) =>
         at != null && (Offset.zero & size).inflate(60).contains(at);
 
-    _glow(canvas, size, now, middle, focus);
+    if (!seesThrough) _glow(canvas, size, now, middle, focus);
+    _ground(canvas, size, now, middle, focus);
+    _floor(canvas, spot, shows);
+    _path(canvas, place, shows);
 
     final line = Paint()
-      ..color = Colors.white24
-      ..strokeWidth = 1.5;
+      ..color = seesThrough ? const Color(0xCCBFD4FF) : Colors.white30
+      ..strokeWidth = seesThrough ? 2 : 1.5;
     for (final figure in figures.values.expand((lines) => lines)) {
       for (var i = 1; i < figure.length; i++) {
         final a = place(sky.starPlaces[figure[i - 1]]!);
@@ -89,17 +103,34 @@ class WindowPainter extends CustomPainter {
         }
       }
     }
+    for (final (i, star) in sky.faint.indexed) {
+      final at = place(star);
+      if (!shows(at)) continue;
+      canvas.drawCircle(
+        at!,
+        (2.6 - faintStars[i].$3 * 0.38).clamp(0.7, 1.7),
+        Paint()
+          ..color = Color.fromRGBO(
+            255,
+            255,
+            255,
+            star.altitude < 0 ? 0.3 : 0.7,
+          ),
+      );
+    }
     for (final MapEntry(:key, value: (_, _, magnitude)) in stars.entries) {
       final at = place(sky.starPlaces[key]!);
       if (!shows(at)) continue;
       final radius = (3.6 - magnitude * 0.7).clamp(1.0, 4.6);
-      final color = starColors[key] ?? Colors.white;
+      final color = (starColors[key] ?? Colors.white).withValues(
+        alpha: sky.starPlaces[key]!.altitude < 0 ? 0.45 : 1,
+      );
       if (radius > 2.4) {
         canvas.drawCircle(
           at!,
           radius * 3,
           Paint()
-            ..color = color.withValues(alpha: 0.3)
+            ..color = color.withValues(alpha: color.a * 0.3)
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 1.2),
         );
       }
@@ -128,6 +159,34 @@ class WindowPainter extends CustomPainter {
         );
       }
       _label(canvas, name, at + Offset(0, radius + 6));
+    }
+    for (final sign in signs) {
+      final figure = figures[sign]!.first;
+      final at = place(sky.starPlaces[figure[figure.length ~/ 2]]!);
+      if (shows(at)) {
+        _label(
+          canvas,
+          '$sign yıldızları',
+          at! + const Offset(0, 10),
+          color: const Color(0xFFBFD4FF),
+        );
+      }
+    }
+    if (sky.bornAt case final born?) {
+      final at = place(born);
+      if (shows(at)) {
+        canvas
+          ..drawCircle(
+            at!,
+            13,
+            Paint()
+              ..color = pathColor
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3,
+          )
+          ..drawCircle(at, 4, Paint()..color = pathColor);
+        _label(canvas, ownSun, at + const Offset(0, 18), color: pathColor);
+      }
     }
     for (final sight in sky.sights) {
       if (sight.body != null) continue;
@@ -166,7 +225,6 @@ class WindowPainter extends CustomPainter {
       canvas.restore();
       _label(canvas, 'Ay', moon + const Offset(0, 52));
     }
-    _ground(canvas, size, now, middle, focus);
     for (final (i, name) in compassNames.indexed) {
       final at = spot(i * 45, 0);
       if (shows(at)) _label(canvas, name, at! + const Offset(0, 6), big: true);
@@ -215,7 +273,9 @@ class WindowPainter extends CustomPainter {
     final up = now.up;
     final flat = sqrt(up.x * up.x + up.y * up.y);
     if (flat < 0.02) {
-      if (up.z > 0) canvas.drawColor(const Color(0xFF232B3D), BlendMode.src);
+      if (up.z > 0 && !seesThrough) {
+        canvas.drawColor(const Color(0xFF1C2440), BlendMode.src);
+      }
       return;
     }
     final distance = up.z * focus / flat;
@@ -226,7 +286,10 @@ class WindowPainter extends CustomPainter {
       ..rotate(atan2(up.x, up.y))
       ..drawRect(
         Rect.fromLTRB(-far, -distance, far, far * 2),
-        Paint()..color = const Color(0xFF232B3D),
+        Paint()
+          ..color = seesThrough
+              ? const Color(0x66141A33)
+              : const Color(0xFF1C2440),
       )
       ..drawLine(
         Offset(-far, -distance),
@@ -236,6 +299,67 @@ class WindowPainter extends CustomPainter {
           ..strokeWidth = 2,
       )
       ..restore();
+  }
+
+  void _floor(
+    Canvas canvas,
+    Offset? Function(double, double) spot,
+    bool Function(Offset?) shows,
+  ) {
+    final brush = Paint()
+      ..color = const Color(0x1FFFFFFF)
+      ..strokeWidth = 1;
+    void line(Offset? a, Offset? b) {
+      if (a != null && b != null && (shows(a) || shows(b))) {
+        canvas.drawLine(a, b, brush);
+      }
+    }
+
+    for (var azimuth = 0.0; azimuth < 360; azimuth += 10) {
+      for (final altitude in const [-15.0, -30.0, -45.0, -60.0, -75.0]) {
+        final here = spot(azimuth, altitude);
+        line(here, spot(azimuth + 10, altitude));
+        if (azimuth % 30 == 0) line(here, spot(azimuth, altitude + 15));
+      }
+    }
+  }
+
+  void _path(
+    Canvas canvas,
+    Offset? Function(Place) place,
+    bool Function(Offset?) shows,
+  ) {
+    final brush = Paint()
+      ..color = pathColor.withValues(alpha: 0.7)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 180; i++) {
+      final a = place(sky.path[i * 2]);
+      final b = place(sky.path[i * 2 + 1]);
+      if (a == null || b == null || !shows(a) && !shows(b)) continue;
+      canvas.drawLine(a, b, brush);
+      if (i % 15 == 0) canvas.drawCircle(a, 5, Paint()..color = pathColor);
+    }
+    for (final MapEntry(key: sign, value: at) in sky.zodiac.entries) {
+      final spot = place(at);
+      if (shows(spot)) {
+        _label(
+          canvas,
+          '$sign burcu',
+          spot! - const Offset(0, 24),
+          color: pathColor,
+        );
+      }
+    }
+    final rise = place(sky.risingAt);
+    if (shows(rise)) {
+      canvas.drawCircle(rise!, 7, Paint()..color = Colors.white);
+      _label(
+        canvas,
+        'Şimdi yükselen: ${signOf(sky.rising)}',
+        rise + const Offset(0, 30),
+      );
+    }
   }
 
   void _guide(
@@ -273,7 +397,13 @@ class WindowPainter extends CustomPainter {
       ..restore();
   }
 
-  void _label(Canvas canvas, String text, Offset at, {bool big = false}) {
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    bool big = false,
+    Color color = Colors.white,
+  }) {
     final words = TextPainter(
       text: TextSpan(
         text: text,
@@ -281,7 +411,10 @@ class WindowPainter extends CustomPainter {
           fontFamily: big ? 'Baloo2' : 'Nunito',
           fontWeight: FontWeight.w800,
           fontSize: big ? 20 : 14,
-          color: big ? Colors.white70 : Colors.white,
+          color: big ? Colors.white70 : color,
+          shadows: seesThrough
+              ? const [Shadow(color: Color(0xCC000000), blurRadius: 6)]
+              : null,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -294,6 +427,7 @@ class WindowPainter extends CustomPainter {
   @override
   bool shouldRepaint(WindowPainter old) =>
       old.sky != sky ||
+      old.seesThrough != seesThrough ||
       old.target?.name != target?.name ||
       old.found != found ||
       old.textScaler != textScaler;

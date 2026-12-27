@@ -15,6 +15,7 @@ import 'src/core/sweep.dart';
 import 'src/core/sync.dart';
 import 'src/features/home/home_screen.dart';
 import 'src/features/profile/birth_screen.dart';
+import 'src/ui/film.dart';
 import 'src/ui/toy.dart';
 
 Future<void> main() async {
@@ -26,6 +27,7 @@ Future<void> main() async {
       'Nunito',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
+  unawaited(warmFilms());
   unawaited(sweepCopies());
   final prefs = await SharedPreferences.getInstance();
   runApp(

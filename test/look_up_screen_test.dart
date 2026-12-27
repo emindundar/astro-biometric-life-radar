@@ -1,3 +1,5 @@
+import 'package:camera/camera.dart';
+import 'package:astro/src/features/sky/eye.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -46,6 +48,28 @@ List<double> feel(
   ];
 }
 
+class _Camera extends CameraController {
+  _Camera()
+    : super(
+        const CameraDescription(
+          name: 'back',
+          lensDirection: CameraLensDirection.back,
+          sensorOrientation: 90,
+        ),
+        ResolutionPreset.low,
+      ) {
+    value = value.copyWith(previewSize: const Size(1280, 720));
+  }
+
+  bool isClosed = false;
+
+  @override
+  Future<void> dispose() async {
+    isClosed = true;
+    super.dispose().ignore();
+  }
+}
+
 void main() {
   tzdata.initializeTimeZones();
   final home = tz.getLocation('Europe/Istanbul');
@@ -60,6 +84,8 @@ void main() {
   });
   tearDown(() => compass.close());
 
+  Future<CameraController?> Function() eye = () async => null;
+
   Future<void> open(
     WidgetTester tester, {
     bool hasCompass = true,
@@ -73,6 +99,7 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           clockProvider.overrideWithValue(() => now),
           whereProvider.overrideWithValue(({bool quiet = false}) => where()),
+          eyeProvider.overrideWithValue(() => eye()),
           compassProvider.overrideWithValue(
             hasCompass
                 ? compass.stream
@@ -116,7 +143,7 @@ void main() {
     expect(words('Daha solda'), findsOneWidget);
     await point(tester, feel(at.azimuth, at.altitude));
     expect(words('İşte ${first.name}!'), findsOneWidget);
-    expect(find.text(first.fact), findsOneWidget);
+    expect(words(first.fact), findsOneWidget);
     await point(tester, feel(at.azimuth + 9, at.altitude));
     expect(words('İşte ${first.name}!'), findsOneWidget);
     await point(tester, feel(at.azimuth + 180, 10));
@@ -191,6 +218,95 @@ void main() {
     await point(tester, feel(at.azimuth, -60));
     expect(words('yukarı kaldır'), findsOneWidget);
     expect(words('Arkanda'), findsNothing);
+  });
+
+  testWidgets('the screen always says where the phone looks', (tester) async {
+    await open(tester);
+    for (final (azimuth, altitude, text) in [
+      (135.0, 30.0, 'Güneydoğu, gökyüzü'),
+      (270.0, 0.0, 'Batı, ufuk çizgisi'),
+      (45.0, -50.0, 'Kuzeydoğu, ufkun altı'),
+      (10.0, -85.0, 'Ayağının altına bakıyorsun'),
+      (10.0, 85.0, 'Tam tepene bakıyorsun'),
+    ]) {
+      await point(tester, feel(azimuth, altitude));
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
+  testWidgets('by day a lowered phone is still told to be raised', (
+    tester,
+  ) async {
+    now = tz.TZDateTime(home, 2026, 12, 23, 12);
+    await open(tester);
+    await point(tester, feel(180, -70));
+    expect(words('Telefonunu yukarı kaldır'), findsOneWidget);
+  });
+
+  testWidgets('the sun under our feet can be found', (tester) async {
+    await open(tester);
+    final chip = find.text('Güneş');
+    await tester.scrollUntilVisible(
+      chip,
+      80,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(chip);
+    await tester.pump(const Duration(milliseconds: 100));
+    await point(tester, feel(sky().sun.azimuth, sky().sun.altitude));
+    expect(words('yukarı kaldır'), findsNothing);
+    expect(words('İşte Güneş!'), findsOneWidget);
+    expect(words('ufkun altında'), findsOneWidget);
+  });
+
+  testWidgets('a camera that will not open says so and changes nothing', (
+    tester,
+  ) async {
+    await open(tester);
+    await point(tester, feel(180, 30));
+    await tester.tap(find.byTooltip('Kamerayı aç'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(words('Kamerayı açamadım'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+    expect(words('Kamerayı açamadım'), findsNothing);
+    expect(find.byTooltip('Kamerayı aç'), findsOneWidget);
+  });
+
+  testWidgets('one camera at a time, and none behind a hidden app', (
+    tester,
+  ) async {
+    final cameras = <_Camera>[];
+    final gate = Completer<void>();
+    eye = () async {
+      final camera = _Camera();
+      cameras.add(camera);
+      await gate.future;
+      return camera;
+    };
+    addTearDown(() => eye = () async => null);
+    await open(tester);
+    await point(tester, feel(180, 30));
+    await tester.tap(find.byTooltip('Kamerayı aç'));
+    await tester.pump();
+    void move(List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+    move([AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    move([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await tester.pump();
+    expect(cameras, hasLength(1));
+    move([AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    gate.complete();
+    await tester.pump();
+    expect(cameras.single.isClosed, isTrue);
+    move([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await tester.pump();
+    expect(cameras, hasLength(2));
+    await tester.pump();
+    await tester.tap(find.text('İstanbul gökyüzü'));
+    await tester.pump();
+    expect(cameras.last.isClosed, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    expect(cameras.every((camera) => camera.isClosed), isTrue);
   });
 
   testWidgets('a city with another clock is not kept', (tester) async {
@@ -326,7 +442,7 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });
 
-  test('what has set is hidden by the ground', () async {
+  test('what has set is seen through the ground', () async {
     final sky = Overhead(DateTime.utc(2026, 12, 23, 21), istanbul);
     expect(sky.sun.altitude, lessThan(-20));
     Future<int> colorAt(double azimuth, double altitude) async {
@@ -343,6 +459,7 @@ void main() {
       return bytes.getUint32((80 * 100 + 50) * 4);
     }
 
-    expect(await colorAt(sky.sun.azimuth, sky.sun.altitude), 0x232B3DFF);
+    expect(await colorAt(sky.sun.azimuth, sky.sun.altitude), 0xFFD36BFF);
+    expect(await colorAt(sky.sun.azimuth + 24, -37), 0x1C2440FF);
   });
 }

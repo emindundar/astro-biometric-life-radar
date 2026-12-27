@@ -238,6 +238,7 @@ class _BirthScreenState extends ConsumerState<BirthScreen> {
 
   Widget _cityStep(BuildContext context) => CityList(
     question: 'Nerede doğdun?',
+    detail: 'Haritan bu şehirle çizilir. Şimdi nerede yaşadığın ayrı.',
     first: _city,
     onChosen: (city) {
       _city = city;

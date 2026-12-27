@@ -119,7 +119,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             !_changing &&
             _repicked == null &&
             (read == null
-                ? _picked == null && _slept == null
+                ? _picked == null && _mood == null
                 : read.matched != null) &&
             (ModalRoute.of(context)?.isCurrent ?? false);
         if (_dayChanged && isIdle) _startDay();
@@ -140,28 +140,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _today = ref.read(clockProvider)();
     _changing = false;
     _picked = null;
+    _mood = null;
     _slept = null;
     _repicked = null;
     _answeredAt = null;
     _step = 0;
   });
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    for (final pose in [
-      'hello',
-      'low',
-      'mid',
-      'high',
-      'give',
-      'cheer',
-      'gaze',
-      if (_occasion?.isParty ?? false) 'party',
-    ]) {
-      precacheImage(AssetImage('assets/art/$pose.webp'), context);
-    }
-  }
 
   @override
   void initState() {
@@ -184,6 +168,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Energy? _repicked;
 
   Energy? _picked;
+
+  Energy? _mood;
 
   Energy? _slept;
 
@@ -305,17 +291,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ? null
         : ref.watch(nightProvider(dayKey(_today)));
     final night = looked?.value;
-    final asksNight =
+    final asksMood =
         !answered &&
         !_changing &&
         special == null &&
-        night == null &&
         _today.hour >= 5 &&
         _today.hour < 12 &&
         (!ref.watch(readsSleepProvider) || looked?.isLoading == false) &&
         ref.read(appStateProvider).days.isNotEmpty;
-    final slept = asksNight ? _slept : null;
-    final picked = _picked ?? night?.hint ?? slept;
+    final mood = asksMood ? _mood : null;
+    final slept = night == null ? _slept : night.hint;
+    final asksNight = mood != null && night == null;
+    final picked = _picked ?? beadFor(mood: mood, slept: slept);
     final today = {for (final a in archetypesFor(_today)) a.energy: a};
     final sky = _sky;
     final greeted = ref.read(appStateProvider).days.isEmpty ? null : sky;
@@ -356,12 +343,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
       for (final energy in Energy.values)
         line(today[energy]!.name, today[energy]!.meaning),
-      if (asksNight)
-        for (final energy in Energy.values) line(title, sleptWords[energy]!),
+      if (asksMood)
+        for (final words in [...moodWords.values, ...sleptWords.values])
+          line(title, words),
     ];
-    final shown = switch ((_picked, slept)) {
-      (final chosen?, _) => chosen.index + 1,
-      (_, final night?) => Energy.values.length + night.index + 1,
+    final shown = switch ((_picked, mood, asksNight ? _slept : null)) {
+      (final chosen?, _, _) => chosen.index + 1,
+      (_, _?, final night?) => 2 * Energy.values.length + night.index + 1,
+      (_, final mood?, _) => Energy.values.length + mood.index + 1,
       _ => 0,
     };
     final words = Semantics(
@@ -405,10 +394,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             children: [
               if (sky != null) Positioned.fill(child: SkyLight(sky)),
               Bounce(
-                key: ValueKey(picked),
+                beat: picked,
                 child: Pilo(
                   picked?.name ?? special?.pose ?? (asleep ? 'sleep' : 'hello'),
-                  size: _sceneSize * (asksNight ? 0.56 : 1),
+                  size: _sceneSize * (asksMood ? 0.56 : 1),
                 ),
               ),
             ],
@@ -421,30 +410,37 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             onChanged: (energy) => setState(() => _picked = energy),
           ),
           if (bigText) words,
-          if (asksNight) ...[
+          if (asksMood) ...[
             const SizedBox(height: 12),
-            const Text('Nasıl uyudun?', textAlign: TextAlign.center),
+            Text(
+              asksNight ? 'Nasıl uyudun?' : 'Moralin nasıl?',
+              textAlign: TextAlign.center,
+            ),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
               children: [
                 for (final MapEntry(key: energy, value: label)
-                    in sleptLabels.entries)
+                    in (asksNight ? sleptLabels : moodLabels).entries)
                   ChoiceChip(
                     label: Text(label),
-                    selected: _slept == energy,
+                    selected: (asksNight ? _slept : mood) == energy,
                     showCheckmark: false,
                     backgroundColor: Mood.of(context).panel,
                     selectedColor: Mood.of(context).text,
                     labelStyle: TextStyle(
-                      color: _slept == energy
+                      color: (asksNight ? _slept : mood) == energy
                           ? Mood.of(context).panel
                           : Mood.of(context).text,
                     ),
                     side: BorderSide.none,
                     shape: const StadiumBorder(),
                     onSelected: (_) => setState(() {
-                      _slept = energy;
+                      if (asksNight) {
+                        _slept = energy;
+                      } else {
+                        _mood = energy;
+                      }
                       _picked = null;
                     }),
                   ),

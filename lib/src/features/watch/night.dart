@@ -85,7 +85,7 @@ class Night {
         Energy.low => 'her zamankinden kısa',
         Energy.mid => 'her zamanki gibi',
         Energy.high => 'her zamankinden uzun',
-      }}. Boncuk hazır, son söz senin.',
+      }}. Ama son söz senin.',
   };
 }
 
@@ -100,6 +100,22 @@ const sleptWords = {
   Energy.mid: 'Her zamanki gibi uyudun. Boncuk hazır, son söz senin.',
   Energy.high: 'Uzun uyudun. Boncuk hazır, son söz senin.',
 };
+
+const moodLabels = {
+  Energy.low: 'Keyifsiz',
+  Energy.mid: 'İdare eder',
+  Energy.high: 'Yerinde',
+};
+
+const moodWords = {
+  Energy.low: 'Olur böyle günler. Boncuk hazır, son söz senin.',
+  Energy.mid: 'Sakin bir başlangıç. Boncuk hazır, son söz senin.',
+  Energy.high: 'Ne güzel! Boncuk hazır, son söz senin.',
+};
+
+Energy? beadFor({required Energy? mood, required Energy? slept}) => mood == null
+    ? null
+    : Energy.values[((mood.index * 2 + (slept ?? mood).index) / 3).round()];
 
 const _pause = Duration(minutes: 90);
 const _shortest = Duration(hours: 2);
