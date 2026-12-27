@@ -350,15 +350,19 @@ class _PushButtonState extends State<PushButton> {
 }
 
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.child});
+  const Panel({super.key, this.sides = 20, required this.child});
 
+  final double sides;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Material(
     color: Mood.of(context).panel,
     borderRadius: BorderRadius.circular(24),
-    child: Padding(padding: const EdgeInsets.all(20), child: child),
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: sides, vertical: 20),
+      child: child,
+    ),
   );
 }
 

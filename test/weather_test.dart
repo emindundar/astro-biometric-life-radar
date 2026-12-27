@@ -65,12 +65,14 @@ void main() {
     final wet = plan('r' * 36);
     expect(
       wet.first,
-      endsWith('İstanbul: bugün yağmur görünüyor, şemsiyeni unutma.'),
+      endsWith(
+        'İstanbul: bugün yağmur görünüyor, şemsiyeni unutma. Enerjin nasıl?',
+      ),
     );
     expect(wet.skip(1).any((text) => text.contains('yağmur')), isFalse);
-    expect(plan('r' * 12).first, endsWith('Yorumun hazır.'));
-    expect(plan('c' * 36).first, endsWith('Yorumun hazır.'));
-    expect(plan('?' * 36).first, endsWith('Yorumun hazır.'));
+    expect(plan('r' * 12).first, endsWith('. Enerjin nasıl?'));
+    expect(plan('c' * 36).first, endsWith('. Enerjin nasıl?'));
+    expect(plan('?' * 36).first, endsWith('. Enerjin nasıl?'));
   });
 
   test('who opens at breakfast hears of the rain of tomorrow evening', () {

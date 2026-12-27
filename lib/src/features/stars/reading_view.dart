@@ -18,6 +18,7 @@ import 'reading_card.dart';
 import 'reading_texts.dart';
 import 'riddle.dart';
 import 'terms.dart';
+import 'week.dart';
 import 'wheel.dart';
 
 class SignToy extends StatelessWidget {
@@ -161,6 +162,11 @@ class _ReadingViewState extends ConsumerState<ReadingView> {
                     'bugünkü yorumun yazar, doğum günün yazmaz.',
           textAlign: TextAlign.center,
           style: text.bodySmall,
+        ),
+        WeekPanel(
+          widget.natal,
+          key: ValueKey((widget.natal, DateUtils.dateOnly(now))),
+          today: now,
         ),
         if (energy != null && forEnergy != null)
           SideNote(

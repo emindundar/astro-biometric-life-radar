@@ -1,6 +1,6 @@
 # Astro: geçmiş ve sıradaki işler
 
-Son güncelleme: 27 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
+Son güncelleme: 28 Aralık 2026. Geliştirme dalı `develop`; `main` 24 Aralık'ta
 onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 
 ## Kullanıcının istedikleri
@@ -361,6 +361,25 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    eski şehre göre çalan gökyüzü haberi ve hatırlatma kapatılınca Ay'a mektubun da susması. Bilerek kalan: uyku sorusu
    çıktıktan sonra moral cevabı değişmez, boncuk elle düzeltilir.
 
+52. **Düğmeli bildirim (27 Aralık 2026):** saat planının ilk adımı (`core/bell_pick.dart`). Düğmeye basınca uygulama açılmaz, ayrı bir arka plan
+   parçası çalışır; seçimi günlere değil ayrı bir yere (`core/picks.dart`) gün gün yazar, uygulama açılınca kendisi alır. Böylece ikisi birbirinin kaydını ezemez.
+   Simülatör, testlerin göremediği bir hatayı gösterdi: açılıştaki temizlik (`sweep.dart`) geçici klasördeki bütün `.json` dosyalarını siliyordu,
+   Flutter'ın düğmeler için sakladığı `flutter_callback_cache.json` da gidiyordu ve kapalı uygulamada seçim kayboluyordu. Testi var.
+   Ayrı bir ajan eski özelliklere geriye dönük baktı, çökme bulmadı. Düzeltilenler: üst üste iki gün yalnız bildirimden seçince ilk günün
+   kaybolması, okunan kartın geç gelen seçimle değişmesi, uzak şehre gidip dönünce "Haber ver" denen olayların silinmesi, hep bildirimden
+   seçen Android kullanıcısının iki hafta sonra susması. Düğmeler, öğüt ve yeni plan iPhone simülatöründe ve Android emülatöründe, uygulama kapalıyken denendi. Bilerek kalanlar: bildirimden seçilip cevaplanmayan gün
+   hafta sayısına girer ama yıldız olmaz; iPhone yer açmak için Flutter'ın önbelleğini silerse bir sonraki açılışa kadar düğme çalışmaz.
+   Aynı gün rakiplerle kıyaslama yapıldı: `docs/rakip-analizi.md`. Oradan çıkan sıra aşağıda.
+
+53. **Otuz gün okuması (27 Aralık 2026):** bir kişinin otuz günlük yorumu art arda okundu. Ay sözü burç başına tekti, iki üç gün aynı kalıyordu; başlıklar da
+   sık dönüyordu. 36 Ay sözü, 24 başlık ve 12 sakin gün yazıldı. 60 rastgele kişide otuz günde farklı Ay sözü 12'den 28'e, farklı başlık (orta değer)
+   25'ten 27'ye çıktı. Hiçbir gün bir öncekinin sözünü söylemez, testi var. Sözler bağımsız bir okurla denenmedi.
+
+54. **Önündeki yedi gün (28 Aralık 2026):** `stars/week.dart`. Rakip kıyaslamasındaki en büyük ücretsiz eksik. Yeni hesap yok: her günün `Reading`'i
+   önceden sorulur, bu yüzden sabah söylenenle hep aynıdır (testi var). Bağımsız inceleme on kusur buldu, düzeltildi.
+   En önemlisi: öneri haftanın başladığı güne bağlıydı, aynı günün önerisi ertesi sabah değişiyor ve bazen başka bir evin sözü çıkıyordu. Artık yalnızca o
+   güne bağlıdır. Dolunay ve tutulma sözleri Ay takvimiyle aynıdır.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -377,7 +396,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 614 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 630 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -418,7 +437,9 @@ python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow numpy 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
-0. **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
+0. **Rakip kıyaslamasından:** otuz günün yorumu okundu ve düzeltildi (53. madde); "Haftan" yazıldı (54. madde); sıradaki "Ayın" (abonelik
+   adayı). İkiniz'i kare kodla doldurmak doğum bilgisini telefondan çıkarır, önce kullanıcıya sorulur.
+   **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
 1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
 2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?
 3. **Eşitleme** (`merge.dart`, `sync.dart`): iPhone simülatöründe gerçek hesapla çalıştı;
@@ -429,7 +450,7 @@ Yapıldılar; gerçek telefonda denenmeleri kaldı.
 5. 50-100 kişilik deneme (`docs/deneme.md`), sonra abonelik. Önce gereken:
    Google Play hesabı.
 6. Akıllı saat: uykuyu okumak yazıldı, gerçek saatle denenmeli. Yayında Google Play'de sağlık verisi
-   beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. Saatte Pilo (ikinci adım) sonra; ayrıntı `docs/design.md`, 5. aşama.
+   beyanı gerekir; ret ilk yayını durdurmasın diye ilk sürüm bu izinsiz çıkabilir. **Saatte Pilo** (ikinci adım) öne alındı: sıradaki iş `docs/saat-plani.md`, 1. adım.
 7. Hava dosyasına lansmandan önce yer bulunmalı (örneğin Cloudflare; hesabı kullanıcı açar). Adres uygulamanın içinde yazar
    (`weather.dart`), eski sürümler eski adrese bakmayı sürdürür; 50-100 kişilik denemeye bugünkü adres yeter.
 8. Yayın öncesi: avukat görüşü. Tam liste `docs/design.md` sonunda.

@@ -127,7 +127,7 @@ class Reading {
 
   T _turn<T>(List<T> choices) => choices[_number % choices.length];
 
-  late final int _moonHouse = natal.chart.houseOf(now[Mover.moon]!);
+  late final int moonHouse = natal.chart.houseOf(now[Mover.moon]!);
 
   bool get pointsAtBirthday => switch (meeting) {
     final m? => m.mover == Mover.sun && m.point == Point.sun,
@@ -136,7 +136,8 @@ class Reading {
 
   String? get shownSign => pointsAtBirthday ? null : natal.sun;
 
-  ({String title, String text}) get _quiet => quietDays[_moonHouse - 1];
+  ({String title, String text}) get _quiet =>
+      quietDays[moonHouse - 1 + _number % 2 * 12];
 
   String get moonSign => signOf(now[Mover.moon]!);
 
@@ -165,7 +166,7 @@ class Reading {
           '${natal.isTimed ? '' : ' Doğum saatin olmadığı için gün biraz '
                     'kayabilir.'}',
     null =>
-      'Bugün öne çıkan bir açı yok. Söz, ${_house(_moonHouse)} duran Ay\'da.',
+      'Bugün öne çıkan bir açı yok. Söz, ${_house(moonHouse)} duran Ay\'da.',
   };
 
   String _house(int house) => natal.houseName(house);
@@ -184,7 +185,7 @@ class Reading {
     );
     final (from, to) = (signIn(0), signIn(24));
     return '${from == to ? 'Ay bugün $from burcunda.' : 'Ay bugün $from burcundan $to burcuna geçiyor.'} '
-        '${moonDays[moonSign]!}';
+        '${moonDay(moonSign, day)}';
   }
 
   List<Area> get areas => [
@@ -197,10 +198,10 @@ class Reading {
         (
           title: title,
           why:
-              'Bugün: Ay, ${_house(_moonHouse)}. '
+              'Bugün: Ay, ${_house(moonHouse)}. '
               'Bu ara: ${moverNames[mover]}, ${_house(house)}.',
           text: texts[house - 1],
-          today: todays[_moonHouse - 1][(_number + _number ~/ 27) % 3],
+          today: todays[moonHouse - 1][(_number + _number ~/ 27) % 3],
         ),
   ];
 

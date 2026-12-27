@@ -4,7 +4,9 @@ import 'dart:ui' show Tristate;
 
 import 'package:astro/main.dart';
 import 'package:astro/src/core/app_state.dart';
+import 'package:astro/src/core/bell_pick.dart';
 import 'package:astro/src/core/home_widget.dart';
+import 'package:astro/src/core/picks.dart';
 import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/core/where.dart';
 import 'package:astro/src/features/daily/today_screen.dart';
@@ -55,6 +57,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -72,6 +75,9 @@ class FakeBell implements PhoneBell {
 
   @override
   Future<bool> mayRing() async => allowed;
+
+  @override
+  Future<void> reply(BellReply reply) async {}
 
   @override
   Future<void> plan(List<Morning> mornings) async {
@@ -928,6 +934,15 @@ void main() {
     expect(box.read(wantedProvider).last.id, before.id);
     expect(box.read(wantedProvider).last.text, isNot(before.text));
     await box.read(wantedProvider.notifier).drop(eclipse);
+    final asked = box.read(wantedProvider).single;
+    await box
+        .read(placeProvider.notifier)
+        .choose(cities.firstWhere((c) => c.name == 'New York'));
+    await tester.pumpAndSettle();
+    expect(box.read(wantedProvider), hasLength(1));
+    await box.read(placeProvider.notifier).choose(away);
+    await tester.pumpAndSettle();
+    expect(box.read(wantedProvider).single, asked);
     await box.read(wantedProvider.notifier).drop(showers);
     await tester.pumpAndSettle();
     expect(bell.planned, isEmpty);
@@ -2902,6 +2917,87 @@ void main() {
     expect(find.text('Nedir?'), findsNothing);
     expect(find.byType(ChartTableScreen), findsNothing);
     expect(find.text('Bugün enerjin nasıl?').hitTestable(), findsOneWidget);
+  });
+
+  Future<void> press(WidgetTester tester, Energy energy) async {
+    await Picks().put(dayKey(now), energy);
+  }
+
+  testWidgets('an energy chosen on the notification waits as the card', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    await press(tester, Energy.low);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(Energy.low.headline), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(await Picks().read(), isEmpty);
+    expect(prefs.getString('days'), contains('low'));
+  });
+
+  testWidgets('a choice on the notification never undoes an answer', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appStateProvider.notifier);
+    await notifier.saveDay(now, const DayEntry(Energy.high, true, 'Öğüt'));
+    await press(tester, Energy.low);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    final day = notifier.state.days[dayKey(now)]!;
+    expect((day.energy, day.matched), (Energy.high, true));
+    expect(await Picks().read(), isEmpty);
+  });
+
+  testWidgets('a later choice in the app beats the notification', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appStateProvider.notifier);
+    await press(tester, Energy.low);
+    await notifier.saveDay(now, const DayEntry(Energy.high));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(notifier.state.days[dayKey(now)]!.energy, Energy.high);
+  });
+
+  testWidgets('a late choice does not replace the card being read', (
+    tester,
+  ) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appStateProvider.notifier);
+    await notifier.saveDay(now, const DayEntry(Energy.high));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Günün konusunu aç'));
+    await press(tester, Energy.low);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(notifier.state.days[dayKey(now)]!.energy, Energy.high);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(Energy.low.headline), findsOneWidget);
+    expect(find.text('Günün konusunu aç'), findsOneWidget);
+  });
+
+  testWidgets('a choice that was never opened gives way to the new day', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 21, 23, 58);
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    await press(tester, Energy.low);
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    now = DateTime(2026, 12, 22, 0, 1);
+    await tester.pump(const Duration(minutes: 3));
+    await tester.pumpAndSettle();
+    expect(find.text(Energy.low.headline), findsNothing);
   });
 
   testWidgets('touching the reminder opens the question', (tester) async {
