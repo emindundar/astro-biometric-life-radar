@@ -13,6 +13,7 @@ import 'src/core/home_widget.dart';
 import 'src/core/reminder.dart';
 import 'src/core/sweep.dart';
 import 'src/core/sync.dart';
+import 'src/core/wrist.dart';
 import 'src/features/home/home_screen.dart';
 import 'src/features/profile/birth_screen.dart';
 import 'src/ui/film.dart';
@@ -53,6 +54,7 @@ class AstroApp extends ConsumerWidget {
     );
     ref.watch(reminderProvider.notifier);
     ref.watch(widgetSyncProvider);
+    ref.watch(wristSyncProvider);
     ref.watch(voiceProvider);
     ref.watch(syncProvider.notifier);
     return MaterialApp(

@@ -380,6 +380,17 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    En önemlisi: öneri haftanın başladığı güne bağlıydı, aynı günün önerisi ertesi sabah değişiyor ve bazen başka bir evin sözü çıkıyordu. Artık yalnızca o
    güne bağlıdır. Dolunay ve tutulma sözleri Ay takvimiyle aynıdır.
 
+55. **Önündeki otuz gün (28 Aralık 2026):** `lib/src/features/ahead/`. Abonelik adayı. Ev geçişleri ve retrolar yıl sayfasıyla (`staysBetween`, `retrosBetween`),
+   günler haftayla (`DayAhead`) aynı koddan gelir, bu yüzden ekranlar çelişmez. Ödeme yok; ne zaman paralı olacağı denemeden sonra kararlaştırılır.
+   Bağımsız inceleme on bir kusur buldu, dokuzu düzeltildi. En önemlisi: beş dokunuş sınırı bazen kişinin kendi Güneş dönüşünü gizliyordu; dönüşler ve haftanın
+   yıldızlı günü artık hep görünür. Aynı düzeltmeyle yıl sayfası da yılın ilk ve son gününde olan geçişleri kaçırmıyor. Bilerek kalan: 320 genişlikte takvim
+   kutuları 38 nokta kalır, yedi sütun oraya 44'lük sığmaz; sayfa açıkken gece yarısı geçerse yeniden açılana kadar eski gün durur.
+
+56. **Saat paketi (28 Aralık 2026):** saat planının ikinci adımı, `core/wrist.dart` ve `AppDelegate.swift` içindeki `Wrist`. Saatten gelen cevap telefonda
+   sıraya yazılır, uygulama açılınca alınır; işlenmeden silinmez. Saat uygulaması henüz yok, bu yüzden hiçbir şey yollanmıyor.
+   Bağımsız inceleme on kusur buldu, yedisi düzeltildi. En önemlileri: öteki telefondan gelen cevabın eski saat yüzünden ezilmesi ve batıya uçanın
+   cevabının "gelecek gün" sayılıp atılması. Kalan iki sınır `docs/saat-plani.md`'de.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -396,7 +407,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 630 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 659 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -437,8 +448,8 @@ python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow numpy 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
-0. **Rakip kıyaslamasından:** otuz günün yorumu okundu ve düzeltildi (53. madde); "Haftan" yazıldı (54. madde); sıradaki "Ayın" (abonelik
-   adayı). İkiniz'i kare kodla doldurmak doğum bilgisini telefondan çıkarır, önce kullanıcıya sorulur.
+0. **Rakip kıyaslamasından:** otuz günün yorumu okundu ve düzeltildi (53. madde); "Haftan" ve "Ayın" (abonelik
+   adayı) yazıldı (54. ve 55. madde). İkiniz'i kare kodla doldurmak doğum bilgisini telefondan çıkarır, önce kullanıcıya sorulur.
    **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
 1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.
 2. **Ay'a mektup** gerçek bildirimle denenmeli: dolunay sabahı haber geliyor mu?

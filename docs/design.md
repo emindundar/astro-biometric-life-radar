@@ -79,6 +79,10 @@ yorgunken yere düşer, enerjikken hızla döner. Dokununca sevinir, öğüdü k
 - **Önündeki yedi gün:** yorumun altında, yarından başlayan yedi oyuncak durur: o gün haritaya en belirgin dokunan gezegen, o Ay ise Ay'ın
   burcu. Dokununca o günün gerçek açısı, Ay'ın evi ve planlamaya yarayan küçük bir öneri yazar; yeni ay ve dolunay da söylenir. En seyrek dokunuşun
   günü yıldızlıdır, bu iyi ya da kötü demek değildir. Günün asıl sözü o sabaha kalır. Ücretsizdir.
+- **Önündeki otuz gün:** yedi günün altından açılır. Ayın konusunu Güneş'in haritada en uzun durduğu ev verir. Takvimde öne çıkan günler
+  oyuncağıyla durur: yavaş gezegenlerin, Mars'ın ve Güneş'in dokunuşları (en çok beş), yeni ay, dolunay, retronun başı ve sonu. Her güne dokunulur; sözü yedi
+  günle ve Ay takvimiyle aynıdır. Altında aşk, iş ve enerjinin gezegenleri ve hangi gün ev değiştirdikleri yazar. İyi ya da kötü gün denmez.
+  Abonelik adayıdır; deneme boyunca herkese açık olduğu ekranda yazar, çünkü ücretsiz verilen şey sonradan habersiz paralı olmaz.
 - **Burcun:** Güneş, Ay ve yükselenin yanında Merkür, Venüs ve Mars da anlatılır: nasıl düşünürsün, nasıl
   seversin, nasıl harekete geçersin. Kötüleyen söz yoktur, zorlanılan yan sevgiyle söylenir.
 - **Tam harita:** Haritam sayfasında on gezegen ve yükselen gerçek yerlerinde, on iki ev ve aralarındaki açılarla çizilir. Bir
@@ -236,7 +240,7 @@ Duolingo örnektir, kopya değil: ondan yalnızca "tek adım, tek buton" fikri a
    açıyorlar mı?
 3. **Mağaza ve lansman.** İki mağaza birlikte.
 4. **Abonelik.** Deneme iyi giderse. Ücretsiz kalanlar:
-   günlük burç yorumu, önündeki yedi gün, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, zaman çarkı, tam harita, Ay takvimi, gökyüzü yılın, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı ay özetidir; yapay zekâ
+   günlük burç yorumu, önündeki yedi gün, günlük kart, Pilo'nun cebi, gökyüzü, gökyüzüne tut, takvim, doğduğun an, İkiniz, Ay'a mektup, zaman çarkı, tam harita, Ay takvimi, gökyüzü yılın, Pilo'yu uyut, paylaşım ve ana ekran aracı. Abonelik adayı önündeki otuz gündür (ay özetinin yerine sınanır); yapay zekâ
    kullanılmaz.
 5. **Akıllı saat.** İki adımda, yalnızca 18+ ve isteyene:
    - *Saatten veri (yazıldı):* uyku, iPhone'da Apple Sağlık'tan, Android 14 ve sonrasında Health Connect'ten

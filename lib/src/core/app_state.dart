@@ -21,6 +21,7 @@ import '../ui/voice.dart';
 import 'picks.dart';
 import 'sweep.dart';
 import 'where.dart';
+import 'wrist.dart';
 
 final prefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(),
@@ -172,6 +173,7 @@ String dayKey(DateTime day) => day.toIso8601String().substring(0, 10);
 class AppStateNotifier extends Notifier<AppState> {
   static const _birthKey = 'birth';
   static const _daysKey = 'days';
+  static const _touchedKey = 'touched';
 
   @override
   AppState build() {
@@ -182,14 +184,11 @@ class AppStateNotifier extends Notifier<AppState> {
       read(prefs.getString(_birthKey), prefs.getString(_daysKey));
 
   Future<void> takePick() async {
-    for (final MapEntry(key: day, value: energy)
+    for (final MapEntry(key: day, value: pick)
         in (await Picks().read()).entries) {
       if (!ref.mounted) return;
-      if (state.birth == null || state.days[day]?.matched != null) {
-        await Picks().drop(day);
-      } else {
-        await saveDay(DateTime.parse(day), DayEntry(energy));
-      }
+      await takeFromAfar(DateTime.parse(day), DayEntry(pick.energy), pick.at);
+      await Picks().drop(day);
     }
   }
 
@@ -218,7 +217,51 @@ class AppStateNotifier extends Notifier<AppState> {
         .setString(_birthKey, jsonEncode(birth.toJson()));
   }
 
-  Future<void> saveDay(DateTime day, DayEntry entry) async {
+  static Map<String, int> _touched(SharedPreferences prefs) =>
+      switch (prefs.getString(_touchedKey)) {
+        final saved? => (jsonDecode(saved) as Map<String, dynamic>).cast(),
+        null => const {},
+      };
+
+  Future<void> _touch(DateTime day, DateTime at) async {
+    final all = {
+      ..._touched(ref.read(prefsProvider)),
+      dayKey(day): at.millisecondsSinceEpoch,
+    };
+    final kept = (all.keys.toList()..sort()).reversed.take(wristDays);
+    await ref
+        .read(prefsProvider)
+        .setString(_touchedKey, jsonEncode({for (final k in kept) k: all[k]}));
+  }
+
+  static Future<void> forgetTimes(SharedPreferences prefs, String? days) async {
+    Map<String, dynamic> read(String? days) =>
+        days == null ? const {} : jsonDecode(days) as Map<String, dynamic>;
+    final (before, after) = (read(prefs.getString(_daysKey)), read(days));
+    await prefs.setString(
+      _touchedKey,
+      jsonEncode({
+        for (final MapEntry(:key, :value) in _touched(prefs).entries)
+          if (jsonEncode(before[key]) == jsonEncode(after[key])) key: value,
+      }),
+    );
+  }
+
+  Future<void> takeFromAfar(DateTime day, DayEntry entry, DateTime at) async {
+    if (state.birth == null) return;
+    final key = dayKey(day);
+    if (state.days[key] case final mine?) {
+      final (here, there) = (mine.matched != null, entry.matched != null);
+      final touched = _touched(ref.read(prefsProvider))[key];
+      final isLater = touched == null
+          ? !here
+          : at.millisecondsSinceEpoch >= touched;
+      if (here && !there || here == there && !isLater) return;
+    }
+    await saveDay(day, entry, at: at);
+  }
+
+  Future<void> saveDay(DateTime day, DayEntry entry, {DateTime? at}) async {
     final prefs = ref.read(prefsProvider);
     state = AppState(
       birth: state.birth,
@@ -235,6 +278,7 @@ class AppStateNotifier extends Notifier<AppState> {
           },
       }),
     );
+    await _touch(day, at ?? ref.read(clockProvider)());
     await Picks().drop(dayKey(day));
   }
 
@@ -243,6 +287,8 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
+    await prefs.remove(_touchedKey);
+    await prefs.remove(wristKey);
     await Picks().forget();
     await prefs.remove('weather');
     await ref.read(pocketProvider.notifier).forget();
