@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:astro/src/ui/film.dart';
 import 'package:astro/src/ui/toy.dart';
 import 'package:flutter/services.dart';
@@ -204,5 +208,43 @@ void main() {
     await shakePhone(tester);
     expect(heard, isEmpty);
     expect(art('dizzy'), findsNothing);
+  });
+
+  testWidgets('every film is whole: motion fits, no hole where a bead was', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      Future<ui.Image> first(String file) async {
+        final codec = await ui.instantiateImageCodec(
+          await File('assets/art/$file.webp').readAsBytes(),
+        );
+        final image = (await codec.getNextFrame()).image;
+        codec.dispose();
+        return image;
+      }
+
+      final told = jsonDecode(File('assets/art/films.json').readAsStringSync());
+      for (final name in (told as Map<String, dynamic>).keys) {
+        final picture = await first(name), move = await first('$name.move');
+        expect(
+          (move.width, move.height),
+          (picture.width ~/ 5, picture.width ~/ 5 * 2),
+          reason: name,
+        );
+        final bytes = (await picture.toByteData())!.buffer.asUint8List();
+        var holes = 0;
+        for (var i = 0; i < bytes.length; i += 4) {
+          if (bytes[i + 3] > 250 &&
+              bytes[i] < 6 &&
+              bytes[i + 1] < 6 &&
+              bytes[i + 2] < 6) {
+            holes++;
+          }
+        }
+        expect(holes, lessThan(150), reason: name);
+        picture.dispose();
+        move.dispose();
+      }
+    });
   });
 }

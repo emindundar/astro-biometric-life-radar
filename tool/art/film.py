@@ -16,7 +16,7 @@ import numpy as np
 import OpenEXR
 from mathutils import Vector
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, minimum_filter
 
 SMALL = 5
 STEPS = 4
@@ -70,9 +70,10 @@ def _read(path):
     return rgb, alpha, motion
 
 
-def _spread(motion, alpha):
+def _spread(motion, alpha, shadow):
     """Motion carried past the outline, so edges travel with the thing they belong to."""
-    solid = (alpha > 0.95) | (np.abs(motion).sum(-1) > 0.05)
+    solid = (minimum_filter(alpha, SMALL) > 0.95 if shadow
+             else (alpha > 0.95) | (np.abs(motion).sum(-1) > 0.05))
     if not solid.any():
         return np.zeros_like(motion)
     away, (j, i) = distance_transform_edt(~solid, return_indices=True)
@@ -113,8 +114,8 @@ def film(name, frames, pose, out, *, millis, ortho, shadow, beads=(), belt=None,
         for path in sorted(glob.glob(f'{room}/*.exr')):
             rgb, alpha, motion = _read(path)
             alpha = np.where(alpha > 0.997, 1, alpha)
-            onward.append(_spread(motion[..., 2:] * (-1, 1), alpha)[SMALL // 2::SMALL, SMALL // 2::SMALL])
-            back.append(_spread(motion[..., :2] * (1, -1), alpha)[SMALL // 2::SMALL, SMALL // 2::SMALL])
+            onward.append(_spread(motion[..., 2:] * (-1, 1), alpha, shadow)[SMALL // 2::SMALL, SMALL // 2::SMALL])
+            back.append(_spread(motion[..., :2] * (1, -1), alpha, shadow)[SMALL // 2::SMALL, SMALL // 2::SMALL])
             alpha = _clean(alpha, shadow)
             pictures.append(Image.fromarray(
                 (np.concatenate([rgb, alpha[..., None]], -1) * 255).round().astype(np.uint8)))
