@@ -8,6 +8,7 @@ import '../../ui/toy.dart';
 import '../../ui/voice.dart';
 import '../chart/natal_chart.dart';
 import '../sky/share_card.dart';
+import '../sky/stamp.dart';
 import 'reading_texts.dart';
 
 class Riddle {
@@ -120,31 +121,61 @@ class _RiddlePanelState extends State<RiddlePanel> {
 }
 
 Future<Uint8List> drawRiddleCard(Riddle riddle) => drawStory((canvas) async {
-  writeLine(canvas, 'Bu hangi burç?', top: 260, size: 92, title: true);
-  writeLine(canvas, riddle.words, top: 480, size: 56);
+  final below = writeLine(
+    canvas,
+    'Bu hangi burç?',
+    top: 190,
+    size: 112,
+    title: true,
+    fit: true,
+    align: TextAlign.left,
+  );
+  writeLine(
+    canvas,
+    riddle.words,
+    top: below + 16,
+    size: 54,
+    align: TextAlign.left,
+  );
   final toys = <ui.Image>[];
+  const places = [
+    (Offset(300, 860), -.07),
+    (Offset(780, 940), .05),
+    (Offset(480, 1300), -.02),
+  ];
   for (final (i, sign) in riddle.choices.indexed) {
-    final left = 60 + i * 330.0;
     final toy = await loadArt(signArt[sign]!);
     toys.add(toy);
-    paintImage(
-      canvas: canvas,
-      rect: Rect.fromLTWH(left, 940, 300, 300),
-      image: toy,
-      fit: BoxFit.contain,
-      filterQuality: ui.FilterQuality.high,
-    );
-    writeLine(
+    final ink = inkOf(sign);
+    final (middle, turn) = places[i];
+    paintStamp(
       canvas,
-      sign,
-      top: 1260,
-      size: 56,
-      title: true,
-      left: left,
-      width: 300,
+      middle: middle,
+      size: const Size(430, 470),
+      ink: ink,
+      turn: turn,
+      tooth: 30,
+      isStruck: false,
+      inside: (field) => writeLine(
+        canvas,
+        inCapitals(sign),
+        top: field.top + 10,
+        left: field.left + 20,
+        width: field.width - 40,
+        size: 60,
+        title: true,
+        fit: true,
+        align: TextAlign.left,
+        color: ink.deep,
+      ),
     );
+    canvas
+      ..save()
+      ..translate(middle.dx, middle.dy)
+      ..rotate(turn);
+    paintToy(canvas, toy, const Rect.fromLTWH(-155, -105, 310, 310));
+    canvas.restore();
   }
-  writeLine(canvas, 'Bil bakalım!', top: 1500, size: 60, title: true);
-  writeLine(canvas, 'Astro', top: 1640, size: 40);
+  paintFooter(canvas, 'Bil bakalım!', nightInk, top: 1590);
   return toys;
 });

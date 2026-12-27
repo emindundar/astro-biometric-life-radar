@@ -42,9 +42,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!mounted) return;
       final isEcho = about == echoPayload;
       if (isEcho) ref.read(signPageProvider.notifier).turn(timePage);
-      ref
-          .read(sectionProvider.notifier)
-          .go(isEcho ? Section.sign : Section.today);
+      ref.read(sectionProvider.notifier).go(switch (about) {
+        echoPayload => Section.sign,
+        skyPayload => Section.sky,
+        _ => Section.today,
+      });
     };
   }
 

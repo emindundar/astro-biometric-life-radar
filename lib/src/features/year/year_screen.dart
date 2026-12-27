@@ -109,9 +109,14 @@ class _YearScreenState extends ConsumerState<YearScreen> {
           open == 0 ? Navigator.pop(context) : setState(() => _open = open - 1),
       body: isLast ? _Months(year) : _page(context, pages[open]),
       actions: [
-        if (isLast)
-          ShareButton('Yılımı paylaş', draw: () => drawYearCard(year))
-        else
+        if (isLast) ...[
+          ShareButton('Yılımı paylaş', draw: () => drawYearCard(year)),
+          PushButton.text(
+            'Bitir',
+            second: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ] else
           PushButton.text(
             open == pages.length - 1 ? 'Ay ay göster' : 'Devam',
             onPressed: () => setState(() => _open = open + 1),
@@ -320,7 +325,9 @@ class _Months extends StatelessWidget {
         const PiloSays(
           'Yılın ay ay',
           pose: 'give',
-          detail: 'Günler hesaplandı. Ne yaşayacağını kimse hesaplayamaz.',
+          detail:
+              'Gezegenlerin haritana dokunduğu günler. O günlerde ne '
+              'yaşayacağını sen yazacaksın.',
         ),
         if (!year.isTimed)
           const Text(

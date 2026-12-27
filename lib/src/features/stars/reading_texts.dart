@@ -304,7 +304,7 @@ const moonMeetings = {
     [
       'Canın istediği anda başlıyorsun. Bugün o hızı sevdiğin bir işe ver.',
       'Bugün cesaretini duygularından alıyorsun. Küçük bir ilk adım için güzel bir gün.',
-      'Bedenin hareket istiyor; yürürken gelen fikirler masadakilerden iyi olabilir.',
+      'Bedenin hareket istiyor; yürürken gelen fikirler otururken gelenlerden iyi olabilir.',
       'Bugün "ben yaparım" demek içinden geliyor. Birine el uzat.',
     ],
     [
@@ -397,7 +397,7 @@ const meetings = {
       'Hoş olsun diye sustuğun bir konu var mı? Nazikçe söylenebilir.',
     ],
     [
-      'Ne sevdiğini iyi biliyorsun. Bir şeyi güzelleştir: masanı, saçını, akşamını.',
+      'Ne sevdiğini iyi biliyorsun. Bir şeyi güzelleştir: odanı, saçını, akşamını.',
       'Neyi sevdiğin değişiyor olabilir. Eski zevklerine veda etmek zorunda değilsin, yenisine yer aç.',
     ],
     [
@@ -419,7 +419,7 @@ const meetings = {
       'Kırılınca sesin yükselebilir. Önce kırıldığını söyle, gerisi yumuşar.',
     ],
     [
-      'Aklın hızlı, cevabın hazır. Pazarlık, sunum, zor konuşma için cesaretin yerinde.',
+      'Aklın hızlı, cevabın hazır. Pazarlık ya da zor bir konuşma için cesaretin yerinde.',
       'Bugün söze erken girebilirsin. Üç saniye beklemek süper güçtür.',
     ],
     [
@@ -521,9 +521,9 @@ const loveTexts = [
 ];
 
 const workTexts = [
-  'Fikirlerini kendi ağzınla anlat; bugünlerde sunumun en iyi sayfası sensin.',
+  'Fikirlerini kendi ağzınla anlat; bugünlerde en iyi anlatan sensin.',
   'Aklın emeğinin değerinde. Neleri başardığını yazmak için uygun bir zaman.',
-  'Yazışma, toplantı, öğrenme zamanı. Kısa notlar sana çok iş kazandırır.',
+  'Yazışma, konuşma, öğrenme zamanı. Kısa notlar sana çok iş kazandırır.',
   'Evden ya da sessiz bir köşeden daha iyi düşünüyorsun.',
   'Yaratıcı fikirler geliyor. Sıkıcı işe bile bir oyun katabilirsin.',
   'Liste yapma zamanı. Küçük düzeltmeler büyük ferahlık veriyor.',

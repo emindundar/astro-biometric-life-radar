@@ -75,7 +75,7 @@ private class Compass: NSObject, FlutterStreamHandler {
     guard motion.isDeviceMotionAvailable,
       CMMotionManager.availableAttitudeReferenceFrames().contains(frame)
     else { return FlutterError(code: "no-compass", message: nil, details: nil) }
-    motion.deviceMotionUpdateInterval = 1.0 / 30
+    motion.deviceMotionUpdateInterval = 1.0 / 60
     motion.showsDeviceMovementDisplay = true
     motion.startDeviceMotionUpdates(using: frame, to: .main) { data, error in
       guard let data else {

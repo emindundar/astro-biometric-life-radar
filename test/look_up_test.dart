@@ -3,9 +3,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:astro/src/features/chart/cities.dart';
+import 'package:astro/src/features/chart/natal_chart.dart' show signs;
 import 'package:astro/src/features/sky/look_up.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/sky/star_data.dart';
+import 'package:astro_ephemeris/astro_ephemeris.dart' as eph;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'daily_card_test.dart' show isBanned;
@@ -113,6 +115,70 @@ void main() {
     expect(Hold.felt((x: 0, y: 0, z: 1), (x: 0, y: 0, z: -40), 0), isNull);
   });
 
+  test('the path of the signs passes where the sun and the planets stand', () {
+    for (var day = 0; day < 365; day += 9) {
+      final at = DateTime.utc(2027, 1, 1 + day, day % 24);
+      final sky = Overhead(at, city('İzmir'));
+      final jd = eph.julianDayUt(at);
+      final sun = eph.position(eph.Body.sun, jd).longitude;
+      expect(apart(sky.onPath(sun), sky.sun), lessThan(0.05));
+      final venus = eph.position(eph.Body.venus, jd).longitude;
+      expect(apart(sky.onPath(venus), sky.bodies['venus']!), lessThan(9));
+    }
+  });
+
+  test('the rising sign stands on the eastern horizon', () {
+    for (var hour = 0; hour < 24 * 30; hour += 5) {
+      final sky = Overhead(
+        DateTime.utc(2027, 3).add(Duration(hours: hour)),
+        city('Ankara'),
+      );
+      expect(sky.risingAt.altitude, closeTo(0, 0.1));
+      expect(sky.risingAt.azimuth, inInclusiveRange(50, 130));
+    }
+  });
+
+  test('what is under our feet is offered too, and told to be there', () {
+    final sky = Overhead(
+      DateTime.utc(2026, 12, 23, 21),
+      city('İstanbul'),
+      bornSun: 5,
+    );
+    final sun = sky.beneath.firstWhere((s) => s.body == 'sun');
+    expect(sun.place.altitude, lessThan(-20));
+    expect(sun.fact, contains('ayağının altında'));
+    expect(sun.fact, contains('Oğlak burcunda'));
+    for (final sight in [...sky.beneath, ...sky.own]) {
+      expect(isBanned(sight.fact), isFalse, reason: sight.fact);
+    }
+    expect({...sky.all.map((s) => s.name)}, hasLength(sky.all.length));
+  });
+
+  test('nobody is led to the sun, even by their own sign', () {
+    for (var hour = 0; hour < 24 * 365; hour += 7) {
+      final sky = Overhead(
+        DateTime.utc(2027).add(Duration(hours: hour)),
+        city('İstanbul'),
+        bornSun: 100,
+      );
+      if (sky.sun.altitude < -1) continue;
+      for (final sight in sky.all.where((s) => s.place.altitude > -8)) {
+        expect(
+          apart(sight.place, sky.sun),
+          greaterThan(18),
+          reason: sight.name,
+        );
+      }
+    }
+  });
+
+  test('every sign has its stars drawn in the sky', () {
+    for (final sign in signs) {
+      final middle = figures[sign]!.expand((l) => l).toSet();
+      expect(middle.length, greaterThan(3), reason: sign);
+    }
+  });
+
   test('nothing is offered low down or next to the sun, whatever the hour', () {
     for (var hour = 0; hour < 24 * 400; hour += 7) {
       final sky = Overhead(
@@ -130,6 +196,20 @@ void main() {
         expect(sky.visible, isNotEmpty);
       }
     }
+  });
+
+  test('only what is deep under the ground is called under our feet', () {
+    final city = cities.firstWhere((c) => c.name == 'İstanbul');
+    final said = <bool>{};
+    for (var hour = 0; hour < 24; hour++) {
+      final sky = Overhead(DateTime(2026, 12, 27, hour), city);
+      for (final sight in sky.beneath) {
+        final isDeep = sight.fact.contains('ayağının altında');
+        expect(isDeep, sight.place.altitude < -45);
+        said.add(isDeep);
+      }
+    }
+    expect(said, {true, false});
   });
 }
 

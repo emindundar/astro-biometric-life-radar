@@ -23,7 +23,7 @@ import 'two_card.dart';
 import 'two_view.dart';
 import 'two_texts.dart';
 
-enum _Step { all, name, date, place, time, two }
+enum _Step { name, date, place, time, two }
 
 class TwoScreen extends ConsumerStatefulWidget {
   const TwoScreen({super.key, this.person});
@@ -61,7 +61,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         if (daysBetween(_opened, ref.read(clockProvider)()) != 0 &&
-            (_step == _Step.all || _step == _Step.two) &&
+            _step == _Step.two &&
             (ModalRoute.of(context)?.isCurrent ?? false)) {
           Navigator.pop(context);
         }
@@ -89,10 +89,6 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
         _go(_Step.date);
       case _Step.name when _person != null:
         _go(_Step.two);
-      case _Step.name when ref.read(peopleProvider).isNotEmpty:
-        _go(_Step.all);
-      case _Step.two when ref.read(peopleProvider).length > 1:
-        _go(_Step.all);
       case _:
         Navigator.pop(context);
     }
@@ -157,12 +153,7 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     );
     if (sure != true || !mounted) return;
     ref.read(peopleProvider.notifier).remove(person);
-    if (ref.read(peopleProvider).isEmpty) {
-      Navigator.pop(context);
-    } else {
-      _person = null;
-      _go(_Step.all);
-    }
+    Navigator.pop(context);
   }
 
   Future<void> _share(Two two) async {
@@ -188,7 +179,6 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
     final birth = ref.watch(appStateProvider).birth;
     if (birth == null) return const SizedBox.shrink();
     final (body, actions) = switch (_step) {
-      _Step.all => _all(),
       _Step.name => _nameStep(),
       _Step.date => _dateStep(),
       _Step.place => (_placeStep(), const <Widget>[]),
@@ -210,25 +200,6 @@ class _TwoScreenState extends ConsumerState<TwoScreen> {
       ),
     );
   }
-
-  (Widget, List<Widget>) _all() => (
-    Column(
-      spacing: 12,
-      children: [
-        const PiloSays('Kiminle bakalım?', pose: 'hello'),
-        for (final person in ref.watch(peopleProvider))
-          PushButton(
-            second: true,
-            onPressed: () {
-              _person = person;
-              _go(_Step.two);
-            },
-            child: Text(person.name),
-          ),
-      ],
-    ),
-    [PushButton.text('Birini ekle', onPressed: _add)],
-  );
 
   (Widget, List<Widget>) _nameStep() {
     final ready = _name.text.trim().isNotEmpty;

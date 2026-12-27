@@ -44,7 +44,8 @@ class _NightPanelState extends ConsumerState<NightPanel> {
         title: const Text('Uykunu okuyayım mı?'),
         content: Text(
           'Saatin uyku saatlerini $_store uygulamasına yazar, ben de oradan '
-          'okurum. Bunu yalnızca sabah boncuğu yerine koymak için yaparım.\n\n'
+          'okurum. Sabah sen moralini söyleyince '
+          'boncuğu ikisine bakıp yerine koyarım.\n\n'
           'Uykun kaydedilmez, telefonundan çıkmaz, reklamda kullanılmaz. '
           'İstediğin an buradan kapatırsın.',
         ),
@@ -96,7 +97,7 @@ class _NightPanelState extends ConsumerState<NightPanel> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Uykum saatten gelsin',
+                      'Sağlık verilerime eriş',
                       style: Theme.of(context).textTheme.titleLarge,
                       textScaler: headingScaler(context),
                     ),
@@ -115,7 +116,9 @@ class _NightPanelState extends ConsumerState<NightPanel> {
               ),
             ),
             Text(switch (night) {
-              null => 'Akıllı saatin varsa sabah boncuk yerinde hazır dursun.',
+              null =>
+                'Akıllı saatin varsa uykunu $_store uygulamasından okurum. '
+                    'Başka hiçbir veriye bakmam.',
               AsyncValue(isLoading: true) => 'Uykuna bakıyorum...',
               AsyncValue(value: final night?) =>
                 night.hint == null

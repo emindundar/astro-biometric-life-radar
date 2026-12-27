@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../chart/natal_chart.dart';
 import 'look_up.dart';
 import 'share_card.dart';
+import 'stamp.dart';
 import 'sky_light.dart';
 import 'sky_now.dart';
 import 'star_data.dart';
@@ -84,11 +85,6 @@ String _listed(List<String> names) => names.length == 1
 
 const _shapes = [
   ['Vega', 'Deneb', 'Altair', 'Vega'],
-  ['Deneb', 'Sadr', 'Albereo'],
-  ['Scheat', 'Markab', 'Algenib', 'Alpheratz', 'Scheat'],
-  ['Alpheratz', 'Mirach', 'Almach'],
-  ['Castor', 'Pollux'],
-  ['Regulus', 'Algieba', 'Denebola', 'Regulus'],
   ['Sirius', 'Procyon', 'Betelgeuse', 'Sirius'],
 ];
 
@@ -320,40 +316,41 @@ Rect nameSpot(
 
 Future<Uint8List> drawBirthCard(BirthSky birth) => drawStory((canvas) async {
   final pilo = await loadArt('gaze');
-  writeLine(
+  paintStamp(
+    canvas,
+    middle: const Offset(540, 690),
+    size: const Size(920, 960),
+    ink: nightInk,
+    turn: -.025,
+    isStruck: false,
+    inside: (field) {
+      canvas
+        ..drawRect(field, Paint()..color = const Color(0xE6161033))
+        ..save()
+        ..translate(-410, -410);
+      BirthSkyPainter(birth.sky).paint(canvas, const Size.square(820));
+      canvas.restore();
+    },
+  );
+  paintToy(canvas, pilo, const Rect.fromLTWH(690, 890, 380, 380));
+  final below = writeLine(
     canvas,
     birth.birth.minutes == null ? 'Doğduğum günün akşamı' : 'Ben doğduğumda',
-    top: 170,
-    size: 62,
+    top: 1258,
+    size: 52,
+    width: 620,
+    fit: true,
+    align: TextAlign.left,
   );
   writeLine(
     canvas,
     'gökyüzü böyleydi',
-    top: 246,
+    top: below,
     size: 104,
     title: true,
     fit: true,
+    align: TextAlign.left,
   );
-  canvas
-    ..save()
-    ..translate(40, 400);
-  BirthSkyPainter(birth.sky).paint(canvas, const Size.square(1000));
-  canvas.restore();
-  paintImage(
-    canvas: canvas,
-    rect: const Rect.fromLTWH(660, 1370, 340, 340),
-    image: pilo,
-    filterQuality: FilterQuality.high,
-  );
-  writeLine(
-    canvas,
-    'Seninki\nnasıldı?',
-    left: 80,
-    width: 580,
-    top: 1460,
-    size: 72,
-    title: true,
-  );
-  writeLine(canvas, 'Astro', left: 80, width: 580, top: 1650, size: 40);
+  paintFooter(canvas, 'Seninki nasıldı?', nightInk);
   return [pilo];
 });

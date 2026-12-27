@@ -1,32 +1,66 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../sky/share_card.dart';
+import '../sky/stamp.dart';
 import 'two.dart';
 
-Future<Uint8List> drawTwoCard(Two two) => drawStory((canvas) async {
+const _ink = (
+  deep: Color(0xFF260B33),
+  dusk: Color(0xFF7A2F7E),
+  light: Color(0xFFFFDCC8),
+  field: Color(0xFFF291B5),
+);
+
+Future<Uint8List> drawTwoCard(Two two) => drawStory(ink: _ink, (canvas) async {
   final duo = await loadArt('duo');
-  writeLine(canvas, 'Ben ve ${two.person.name}', top: 250, size: 64, fit: true);
-  writeLine(canvas, two.title!.name, top: 340, size: 118, title: true);
-  const seat = Rect.fromLTWH(40, 370, 1000, 1000);
-  canvas.drawRect(
-    seat,
-    Paint()
-      ..shader = const RadialGradient(
-        colors: [Color(0x47FFE3A0), Color(0x00FFE3A0)],
-      ).createShader(seat),
+  paintStamp(
+    canvas,
+    middle: const Offset(540, 650),
+    size: const Size(880, 880),
+    ink: _ink,
+    turn: -.03,
+    inside: (field) {
+      final below = writeLine(
+        canvas,
+        'Ben ve ${two.person.name}',
+        top: field.top + 28,
+        left: field.left + 36,
+        width: field.width * .6,
+        size: 72,
+        title: true,
+        fit: true,
+        align: TextAlign.left,
+        color: _ink.deep,
+      );
+      writeLine(
+        canvas,
+        'ikimizin pulu',
+        top: below - 8,
+        left: field.left + 38,
+        width: field.width * .6,
+        size: 32,
+        align: TextAlign.left,
+        color: _ink.deep,
+      );
+    },
   );
-  paintImage(
-    canvas: canvas,
-    rect: seat,
-    image: duo,
-    fit: BoxFit.contain,
-    filterQuality: ui.FilterQuality.high,
+  paintToy(canvas, duo, const Rect.fromLTWH(120, 330, 860, 860));
+  final below = writeLine(
+    canvas,
+    two.title!.name,
+    top: 1140,
+    size: 116,
+    title: true,
+    fit: true,
+    align: TextAlign.left,
   );
-  writeLine(canvas, two.title!.line, top: 1230, size: 44);
-  writeLine(canvas, 'Sizinki ne çıkacak?', top: 1540, size: 60, title: true);
-  writeLine(canvas, 'Astro', top: 1640, size: 40);
+  writeLine(
+    canvas,
+    two.title!.line,
+    top: below,
+    size: 46,
+    align: TextAlign.left,
+  );
+  paintFooter(canvas, 'Sizinki ne çıkacak?', _ink);
   return [duo];
 });
