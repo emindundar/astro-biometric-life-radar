@@ -95,15 +95,81 @@ const quietDays = [
     text:
         'Sessizlik de bir plandır. Bir saatini kimseye söz vermeden kendine sakla.',
   ),
+  (
+    title: 'Bugün aynaya göz kırp',
+    text:
+        'Kendinde sevdiğin bir şeyi bugün saklama. Kimsenin onayını beklemene gerek yok.',
+  ),
+  (
+    title: 'Bugün azıyla da güzel',
+    text: 'Küçük bir keyfi uzat: çayı yavaş iç, şarkıyı sonuna kadar dinle.',
+  ),
+  (
+    title: 'Bugün kulağın açık olsun',
+    text:
+        'Yolda, sırada, evde duyduğun küçük bir söz aklına güzel bir fikir düşürebilir.',
+  ),
+  (
+    title: 'Bugün köklerine selam',
+    text:
+        'Aileden kalma bir tarif, bir söz, bir şarkı. Bugün birini yeniden yaşat.',
+  ),
+  (
+    title: 'Bugün hevesin yol göstersin',
+    text: 'Sonucunu düşünmeden, yalnızca hoşuna gittiği için bir şey yap.',
+  ),
+  (
+    title: 'Bugün bir pürüzü gider',
+    text: 'Her gün takıldığın küçük bir şey var ya, bugün onu düzelt.',
+  ),
+  (
+    title: 'Bugün ortayı bul',
+    text:
+        'İki istek arasında kalırsan ikisinden de biraz al. Yarı yol da yoldur.',
+  ),
+  (
+    title: 'Bugün bir düğümü gevşet',
+    text:
+        'Hepsini çözmen gerekmez. İçinde tuttuğun bir şeyi kendine açıkça söyle, yeter.',
+  ),
+  (
+    title: 'Bugün uzağa bak',
+    text:
+        'Merak ettiğin bir yer ya da konu hakkında on dakika oku, gerisi hayal gücünde.',
+  ),
+  (
+    title: 'Bugün emeğin görünsün',
+    text: 'Yaptığın bir işi küçümseme. Biri sorarsa "ben yaptım" de.',
+  ),
+  (
+    title: 'Bugün ortak bir plan kur',
+    text:
+        'Bir arkadaşınla küçük bir şey ayarla. Günü belli olsun, gerisi kendiliğinden gelir.',
+  ),
+  (
+    title: 'Bugün sesi biraz kıs',
+    text:
+        'Dışarısı biraz beklesin. Yarım kalan bir hayali kaldığın yerden sürdür.',
+  ),
 ];
 
 const titles = {
   Mover.sun: [
-    ['Işık bugün sende', 'Bugün görünür olmak kolay', 'Kendin gibi parla'],
+    [
+      'Işık bugün sende',
+      'Bugün görünür olmak kolay',
+      'Kendin gibi parla',
+      'Bugün sahne açık',
+      'Rengin bugün belli oluyor',
+      'Bugün kendi yolun aydınlık',
+    ],
     [
       'Bugün iki istek arasındasın',
       'Işık biraz gözünü alıyor',
       'Kendini kanıtlaman gerekmiyor',
+      'Bugün parlamak zorunda değilsin',
+      'Gölgede durmak da olur',
+      'Bugün kendine karşı yumuşak ol',
     ],
   ],
   Mover.mercury: [
@@ -111,24 +177,54 @@ const titles = {
       'Sözün bugün yerini buluyor',
       'Aklın bugün pırıl pırıl',
       'Doğru cümle dilinin ucunda',
+      'Bugün fikirler sıraya girdi',
+      'Merakın bugün iyi bir rehber',
+      'Bugün anlatmak da dinlemek de kolay',
     ],
     [
       'Bugün kelimeler takılabilir',
       'Göndermeden bir kez daha oku',
       'Aklında çok sekme açık',
+      'Bugün acele cevap verme',
+      'Bugün lafın kısası iyi',
+      'Aklın bugün daldan dala',
     ],
   ],
   Mover.venus: [
-    ['Bugün gönlün hoş', 'Güzel şeylere gözün açık', 'Bugün sevilmek kolay'],
-    ['Bugün gönlün kararsız', 'Gönlün biraz nazlı', 'Keyfine biraz yer aç'],
+    [
+      'Bugün gönlün hoş',
+      'Güzel şeylere gözün açık',
+      'Bugün sevilmek kolay',
+      'Bugün tatlı dil sende',
+      'İçin bugün yumuşacık',
+      'Bugün güzelliğe yer var',
+    ],
+    [
+      'Bugün gönlün kararsız',
+      'Gönlün biraz nazlı',
+      'Keyfine biraz yer aç',
+      'Bugün gönlün ağırdan alıyor',
+      'Hoşuna gitmeyeni zorlama',
+      'Bugün sevgiyi açık söyle',
+    ],
   ],
   Mover.mars: [
     [
       'Bugün ilk adım senden',
       'Motorun ısındı',
       'Ertelediğin şeyin günü olabilir',
+      'Bugün ayakların hızlı',
+      'Cesaretin bugün elinin altında',
+      'Bugün başlamak kolay',
     ],
-    ['Bugün fitilin kısa', 'Bugün acele kapıda', 'Enerjin yer arıyor'],
+    [
+      'Bugün fitilin kısa',
+      'Bugün acele kapıda',
+      'Enerjin yer arıyor',
+      'Bugün önce bir nefes',
+      'Gazı bırak, yol kaçmıyor',
+      'Bugün hızını sen ayarla',
+    ],
   ],
   Mover.jupiter: [
     [
@@ -490,20 +586,90 @@ const meetings = {
 };
 
 const moonDays = {
-  'Koç': 'Gün hızlı başlar; herkes biraz sabırsız, biraz daha cesur.',
-  'Boğa': 'Gün ağırdan alır; güzel yemek, yumuşak battaniye ve acelesizlik.',
-  'İkizler': 'Gün konuşkandır; haberler, mesajlar ve yarım kalan kahveler.',
-  'Yengeç': 'Gün eve çağırır; aile, anılar ve sıcak bir şeyler.',
-  'Aslan': 'Gün sahne ister; şakalar büyür, iltifatlar yerini bulur.',
-  'Başak': 'Gün düzen sever; küçük bir çekmeceyi toplamak bile ferahlatır.',
-  'Terazi': 'Gün denge arar; gönül almak ve güzel giyinmek kolaylaşır.',
-  'Akrep': 'Gün derine iner; yüzeysel sohbet az, gerçek konuşma çok.',
-  'Yay': 'Gün uzakları çağırır; yeni bir yol, yeni bir fikir, bolca kahkaha.',
-  'Oğlak': 'Gün ciddidir; yapılacaklar listesi bugün bir başka keyifli.',
-  'Kova':
-      'Gün alışılmışın dışında; tuhaf fikirler ve eski arkadaşlar öne çıkar.',
-  'Balık': 'Gün hayal kurar; müzik, su sesi ve biraz dalgınlık.',
+  'Koç': [
+    'Gün hızlı başlar; herkes biraz sabırsız, biraz daha cesur.',
+    'Bugün işler konuşularak değil, başlanarak ilerliyor.',
+    'Sıra beklemek bugün herkese uzun gelir; ilk giden sen olabilirsin.',
+    'Bugün canlı bir gün; oyunlar kızışır, adımlar sıklaşır.',
+  ],
+  'Boğa': [
+    'Gün ağırdan alır; güzel yemek, yumuşak battaniye ve acelesizlik.',
+    'Bugün tadını çıkarmak acele etmekten önce geliyor.',
+    'Bugün sağlam ve tanıdık olan kazanır: bildiğin yol, bildiğin lezzet.',
+    'Bugün eller işin içinde olunca kafa da dinlenir.',
+  ],
+  'İkizler': [
+    'Gün konuşkandır; haberler, mesajlar ve yarım kalan kahveler.',
+    'Bugün sorular cevaplardan daha eğlenceli.',
+    'Bugün konu konuyu açar; kısa bir selam uzun bir sohbete dönebilir.',
+    'Bugün merak kapıda; küçük bir bilgi bütün gün seninle gezer.',
+  ],
+  'Yengeç': [
+    'Gün eve çağırır; aile, anılar ve sıcak bir şeyler.',
+    'Bugün insanlar kabuğuna yakın durur; yumuşak bir ses çok iş görür.',
+    'Bugün eski bir şarkı ya da koku seni çocukluğuna götürebilir.',
+    'Bugün kimin sana iyi geldiği daha kolay anlaşılır.',
+  ],
+  'Aslan': [
+    'Gün sahne ister; şakalar büyür, iltifatlar yerini bulur.',
+    'Bugün herkes biraz görülmek ister; içten bir alkış bol bol dağıtılır.',
+    'Bugün renkler canlı, sesler gür; saklanmak zor.',
+    'Bugün cömertlik havada; paylaşılan şey büyür.',
+  ],
+  'Başak': [
+    'Gün düzen sever; küçük bir çekmeceyi toplamak bile ferahlatır.',
+    'Bugün göz ayrıntıya takılır; ufak bir düzeltme büyük rahatlık verir.',
+    'Bugün işe yarayan güzel olandan önce gelir.',
+    'Bugün liste yapmak bile insana iyi gelir.',
+  ],
+  'Terazi': [
+    'Gün denge arar; gönül almak ve güzel giyinmek kolaylaşır.',
+    'Bugün iki taraf da haklı görünebilir; karar biraz uzar.',
+    'Bugün nezaket kapı açar, kabalık daha çok göze batar.',
+    'Bugün yan yana olmak tek başına olmaktan kolay.',
+  ],
+  'Akrep': [
+    'Gün derine iner; yüzeysel sohbet az, gerçek konuşma çok.',
+    'Bugün söylenmeyen, söylenenden çok merak edilir.',
+    'Bugün yarım ilgi kimseye yetmez; neye bakılıyorsa sonuna kadar bakılır.',
+    'Bugün sırlar iyi saklanır, güven yavaş verilir.',
+  ],
+  'Yay': [
+    'Gün uzakları çağırır; yeni bir yol, yeni bir fikir, bolca kahkaha.',
+    'Bugün ufuk geniş; ayrıntılar biraz kaçabilir.',
+    'Bugün açık sözlülük yayılıyor; şakası da gerçeği de dobra.',
+    'Bugün aynı sokaktan başka bir gözle geçmek bile gezi sayılır.',
+  ],
+  'Oğlak': [
+    'Gün ciddidir; yapılacaklar listesi bugün bir başka keyifli.',
+    'Bugün söz az, iş çok.',
+    'Bugün sabır elden bırakılmaz; yavaş çıkılan yokuş da çıkılır.',
+    'Bugün verilen sözler hatırlanır; sade ve net olan işe yarar.',
+  ],
+  'Kova': [
+    'Gün alışılmışın dışında; tuhaf fikirler ve eski arkadaşlar öne çıkar.',
+    'Bugün kuralın nedeni sorulur; cevap yoksa yenisi denenir.',
+    'Bugün kalabalığın içinde kendi köşesinde durmak da hoş.',
+    'Bugün en iyi fikir en beklenmedik kişiden gelebilir.',
+  ],
+  'Balık': [
+    'Gün hayal kurar; müzik, su sesi ve biraz dalgınlık.',
+    'Bugün sınırlar yumuşar; başkasının neşesi de derdi de çabuk bulaşır.',
+    'Bugün saat biraz esner; dalıp gitmek serbest.',
+    'Bugün bir film ya da bir ezgi uzun bir konuşmanın yerini tutar.',
+  ],
 };
+
+String moonDay(String sign, DateTime day) {
+  final choices = moonDays[sign]!;
+  return choices[DateTime.utc(
+        day.year,
+        day.month,
+        day.day,
+      ).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay %
+      choices.length];
+}
 
 const loveTexts = [
   'Çekim sende. Kendin gibi olduğun hâlin en hoş hâlin.',

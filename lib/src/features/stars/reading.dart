@@ -136,7 +136,8 @@ class Reading {
 
   String? get shownSign => pointsAtBirthday ? null : natal.sun;
 
-  ({String title, String text}) get _quiet => quietDays[_moonHouse - 1];
+  ({String title, String text}) get _quiet =>
+      quietDays[_moonHouse - 1 + _number % 2 * 12];
 
   String get moonSign => signOf(now[Mover.moon]!);
 
@@ -184,7 +185,7 @@ class Reading {
     );
     final (from, to) = (signIn(0), signIn(24));
     return '${from == to ? 'Ay bugün $from burcunda.' : 'Ay bugün $from burcundan $to burcuna geçiyor.'} '
-        '${moonDays[moonSign]!}';
+        '${moonDay(moonSign, day)}';
   }
 
   List<Area> get areas => [
