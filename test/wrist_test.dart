@@ -9,6 +9,7 @@ import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/moon/moon_days.dart';
 import 'package:astro/src/features/stars/reading.dart';
+import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,7 +112,7 @@ void main() {
       final told = one! as Map<String, Object>;
       expect(told['day'], dayKey(day));
       expect(told['title'], Reading(Natal(birth), day).title);
-      expect(told['moon'], MoonDay(day).shownSign);
+      expect(told['moon'], 'Ay ${signPlaces[MoonDay(day).shownSign]}');
       expect(told['lit'], inInclusiveRange(0, 1));
       expect(told['advices'], [
         for (final energy in Energy.values)

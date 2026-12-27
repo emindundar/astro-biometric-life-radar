@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../features/daily/daily_card.dart';
 import '../features/moon/moon_days.dart';
 import '../features/stars/reading.dart';
+import '../features/stars/reading_texts.dart';
 import 'app_state.dart';
 
 const wristDays = 14;
@@ -40,7 +41,7 @@ Packet _day(Natal natal, DateTime day, Map<String, DayEntry> entries) {
   return {
     'day': dayKey(day),
     'title': Reading(natal, day).title,
-    'moon': moon.shownSign,
+    'moon': 'Ay ${signPlaces[moon.shownSign]}',
     'lit': litAt(moon.moment),
     'grows': growsAt(moon.moment),
     'topic': cards.first.topic,
