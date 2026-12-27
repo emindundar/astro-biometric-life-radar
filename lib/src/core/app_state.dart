@@ -18,6 +18,7 @@ import '../features/time/traces.dart';
 import '../features/two/people.dart';
 import '../features/watch/night.dart';
 import '../ui/voice.dart';
+import 'picks.dart';
 import 'sweep.dart';
 import 'where.dart';
 
@@ -166,8 +167,6 @@ class AppState {
   final Map<String, DayEntry> days;
 }
 
-const pickKey = 'pick';
-
 String dayKey(DateTime day) => day.toIso8601String().substring(0, 10);
 
 class AppStateNotifier extends Notifier<AppState> {
@@ -183,18 +182,14 @@ class AppStateNotifier extends Notifier<AppState> {
       read(prefs.getString(_birthKey), prefs.getString(_daysKey));
 
   Future<void> takePick() async {
-    final prefs = ref.read(prefsProvider);
-    await prefs.reload();
-    if (!ref.mounted) return;
-    final pick = prefs.getString(pickKey)?.split(' ');
-    if (pick == null) return;
-    final [day, name] = pick;
-    final energy = Energy.values.byName(name);
-    final entry = state.days[day];
-    if (state.birth == null || entry?.matched != null) {
-      await prefs.remove(pickKey);
-    } else {
-      await saveDay(DateTime.parse(day), DayEntry(energy));
+    for (final MapEntry(key: day, value: energy)
+        in (await Picks().read()).entries) {
+      if (!ref.mounted) return;
+      if (state.birth == null || state.days[day]?.matched != null) {
+        await Picks().drop(day);
+      } else {
+        await saveDay(DateTime.parse(day), DayEntry(energy));
+      }
     }
   }
 
@@ -240,7 +235,7 @@ class AppStateNotifier extends Notifier<AppState> {
           },
       }),
     );
-    await prefs.remove(pickKey);
+    await Picks().drop(dayKey(day));
   }
 
   Future<void> deleteEverything() async {
@@ -248,7 +243,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
-    await prefs.remove(pickKey);
+    await Picks().forget();
     await prefs.remove('weather');
     await ref.read(pocketProvider.notifier).forget();
     await ref.read(placeProvider.notifier).forget();

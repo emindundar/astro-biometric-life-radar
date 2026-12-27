@@ -85,6 +85,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         });
       }
       _awaitMidnight();
+      ref.read(appStateProvider.notifier).takePick();
       ref.invalidate(nightProvider);
       ref.read(placeProvider.notifier).lookAgain();
       refreshWeather(ref);
@@ -104,6 +105,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _step = 0;
   }
 
+  bool get _untouched =>
+      !_changing &&
+      _repicked == null &&
+      _picked == null &&
+      _mood == null &&
+      _step == 0;
+
+  late final Timer _minute = Timer.periodic(const Duration(minutes: 1), (_) {
+    if (_untouched) ref.read(appStateProvider.notifier).takePick();
+  });
+
   Timer? _midnight;
 
   void _awaitMidnight() {
@@ -118,9 +130,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         final isIdle =
             !_changing &&
             _repicked == null &&
-            (read == null
-                ? _picked == null && _mood == null
-                : read.matched != null) &&
+            (_untouched || read?.matched != null) &&
             (ModalRoute.of(context)?.isCurrent ?? false);
         if (_dayChanged && isIdle) _startDay();
         _awaitMidnight();
@@ -152,12 +162,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     super.initState();
     _lifecycle;
     _awaitMidnight();
+    _minute;
+    ref.read(appStateProvider.notifier).takePick();
     ref.read(placeProvider.notifier).lookAgain();
     ref.read(reminderProvider.notifier).plan();
   }
 
   @override
   void dispose() {
+    _minute.cancel();
     _midnight?.cancel();
     _lifecycle.dispose();
     super.dispose();
@@ -223,6 +236,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
     ref.watch(sleptProvider);
+    ref.listen(
+      appStateProvider.select((state) => state.days[dayKey(_today)]?.energy),
+      (_, _) => _step = 0,
+    );
     final chart = state.chart;
     if (chart == null) return const SizedBox.shrink();
     final day = _today.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;

@@ -1,11 +1,15 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/daily/daily_card.dart';
+import '../features/weather/weather.dart';
 import 'app_state.dart';
+import 'picks.dart';
 import 'reminder.dart';
 
 typedef BellReply = ({String title, String text});
@@ -18,7 +22,24 @@ Future<void> pickedOnBell(NotificationResponse tap) async {
   DartPluginRegistrant.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final reply = await keepPick(prefs, energy, DateTime.now());
-  if (reply != null) await PhoneBell().reply(reply);
+  if (reply == null) return;
+  await PhoneBell().reply(reply);
+  if (Platform.isAndroid) await planAhead(prefs, PhoneBell());
+}
+
+Future<void> planAhead(SharedPreferences prefs, PhoneBell bell) async {
+  final box = ProviderContainer(
+    overrides: [
+      prefsProvider.overrideWithValue(prefs),
+      bellProvider.overrideWithValue(bell),
+    ],
+  );
+  try {
+    await box.read(forecastProvider.future);
+    await box.read(reminderProvider.notifier).plan();
+  } finally {
+    box.dispose();
+  }
 }
 
 Future<BellReply?> keepPick(
@@ -33,7 +54,7 @@ Future<BellReply?> keepPick(
   final today = state.days[dayKey(now)];
   final answered = today?.matched != null;
   if (!answered) {
-    await prefs.setString(pickKey, '${dayKey(now)} ${energy.name}');
+    await Picks().put(dayKey(now), energy);
   }
   final card = DailyCard.forDay(chart, now, answered ? today!.energy : energy);
   return (title: card.headline, text: today?.advice ?? card.advice);

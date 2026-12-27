@@ -325,8 +325,9 @@ class ReminderNotifier extends Notifier<int?> {
           if (!letter.read) letter.opens,
     };
     final asked = [
-      for (final (id: _, :rings, :text) in ref.read(wantedProvider))
-        if (rings.isAfter(now)) (at: rings, text: text, about: skyPayload),
+      for (final (id: _, :rings, :text, :visible) in ref.read(wantedProvider))
+        if (visible && rings.isAfter(now))
+          (at: rings, text: text, about: skyPayload),
     ];
     if (minutes == null) {
       return _run([

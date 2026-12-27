@@ -30,7 +30,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final _seen = {for (final section in Section.values) section: _now};
 
   void _look() {
-    ref.read(appStateProvider.notifier).takePick();
     setState(
       () => _seen[ref.read(sectionProvider)] = ref.read(clockProvider)(),
     );
@@ -41,7 +40,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.initState();
     _minute;
     _lifecycle;
-    scheduleMicrotask(ref.read(appStateProvider.notifier).takePick);
     ref.read(bellProvider).onTap = (about) {
       if (!mounted) return;
       final isEcho = about == echoPayload;

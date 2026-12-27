@@ -2,13 +2,22 @@ import 'dart:convert';
 
 import 'package:astro/src/core/app_state.dart';
 import 'package:astro/src/core/bell_pick.dart';
+import 'package:astro/src/core/picks.dart';
 import 'package:astro/src/core/reminder.dart';
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
 import 'package:astro/src/features/stars/reading.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _Bell extends PhoneBell {
+  List<Morning> planned = const [];
+
+  @override
+  Future<void> plan(List<Morning> mornings) async => planned = mornings;
+}
 
 void main() {
   final birth = BirthData(date: DateTime(1990, 1, 15), city: cities.first);
@@ -30,7 +39,7 @@ void main() {
     final reply = await keepPick(prefs, Energy.low, now);
     final card = DailyCard.forDay(NatalChart(birth), now, Energy.low);
     expect(reply, (title: card.headline, text: card.advice));
-    expect(prefs.getString(pickKey), '2026-12-28 low');
+    expect(await Picks().read(), {'2026-12-28': Energy.low});
     expect(prefs.getString('days'), isNull);
   });
 
@@ -42,13 +51,53 @@ void main() {
       title: Energy.high.headline,
       text: 'Saklanan öğüt',
     ));
-    expect(prefs.getString(pickKey), isNull);
+    expect(await Picks().read(), isEmpty);
   });
 
   test('after everything is deleted a left button does nothing', () async {
     final prefs = await phone(born: false);
     expect(await keepPick(prefs, Energy.low, now), isNull);
-    expect(prefs.getString(pickKey), isNull);
+    expect(await Picks().read(), isEmpty);
+  });
+
+  test('two mornings answered without opening the app are both kept', () async {
+    final prefs = await phone();
+    final next = now.add(const Duration(days: 1));
+    await keepPick(prefs, Energy.low, now);
+    await keepPick(prefs, Energy.high, next);
+    final box = ProviderContainer(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(box.dispose);
+    await box.read(appStateProvider.notifier).takePick();
+    final days = box.read(appStateProvider).days;
+    expect(days[dayKey(now)]?.energy, Energy.low);
+    expect(days[dayKey(next)]?.energy, Energy.high);
+    expect(await Picks().read(), isEmpty);
+  });
+
+  test('answering today leaves the choice of yesterday waiting', () async {
+    final prefs = await phone();
+    await keepPick(prefs, Energy.low, now);
+    final box = ProviderContainer(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(box.dispose);
+    await box
+        .read(appStateProvider.notifier)
+        .saveDay(now.add(const Duration(days: 1)), const DayEntry(Energy.mid));
+    expect(await Picks().read(), {dayKey(now): Energy.low});
+  });
+
+  test('a button plans the next two weeks again', () async {
+    final prefs = await phone();
+    await prefs.setInt('reminder', 510);
+    final bell = _Bell();
+    await planAhead(prefs, bell);
+    expect(
+      bell.planned.last.at.difference(DateTime.now()).inDays,
+      greaterThanOrEqualTo(12),
+    );
   });
 
   test('only a morning that asks for energy has the buttons', () {

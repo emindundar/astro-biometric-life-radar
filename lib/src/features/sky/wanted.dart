@@ -6,7 +6,7 @@ import '../../core/app_state.dart';
 import '../chart/cities.dart';
 import 'sky_events.dart';
 
-typedef Wanted = ({String id, DateTime rings, String text});
+typedef Wanted = ({String id, DateTime rings, String text, bool visible});
 
 extension Ringing on SkyEvent {
   String get id => '$title ${dayKey(local)}';
@@ -19,8 +19,12 @@ extension Ringing on SkyEvent {
     return spot.subtract(offset);
   }
 
-  Wanted get wanted =>
-      (id: id, rings: rings, text: '${when(rings)}: $title. $words');
+  Wanted get wanted => (
+    id: id,
+    rings: rings,
+    text: '${when(rings)}: $title. $words',
+    visible: true,
+  );
 }
 
 final wantedProvider = NotifierProvider<WantedNotifier, List<Wanted>>(
@@ -42,17 +46,27 @@ class WantedNotifier extends Notifier<List<Wanted>> {
             id: one['id'] as String,
             rings: DateTime.parse(one['rings'] as String),
             text: one['text'] as String,
+            visible: one['visible'] as bool? ?? true,
           ),
     ];
   }
 
   Future<void> _move(City city) => _keep([
     for (final one in state)
-      ?skyEvents(one.rings.toLocal(), city, days: 3)
-          .where((event) => one.id.startsWith('${event.title} '))
-          .firstOrNull
-          ?.wanted,
+      _over(city, one) ??
+          (id: one.id, rings: one.rings, text: one.text, visible: false),
   ]);
+
+  Wanted? _over(City city, Wanted one) {
+    Duration gap(SkyEvent event) => event.rings.difference(one.rings).abs();
+    final same = skyEvents(
+      one.rings.subtract(const Duration(days: 2)),
+      city,
+      days: 5,
+    ).where((event) => one.id.startsWith('${event.title} ')).toList();
+    if (same.isEmpty) return null;
+    return same.reduce((a, b) => gap(b) < gap(a) ? b : a).wanted;
+  }
 
   bool has(SkyEvent event) => state.any((one) => one.id == event.id);
 
@@ -80,6 +94,7 @@ class WantedNotifier extends Notifier<List<Wanted>> {
                 'id': one.id,
                 'rings': one.rings.toUtc().toIso8601String(),
                 'text': one.text,
+                'visible': one.visible,
               },
           ]),
         );
