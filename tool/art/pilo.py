@@ -284,7 +284,8 @@ def duo(pilo, friend, t):
     pilo.hoop.scale = (1.78, 1.45, 1.45)
 
 
-MILLIS = {'low': 80, 'sleep': 100, 'yawn': 80, 'pet': 60}
+KEYS = {'high': 64}
+MILLIS = {'high': 31, 'low': 80, 'sleep': 100, 'yawn': 80, 'pet': 60}
 RESTS = ('low', 'gaze', 'sleep')
 
 
@@ -320,7 +321,7 @@ if __name__ == '__main__':
                 Image.open(f'{out}/{name}{i}.png').save(f'{out}/{name}{i}.webp', quality=85, method=6)
                 os.remove(f'{out}/{name}{i}.png')
             continue
-        film(name, FRAMES,
+        film(name, KEYS.get(name, FRAMES),
              (lambda t: duo(pilo, friend, t)) if two else (lambda t: pilo.pose(**frame_pose(name, t))),
              out, millis=MILLIS.get(name, 50), ortho=ortho, shadow=shadow,
              beads=() if name in RESTS else pilo.beads, belt=pilo.belt)
