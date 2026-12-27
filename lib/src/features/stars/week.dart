@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,8 @@ import '../../ui/explain.dart';
 import '../../ui/toy.dart';
 import '../moon/moon_days.dart';
 import '../moon/moon_screen.dart' show turnWords;
+import '../moon/moon_texts.dart';
+import '../sky/sky_events.dart' show clockOf;
 import 'birth_chart_texts.dart';
 import 'reading.dart';
 import 'reading_texts.dart';
@@ -20,33 +24,54 @@ const _rarest = [
   Mover.mercury,
 ];
 
-typedef DayAhead = ({Reading reading, String plan, Turn? turn});
+class DayAhead {
+  DayAhead(Natal natal, DateTime day)
+    : reading = Reading(natal, day),
+      moon = MoonDay(day);
 
-class Week {
-  Week(Natal natal, DateTime today) {
-    DateTime on(int ahead) =>
-        DateTime(today.year, today.month, today.day + ahead);
-    final turns = turnsBetween(on(1), on(8));
-    final said = <String>{};
-    for (var ahead = 1; ahead <= 7; ahead++) {
-      final reading = Reading(natal, on(ahead));
-      final own = switch (reading.meeting) {
-        final m? => dayPlans[m.mover]?[m.flow.index],
-        null => null,
-      };
-      final plans = [?own, housePlans[reading.moonHouse - 1], ...housePlans];
-      final plan = plans.firstWhere(said.add);
-      days.add((
-        reading: reading,
-        plan: plan,
-        turn: turns
-            .where((turn) => DateUtils.isSameDay(turn.at, reading.day))
-            .firstOrNull,
-      ));
-    }
+  final Reading reading;
+  final MoonDay moon;
+
+  late final int moonHouse = reading.natal.chart.houseOf(moonAt(moon.moment));
+
+  String get plan {
+    final number = DateTime.utc(
+      reading.day.year,
+      reading.day.month,
+      reading.day.day,
+    ).difference(DateTime.utc(2000)).inDays;
+    final own = switch (reading.meeting) {
+      final m? => dayPlans[m.mover]?[m.flow.index],
+      null => null,
+    };
+    final plans = own ?? housePlans[moonHouse - 1];
+    return plans[(number + number ~/ 27) % plans.length];
   }
 
-  final days = <DayAhead>[];
+  bool get _isMoons => (reading.meeting?.mover ?? Mover.moon) == Mover.moon;
+
+  String get art =>
+      _isMoons ? signArt[moon.shownSign]! : reading.meeting!.mover.name;
+
+  String get name => [
+    _isMoons
+        ? 'Ay ${moon.shownSign} burcunda'
+        : moverNames[reading.meeting!.mover]!,
+    if (moon.turn case final turn?)
+      turn.phase.title
+    else if (moon.fullTonight != null)
+      'Akşam dolunay',
+  ].join(', ');
+}
+
+class Week {
+  Week(Natal natal, DateTime today)
+    : days = [
+        for (var ahead = 1; ahead <= 7; ahead++)
+          DayAhead(natal, DateTime(today.year, today.month, today.day + ahead)),
+      ];
+
+  final List<DayAhead> days;
 
   late final int? standout = _standout();
 
@@ -58,17 +83,6 @@ class Week {
     return null;
   }
 }
-
-bool _isMoonDay(Reading reading) =>
-    (reading.meeting?.mover ?? Mover.moon) == Mover.moon;
-
-String dayArt(Reading reading) => _isMoonDay(reading)
-    ? signArt[reading.moonSign]!
-    : reading.meeting!.mover.name;
-
-String dayName(Reading reading) => _isMoonDay(reading)
-    ? 'Ay ${reading.moonSign} burcunda'
-    : moverNames[reading.meeting!.mover]!;
 
 String touchWords(Reading reading) => switch (reading.meeting) {
   final m? =>
@@ -95,8 +109,10 @@ class _WeekPanelState extends State<WeekPanel> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final words = MaterialLocalizations.of(context);
-    final (:reading, :plan, :turn) = _week.days[_open];
+    final ahead = _week.days[_open];
+    final (reading, moon, turn) = (ahead.reading, ahead.moon, ahead.moon.turn);
     final natal = widget.natal;
+    final column = max(44, 12 + MediaQuery.textScalerOf(context).scale(32));
     Widget inset(Widget child) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: child,
@@ -126,9 +142,9 @@ class _WeekPanelState extends State<WeekPanel> {
               children: [
                 for (final (i, day) in _week.days.indexed)
                   SizedBox(
-                    width: room.maxWidth / (room.maxWidth < 7 * 44 ? 4 : 7),
+                    width: room.maxWidth / (room.maxWidth / 7 < column ? 4 : 7),
                     child: _DayToy(
-                      day.reading,
+                      day,
                       label: words.formatFullDate(day.reading.day),
                       open: i == _open,
                       stands: i == _week.standout,
@@ -155,20 +171,29 @@ class _WeekPanelState extends State<WeekPanel> {
                     textScaler: headingScaler(context),
                   ),
                   Text(
-                    plan,
+                    ahead.plan,
                     textAlign: TextAlign.center,
                     style: text.titleMedium,
                   ),
                   if (turn != null)
                     Text(
-                      '${turn.phase.title}. ${turnWords(natal, turn)}',
+                      '${turn.phase.title}, saat ${clockOf(turn.at)}. '
+                      '${turnWords(natal, turn)}',
+                      textAlign: TextAlign.center,
+                    ),
+                  if (turn?.eclipse case final eclipse?)
+                    Text(eclipseWords[eclipse]!, textAlign: TextAlign.center),
+                  if (moon.fullTonight != null)
+                    const Text(
+                      'O akşam gökyüzünde dolunay var.',
                       textAlign: TextAlign.center,
                     ),
                   Text(
                     '${touchWords(reading)} '
-                    'Ay ${reading.moonSign} burcunda, '
-                    '${natal.houseName(reading.moonHouse)}: '
-                    '${houseTopics[reading.moonHouse - 1]}.',
+                    'Ay ${turn == null ? 'öğlen' : 'o saatte'} '
+                    '${moon.shownSign} burcunda, '
+                    '${natal.houseName(ahead.moonHouse)}: '
+                    '${houseTopics[ahead.moonHouse - 1]}.',
                     textAlign: TextAlign.center,
                     style: text.bodySmall,
                   ),
@@ -179,7 +204,7 @@ class _WeekPanelState extends State<WeekPanel> {
           inset(
             Text(
               '${natal.isTimed ? '' : 'Doğum saatin olmadığı için günler biraz kayabilir. '}'
-              'Sözlerini her sabah ayrıca söylerim.',
+              'Her günün sözünü o sabah söylerim.',
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
@@ -194,14 +219,14 @@ const _short = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 class _DayToy extends StatelessWidget {
   const _DayToy(
-    this.reading, {
+    this.day, {
     required this.label,
     required this.open,
     required this.stands,
     required this.onOpen,
   });
 
-  final Reading reading;
+  final DayAhead day;
   final String label;
   final bool open;
   final bool stands;
@@ -214,7 +239,7 @@ class _DayToy extends StatelessWidget {
     return Semantics(
       button: true,
       selected: open,
-      label: '$label, ${dayName(reading)}${stands ? ', öne çıkan gün' : ''}',
+      label: '$label, ${day.name}${stands ? ', öne çıkan gün' : ''}',
       excludeSemantics: true,
       onTap: onOpen,
       child: GestureDetector(
@@ -231,7 +256,7 @@ class _DayToy extends StatelessWidget {
               scale: open ? 1 : 0.76,
               duration: Duration(milliseconds: still ? 0 : 420),
               curve: Curves.easeOutBack,
-              child: Art('tab_${dayArt(reading)}', size: 40),
+              child: Art('tab_${day.art}', size: 40),
             ),
             AnimatedContainer(
               duration: Duration(milliseconds: still ? 0 : 200),
@@ -243,7 +268,7 @@ class _DayToy extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  _short[reading.day.weekday - 1],
+                  _short[day.reading.day.weekday - 1],
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: 15,

@@ -376,7 +376,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    25'ten 27'ye çıktı. Hiçbir gün bir öncekinin sözünü söylemez, testi var. Sözler bağımsız bir okurla denenmedi.
 
 54. **Önündeki yedi gün (28 Aralık 2026):** `stars/week.dart`. Rakip kıyaslamasındaki en büyük ücretsiz eksik. Yeni hesap yok: her günün `Reading`'i
-   önceden sorulur, bu yüzden sabah söylenenle hep aynıdır (testi var). Bir haftada aynı öneri iki kez çıkmaz.
+   önceden sorulur, bu yüzden sabah söylenenle hep aynıdır (testi var). Bağımsız inceleme on kusur buldu, düzeltildi.
+   En önemlisi: öneri haftanın başladığı güne bağlıydı, aynı günün önerisi ertesi sabah değişiyor ve bazen başka bir evin sözü çıkıyordu. Artık yalnızca o
+   güne bağlıdır. Dolunay ve tutulma sözleri Ay takvimiyle aynıdır.
 
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için

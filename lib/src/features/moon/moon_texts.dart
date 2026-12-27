@@ -40,14 +40,14 @@ const freshHouses = [
   'Gününe küçük bir alışkanlık ekle. Beş dakikalık bir şey seç.',
   'Birine ilk mesajı sen at. Birlikte yapılacak bir plan öner.',
   'İçinde tuttuğun bir şeyi güvendiğin birine anlat ya da deftere yaz.',
-  'Gitmek istediğin yerin adını yaz. Bugün oradan bir şarkı dinle.',
+  'Gitmek istediğin yerin adını yaz. Oradan bir şarkı dinle.',
   'Hedefini tek cümleyle yaz. Görebileceğin bir yere as.',
   'Bir topluluğa göz at. Aynı şeyi seven insanlar arıyor olabilirsin.',
   'Kendine sessiz bir akşam ayır. Telefon öteki odada kalabilir.',
 ];
 
 const fullHouses = [
-  'Ne kadar yol geldiğine bak. Bir fotoğraf çek, bugünün hâli kalsın.',
+  'Ne kadar yol geldiğine bak. Bir fotoğraf çek, o günün hâli kalsın.',
   'Elindekilerin değerini gör. Kullanmadığın bir şeyi birine ver.',
   'Yarım kalan bir konuşmayı tamamla. Bir mesaj yeter.',
   'Evdekilerle bir sofra kur. Eski bir fotoğrafa birlikte bakın.',
