@@ -367,7 +367,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Flutter'ın düğmeler için sakladığı `flutter_callback_cache.json` da gidiyordu ve kapalı uygulamada seçim kayboluyordu. Testi var.
    Ayrı bir ajan eski özelliklere geriye dönük baktı, çökme bulmadı. Düzeltilenler: üst üste iki gün yalnız bildirimden seçince ilk günün
    kaybolması, okunan kartın geç gelen seçimle değişmesi, uzak şehre gidip dönünce "Haber ver" denen olayların silinmesi, hep bildirimden
-   seçen Android kullanıcısının iki hafta sonra susması (bu Android'de denenmedi). Bilerek kalanlar: bildirimden seçilip cevaplanmayan gün
+   seçen Android kullanıcısının iki hafta sonra susması. Düğmeler, öğüt ve yeni plan iPhone simülatöründe ve Android emülatöründe, uygulama kapalıyken denendi. Bilerek kalanlar: bildirimden seçilip cevaplanmayan gün
    hafta sayısına girer ama yıldız olmaz; iPhone yer açmak için Flutter'ın önbelleğini silerse bir sonraki açılışa kadar düğme çalışmaz.
    Aynı gün rakiplerle kıyaslama yapıldı: `docs/rakip-analizi.md`. Oradan çıkan sıra aşağıda.
 

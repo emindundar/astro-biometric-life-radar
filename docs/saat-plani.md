@@ -74,7 +74,7 @@ uygulamasına yazar, Astro oradan okur.
 ## Sıra
 | Adım | İş | Bitti sayılır |
 |---|---|---|
-| 1 (yazıldı) | Düğmeli sabah bildirimi, iki platform. Android'de ve gerçek saatte denenmedi | Uygulama kapalıyken seçim kaydolur, öğüt gelir, açık uygulamayla çakışmaz |
+| 1 (yazıldı) | Düğmeli sabah bildirimi, iki platform. Gerçek telefonda ve saatte denenmedi | Uygulama kapalıyken seçim kaydolur, öğüt gelir, açık uygulamayla çakışmaz |
 | 2 | Paket ve köprü (`wrist.dart`), testleri | On dört gün, üç enerji; çakışma, silme ve eski gün testleri geçer |
 | 3 | Apple Watch: Bugün ve kadranda Ay | Saat simülatöründe akış baştan sona, telefon uzaktayken de |
 | 4 | Gerçek Apple Watch'ta deneme | Titreşim, okunurluk, pil |
