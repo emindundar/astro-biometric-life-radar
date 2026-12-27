@@ -18,6 +18,7 @@ import '../features/time/traces.dart';
 import '../features/two/people.dart';
 import '../features/watch/night.dart';
 import '../ui/voice.dart';
+import 'picks.dart';
 import 'sweep.dart';
 import 'where.dart';
 
@@ -174,8 +175,22 @@ class AppStateNotifier extends Notifier<AppState> {
 
   @override
   AppState build() {
-    final prefs = ref.watch(prefsProvider);
-    return read(prefs.getString(_birthKey), prefs.getString(_daysKey));
+    return stored(ref.watch(prefsProvider));
+  }
+
+  static AppState stored(SharedPreferences prefs) =>
+      read(prefs.getString(_birthKey), prefs.getString(_daysKey));
+
+  Future<void> takePick() async {
+    for (final MapEntry(key: day, value: energy)
+        in (await Picks().read()).entries) {
+      if (!ref.mounted) return;
+      if (state.birth == null || state.days[day]?.matched != null) {
+        await Picks().drop(day);
+      } else {
+        await saveDay(DateTime.parse(day), DayEntry(energy));
+      }
+    }
   }
 
   static AppState read(String? birth, String? days) {
@@ -204,23 +219,23 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   Future<void> saveDay(DateTime day, DayEntry entry) async {
+    final prefs = ref.read(prefsProvider);
     state = AppState(
       birth: state.birth,
       days: {...state.days, dayKey(day): entry},
     );
-    await ref
-        .read(prefsProvider)
-        .setString(
-          _daysKey,
-          jsonEncode({
-            for (final MapEntry(:key, :value) in state.days.entries)
-              key: {
-                'energy': value.energy.name,
-                'matched': value.matched,
-                'advice': ?value.advice,
-              },
-          }),
-        );
+    await prefs.setString(
+      _daysKey,
+      jsonEncode({
+        for (final MapEntry(:key, :value) in state.days.entries)
+          key: {
+            'energy': value.energy.name,
+            'matched': value.matched,
+            'advice': ?value.advice,
+          },
+      }),
+    );
+    await Picks().drop(dayKey(day));
   }
 
   Future<void> deleteEverything() async {
@@ -228,6 +243,7 @@ class AppStateNotifier extends Notifier<AppState> {
     final prefs = ref.read(prefsProvider);
     await prefs.remove(_birthKey);
     await prefs.remove(_daysKey);
+    await Picks().forget();
     await prefs.remove('weather');
     await ref.read(pocketProvider.notifier).forget();
     await ref.read(placeProvider.notifier).forget();

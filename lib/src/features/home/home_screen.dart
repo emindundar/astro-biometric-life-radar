@@ -29,9 +29,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   late final _seen = {for (final section in Section.values) section: _now};
 
-  void _look() => setState(
-    () => _seen[ref.read(sectionProvider)] = ref.read(clockProvider)(),
-  );
+  void _look() {
+    setState(
+      () => _seen[ref.read(sectionProvider)] = ref.read(clockProvider)(),
+    );
+  }
 
   @override
   void initState() {

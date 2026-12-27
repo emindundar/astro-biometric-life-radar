@@ -4,6 +4,7 @@ import CoreMotion
 import Flutter
 import HealthKit
 import UIKit
+import flutter_local_notifications
 import WidgetKit
 
 @main
@@ -13,7 +14,22 @@ import WidgetKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
+    FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
+      GeneratedPluginRegistrant.register(with: registry)
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    let replying = UIApplication.shared.beginBackgroundTask()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+      UIApplication.shared.endBackgroundTask(replying)
+    }
+    super.userNotificationCenter(
+      center, didReceive: response, withCompletionHandler: completionHandler)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
