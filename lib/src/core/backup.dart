@@ -99,6 +99,7 @@ class Backup {
   Future<void> _put(Saved saved) async {
     final prefs = _ref.read(prefsProvider);
     final written = [
+      AppStateNotifier.forgetTimes(prefs, saved['days']),
       for (final key in _kept)
         switch (saved[key]) {
           null => prefs.remove(key),

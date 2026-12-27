@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/reminder.dart';
+import '../../core/wrist.dart';
 import '../../ui/confetti.dart';
 import '../../ui/sections.dart';
 import '../../ui/explain.dart';
@@ -89,6 +90,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ref.invalidate(nightProvider);
       ref.read(placeProvider.notifier).lookAgain();
       refreshWeather(ref);
+      ref.read(wristSyncProvider.notifier).meet();
       ref.read(reminderProvider.notifier).plan();
     },
   );

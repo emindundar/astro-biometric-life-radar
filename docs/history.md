@@ -386,6 +386,11 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    yıldızlı günü artık hep görünür. Aynı düzeltmeyle yıl sayfası da yılın ilk ve son gününde olan geçişleri kaçırmıyor. Bilerek kalan: 320 genişlikte takvim
    kutuları 38 nokta kalır, yedi sütun oraya 44'lük sığmaz; sayfa açıkken gece yarısı geçerse yeniden açılana kadar eski gün durur.
 
+56. **Saat paketi (28 Aralık 2026):** saat planının ikinci adımı, `core/wrist.dart` ve `AppDelegate.swift` içindeki `Wrist`. Saatten gelen cevap telefonda
+   sıraya yazılır, uygulama açılınca alınır; işlenmeden silinmez. Saat uygulaması henüz yok, bu yüzden hiçbir şey yollanmıyor.
+   Bağımsız inceleme on kusur buldu, yedisi düzeltildi. En önemlileri: öteki telefondan gelen cevabın eski saat yüzünden ezilmesi ve batıya uçanın
+   cevabının "gelecek gün" sayılıp atılması. Kalan iki sınır `docs/saat-plani.md`'de.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -402,7 +407,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 641 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 659 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.

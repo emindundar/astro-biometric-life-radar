@@ -8,6 +8,7 @@ import 'package:astro/src/core/bell_pick.dart';
 import 'package:astro/src/core/home_widget.dart';
 import 'package:astro/src/core/picks.dart';
 import 'package:astro/src/core/reminder.dart';
+import 'package:astro/src/core/wrist.dart';
 import 'package:astro/src/core/where.dart';
 import 'package:astro/src/features/daily/today_screen.dart';
 import 'package:astro/src/features/chart/chart_tiles.dart';
@@ -102,12 +103,32 @@ class FakeHealth extends Health {
   Future<List<Span>> asleepSince(DateTime from) async => nights;
 }
 
+class FakeWrist implements Wrist {
+  final sent = <Packet?>[];
+
+  @override
+  Future<bool> isThere() async => true;
+
+  @override
+  Future<void> send(Packet? packet) async => sent.add(packet);
+
+  @override
+  Future<List<Object?>> replies() async => const [];
+
+  @override
+  Future<void> done(int count) async {}
+
+  @override
+  void onChange(void Function() changed) {}
+}
+
 void main() {
   final health = FakeHealth();
   var now = DateTime(2026, 12, 22, 8);
   final shared = <int>[];
   var shareFails = false;
   final bell = FakeBell();
+  final wrist = FakeWrist();
   final spans = <int>[];
   Forecast? forecast;
   Future<Spot> Function() spot = () => throw PlatformException(code: 'denied');
@@ -131,6 +152,7 @@ void main() {
             return skyEvents(span.day, span.city, days: span.days);
           }),
           healthProvider.overrideWithValue(health),
+          wristProvider.overrideWithValue(wrist),
           widgetProvider.overrideWithValue((card) async => onHomeScreen = card),
           shareProvider.overrideWithValue((png, _) async {
             if (shareFails) throw PlatformException(code: 'no');
@@ -2919,8 +2941,19 @@ void main() {
     expect(find.text('Bugün enerjin nasıl?').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('coming back renews what the wrist holds', (tester) async {
+    await yesterday(tester, const DayEntry(Energy.mid, true));
+    final before = wrist.sent.length;
+    now = now.add(const Duration(days: 16));
+    comeBack(tester);
+    await tester.pumpAndSettle();
+    expect(wrist.sent.length, greaterThan(before));
+    final days = wrist.sent.last!['days']! as List<Object?>;
+    expect((days.first! as Map)['day'], dayKey(now));
+  });
+
   Future<void> press(WidgetTester tester, Energy energy) async {
-    await Picks().put(dayKey(now), energy);
+    await Picks().put(dayKey(now), energy, now);
   }
 
   testWidgets('an energy chosen on the notification waits as the card', (
