@@ -31,7 +31,7 @@ void main() {
       for (final texts in flows) ...texts,
     for (final points in meetings.values)
       for (final flows in points) ...flows,
-    ...moonDays.values,
+    for (final days in moonDays.values) ...days,
     ...loveTexts,
     ...workTexts,
     ...driveTexts,
@@ -49,9 +49,10 @@ void main() {
   ];
 
   test('every sign, planet and meeting has its words, none repeated', () {
-    expect(quietDays, hasLength(12));
+    expect(quietDays, hasLength(24));
     expect(signTexts.keys, signs);
     expect(moonDays.keys, signs);
+    expect(moonDays.values.map((days) => days.length), everyElement(4));
     for (final texts in [loveTexts, workTexts, driveTexts]) {
       expect(texts, hasLength(12));
     }
@@ -97,6 +98,20 @@ void main() {
       Reading(timed, DateTime(2027, 6, 20)).retros[Mover.mercury],
       DateTime(2027, 7, 4),
     );
+  });
+
+  test('the words of the day are not the words of the day before', () {
+    for (final natal in [timed, untimed, born(1988, 11, 23, 400)]) {
+      String moonWords(Reading reading) =>
+          reading.moon.split('. ').skip(1).join('. ');
+      for (var i = 0; i < 400; i++) {
+        final now = Reading(natal, DateTime(2027, 1, 1 + i));
+        final next = Reading(natal, DateTime(2027, 1, 2 + i));
+        expect(moonWords(now), isNot(moonWords(next)), reason: '${now.day}');
+        expect(now.title, isNot(next.title), reason: '${now.day}');
+        expect(now.text, isNot(next.text), reason: '${now.day}');
+      }
+    }
   });
 
   test('love, work and energy have a new word every day', () {

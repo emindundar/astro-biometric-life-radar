@@ -371,6 +371,10 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    hafta sayısına girer ama yıldız olmaz; iPhone yer açmak için Flutter'ın önbelleğini silerse bir sonraki açılışa kadar düğme çalışmaz.
    Aynı gün rakiplerle kıyaslama yapıldı: `docs/rakip-analizi.md`. Oradan çıkan sıra aşağıda.
 
+53. **Otuz gün okuması (27 Aralık 2026):** bir kişinin otuz günlük yorumu art arda okundu. Ay sözü burç başına tekti, iki üç gün aynı kalıyordu; başlıklar da
+   sık dönüyordu. 36 Ay sözü, 24 başlık ve 12 sakin gün yazıldı. 60 rastgele kişide otuz günde farklı Ay sözü 12'den 28'e, farklı başlık (orta değer)
+   25'ten 27'ye çıktı. Hiçbir gün bir öncekinin sözünü söylemez, testi var. Sözler bağımsız bir okurla denenmedi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük
@@ -387,7 +391,7 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
 - Fiyat ve ücretli özellik ayrıntısı henüz kararlaştırılmadı.
 
 ## Bilinen durum
-- 625 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
+- 626 test geçiyor. Kart resimlerini görmek için: `SHARE_OUT=klasör flutter test test/share_test.dart`.
 - Arayüz iPhone 17 simülatöründe gezildi, 27 Aralık'ta kullanıcı iPhone'unda denedi. O günkü düzeltmeler **gerçek telefonda
   denenmedi**; animasyon akıcılığına orada bakılmalı. VoiceOver'ın
   okuduğu etiketlere bakıldı, sesli denenmedi. "Hareketi azalt" simülatörde açılmadı.
@@ -428,7 +432,7 @@ python3.13 -m venv /tmp/art && /tmp/art/bin/pip install bpy==5.3.1 pillow numpy 
 Kullanıcı yayından önce işe yarayan ve şaşırtan özellikler istedi (23 Aralık 2026).
 Yapıldılar; gerçek telefonda denenmeleri kaldı.
 
-0. **Rakip kıyaslamasından:** önce art arda otuz günün yorumu okunur, tekrar eden söz değişir; sonra "Haftan" (ücretsiz) ve "Ayın" (abonelik
+0. **Rakip kıyaslamasından:** otuz günün yorumu okundu ve düzeltildi (53. madde); sıradaki "Haftan" (ücretsiz) ve "Ayın" (abonelik
    adayı). İkiniz'i kare kodla doldurmak doğum bilgisini telefondan çıkarır, önce kullanıcıya sorulur.
    **Zaman çarkı**nın sonrası: paylaşılan resim (dönüş tarihi doğum yılını ele verir, önce bu çözülmeli), yıl sonu özeti. Abonelik adayı derin geçmiştir; kararı deneme verecek.
 1. **Gökyüzü anısı** gerçek telefonda, gece gökyüzünde denenmeli; emülatörün kamerasıyla çalıştı.

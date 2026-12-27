@@ -150,7 +150,7 @@ class _MoonScreenState extends ConsumerState<MoonScreen> {
                         'geçiyor, saat ${clockOf(move.at)}.',
                   null => 'Ay gün boyu ${_moon.sign} burcunda.',
                 }, style: text.titleMedium),
-                Text(moonDays[_moon.shownSign]!),
+                Text(moonDay(_moon.shownSign, _day)),
                 Text(houseWords(natal, _moon.moment)),
                 if (pause != null) ...[
                   Ask(
