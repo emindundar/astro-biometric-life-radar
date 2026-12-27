@@ -23,6 +23,7 @@ import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_card.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
 import 'package:astro/src/features/stars/sign_section.dart';
+import 'package:astro/src/features/stars/week.dart';
 import 'package:astro/src/features/sky/sky_now.dart';
 import 'package:astro/src/features/weather/weather.dart';
 import 'package:astro/src/features/year/sky_year.dart';
@@ -204,6 +205,29 @@ void main() {
     await show(tester, page(0));
     expect(find.textContaining('bugünkü enerjin'), findsNothing);
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a day of the week ahead is opened by touch, $scale', (
+      tester,
+    ) async {
+      await show(tester, page(0), scale: scale);
+      final toys = find.descendant(
+        of: find.byType(WeekPanel),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.selected != null,
+        ),
+      );
+      final week = Week(Natal(koc), now);
+      expect(toys, findsNWidgets(7));
+      for (final (i, day) in week.days.indexed) {
+        await tester.ensureVisible(toys.at(i));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(toys.at(i));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text(day.plan), findsOneWidget);
+      }
+    });
+  }
 
   testWidgets('the reading is shared as a picture', (tester) async {
     shared.clear();

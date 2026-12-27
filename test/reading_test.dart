@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:astro/src/features/chart/cities.dart';
 import 'package:astro/src/features/chart/natal_chart.dart';
 import 'package:astro/src/features/daily/daily_card.dart';
+import 'package:astro/src/features/moon/moon_days.dart';
 import 'package:astro/src/features/stars/reading.dart';
 import 'package:astro/src/features/stars/reading_texts.dart';
+import 'package:astro/src/features/stars/week.dart';
+import 'package:astro/src/features/stars/week_texts.dart';
 import 'package:astro/src/features/stars/today_texts.dart';
 import 'package:astro/src/features/year/sky_year.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
@@ -32,6 +37,8 @@ void main() {
     for (final points in meetings.values)
       for (final flows in points) ...flows,
     for (final days in moonDays.values) ...days,
+    for (final flows in dayPlans.values) ...flows,
+    ...housePlans,
     ...loveTexts,
     ...workTexts,
     ...driveTexts,
@@ -98,6 +105,39 @@ void main() {
       Reading(timed, DateTime(2027, 6, 20)).retros[Mover.mercury],
       DateTime(2027, 7, 4),
     );
+  });
+
+  test('the week ahead shows the same touch each morning will tell', () {
+    for (final natal in [timed, untimed]) {
+      for (var i = 0; i < 120; i++) {
+        final today = DateTime(2026, 12, 28 + i, 23, 30);
+        final week = Week(natal, today);
+        expect(week.days, hasLength(7));
+        expect({for (final day in week.days) day.plan}, hasLength(7));
+        for (final (j, day) in week.days.indexed) {
+          final morning = DateTime(today.year, today.month, today.day + 1 + j);
+          expect(day.reading.day, morning);
+          expect(day.reading.meeting, Reading(natal, morning).meeting);
+          expect(
+            File('assets/art/tab_${dayArt(day.reading)}.webp').existsSync(),
+            isTrue,
+          );
+        }
+        if (week.standout case final best?) {
+          final rank = week.days[best].reading.meeting!.mover.index;
+          expect(rank, greaterThan(Mover.moon.index));
+        }
+      }
+    }
+  });
+
+  test('the new moon stands on its own day in the week', () {
+    final week = Week(timed, DateTime(2027, 1, 4));
+    final turns = [
+      for (final day in week.days)
+        if (day.turn case final turn?) (day.reading.day.day, turn.phase),
+    ];
+    expect(turns, [(7, Phase.fresh)]);
   });
 
   test('the words of the day are not the words of the day before', () {
