@@ -391,6 +391,9 @@ onunla eşitlendi. Birleştirme Claude'da; CI yeşilken yapılır.
    Bağımsız inceleme on kusur buldu, yedisi düzeltildi. En önemlileri: öteki telefondan gelen cevabın eski saat yüzünden ezilmesi ve batıya uçanın
    cevabının "gelecek gün" sayılıp atılması. Kalan iki sınır `docs/saat-plani.md`'de.
 
+57. **Apple Watch uygulaması (28 Aralık 2026):** saat planının üçüncü adımı, `ios/PiloWatch/` ve kadran için `ios/PiloFace/`. Çember saatin kenarındadır,
+   tekerlekle ya da dokunarak çevrilir; kart, öğüt, cevap ve damga saatte. Hesap yoktur, telefonun paketi gösterilir. Gerçek saatte denenmedi.
+
 ## Araştırmadan kalanlar
 - "Beyaz yakalıların çoğu astrolojiye inanıyor" doğrulanmadı. Türkiye için
   güvenilir oran bulunamadı. ABD'de (Pew) inanç yüksek gelirlilerde %16, düşük

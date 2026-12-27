@@ -1,6 +1,6 @@
 # Saatte Pilo: plan
 
-27 Aralık 2026. Kullanıcı istedi: saat işi sonraya kalmasın. Bu dosya kararları ve sırayı tutar. 1. ve 2. adım yazıldı, saat uygulaması yazılmadı.
+27 Aralık 2026. Kullanıcı istedi: saat işi sonraya kalmasın. Bu dosya kararları ve sırayı tutar. İlk üç adım yazıldı; Apple Watch uygulaması simülatörde çalışıyor, gerçek saatte denenmedi.
 
 ## Söz
 "Telefonu çıkarmadan, on saniyede: Pilo'nun çemberini çevir, günün öğüdünü al."
@@ -30,6 +30,8 @@ Ayrı depo, saat uygulaması telefonsuz ve tek başına satılırsa yeniden dü�
 2. **Bugün:** Pilo ekranın ortasında, çemberi saatin kenarında. Yandaki tekerlek (Digital Crown) boncuğu çevirir, saat tık tık
    titrer, bırakınca Pilo o enerjiye girer. Dokununca kart açılır, öğüt okunur, "Uygun" ya da "Bana göre değil" denir, damga iner.
 3. **Saat kadranında Ay:** Ay'ın o günkü gerçek yüzü ve Ay'ın burcu; geniş alanda günün yorumunun başlığı. Kart açılmasa da her gün değişir.
+
+Saatte cevaplanan gün orada değişmez; fikrini değiştiren telefondan değiştirir. Saat uygulaması sesli değildir, yalnızca titrer.
 
 **Saate özgü yeni oyun (ikinci sürüm): Ay'ı çevir.** Tekerleği çevirdikçe günler akar, Ay büyür ve küçülür, burcu değişir; yeni
 ay ve dolunayda saat bir kez tıklar. Ay takvimi telefonda da var, ama orada parmakla kaydırılır; saatin tekerleği bu iş için yapılmış gibidir.
@@ -75,7 +77,10 @@ uygulamasına yazar, Astro oradan okur.
 - iPhone'a bağlı bir Wear OS saatle bu yol çalışmaz; o kişi yalnızca bildirimi görür.
 - Ücretsiz Apple hesabı uygulama grubunu imzalamıyor (ana ekran aracında görüldü). Kadran parçası gerçek saatte, ücretli hesap
   açılana kadar denenemeyebilir; simülatörde denenir.
-- Bu bilgisayarda watchOS simülatörü kurulu değil, diskte yaklaşık 9 GB yer var. Android saati yalnızca CI derleyebilir (Java yok).
+- watchOS 27.3 simülatörü kurulu. Uçtan uca denemek için aynı kuşaktan iOS simülatörü ya da gerçek saat gerekir. Android saati yalnızca CI derleyebilir (Java yok).
+- watchOS WebP okumaz: Pilo'nun saatteki hareketleri HEIC dizisidir (`tool/art/watch.py`).
+- Saat uygulaması varken iPhone derlemesi simülatörde cihaz ister: `flutter build ios --simulator -d <cihaz>`.
+- Saatin hafıza kuralları tek komutla sınanır: `swiftc ios/PiloWatch/Memory.swift tool/watch_check.swift -o /tmp/saat && /tmp/saat`.
 - Google Play saat uygulamasını ayrı dosya olarak ister ve ayrıca inceler; sürüm numarası telefonunkiyle çakışmamalı.
 
 ## Sıra
@@ -83,7 +88,7 @@ uygulamasına yazar, Astro oradan okur.
 |---|---|---|
 | 1 (yazıldı) | Düğmeli sabah bildirimi, iki platform. Gerçek telefonda ve saatte denenmedi | Uygulama kapalıyken seçim kaydolur, öğüt gelir, açık uygulamayla çakışmaz |
 | 2 (yazıldı) | Paket ve köprü (`wrist.dart`), testleri. iPhone tarafı derlendi, karşısında saat uygulaması olmadığı için gerçek alışveriş denenmedi | On dört gün, üç enerji; çakışma, silme ve eski gün testleri geçer |
-| 3 | Apple Watch: Bugün ve kadranda Ay | Saat simülatöründe akış baştan sona, telefon uzaktayken de |
+| 3 (yazıldı) | Apple Watch: Bugün ve kadranda Ay. iPhone 26.5 ile saat 27.3 simülatörü tam eşleşmediği için iki yön ayrı ayrı sınandı: gerçek paket saate, gerçek cevap telefona elle kondu. Kadran parçası kadranda görülmedi | Saat simülatöründe akış baştan sona, telefon uzaktayken de |
 | 4 | Gerçek Apple Watch'ta deneme | Titreşim, okunurluk, pil |
 | 5 | Wear OS: aynı iki parça | Emülatörde akış, CI derlemesi |
 | 6 | Ay'ı çevir, iki saatte | Ay'ın yüzü telefondakiyle aynı günde aynı |

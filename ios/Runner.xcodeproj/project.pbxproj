@@ -23,6 +23,22 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A57A0000000000000000B001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A57A0000000000000000F001 /* PrivacyInfo.xcprivacy */; };
 		FB4C545B9F95D9DBCCAF2AE8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1FAD14997E0B72A211B1994C /* Assets.xcassets */; };
+		80F6FEAA443963D78C89BB0A /* PiloWatch.swift */ = {isa = PBXBuildFile; fileRef = 0F2E39704301D167F4AF52E9 /* PiloWatch.swift */; };
+		1338DB291D005C2AC3A4470C /* Memory.swift */ = {isa = PBXBuildFile; fileRef = 34D073F833D2E11AA1E35C54 /* Memory.swift */; };
+		B37B76622F09704770BAB750 /* Film.swift */ = {isa = PBXBuildFile; fileRef = 022490A72E190A3CB19791EC /* Film.swift */; };
+		8AA86555E1D11CF157ABE7AA /* TodayView.swift */ = {isa = PBXBuildFile; fileRef = ADF225C965151A8C4E33FF17 /* TodayView.swift */; };
+		3795B7ACACC68A4E6C474A6D /* PiloFace.swift */ = {isa = PBXBuildFile; fileRef = 10F1C56256B4C410C3FC0997 /* PiloFace.swift */; };
+		56DDEA23123555A41558FE41 /* Memory.swift */ = {isa = PBXBuildFile; fileRef = 34D073F833D2E11AA1E35C54 /* Memory.swift */; };
+		A8E24184F8320C8582F6413D /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = 2AD504284E0A7010DD5968C8 /* Assets.xcassets */; };
+		75D7038355B1718D3D29456B /* Films */ = {isa = PBXBuildFile; fileRef = A135C633C2EF4A10EDC6CD20 /* Films */; };
+		4B8D36CBC74F2924751ED842 /* PiloTitle.ttf */ = {isa = PBXBuildFile; fileRef = EACD53D332F86D2F9CD47A75 /* PiloTitle.ttf */; };
+		FC2B10E1F42043D78131F80B /* Nunito-Bold.ttf */ = {isa = PBXBuildFile; fileRef = 017FCF9D2D27ED74F279D8CD /* Nunito-Bold.ttf */; };
+		0432CE5A1B13455CD7EAE2E8 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = A57A0000000000000000F001 /* PrivacyInfo.xcprivacy */; };
+		A5DF50F5E3A45972D82D418B /* PiloTitle.ttf */ = {isa = PBXBuildFile; fileRef = EACD53D332F86D2F9CD47A75 /* PiloTitle.ttf */; };
+		3CF0C5A6C6E2CAE213A3FEB8 /* Nunito-Bold.ttf */ = {isa = PBXBuildFile; fileRef = 017FCF9D2D27ED74F279D8CD /* Nunito-Bold.ttf */; };
+		078E961D86EB5150724A5BBA /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = A57A0000000000000000F001 /* PrivacyInfo.xcprivacy */; };
+		F1036D38B4BE11D13C9C78B8 /* PiloWatch.app */ = {isa = PBXBuildFile; fileRef = D0B6C171E85D8B467E5FCAE9 /* PiloWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FCA2142FCEC0D5903BBD93C0 /* PiloFaceExtension.appex */ = {isa = PBXBuildFile; fileRef = 7BDA5BAB33A2B08B5906641C /* PiloFaceExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +55,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = 3FC55CEF547DBFDD0BE0AFF1;
 			remoteInfo = PiloWidgetExtension;
+		};
+		2BB3A6B399AD4E04AA500548 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0B0AA85D05EE112802E6B90;
+			remoteInfo = PiloWatch;
+		};
+		98509F4B427A8D0A89E8E8F5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CE275FA4EEB9CA6BAB53C162;
+			remoteInfo = PiloFaceExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -62,6 +92,28 @@
 			files = (
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		562ADAC63A2D77199EFEF201 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				F1036D38B4BE11D13C9C78B8 /* PiloWatch.app */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0276EDA28152FF4A74EAEAD /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FCA2142FCEC0D5903BBD93C0 /* PiloFaceExtension.appex */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -92,6 +144,18 @@
 		A57A0000000000000000F001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BF3FF9C4B1B96D43C7D9D6E4 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		EACD53D332F86D2F9CD47A75 /* PiloTitle.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = PiloTitle.ttf; sourceTree = "<group>"; };
+		0F2E39704301D167F4AF52E9 /* PiloWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiloWatch.swift; sourceTree = "<group>"; };
+		34D073F833D2E11AA1E35C54 /* Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Memory.swift; sourceTree = "<group>"; };
+		022490A72E190A3CB19791EC /* Film.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Film.swift; sourceTree = "<group>"; };
+		ADF225C965151A8C4E33FF17 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		A135C633C2EF4A10EDC6CD20 /* Films */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Films; sourceTree = "<group>"; };
+		2AD504284E0A7010DD5968C8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BB0EBEB1911C67DCD660954E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2B29689297FAC0C995611905 /* PiloWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PiloWatch.entitlements; sourceTree = "<group>"; };
+		10F1C56256B4C410C3FC0997 /* PiloFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiloFace.swift; sourceTree = "<group>"; };
+		D3642FCE5D116FB0B6713742 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D0B6C171E85D8B467E5FCAE9 /* PiloWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PiloWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7BDA5BAB33A2B08B5906641C /* PiloFaceExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PiloFaceExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +172,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B86920D2A61D23A84AAE62B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5F52F540325FE1819D41023 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -172,6 +250,8 @@
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				7D64A8396109022EFC172528 /* Frameworks */,
 				55F86037FC2A64D43C7554BB /* PiloWidget */,
+				2751003328BF5A2B9A8C1F4B /* PiloWatch */,
+				2337273E1F52E080CDF2F69B /* PiloFace */,
 			);
 			sourceTree = "<group>";
 		};
@@ -181,6 +261,8 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				2C043EA4F6A6215F7EBBDFFB /* PiloWidgetExtension.appex */,
+				D0B6C171E85D8B467E5FCAE9 /* PiloWatch.app */,
+				7BDA5BAB33A2B08B5906641C /* PiloFaceExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -200,6 +282,30 @@
 				BF3FF9C4B1B96D43C7D9D6E4 /* Runner.entitlements */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		2751003328BF5A2B9A8C1F4B /* PiloWatch */ = {
+			isa = PBXGroup;
+			children = (
+				0F2E39704301D167F4AF52E9 /* PiloWatch.swift */,
+				34D073F833D2E11AA1E35C54 /* Memory.swift */,
+				022490A72E190A3CB19791EC /* Film.swift */,
+				ADF225C965151A8C4E33FF17 /* TodayView.swift */,
+				A135C633C2EF4A10EDC6CD20 /* Films */,
+				2AD504284E0A7010DD5968C8 /* Assets.xcassets */,
+				BB0EBEB1911C67DCD660954E /* Info.plist */,
+				2B29689297FAC0C995611905 /* PiloWatch.entitlements */,
+			);
+			path = PiloWatch;
+			sourceTree = "<group>";
+		};
+		2337273E1F52E080CDF2F69B /* PiloFace */ = {
+			isa = PBXGroup;
+			children = (
+				10F1C56256B4C410C3FC0997 /* PiloFace.swift */,
+				D3642FCE5D116FB0B6713742 /* Info.plist */,
+			);
+			path = PiloFace;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -249,12 +355,14 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				560FD0385996FFFD445E44FA /* Embed App Extensions */,
+				562ADAC63A2D77199EFEF201 /* Embed Watch Content */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				0F8E2F61A83B8EEB5365D4A0 /* PBXTargetDependency */,
+				0B442001B76D23F756E67C84 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -263,6 +371,42 @@
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C0B0AA85D05EE112802E6B90 /* PiloWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DD6991CD7D48E29ED33A52F0 /* Build configuration list for PBXNativeTarget "PiloWatch" */;
+			buildPhases = (
+				D0A77B185B8B732DAC1B5D0F /* Sources */,
+				7B86920D2A61D23A84AAE62B /* Frameworks */,
+				97B64A38226196EF728FD930 /* Resources */,
+				E0276EDA28152FF4A74EAEAD /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				21BB1176237A5E0D6D03F3C3 /* PBXTargetDependency */,
+			);
+			name = PiloWatch;
+			productName = PiloWatch;
+			productReference = D0B6C171E85D8B467E5FCAE9 /* PiloWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CE275FA4EEB9CA6BAB53C162 /* PiloFaceExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5FD17A154890E776E772E315 /* Build configuration list for PBXNativeTarget "PiloFaceExtension" */;
+			buildPhases = (
+				894FC8D35D9511CA0905C492 /* Sources */,
+				C5F52F540325FE1819D41023 /* Frameworks */,
+				FA349C9F8601D8511FDF6075 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PiloFaceExtension;
+			productName = PiloFaceExtension;
+			productReference = 7BDA5BAB33A2B08B5906641C /* PiloFaceExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -304,6 +448,8 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				3FC55CEF547DBFDD0BE0AFF1 /* PiloWidgetExtension */,
+				C0B0AA85D05EE112802E6B90 /* PiloWatch */,
+				CE275FA4EEB9CA6BAB53C162 /* PiloFaceExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -336,6 +482,28 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				A57A0000000000000000B001 /* PrivacyInfo.xcprivacy in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		97B64A38226196EF728FD930 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A8E24184F8320C8582F6413D /* Assets.xcassets */,
+				75D7038355B1718D3D29456B /* Films */,
+				4B8D36CBC74F2924751ED842 /* PiloTitle.ttf */,
+				FC2B10E1F42043D78131F80B /* Nunito-Bold.ttf */,
+				0432CE5A1B13455CD7EAE2E8 /* PrivacyInfo.xcprivacy */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA349C9F8601D8511FDF6075 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5DF50F5E3A45972D82D418B /* PiloTitle.ttf */,
+				3CF0C5A6C6E2CAE213A3FEB8 /* Nunito-Bold.ttf */,
+				078E961D86EB5150724A5BBA /* PrivacyInfo.xcprivacy */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -401,6 +569,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D0A77B185B8B732DAC1B5D0F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80F6FEAA443963D78C89BB0A /* PiloWatch.swift */,
+				1338DB291D005C2AC3A4470C /* Memory.swift */,
+				B37B76622F09704770BAB750 /* Film.swift */,
+				8AA86555E1D11CF157ABE7AA /* TodayView.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		894FC8D35D9511CA0905C492 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3795B7ACACC68A4E6C474A6D /* PiloFace.swift */,
+				56DDEA23123555A41558FE41 /* Memory.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -414,6 +602,16 @@
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		0B442001B76D23F756E67C84 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0B0AA85D05EE112802E6B90 /* PiloWatch */;
+			targetProxy = 2BB3A6B399AD4E04AA500548 /* PBXContainerItemProxy */;
+		};
+		21BB1176237A5E0D6D03F3C3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CE275FA4EEB9CA6BAB53C162 /* PiloFaceExtension */;
+			targetProxy = 98509F4B427A8D0A89E8E8F5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -442,6 +640,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_GROUP = group.app.pilo.ay;
+				APP_ID = app.pilo.ay;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
@@ -564,6 +763,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_GROUP = group.app.pilo.ay;
+				APP_ID = app.pilo.ay;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
@@ -622,6 +822,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				APP_GROUP = group.app.pilo.ay;
+				APP_ID = app.pilo.ay;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
@@ -783,6 +984,126 @@
 			};
 			name = Release;
 		};
+		767E2200B552157DE6E34BBB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "Apple Development";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PiloWatch/PiloWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PiloWatch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = app.pilo.ay.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		2CC35FE17FE27F5DF6ED3993 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "Apple Development";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PiloWatch/PiloWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PiloWatch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = app.pilo.ay.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		4BF0F14437898B98F83C67E0 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "Apple Development";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PiloWatch/PiloWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PiloWatch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = app.pilo.ay.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
+		C082C04DC330C1080118F697 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "Apple Development";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PiloWatch/PiloWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PiloFace/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = app.pilo.ay.watchkitapp.face;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		C5D7F784B2BF0CC4F027AF84 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "Apple Development";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PiloWatch/PiloWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PiloFace/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = app.pilo.ay.watchkitapp.face;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		299CB0A0CC177FB62E3CC27E /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=watchos*]" = "Apple Development";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PiloWatch/PiloWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = PiloFace/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = app.pilo.ay.watchkitapp.face;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -822,6 +1143,26 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DD6991CD7D48E29ED33A52F0 /* Build configuration list for PBXNativeTarget "PiloWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				767E2200B552157DE6E34BBB /* Debug */,
+				2CC35FE17FE27F5DF6ED3993 /* Release */,
+				4BF0F14437898B98F83C67E0 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5FD17A154890E776E772E315 /* Build configuration list for PBXNativeTarget "PiloFaceExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C082C04DC330C1080118F697 /* Debug */,
+				C5D7F784B2BF0CC4F027AF84 /* Release */,
+				299CB0A0CC177FB62E3CC27E /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

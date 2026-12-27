@@ -24,6 +24,9 @@ Bir şekli paylaştığında yalnızca o resim, senin seçtiğin yere gider. Res
 Saatinden gelen uyku
 "Ayarlar"da açarsan ve izin verirsen, son on altı günün uyku saatleri Apple Sağlık'tan ya da Health Connect'ten okunur. Yalnızca sabah, senin söylediğin moralle birlikte boncuğu yerine koymak için kullanılır. Söylediğin moral hiçbir yere yazılmaz. Süreler saklanmaz, yedeğe ve Google Drive'a yazılmaz, bize ya da başkasına gönderilmez, reklamda kullanılmaz. Yalnızca açık olup olmadığı telefonunda (ve telefonunun kendi yedeğinde) durur; seçtiğin enerji ise her zamanki gibi cevaplarınla saklanır. Aynı yerden kapatabilir, izni telefonunun ayarlarından geri alabilirsin. Bu özellik 18 yaş ve üzeri içindir.
 
+Apple Watch'undaki Astro
+Saatine Astro'yu kurarsan telefonun ona on dört günlük yorum başlıklarını, Ay'ın yüzünü ve burcunu, günün konusunu, öğütleri ve seçtiğin enerjiyle cevabını yollar. Saatte seçtiğin enerji ve cevabın da telefonuna gelir. Bu alışveriş iki cihazın arasındadır, bize gelmez. Doğum bilgin, burcun, şehrin, uykun, cebindeki işler ve mektupların saate gitmez. Kadrana Ay'ı eklersen bileğine bakan başkası da günün yorum başlığını görebilir. "Bütün bilgilerimi sil" dediğinde saatindeki kopya da, saat telefona ilk ulaştığında silinir.
+
 Hava durumu
 Astro, bütün şehirlerin havasını içeren tek bir dosyayı internetten indirir; herkes aynı dosyayı alır. Şehrini telefonun kendi içinde seçer, hangi şehirde olduğun kimseye gönderilmez. Dosya GitHub'da durur; her internet bağlantısında olduğu gibi GitHub telefonunun internet adresini (IP) görür. Hava bilgisi MET Norway'den gelir.
 
