@@ -40,6 +40,26 @@ Pilo, oyunlar ve cep bunun tadıdır, yerine geçmez.
 | Harita tablosu ve öteki bölümlerdeki terimler anlaşılsın: nedir, ne işe yarar, neden bakılır, anlamı ne; dokununca açılsın | Yapıldı (26 Aralık): tabloda her satır, öteki bölümlerde soru işaretli başlıklar, "Astroloji sözlüğü" |
 | Bir iş bitince rapor yazma, sıradakine geç | Kalıcı kural (26 Aralık) |
 | İşler bitince bilgisayar uyusun, çalışırken kapanmasın | Bir seferlik istek (26 Aralık) |
+| (Telefon denemesi, 27 Aralık) Pilo ve bütün animasyonlar bulanık ve takılıyor; çok net ve gerçek hayat gibi akıcı olsun | Yapılıyor |
+| Pilo görünmeyen ekranda dokunma sesi ve sallayınca baş dönmesi olmasın | Yapılıyor |
+| "Neredesin" ile doğum yeri karışıyor: hava bulunulan yerden, harita doğulan yerden; ayrım açık olsun | Yapılıyor |
+| Öğütler masa, çanta gibi herkeste olmayan şeyi varsaymasın (örnek: beden işçisi) | Yapılıyor |
+| Paylaşılan resimler acemi duruyor: profesyonel ve uygulamaya özgü olsun. Karşıdakine soru sorması güzel | Yapılıyor |
+| Yıl sayfası: "Ne yaşayacağını kimse hesaplayamaz" garip duruyor, son sayfadan tek dokunuşla çıkılsın | Yapılıyor |
+| Burcum'un en altında kaydırınca takılma | Yapılıyor |
+| Gökyüzü haritasında doğu solda: doğru mu? | Bakılıyor |
+| Gökyüzüne tut: telefon yere bakarken "yukarı kaldır" desin, nereye bakıldığı görünsün, yönler telefonun arkasına göre doğru olsun | Yapılıyor |
+| Gökyüzüne tut: isteyen arka kamerayı açsın; takımyıldızlar gerçek görüntünün üstüne çizilsin | Yapılıyor |
+| Ufkun altındaki, ayağımızın altındaki gezegenler de görünsün; gökyüzünde daha çok astroloji bilgisi | Yapılıyor |
+| Gökyüzü olayları bildirimle hatırlatılsın; gereksiz bildirim olmasın. Ay'a mektup kesinlikle bildirimle dönsün | Yapılıyor |
+| Gökyüzü takviminde iki animasyon birden oynuyor | Yapılıyor |
+| Cebin ne işe yaradığı anlaşılsın | Yapılıyor |
+| Sabah boncuğu yalnızca uykuya bakmasın: moral ayrı bir etken | Yapılıyor |
+| Sağlık uygulamasından başka hangi veri alınabilir? | Düşünülüyor |
+| "Uykum saatten gelsin" anlaşılmıyor, "Sağlık verilerime eriş" gibi olsun | Yapılıyor |
+| İkiniz için ana ekran aracı (arkadaşla etkileşim) | Düşünülüyor |
+| "Powered by Flutter" gerekli mi? | Yapılıyor |
+| İkiniz'de geri düğmesi doğrudan Burcum'a dönsün | Yapılıyor |
 | Apple Watch ve saatte Pilo | Açık konu: uyku okuma yazıldı, gerçek saatle denenmedi; saat uygulaması yazılmadı |
 | Telefona kurup denemek | Bekliyor: iPhone'da Geliştirici Modu |
 
