@@ -78,8 +78,10 @@ uygulamasına yazar, Astro oradan okur.
 - Ücretsiz Apple hesabı uygulama grubunu imzalamıyor (ana ekran aracında görüldü). Kadran parçası gerçek saatte, ücretli hesap
   açılana kadar denenemeyebilir; simülatörde denenir.
 - watchOS 27.3 simülatörü kurulu. Uçtan uca denemek için aynı kuşaktan iOS simülatörü ya da gerçek saat gerekir. Android saati yalnızca CI derleyebilir (Java yok).
-- Gerçek saate ilk deneme (28 Aralık 2026) yarım kaldı: iPhone sürümü kuruldu, saat Mac'te hiç görünmedi. Xcode açılınca önce telefonun hata ayıklama
-  dosyalarını kopyalar; 12 GB'ı geçti ve disk doldu. Denemeden önce en az 25 GB boş yer gerekir. İmza bugün yalnızca telefonu kapsar, saat görününce yeniden imzalanmalı.
+- Gerçek saate ilk deneme (28-29 Aralık 2026): iPhone sürümü kuruldu, saat Mac'te görünmedi. Neden sistem kaydında yazıyor: Xcode 27, bu iPhone'a bağlı
+  saati kablo üzerinden kendiliğinden eşleştirmiyor ("Skipping companion proxy bootstrap pairing"). Eşleştirme elle başlar: Device Hub, +, Pair Nearby Device,
+  Apple Watch; sonra saatte Geliştirici Modu. İmza bugün yalnızca telefonu kapsar, saat görününce yeniden imzalanmalı.
+- Xcode, yeni bağlanan telefonun dosyalarını kopyalarken bir ara 12 GB'ı geçer, sonunda 6,5 GB kalır: önce diskte yer açılmalı.
 - watchOS WebP okumaz: Pilo'nun saatteki hareketleri HEIC dizisidir (`tool/art/watch.py`).
 - Saat uygulaması varken iPhone derlemesi simülatörde cihaz ister: `flutter build ios --simulator -d <cihaz>`.
 - Saatin hafıza kuralları tek komutla sınanır: `swiftc ios/PiloWatch/Memory.swift tool/watch_check.swift -o /tmp/saat && /tmp/saat`.
